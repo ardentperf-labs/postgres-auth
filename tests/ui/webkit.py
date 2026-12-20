@@ -60,7 +60,7 @@ with sync_playwright() as p:
         top = page.evaluate("scrollY")
         page.touchscreen.tap(*link)
         page.wait_for_selector("article.case")
-        assert "/cases/" in page.url
+        assert "/c/" in page.url
         page.go_back()
         page.wait_for_selector(".table")
         page.evaluate("document.fonts.ready")

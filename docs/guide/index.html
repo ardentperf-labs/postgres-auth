@@ -81,10 +81,10 @@
   </p>
   <p>
     Check when your driver reads its password. A
-    <a href="../cases/pooled-node-password/#jwt">Node.js password callback</a> read the replacement token. A
-    <a href="../cases/pooled-hikari-static/#jwt">JDBC URL built at startup</a> kept the original. For
+    <a href="../c/pooled-node-password/#jwt">Node.js password callback</a> read the replacement token. A
+    <a href="../c/pooled-hikari-static/#jwt">JDBC URL built at startup</a> kept the original. For
     an application you can only configure, try the
-    <a href="../cases/pooled-hikari-pass/#jwt">pgJDBC password file setup</a>.
+    <a href="../c/pooled-hikari-pass/#jwt">pgJDBC password file setup</a>.
   </p>
   <aside class="provider-notes" aria-label="Cloud provider documentation">
     <h3>Check your provider’s requirements</h3>
@@ -185,12 +185,12 @@
     >.
   </p>
   <p>
-    <a href="../cases/pooled-async-passfile-escaped/">asyncpg 0.32.0</a> and
-    <a href="../cases/pooled-sqlx-pass-escaped/">SQLx 0.8.6</a> rejected the first login with
+    <a href="../c/pooled-async-passfile-escaped/">asyncpg 0.32.0</a> and
+    <a href="../c/pooled-sqlx-pass-escaped/">SQLx 0.8.6</a> rejected the first login with
     libpq-style escapes in the password field. I repeated the test with a colon and a backslash
     separately. Either escape triggered the failure. Both drivers accepted the literal characters in
-    the last field. With that format, <a href="../cases/pooled-async-passfile/">asyncpg</a> picked up
-    the replacement. <a href="../cases/direct-sqlx-pass/">SQLx</a> did so only in the direct test.
+    the last field. With that format, <a href="../c/pooled-async-passfile/">asyncpg</a> picked up
+    the replacement. <a href="../c/direct-sqlx-pass/">SQLx</a> did so only in the direct test.
   </p>
   <div class="proof-links" id="boundary-tests"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/handoff.py#L60-L165">psql test ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/handoff.py#L168-L185">Expiry and escaping test ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/handoff.py#L188-L201">4,096 hex characters test ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/run.py#L203-L209">4,096 with punctuation test ↗</a></div>
   <h2 id="roles">Does the username change too?</h2>
@@ -205,9 +205,9 @@
     “dynamic” in the matrix and open a row to see both measurements.
   </p>
   <p>
-    <a href="../cases/pooled-async-dynamic-wrong/">Using the old username with the new password</a>
+    <a href="../c/pooled-async-dynamic-wrong/">Using the old username with the new password</a>
     failed in asyncpg. I replaced a single JSON file with both fields and passed the new settings to
-    <a href="../cases/pooled-async-dynamic-together/"><code>pool.set_connect_args()</code></a
+    <a href="../c/pooled-async-dynamic-together/"><code>pool.set_connect_args()</code></a
     >. The next session reported the new role in <code>current_user</code>. The first session kept
     its original role.
   </p>
@@ -227,14 +227,14 @@
   <p>
     I also tested a username change alone in every driver by giving two local roles the same
     password. A password file can supply a secret for a user the application already chose. With
-    <a href="../cases/pooled-hikari-pass-user/">a fixed JDBC username</a>, the next session still
-    used that role. With <a href="../cases/pooled-hikari-service-user/">a pgJDBC service file</a>,
+    <a href="../c/pooled-hikari-pass-user/">a fixed JDBC username</a>, the next session still
+    used that role. With <a href="../c/pooled-hikari-service-user/">a pgJDBC service file</a>,
     the new session picked up the replacement username.
   </p>
   <p>
-    <a href="../cases/pooled-async-user-fixed/">Reusing the original username</a> let the new login
+    <a href="../c/pooled-async-user-fixed/">Reusing the original username</a> let the new login
     succeed under the old role.
-    <a href="../cases/pooled-async-user-update/">Reloading the username</a> switched roles.
+    <a href="../c/pooled-async-user-update/">Reloading the username</a> switched roles.
   </p>
   <a class="matrix-link" href="../matrix/?rotation=username">Compare username tests →</a>
   <h3>What if the pool cannot reload a login?</h3>
@@ -282,15 +282,15 @@
   <p>
     <strong>Client identity.</strong> A successful login can use the old certificate. I kept both
     certificates valid and checked their serial numbers in <code>pg_stat_ssl</code>. With
-    <a href="../cases/pooled-async-path/">asyncpg file paths</a> the serial changed from 101 to 202.
-    With a <a href="../cases/pooled-async-fixed/">reused SSLContext</a> it stayed at 101.
+    <a href="../c/pooled-async-path/">asyncpg file paths</a> the serial changed from 101 to 202.
+    With a <a href="../c/pooled-async-fixed/">reused SSLContext</a> it stayed at 101.
   </p>
   <p>
     <strong>Server CA.</strong> The client must verify the server certificate against a trusted
     certificate authority (CA). When the server switched to a different CA, I replaced the client’s
     CA file at the same path and kept its own certificate and key fixed.
-    <a href="../cases/pooled-pgx-trust/">pgx 5.13.0</a> retained the old root bundle.
-    <a href="../cases/pooled-pgx-trust-refresh/">Reparsing the configuration</a> before connecting
+    <a href="../c/pooled-pgx-trust/">pgx 5.13.0</a> retained the old root bundle.
+    <a href="../c/pooled-pgx-trust-refresh/">Reparsing the configuration</a> before connecting
     worked.
   </p>
   <a class="matrix-link" href="../matrix/?rotation=certificate"
@@ -306,20 +306,20 @@
   </p>
   <p>
     <strong>URL only.</strong> All four pools picked up replacement
-    <a href="../cases/pooled-c3p0-cert/">client certificate and key files</a> and a
-    <a href="../cases/pooled-tomcat-trust/">new server CA</a> at the same paths. A
-    <a href="../cases/pooled-tomcat-static/">password in the startup URL</a> failed after rotation. A
-    <a href="../cases/pooled-dbcp-static-user/">fixed username</a> kept the old role.
+    <a href="../c/pooled-c3p0-cert/">client certificate and key files</a> and a
+    <a href="../c/pooled-tomcat-trust/">new server CA</a> at the same paths. A
+    <a href="../c/pooled-tomcat-static/">password in the startup URL</a> failed after rotation. A
+    <a href="../c/pooled-dbcp-static-user/">fixed username</a> kept the old role.
   </p>
   <p>
     <strong>Environment settings available.</strong> I left the password out of the URL and set
-    <a href="../cases/pooled-c3p0-pass/"><code>PGPASSFILE</code></a
+    <a href="../c/pooled-c3p0-pass/"><code>PGPASSFILE</code></a
     >. For username changes I used
-    <a href="../cases/pooled-tomcat-service-user/"
+    <a href="../c/pooled-tomcat-service-user/"
       ><code>service=rotation</code> with <code>PGSERVICEFILE</code></a
     >
     and a matching password file entry. Both setups worked with all four pools and with
-    <a href="../cases/direct-jdbc-service-user/">direct pgJDBC connections</a>.
+    <a href="../c/direct-jdbc-service-user/">direct pgJDBC connections</a>.
   </p>
   <h3>Do I need a Java callback?</h3>
   <p>
@@ -333,16 +333,16 @@
       >pgJDBC AuthenticationPlugin</a
     >
     returns a password. I registered it with <code>authenticationPluginClassName</code>. My
-    <a href="../cases/direct-jdbc-plugin/">direct test</a> and all four pools picked up the
-    replacement password. With a <a href="../cases/pooled-hikari-plugin-user/">fixed username</a>,
+    <a href="../c/direct-jdbc-plugin/">direct test</a> and all four pools picked up the
+    replacement password. With a <a href="../c/pooled-hikari-plugin-user/">fixed username</a>,
     the new password from a dynamic login failed.
   </p>
   <p>
     For a new username and password together, I tested
-    <a href="../cases/pooled-hikari-provider-user/">HikariCredentialsProvider</a> reading both fields
-    on demand and <a href="../cases/pooled-hikari-update-user/">setCredentials()</a> after a file
+    <a href="../c/pooled-hikari-provider-user/">HikariCredentialsProvider</a> reading both fields
+    on demand and <a href="../c/pooled-hikari-update-user/">setCredentials()</a> after a file
     change. Both worked on the next physical connection. For
-    <a href="../cases/direct-jdbc-login-user/">DriverManager</a> I passed the current pair on each
+    <a href="../c/direct-jdbc-login-user/">DriverManager</a> I passed the current pair on each
     call.
   </p>
   <a class="matrix-link" href="../matrix/?language=java&amp;mode=pooled">Compare Java pools →</a>

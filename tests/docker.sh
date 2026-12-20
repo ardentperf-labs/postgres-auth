@@ -14,7 +14,7 @@ if (( $# == 0 )); then
   for file in tests/{results,combined-results,handoff-results}.json docs/index.html docs/sitemap.xml; do
     docker cp "$container:/home/ubuntu/postgres-auth/$file" "$file"
   done
-  for dir in docs/{matrix,cases,guide,testing}; do
+  for dir in docs/{matrix,c,guide,testing}; do
     mkdir -p "$dir"
     docker cp "$container:/home/ubuntu/postgres-auth/$dir/." "$dir"
   done

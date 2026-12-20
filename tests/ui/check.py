@@ -48,7 +48,7 @@ def check_static_pages(browser):
             assert not page.locator("dialog").count()
             targets = page.locator(".setup a").evaluate_all("els=>els.map(a=>a.href)")
             assert len(targets) == len(set(targets))
-            assert set(targets) == {url for url in urls if "/cases/" in url}
+            assert set(targets) == {url for url in urls if "/c/" in url}
             assert page.locator(".table tbody tr").count() == sum(
                 c["method"] != "token" for c in cases
             )
@@ -59,7 +59,7 @@ def check_static_pages(browser):
             assert "handoff.py#L" in page.locator("#replacement-source").get_attribute(
                 "href"
             )
-        if "/cases/" not in url:
+        if "/c/" not in url:
             continue
         cards = page.locator(".reproduce").evaluate_all("""els=>els.map(el=>{
           const card=el.closest('.case')
@@ -68,7 +68,7 @@ def check_static_pages(browser):
             card.querySelector('.state').classList.contains('fresh'),
             card.querySelector('.observed').textContent.includes('Dynamic login · ')]
         })""")
-        assert cards and url == INDEX + "cases/" + cards[0][0] + "/"
+        assert cards and url == INDEX + "c/" + cards[0][0] + "/"
         assert page.locator(".case pre code").count() > 0
         for key, command, definition, source, works, dynamic in cards:
             assert command == "bash tests/docker.sh " + key
@@ -223,7 +223,7 @@ def check_mobile_scroll(browser):
     top = page.evaluate("scrollY")
     page.touchscreen.tap(*link)
     page.wait_for_selector("article.case")
-    assert "/cases/" in page.url
+    assert "/c/" in page.url
     page.go_back()
     page.wait_for_selector(".table")
     page.evaluate("document.fonts.ready")
@@ -344,7 +344,7 @@ def check(browser):
             row.classList.contains('unsupported')===!pass &&
             ['Certificate','Password','Username','Server CA'].includes(row.cells[1].textContent) &&
             row.querySelector('.result').href===row.querySelector('.setup a').href &&
-            row.querySelector('.result').pathname.endsWith('/cases/'+row.querySelector('.result').dataset.case+'/') &&
+            row.querySelector('.result').pathname.endsWith('/c/'+row.querySelector('.result').dataset.case+'/') &&
             row.cells[2].querySelector('a').search === '?language='+row.dataset.language &&
             (row.dataset.mode==='direct')===(row.cells[4].textContent==='Direct')
     })""",
@@ -506,7 +506,7 @@ def check(browser):
         "pooled-hikari-provider-user",
         "direct-jdbc-plugin-user",
     ]:
-        page.goto(INDEX + "cases/" + key + "/")
+        page.goto(INDEX + "c/" + key + "/")
         selected = page.locator("article.case")
         check_width(page)
         replay = selected.locator(".replay").first
@@ -536,9 +536,9 @@ def check(browser):
             audit(page)
     assert not re.search(r"\bwe\b", page.locator("body").text_content(), re.IGNORECASE)
     for path in [
-        "cases/pooled-pgx-trust/",
-        "cases/pooled-node-password/#jwt",
-        "cases/pooled-hikari-pass/#jwt",
+        "c/pooled-pgx-trust/",
+        "c/pooled-node-password/#jwt",
+        "c/pooled-hikari-pass/#jwt",
     ]:
         page.goto(INDEX + path)
         if "#" in path:

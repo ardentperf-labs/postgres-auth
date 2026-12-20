@@ -512,9 +512,11 @@ const languageUrl = (lang) => "@/matrix/?language=" + slug(lang);
 const driverUrl = (c) => "@/matrix/?driver=" + slug(driver(c));
 // Each JWT measurement shares the setup and observed outcome of a password row.
 const jwtParents = new Map(matrixCases.filter((c) => c.jwt).map((c) => [c.jwt, c.id]));
+const caseRoute = (id) => `c/${id}/`;
 function caseUrl(id) {
   if (!byId.has(id)) throw Error("Unknown test " + id);
-  return jwtParents.has(id) ? `@/cases/${jwtParents.get(id)}/#jwt` : `@/cases/${id}/`;
+  const parent = jwtParents.get(id);
+  return `@/${caseRoute(parent ?? id)}${parent ? "#jwt" : ""}`;
 }
 const rotation = (c) => slug(rotations[c.method]);
 const groupId = (c) => c.connection + "-" + c.group;
@@ -699,7 +701,7 @@ for (const c of matrixCases) {
   const title = `${client.driver} · ${lang} · ${mode} · ${methods[c.method]} rotation · ${c.name}`;
   const description = `${statuses[data.results[c.id]]} on Postgres ${postgres}. ${title}. See the observed result, configuration and reproduction command.`;
   writePage(
-    `cases/${c.id}/`,
+    caseRoute(c.id),
     title,
     description,
     template("case", {
