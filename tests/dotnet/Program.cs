@@ -2,19 +2,20 @@ using Npgsql;
 using System.Security.Cryptography.X509Certificates;
 
 string mode = args[0], port = args[1];
+var extra = Environment.GetEnvironmentVariable("DIRECT") == "yes" ? ";Pooling=false" : "";
 NpgsqlDataSource pool;
 if (mode == "net-cert") {
     // snippet net-cert
     pool = NpgsqlDataSource.Create(
         $"Host=127.0.0.1;Port={port};Database=postgres;Username=reader;" +
         "SSL Mode=VerifyFull;Root Certificate=root.crt;" +
-        "SSL Certificate=client.crt;SSL Key=client.key");
+        "SSL Certificate=client.crt;SSL Key=client.key" + extra);
     // end
 } else if (mode == "net-fixed") {
     // snippet net-fixed
     var builder = new NpgsqlDataSourceBuilder(
         $"Host=127.0.0.1;Port={port};Database=postgres;Username=reader;" +
-        "SSL Mode=VerifyFull;Root Certificate=root.crt");
+        "SSL Mode=VerifyFull;Root Certificate=root.crt" + extra);
     var pair = X509Certificate2.CreateFromPemFile("client.crt", "client.key");
     builder.UseSslClientAuthenticationOptionsCallback(options =>
         options.ClientCertificates = new X509CertificateCollection { pair });
@@ -24,13 +25,13 @@ if (mode == "net-cert") {
     // snippet net-pass
     pool = NpgsqlDataSource.Create(
         $"Host=127.0.0.1;Port={port};Database=postgres;Username=app;" +
-        "SSL Mode=VerifyFull;Root Certificate=root.crt;Passfile=pgpass");
+        "SSL Mode=VerifyFull;Root Certificate=root.crt;Passfile=pgpass" + extra);
     // end
 } else {
     // snippet net-secret
     var builder = new NpgsqlDataSourceBuilder(
         $"Host=127.0.0.1;Port={port};Database=postgres;Username=app;" +
-        "SSL Mode=VerifyFull;Root Certificate=root.crt");
+        "SSL Mode=VerifyFull;Root Certificate=root.crt" + extra);
     builder.UsePasswordProvider(
         _ => File.ReadAllText("secret").TrimEnd(),
         async (_, ct) => (await File.ReadAllTextAsync("secret", ct)).TrimEnd());

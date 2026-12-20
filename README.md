@@ -1,29 +1,35 @@
 # Postgres Auth
 
-[Explore examples](https://ardentperf-labs.github.io/postgres-auth/) · [Compatibility matrix](https://ardentperf-labs.github.io/postgres-auth/#matrix) · [How we test](https://ardentperf-labs.github.io/postgres-auth/#testing)
+[Compatibility matrix](https://ardentperf-labs.github.io/postgres-auth/) · [Examples](https://ardentperf-labs.github.io/postgres-auth/#examples) · [How I test](https://ardentperf-labs.github.io/postgres-auth/#testing)
 
-What does a running application do when its database credentials change on disk? Each guide compares concrete pool configurations on a **new physical connection**. The first connection stays checked out. The site distinguishes URL-only settings, process configuration and application code.
+Does the next physical Postgres connection use a replacement credential? I compare an existing pool with direct client calls in a separate run. In each run the first session stays open while the credentials change on disk. The matrix lists both successes and failures. Select **Differences only** to see when pooling changes the outcome.
+
+The first column identifies the language. The driver filter distinguishes clients that load libpq (including bundled copies), statically linked executables, drivers that only need their language runtime and packages, and builds with other native dependencies. I check loaded libraries in the client process on Linux. These are properties of the tested builds. I have not tested AWS Lambda deployments.
+
+Every result applies to the listed client, version and settings. Several language bindings use a small application-managed pool in the test program. Those guides identify the idle list explicitly. The direct test bypasses that list or the named pool. Where a client has its own internal connection machinery, such as Postgrex, the guide describes what runs.
 
 [GitHub Pages](https://ardentperf-labs.github.io/postgres-auth/) serves the static files in `docs/` from `main`. Open `docs/index.html` directly for a local preview. The site uses local fonts and assets and needs no application server.
 
 ## Reproduce the driver results
 
-Use a non-root Linux account. The reference run used PostgreSQL 18.7 server and libpq development files, OpenSSL 3, Python 3.14 with venv, Java 21, Node.js 22 with npm, Go 1.27.5, .NET SDK 10 and Rust 1.93.1 with Cargo. The build also needs curl, pkg-config, a C compiler and OpenSSL development headers. Ensure pg_config points to the PostgreSQL installation containing initdb and pg_ctl.
+Run the tests as a non-root user on Linux x86-64. I used Ubuntu 26.04. The reference run used PostgreSQL 18.7 server and libpq development files, OpenSSL 3, Python 3.14 with venv, Java 25, Node.js 22 with npm, Go 1.27.5, .NET SDK 10 and Rust 1.93.1 with Cargo. The build also needs curl, pkg-config, a C compiler and OpenSSL development headers. The JVM scripts expect a JDK at `/usr/lib/jvm/default-java`. Install the additional language toolchains and bindings from [the Ubuntu package list](tests/extra/ubuntu-packages.txt). Ensure pg_config points to the PostgreSQL installation containing initdb and pg_ctl.
 
 ```sh
+sudo apt-get install $(cat tests/extra/ubuntu-packages.txt)
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r tests/requirements.txt
 bash tests/check.sh
 ```
 
-The suite downloads dependencies, builds the driver programs and runs each case in [cases.json](tests/cases.json). It creates a disposable cluster on a random loopback port, temporary certificate authorities, key pairs, a token signing key and local roles. It never needs a database URL or provider credentials. The cluster stops and the temporary files are removed after the run.
+The suite downloads dependencies, builds the driver programs and runs the cases in [cases.json](tests/cases.json) and [languages.py](tests/languages.py). It also builds the earlier pgx releases listed in [earlier.txt](tests/go/earlier.txt). The build downloads Linux SDKs and local Vault and OpenBao binaries. Allow several GB for toolchains and build caches. It creates a disposable cluster on a random loopback port, temporary certificate authorities, key pairs, a token signing key and local roles. It never needs a database URL or provider credentials. The harness shuts down the cluster and the local credential issuers, then removes the temporary credentials. Downloaded dependencies and compiled programs are cached.
 
 - In certificate cases both key pairs are valid. PostgreSQL reports serial 101 for the original certificate and 202 for its replacement. The separate server trust cases also change the server chain and include a control connection.
-- Password tests replace the SCRAM password for a fixed role and update the file. Token cases use a short-lived signed JWT as the password. This tests file handoff only. It does not exercise a provider, validate token claims, change role names, evict idle sessions or test rotation in progress.
+- Password cases run against both HashiCorp Vault and OpenBao using their PostgreSQL static role rotation endpoints. The harness writes the issued secret to disk and verifies that the previous password fails and the replacement works.
+- Token tests sign a short-lived SPIFFE JWT-SVID locally and validate it with go-spiffe. PostgreSQL receives the signed string as the role’s SCRAM password. SPIRE delivery, server-side JWT verification and expiry enforcement are outside these tests.
 - A rejected login must report SQLSTATE 28P01. A stale certificate must be observed on a new backend. A generic connection failure cannot pass either check.
 
-After compiling, run a subset with `python tests/run.py go oldgo` or `python tests/run.py hikari-cert`. Only a complete run writes [results.json](tests/results.json). The generator checks that the inputs still match the recorded run, extracts the marked snippets and writes [data.js](docs/data.js). Displayed URLs use port 5432 in place of the randomly assigned test port. Run `python tests/build.py` to regenerate the site data from unchanged test inputs.
+After compiling, run a subset with `python tests/run.py go oldgo` or `python tests/run.py hikari-cert`. Only a complete run writes [results.json](tests/results.json). The `observations` and `directObservations` fields record the individual issuer and version checks behind each result. The generator checks that the inputs still match the recorded run, extracts the marked snippets and writes [data.js](docs/data.js). Displayed URLs use port 5432 in place of the randomly assigned test port. Run `python tests/build.py` to regenerate the site data from unchanged test inputs.
 
 ## Test the website
 
@@ -31,15 +37,16 @@ With the Python environment active, run the following commands from the reposito
 
 ```sh
 python -m pip install playwright==1.66.1
-python -m playwright install chromium --only-shell
+python -m playwright install --with-deps --only-shell chromium webkit
 npm ci --prefix tests/ui
 python tests/ui/check.py
+python tests/ui/webkit.py
 ```
 
-The browser checks exercise filters, deep links, keyboard navigation, clipboard contents, theme preferences, small and large screens and automated accessibility checks with axe-core. Chromium requires its standard Linux runtime libraries.
+The browser checks exercise filters, deep links, keyboard navigation, clipboard contents, theme preferences, touch scrolling across mobile viewport height changes, small and large screens and automated accessibility checks with axe-core. Chromium uses simulated touch input. The WebKit check also verifies the horizontal offset after a vertical scroll, browser height change and round trip through a guide at three phone widths.
 
 ## Contribute another example
 
-Add a test program or case in [tests](tests/), register its setup and expected outcome, and mark the code excerpt in the running program. Use [build.py](tests/build.py) for guide metadata. Run both suites and review the generated data before publishing. Keep claims specific to the versions and settings exercised.
+Add a test program or case in [tests](tests/), register its setup and expected pooled and direct outcomes, and mark the code excerpt in the running program. Use [build.py](tests/build.py) for guide metadata. Run both suites and review the generated data before publishing. Keep claims specific to the versions and settings exercised.
 
 The hero illustration was generated for this project. The site bundles DM Sans and Source Serif 4 via Fontsource and language icons from Devicon. Their license notices are in [docs/assets](docs/assets/).

@@ -4,6 +4,7 @@ import base64
 import datetime
 import json
 import os
+import re
 import secrets
 import select
 import shutil
@@ -14,8 +15,12 @@ import tempfile
 import time
 from pathlib import Path
 
+import languages
 import psycopg
+from clients import clients
 from evidence import fingerprint
+from issuers import BIN as PROVIDERS
+from issuers import ISSUERS, static_role
 from psycopg import sql
 
 HERE = Path(__file__).resolve().parent
@@ -40,6 +45,7 @@ def prepare():
         "-pkeyopt",
         "rsa_keygen_bits:2048",
     )
+    openssl("pkey", "-in", "issuer.key", "-pubout", "-out", "issuer.pub")
     for ca in ["ca", "other"]:
         openssl(
             "req",
@@ -126,9 +132,10 @@ def prepare():
     )
     Path("data/pg_hba.conf").write_text("""local all admin trust
 hostssl postgres reader 127.0.0.1/32 cert
-hostssl postgres app 127.0.0.1/32 scram-sha-256
+hostssl postgres app,manager 127.0.0.1/32 scram-sha-256
 """)
-    Path("data/postgresql.conf").open("a").write(f"""
+    with Path("data/postgresql.conf").open("a") as config:
+        config.write(f"""
 listen_addresses = '127.0.0.1'
 port = {port}
 unix_socket_directories = '{Path.cwd()}'
@@ -156,29 +163,55 @@ def token():
     def encode(data):
         return base64.urlsafe_b64encode(data).rstrip(b"=")
 
-    claims = dict(
-        sub="spiffe://example.test/workload",
-        aud=["postgres"],
-        exp=int(time.time()) + 300,
-        jti=secrets.token_hex(12),
-    )
+    claims = {
+        "sub": "spiffe://example.test/workload",
+        "aud": ["postgres"],
+        "exp": int(time.time()) + 300,
+        "jti": secrets.token_hex(12),
+    }
     payload = (
-        encode(b'{"alg":"RS256","typ":"JWT"}')
+        encode(b'{"alg":"RS256","typ":"JWT","kid":"local"}')
         + b"."
         + encode(json.dumps(claims).encode())
     )
     sig = sp.check_output(
         ["openssl", "dgst", "-sha256", "-sign", "issuer.key"], input=payload
     )
-    return (payload + b"." + encode(sig)).decode()
+    signed = payload + b"." + encode(sig)
+    sp.run([PROVIDERS / "verify-svid"], input=signed, check=True)
+    return signed.decode()
 
 
-def rotate(stage, method):
+def rotate(stage, method, issue):
     for ext in ["crt", "key", "pk8"]:
         replace(stage + "." + ext, "client." + ext)
     if method in ("password", "token"):
-        pwd = token() if method == "token" else secrets.token_urlsafe(32)
-        admin.execute(sql.SQL("ALTER ROLE app PASSWORD {}").format(sql.Literal(pwd)))
+        if method == "token":
+            pwd = token()
+            admin.execute(
+                sql.SQL("ALTER ROLE app PASSWORD {}").format(sql.Literal(pwd))
+            )
+        else:
+            pwd = issue()
+        assert not any(ch in pwd for ch in "\\:\r\n")
+        if stage == "b":
+            old = Path("secret").read_text().strip()
+            assert old != pwd
+            params = {
+                "host": "127.0.0.1",
+                "port": port,
+                "dbname": "postgres",
+                "user": "app",
+                "sslmode": "verify-full",
+                "sslrootcert": "root.crt",
+            }
+            try:
+                with psycopg.connect(password=old, **params):
+                    raise AssertionError("old password still valid")
+            except psycopg.OperationalError as exc:
+                assert "password authentication failed" in str(exc)
+            with psycopg.connect(password=pwd, **params):
+                pass
         Path("secret.tmp").write_text(pwd + "\n")
         replace("secret.tmp", "secret")
         Path("secret.tmp").write_text(f"127.0.0.1:{port}:postgres:app:{pwd}\n")
@@ -209,7 +242,7 @@ def reload_server(name, ca):
 
 
 def read(p):
-    if not select.select([p.stdout], [], [], 20)[0]:
+    if not select.select([p.stdout], [], [], 65)[0]:
         raise TimeoutError("driver did not respond")
     result = p.stdout.readline().strip()
     if not result:
@@ -225,20 +258,32 @@ def observe(pid):
     return int(row[1]) if row[1] else None
 
 
-def check(case):
+def check(case, issue=None, binary=None, direct=False):
     method = case["method"]
     cert = method in ("cert", "trust")
-    rotate("a", method)
-    cmd = commands[case["runner"]] + [case["id"], str(port)]
+    rotate("a", method, issue)
+    cmd = ([binary] if binary else commands[case["runner"]]) + [
+        case.get("mode", case["id"]),
+        str(port),
+    ]
     env = {k: v for k, v in os.environ.items() if not k.startswith("PG")}
-    env.update(HOME=os.getcwd())
+    env.update(HOME=os.getcwd(), DIRECT="yes" if direct else "no")
     if case["access"] == "config":
         env.update(PGPASSFILE=str(Path("pgpass").resolve()))
+    if case["runner"] in languages.commands:
+        cmd = commands[case["runner"]]
+        env.update(languages.settings(case, port, direct))
     p = sp.Popen(cmd, stdin=sp.PIPE, stdout=sp.PIPE, text=True, env=env)
     try:
         first = read(p)
         assert observe(first) == (101 if cert else None)
-        rotate("b", method)
+        mapped = Path(f"/proc/{p.pid}/maps").read_text()
+        libpq = bool(re.search(r"/libpq(?:-[^/ ]+)?\.so(?:\.|\s)", mapped))
+        kind = clients[case["group"]]["kind"]
+        assert libpq == (kind == "libpq"), (case["id"], libpq)
+        if kind == "standalone":
+            assert ".so" not in mapped
+        rotate("b", method, issue)
         after = admin.execute("select clock_timestamp()").fetchone()[0]
         p.stdin.write("next\n")
         p.stdin.flush()
@@ -274,8 +319,11 @@ def check(case):
 
 
 commands = {
+    **languages.commands,
     "python": [sys.executable, str(HERE / "python_pool.py")],
     "java": ["java", "-cp", f"{HERE}/java:{HERE}/java/lib/*", "Rotation"],
+    "ts": ["node", str(HERE / "node/bin/rotation.js")],
+    "diesel": [str(HERE / "rust/target/debug/diesel-test")],
     "node": ["node", str(HERE / "node/rotation.js")],
     "dotnet": ["dotnet", str(HERE / "dotnet/bin/Debug/net10.0/Rotation.dll")],
     "rust": [str(HERE / "rust/target/debug/rotation")],
@@ -283,7 +331,7 @@ commands = {
     "oldgo": [str(HERE / "go/bin/previous")],
 }
 if __name__ == "__main__":
-    cases = json.loads((HERE / "cases.json").read_text())
+    cases = json.loads((HERE / "cases.json").read_text()) + languages.cases
     with tempfile.TemporaryDirectory() as tmp:
         os.chdir(tmp)
         os.umask(0o077)
@@ -297,30 +345,69 @@ if __name__ == "__main__":
             with psycopg.connect(
                 host=tmp, port=port, user="admin", dbname="postgres", autocommit=True
             ) as admin:
-                version = admin.execute("show server_version").fetchone()[0].split()[0]
+                postgres_version = (
+                    admin.execute("show server_version").fetchone()[0].split()[0]
+                )
                 admin.execute("CREATE ROLE reader LOGIN")
                 admin.execute("CREATE ROLE app LOGIN")
+                admin.execute("CREATE ROLE manager LOGIN CREATEROLE")
+                admin.execute("GRANT app TO manager WITH ADMIN OPTION")
+                selected = [
+                    c
+                    for c in cases
+                    if not sys.argv[1:]
+                    or c["runner"] in sys.argv[1:]
+                    or ("extra" in sys.argv[1:] and c["runner"] in languages.commands)
+                    or c["id"] in sys.argv[1:]
+                ]
+                assert selected
                 results = {}
-                for case in cases:
-                    if (
-                        sys.argv[1:]
-                        and case["runner"] not in sys.argv
-                        and case["id"] not in sys.argv
-                    ):
-                        continue
-                    print(case["id"], end=" ", flush=True)
-                    result = check(case)
+                observations = {}
+
+                direct_results = {}
+                direct_observations = {}
+
+                def record(case, label, **kwargs):
+                    print(case["id"], label, end=" ", flush=True)
+                    result = check(case, **kwargs)
                     print(result, flush=True)
-                    results[case["id"]] = result
                     assert result == case["expect"], case
-                assert results
+                    results[case["id"]] = result
+                    observations.setdefault(case["id"], {})[label] = result
+                    print(case["id"], label, "direct", end=" ", flush=True)
+                    direct = check(case, direct=True, **kwargs)
+                    print(direct, flush=True)
+                    assert direct == case.get("directExpect", case["expect"]), case
+                    direct_results[case["id"]] = direct
+                    direct_observations.setdefault(case["id"], {})[label] = direct
+
+                for case in selected:
+                    if case["method"] == "password":
+                        continue
+                    if case["id"] == "pgx-old-cert":
+                        for version in (
+                            (HERE / "go/earlier.txt").read_text().splitlines()
+                        ):
+                            record(case, version, binary=HERE / "go/bin" / version)
+                        record(case, "v5.12.0")
+                    else:
+                        record(case, "JWT-SVID" if case["method"] == "token" else "TLS")
+                passwords = [c for c in selected if c["method"] == "password"]
+                if passwords:
+                    for binary, name in ISSUERS.items():
+                        with static_role(binary, admin, port) as issue:
+                            for case in passwords:
+                                record(case, name, issue=issue)
                 if len(results) == len(cases):
-                    report = dict(
-                        fingerprint=fingerprint(),
-                        postgres=version,
-                        date=str(datetime.date.today()),
-                        results=results,
-                    )
+                    report = {
+                        "observations": observations,
+                        "direct": direct_results,
+                        "directObservations": direct_observations,
+                        "fingerprint": fingerprint(),
+                        "postgres": postgres_version,
+                        "date": str(datetime.date.today()),
+                        "results": results,
+                    }
                     (HERE / "results.json").write_text(
                         json.dumps(report, indent=2) + "\n"
                     )

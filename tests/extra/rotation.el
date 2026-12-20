@@ -1,0 +1,10 @@
+;;; -*- lexical-binding: t; -*-
+(require 'pq)
+(let ((idle nil) (held nil))
+  (dotimes (_ 2)
+    (let ((c (or (and (not (equal (getenv "DIRECT") "yes")) (pop idle)) (pq:connectdb (getenv "DATABASE_URL")))))
+      (push c held)
+      (princ (car (pq:query c "select pg_backend_pid()")))
+      (terpri)
+      (read-string "")))
+  (setq idle (append idle held)))

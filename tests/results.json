@@ -1,52 +1,567 @@
 {
-  "fingerprint": "d66569b948dda75de73b5c33c828b9fb29663e387bfd2e7b6dd396ad5993e67d",
-  "postgres": "18.7",
-  "date": "2026-12-20",
-  "results": {
+  "observations": {
+    "psy-cert": {
+      "TLS": "fresh"
+    },
+    "hikari-cert": {
+      "TLS": "fresh"
+    },
+    "dbcp-cert": {
+      "TLS": "fresh"
+    },
+    "async-path": {
+      "TLS": "fresh"
+    },
+    "async-fixed": {
+      "TLS": "stale"
+    },
+    "async-token": {
+      "JWT-SVID": "fresh"
+    },
+    "pg8000-fresh": {
+      "TLS": "fresh"
+    },
+    "pg8000-fixed": {
+      "TLS": "stale"
+    },
+    "node-path": {
+      "TLS": "fresh"
+    },
+    "node-fixed": {
+      "TLS": "stale"
+    },
+    "node-token": {
+      "JWT-SVID": "fresh"
+    },
+    "pgx-cert": {
+      "TLS": "fresh"
+    },
+    "pgx-old-cert": {
+      "v5.0.0": "stale",
+      "v5.0.1": "stale",
+      "v5.0.2": "stale",
+      "v5.0.3": "stale",
+      "v5.0.4": "stale",
+      "v5.1.0": "stale",
+      "v5.1.1": "stale",
+      "v5.2.0": "stale",
+      "v5.3.0": "stale",
+      "v5.3.1": "stale",
+      "v5.4.0": "stale",
+      "v5.4.1": "stale",
+      "v5.4.2": "stale",
+      "v5.4.3": "stale",
+      "v5.5.0": "stale",
+      "v5.5.1": "stale",
+      "v5.5.2": "stale",
+      "v5.5.3": "stale",
+      "v5.5.4": "stale",
+      "v5.5.5": "stale",
+      "v5.6.0": "stale",
+      "v5.7.0": "stale",
+      "v5.7.1": "stale",
+      "v5.7.2": "stale",
+      "v5.7.3": "stale",
+      "v5.7.4": "stale",
+      "v5.7.5": "stale",
+      "v5.7.6": "stale",
+      "v5.8.0": "stale",
+      "v5.9.0": "stale",
+      "v5.9.1": "stale",
+      "v5.9.2": "stale",
+      "v5.10.0": "stale",
+      "v5.11.0": "stale",
+      "v5.12.0": "stale"
+    },
+    "pgx-old-refresh": {
+      "TLS": "fresh"
+    },
+    "pgx-trust": {
+      "TLS": "untrusted"
+    },
+    "pgx-trust-refresh": {
+      "TLS": "fresh"
+    },
+    "pgx-token": {
+      "JWT-SVID": "fresh"
+    },
+    "pq-cert": {
+      "TLS": "fresh"
+    },
+    "net-cert": {
+      "TLS": "fresh"
+    },
+    "net-fixed": {
+      "TLS": "stale"
+    },
+    "net-token": {
+      "JWT-SVID": "fresh"
+    },
+    "sqlx-path": {
+      "TLS": "fresh"
+    },
+    "sqlx-fixed": {
+      "TLS": "stale"
+    },
+    "diesel-path": {
+      "TLS": "fresh"
+    },
+    "dead-fresh": {
+      "TLS": "fresh"
+    },
+    "dead-fixed": {
+      "TLS": "stale"
+    },
+    "pg8000-token": {
+      "JWT-SVID": "fresh"
+    },
+    "psy-password-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "hikari-pass-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "dbcp-pass-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "node-pass-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "pq-pass-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "net-pass-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "diesel-pass-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "async-passfile-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "hikari-static-jwt": {
+      "JWT-SVID": "rejected"
+    },
+    "dbcp-static-jwt": {
+      "JWT-SVID": "rejected"
+    },
+    "ts-path": {
+      "TLS": "fresh"
+    },
+    "ts-fixed": {
+      "TLS": "stale"
+    },
+    "ts-token": {
+      "JWT-SVID": "fresh"
+    },
+    "pgx-pass-jwt": {
+      "JWT-SVID": "rejected"
+    },
+    "pgx-passfile-jwt": {
+      "JWT-SVID": "rejected"
+    },
+    "sqlx-pass-jwt": {
+      "JWT-SVID": "rejected"
+    },
+    "ts-pass-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "ruby-cert": {
+      "TLS": "fresh"
+    },
+    "ruby-token": {
+      "JWT-SVID": "fresh"
+    },
+    "perl-cert": {
+      "TLS": "fresh"
+    },
+    "perl-token": {
+      "JWT-SVID": "fresh"
+    },
+    "php-cert": {
+      "TLS": "fresh"
+    },
+    "php-token": {
+      "JWT-SVID": "fresh"
+    },
+    "lua-cert": {
+      "TLS": "fresh"
+    },
+    "lua-token": {
+      "JWT-SVID": "fresh"
+    },
+    "r-cert": {
+      "TLS": "fresh"
+    },
+    "r-token": {
+      "JWT-SVID": "fresh"
+    },
+    "tcl-cert": {
+      "TLS": "fresh"
+    },
+    "tcl-token": {
+      "JWT-SVID": "fresh"
+    },
+    "elisp-cert": {
+      "TLS": "fresh"
+    },
+    "elisp-token": {
+      "JWT-SVID": "fresh"
+    },
+    "lisp-cert": {
+      "TLS": "fresh"
+    },
+    "ocaml-cert": {
+      "TLS": "fresh"
+    },
+    "ocaml-token": {
+      "JWT-SVID": "fresh"
+    },
+    "haskell-cert": {
+      "TLS": "fresh"
+    },
+    "haskell-token": {
+      "JWT-SVID": "fresh"
+    },
+    "c-cert": {
+      "TLS": "fresh"
+    },
+    "c-token": {
+      "JWT-SVID": "fresh"
+    },
+    "cpp-cert": {
+      "TLS": "fresh"
+    },
+    "cpp-token": {
+      "JWT-SVID": "fresh"
+    },
+    "swift-cert": {
+      "TLS": "fresh"
+    },
+    "swift-token": {
+      "JWT-SVID": "fresh"
+    },
+    "nim-cert": {
+      "TLS": "fresh"
+    },
+    "nim-token": {
+      "JWT-SVID": "fresh"
+    },
+    "kotlin-cert": {
+      "TLS": "fresh"
+    },
+    "kotlin-token": {
+      "JWT-SVID": "fresh"
+    },
+    "scala-cert": {
+      "TLS": "fresh"
+    },
+    "scala-token": {
+      "JWT-SVID": "fresh"
+    },
+    "groovy-cert": {
+      "TLS": "fresh"
+    },
+    "groovy-token": {
+      "JWT-SVID": "fresh"
+    },
+    "clojure-cert": {
+      "TLS": "fresh"
+    },
+    "clojure-token": {
+      "JWT-SVID": "fresh"
+    },
+    "fs-cert": {
+      "TLS": "fresh"
+    },
+    "fs-token": {
+      "JWT-SVID": "fresh"
+    },
+    "vb-cert": {
+      "TLS": "fresh"
+    },
+    "vb-token": {
+      "JWT-SVID": "fresh"
+    },
+    "crystal-cert": {
+      "TLS": "fresh"
+    },
+    "erl-cert": {
+      "TLS": "stale"
+    },
+    "erl-token": {
+      "JWT-SVID": "fresh"
+    },
+    "erl-clear": {
+      "TLS": "fresh"
+    },
+    "ex-cert": {
+      "TLS": "stale"
+    },
+    "ex-token": {
+      "JWT-SVID": "fresh"
+    },
+    "ex-clear": {
+      "TLS": "fresh"
+    },
+    "d-cert": {
+      "TLS": "fresh"
+    },
+    "d-token": {
+      "JWT-SVID": "fresh"
+    },
+    "fortran-cert": {
+      "TLS": "fresh"
+    },
+    "fortran-token": {
+      "JWT-SVID": "fresh"
+    },
+    "pascal-cert": {
+      "TLS": "fresh"
+    },
+    "pascal-token": {
+      "JWT-SVID": "fresh"
+    },
+    "zig-cert": {
+      "TLS": "fresh"
+    },
+    "zig-token": {
+      "JWT-SVID": "fresh"
+    },
+    "julia-cert": {
+      "TLS": "fresh"
+    },
+    "julia-token": {
+      "JWT-SVID": "fresh"
+    },
+    "dart-cert": {
+      "TLS": "stale"
+    },
+    "dart-reload": {
+      "TLS": "fresh"
+    },
+    "psy2-cert": {
+      "TLS": "fresh"
+    },
+    "psy2-token": {
+      "JWT-SVID": "fresh"
+    },
+    "psy-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "hikari-pass": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "hikari-static": {
+      "HashiCorp Vault 1.21.4": "rejected",
+      "OpenBao 2.7.4": "rejected"
+    },
+    "dbcp-pass": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "dbcp-static": {
+      "HashiCorp Vault 1.21.4": "rejected",
+      "OpenBao 2.7.4": "rejected"
+    },
+    "async-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "node-pass": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "node-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "pgx-pass": {
+      "HashiCorp Vault 1.21.4": "rejected",
+      "OpenBao 2.7.4": "rejected"
+    },
+    "pgx-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "pq-pass": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "net-pass": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "net-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "diesel-pass": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "async-passfile": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "pgx-passfile": {
+      "HashiCorp Vault 1.21.4": "rejected",
+      "OpenBao 2.7.4": "rejected"
+    },
+    "sqlx-pass": {
+      "HashiCorp Vault 1.21.4": "rejected",
+      "OpenBao 2.7.4": "rejected"
+    },
+    "pg8000-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "ts-pass": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "ts-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "ruby-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "perl-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "php-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "lua-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "r-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "tcl-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "elisp-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "ocaml-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "haskell-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "c-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "cpp-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "swift-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "nim-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "kotlin-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "scala-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "groovy-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "clojure-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "fs-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "vb-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "erl-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "ex-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "d-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "fortran-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "pascal-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "zig-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "julia-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "psy2-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    }
+  },
+  "direct": {
     "psy-cert": "fresh",
-    "psy-password": "fresh",
     "hikari-cert": "fresh",
-    "hikari-pass": "fresh",
-    "hikari-static": "rejected",
     "dbcp-cert": "fresh",
-    "dbcp-pass": "fresh",
-    "dbcp-static": "rejected",
     "async-path": "fresh",
     "async-fixed": "stale",
-    "async-password": "fresh",
     "async-token": "fresh",
     "pg8000-fresh": "fresh",
     "pg8000-fixed": "stale",
     "node-path": "fresh",
     "node-fixed": "stale",
-    "node-pass": "fresh",
-    "node-password": "fresh",
     "node-token": "fresh",
     "pgx-cert": "fresh",
     "pgx-old-cert": "stale",
     "pgx-old-refresh": "fresh",
     "pgx-trust": "untrusted",
     "pgx-trust-refresh": "fresh",
-    "pgx-pass": "rejected",
-    "pgx-password": "fresh",
     "pgx-token": "fresh",
     "pq-cert": "fresh",
-    "pq-pass": "fresh",
     "net-cert": "fresh",
     "net-fixed": "stale",
-    "net-pass": "fresh",
-    "net-password": "fresh",
     "net-token": "fresh",
     "sqlx-path": "fresh",
     "sqlx-fixed": "stale",
     "diesel-path": "fresh",
-    "diesel-pass": "fresh",
     "dead-fresh": "fresh",
     "dead-fixed": "stale",
-    "async-passfile": "fresh",
-    "pgx-passfile": "rejected",
-    "sqlx-pass": "rejected",
-    "pg8000-password": "fresh",
     "pg8000-token": "fresh",
     "psy-password-jwt": "fresh",
     "hikari-pass-jwt": "fresh",
@@ -55,6 +570,814 @@
     "pq-pass-jwt": "fresh",
     "net-pass-jwt": "fresh",
     "diesel-pass-jwt": "fresh",
-    "async-passfile-jwt": "fresh"
+    "async-passfile-jwt": "fresh",
+    "hikari-static-jwt": "rejected",
+    "dbcp-static-jwt": "rejected",
+    "ts-path": "fresh",
+    "ts-fixed": "stale",
+    "ts-token": "fresh",
+    "pgx-pass-jwt": "fresh",
+    "pgx-passfile-jwt": "fresh",
+    "sqlx-pass-jwt": "fresh",
+    "ts-pass-jwt": "fresh",
+    "ruby-cert": "fresh",
+    "ruby-token": "fresh",
+    "perl-cert": "fresh",
+    "perl-token": "fresh",
+    "php-cert": "fresh",
+    "php-token": "fresh",
+    "lua-cert": "fresh",
+    "lua-token": "fresh",
+    "r-cert": "fresh",
+    "r-token": "fresh",
+    "tcl-cert": "fresh",
+    "tcl-token": "fresh",
+    "elisp-cert": "fresh",
+    "elisp-token": "fresh",
+    "lisp-cert": "fresh",
+    "ocaml-cert": "fresh",
+    "ocaml-token": "fresh",
+    "haskell-cert": "fresh",
+    "haskell-token": "fresh",
+    "c-cert": "fresh",
+    "c-token": "fresh",
+    "cpp-cert": "fresh",
+    "cpp-token": "fresh",
+    "swift-cert": "fresh",
+    "swift-token": "fresh",
+    "nim-cert": "fresh",
+    "nim-token": "fresh",
+    "kotlin-cert": "fresh",
+    "kotlin-token": "fresh",
+    "scala-cert": "fresh",
+    "scala-token": "fresh",
+    "groovy-cert": "fresh",
+    "groovy-token": "fresh",
+    "clojure-cert": "fresh",
+    "clojure-token": "fresh",
+    "fs-cert": "fresh",
+    "fs-token": "fresh",
+    "vb-cert": "fresh",
+    "vb-token": "fresh",
+    "crystal-cert": "fresh",
+    "erl-cert": "stale",
+    "erl-token": "fresh",
+    "erl-clear": "fresh",
+    "ex-cert": "stale",
+    "ex-token": "fresh",
+    "ex-clear": "fresh",
+    "d-cert": "fresh",
+    "d-token": "fresh",
+    "fortran-cert": "fresh",
+    "fortran-token": "fresh",
+    "pascal-cert": "fresh",
+    "pascal-token": "fresh",
+    "zig-cert": "fresh",
+    "zig-token": "fresh",
+    "julia-cert": "fresh",
+    "julia-token": "fresh",
+    "dart-cert": "fresh",
+    "dart-reload": "fresh",
+    "psy2-cert": "fresh",
+    "psy2-token": "fresh",
+    "psy-password": "fresh",
+    "hikari-pass": "fresh",
+    "hikari-static": "rejected",
+    "dbcp-pass": "fresh",
+    "dbcp-static": "rejected",
+    "async-password": "fresh",
+    "node-pass": "fresh",
+    "node-password": "fresh",
+    "pgx-pass": "fresh",
+    "pgx-password": "fresh",
+    "pq-pass": "fresh",
+    "net-pass": "fresh",
+    "net-password": "fresh",
+    "diesel-pass": "fresh",
+    "async-passfile": "fresh",
+    "pgx-passfile": "fresh",
+    "sqlx-pass": "fresh",
+    "pg8000-password": "fresh",
+    "ts-pass": "fresh",
+    "ts-password": "fresh",
+    "ruby-password": "fresh",
+    "perl-password": "fresh",
+    "php-password": "fresh",
+    "lua-password": "fresh",
+    "r-password": "fresh",
+    "tcl-password": "fresh",
+    "elisp-password": "fresh",
+    "ocaml-password": "fresh",
+    "haskell-password": "fresh",
+    "c-password": "fresh",
+    "cpp-password": "fresh",
+    "swift-password": "fresh",
+    "nim-password": "fresh",
+    "kotlin-password": "fresh",
+    "scala-password": "fresh",
+    "groovy-password": "fresh",
+    "clojure-password": "fresh",
+    "fs-password": "fresh",
+    "vb-password": "fresh",
+    "erl-password": "fresh",
+    "ex-password": "fresh",
+    "d-password": "fresh",
+    "fortran-password": "fresh",
+    "pascal-password": "fresh",
+    "zig-password": "fresh",
+    "julia-password": "fresh",
+    "psy2-password": "fresh"
+  },
+  "directObservations": {
+    "psy-cert": {
+      "TLS": "fresh"
+    },
+    "hikari-cert": {
+      "TLS": "fresh"
+    },
+    "dbcp-cert": {
+      "TLS": "fresh"
+    },
+    "async-path": {
+      "TLS": "fresh"
+    },
+    "async-fixed": {
+      "TLS": "stale"
+    },
+    "async-token": {
+      "JWT-SVID": "fresh"
+    },
+    "pg8000-fresh": {
+      "TLS": "fresh"
+    },
+    "pg8000-fixed": {
+      "TLS": "stale"
+    },
+    "node-path": {
+      "TLS": "fresh"
+    },
+    "node-fixed": {
+      "TLS": "stale"
+    },
+    "node-token": {
+      "JWT-SVID": "fresh"
+    },
+    "pgx-cert": {
+      "TLS": "fresh"
+    },
+    "pgx-old-cert": {
+      "v5.0.0": "stale",
+      "v5.0.1": "stale",
+      "v5.0.2": "stale",
+      "v5.0.3": "stale",
+      "v5.0.4": "stale",
+      "v5.1.0": "stale",
+      "v5.1.1": "stale",
+      "v5.2.0": "stale",
+      "v5.3.0": "stale",
+      "v5.3.1": "stale",
+      "v5.4.0": "stale",
+      "v5.4.1": "stale",
+      "v5.4.2": "stale",
+      "v5.4.3": "stale",
+      "v5.5.0": "stale",
+      "v5.5.1": "stale",
+      "v5.5.2": "stale",
+      "v5.5.3": "stale",
+      "v5.5.4": "stale",
+      "v5.5.5": "stale",
+      "v5.6.0": "stale",
+      "v5.7.0": "stale",
+      "v5.7.1": "stale",
+      "v5.7.2": "stale",
+      "v5.7.3": "stale",
+      "v5.7.4": "stale",
+      "v5.7.5": "stale",
+      "v5.7.6": "stale",
+      "v5.8.0": "stale",
+      "v5.9.0": "stale",
+      "v5.9.1": "stale",
+      "v5.9.2": "stale",
+      "v5.10.0": "stale",
+      "v5.11.0": "stale",
+      "v5.12.0": "stale"
+    },
+    "pgx-old-refresh": {
+      "TLS": "fresh"
+    },
+    "pgx-trust": {
+      "TLS": "untrusted"
+    },
+    "pgx-trust-refresh": {
+      "TLS": "fresh"
+    },
+    "pgx-token": {
+      "JWT-SVID": "fresh"
+    },
+    "pq-cert": {
+      "TLS": "fresh"
+    },
+    "net-cert": {
+      "TLS": "fresh"
+    },
+    "net-fixed": {
+      "TLS": "stale"
+    },
+    "net-token": {
+      "JWT-SVID": "fresh"
+    },
+    "sqlx-path": {
+      "TLS": "fresh"
+    },
+    "sqlx-fixed": {
+      "TLS": "stale"
+    },
+    "diesel-path": {
+      "TLS": "fresh"
+    },
+    "dead-fresh": {
+      "TLS": "fresh"
+    },
+    "dead-fixed": {
+      "TLS": "stale"
+    },
+    "pg8000-token": {
+      "JWT-SVID": "fresh"
+    },
+    "psy-password-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "hikari-pass-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "dbcp-pass-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "node-pass-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "pq-pass-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "net-pass-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "diesel-pass-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "async-passfile-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "hikari-static-jwt": {
+      "JWT-SVID": "rejected"
+    },
+    "dbcp-static-jwt": {
+      "JWT-SVID": "rejected"
+    },
+    "ts-path": {
+      "TLS": "fresh"
+    },
+    "ts-fixed": {
+      "TLS": "stale"
+    },
+    "ts-token": {
+      "JWT-SVID": "fresh"
+    },
+    "pgx-pass-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "pgx-passfile-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "sqlx-pass-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "ts-pass-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "ruby-cert": {
+      "TLS": "fresh"
+    },
+    "ruby-token": {
+      "JWT-SVID": "fresh"
+    },
+    "perl-cert": {
+      "TLS": "fresh"
+    },
+    "perl-token": {
+      "JWT-SVID": "fresh"
+    },
+    "php-cert": {
+      "TLS": "fresh"
+    },
+    "php-token": {
+      "JWT-SVID": "fresh"
+    },
+    "lua-cert": {
+      "TLS": "fresh"
+    },
+    "lua-token": {
+      "JWT-SVID": "fresh"
+    },
+    "r-cert": {
+      "TLS": "fresh"
+    },
+    "r-token": {
+      "JWT-SVID": "fresh"
+    },
+    "tcl-cert": {
+      "TLS": "fresh"
+    },
+    "tcl-token": {
+      "JWT-SVID": "fresh"
+    },
+    "elisp-cert": {
+      "TLS": "fresh"
+    },
+    "elisp-token": {
+      "JWT-SVID": "fresh"
+    },
+    "lisp-cert": {
+      "TLS": "fresh"
+    },
+    "ocaml-cert": {
+      "TLS": "fresh"
+    },
+    "ocaml-token": {
+      "JWT-SVID": "fresh"
+    },
+    "haskell-cert": {
+      "TLS": "fresh"
+    },
+    "haskell-token": {
+      "JWT-SVID": "fresh"
+    },
+    "c-cert": {
+      "TLS": "fresh"
+    },
+    "c-token": {
+      "JWT-SVID": "fresh"
+    },
+    "cpp-cert": {
+      "TLS": "fresh"
+    },
+    "cpp-token": {
+      "JWT-SVID": "fresh"
+    },
+    "swift-cert": {
+      "TLS": "fresh"
+    },
+    "swift-token": {
+      "JWT-SVID": "fresh"
+    },
+    "nim-cert": {
+      "TLS": "fresh"
+    },
+    "nim-token": {
+      "JWT-SVID": "fresh"
+    },
+    "kotlin-cert": {
+      "TLS": "fresh"
+    },
+    "kotlin-token": {
+      "JWT-SVID": "fresh"
+    },
+    "scala-cert": {
+      "TLS": "fresh"
+    },
+    "scala-token": {
+      "JWT-SVID": "fresh"
+    },
+    "groovy-cert": {
+      "TLS": "fresh"
+    },
+    "groovy-token": {
+      "JWT-SVID": "fresh"
+    },
+    "clojure-cert": {
+      "TLS": "fresh"
+    },
+    "clojure-token": {
+      "JWT-SVID": "fresh"
+    },
+    "fs-cert": {
+      "TLS": "fresh"
+    },
+    "fs-token": {
+      "JWT-SVID": "fresh"
+    },
+    "vb-cert": {
+      "TLS": "fresh"
+    },
+    "vb-token": {
+      "JWT-SVID": "fresh"
+    },
+    "crystal-cert": {
+      "TLS": "fresh"
+    },
+    "erl-cert": {
+      "TLS": "stale"
+    },
+    "erl-token": {
+      "JWT-SVID": "fresh"
+    },
+    "erl-clear": {
+      "TLS": "fresh"
+    },
+    "ex-cert": {
+      "TLS": "stale"
+    },
+    "ex-token": {
+      "JWT-SVID": "fresh"
+    },
+    "ex-clear": {
+      "TLS": "fresh"
+    },
+    "d-cert": {
+      "TLS": "fresh"
+    },
+    "d-token": {
+      "JWT-SVID": "fresh"
+    },
+    "fortran-cert": {
+      "TLS": "fresh"
+    },
+    "fortran-token": {
+      "JWT-SVID": "fresh"
+    },
+    "pascal-cert": {
+      "TLS": "fresh"
+    },
+    "pascal-token": {
+      "JWT-SVID": "fresh"
+    },
+    "zig-cert": {
+      "TLS": "fresh"
+    },
+    "zig-token": {
+      "JWT-SVID": "fresh"
+    },
+    "julia-cert": {
+      "TLS": "fresh"
+    },
+    "julia-token": {
+      "JWT-SVID": "fresh"
+    },
+    "dart-cert": {
+      "TLS": "fresh"
+    },
+    "dart-reload": {
+      "TLS": "fresh"
+    },
+    "psy2-cert": {
+      "TLS": "fresh"
+    },
+    "psy2-token": {
+      "JWT-SVID": "fresh"
+    },
+    "psy-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "hikari-pass": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "hikari-static": {
+      "HashiCorp Vault 1.21.4": "rejected",
+      "OpenBao 2.7.4": "rejected"
+    },
+    "dbcp-pass": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "dbcp-static": {
+      "HashiCorp Vault 1.21.4": "rejected",
+      "OpenBao 2.7.4": "rejected"
+    },
+    "async-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "node-pass": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "node-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "pgx-pass": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "pgx-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "pq-pass": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "net-pass": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "net-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "diesel-pass": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "async-passfile": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "pgx-passfile": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "sqlx-pass": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "pg8000-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "ts-pass": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "ts-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "ruby-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "perl-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "php-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "lua-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "r-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "tcl-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "elisp-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "ocaml-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "haskell-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "c-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "cpp-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "swift-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "nim-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "kotlin-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "scala-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "groovy-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "clojure-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "fs-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "vb-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "erl-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "ex-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "d-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "fortran-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "pascal-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "zig-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "julia-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "psy2-password": {
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    }
+  },
+  "fingerprint": "70af4c27c26b00f313d2d0402102b7f783add226eac20eb166e6e8c48670d374",
+  "postgres": "18.7",
+  "date": "2026-12-20",
+  "results": {
+    "psy-cert": "fresh",
+    "hikari-cert": "fresh",
+    "dbcp-cert": "fresh",
+    "async-path": "fresh",
+    "async-fixed": "stale",
+    "async-token": "fresh",
+    "pg8000-fresh": "fresh",
+    "pg8000-fixed": "stale",
+    "node-path": "fresh",
+    "node-fixed": "stale",
+    "node-token": "fresh",
+    "pgx-cert": "fresh",
+    "pgx-old-cert": "stale",
+    "pgx-old-refresh": "fresh",
+    "pgx-trust": "untrusted",
+    "pgx-trust-refresh": "fresh",
+    "pgx-token": "fresh",
+    "pq-cert": "fresh",
+    "net-cert": "fresh",
+    "net-fixed": "stale",
+    "net-token": "fresh",
+    "sqlx-path": "fresh",
+    "sqlx-fixed": "stale",
+    "diesel-path": "fresh",
+    "dead-fresh": "fresh",
+    "dead-fixed": "stale",
+    "pg8000-token": "fresh",
+    "psy-password-jwt": "fresh",
+    "hikari-pass-jwt": "fresh",
+    "dbcp-pass-jwt": "fresh",
+    "node-pass-jwt": "fresh",
+    "pq-pass-jwt": "fresh",
+    "net-pass-jwt": "fresh",
+    "diesel-pass-jwt": "fresh",
+    "async-passfile-jwt": "fresh",
+    "hikari-static-jwt": "rejected",
+    "dbcp-static-jwt": "rejected",
+    "ts-path": "fresh",
+    "ts-fixed": "stale",
+    "ts-token": "fresh",
+    "pgx-pass-jwt": "rejected",
+    "pgx-passfile-jwt": "rejected",
+    "sqlx-pass-jwt": "rejected",
+    "ts-pass-jwt": "fresh",
+    "ruby-cert": "fresh",
+    "ruby-token": "fresh",
+    "perl-cert": "fresh",
+    "perl-token": "fresh",
+    "php-cert": "fresh",
+    "php-token": "fresh",
+    "lua-cert": "fresh",
+    "lua-token": "fresh",
+    "r-cert": "fresh",
+    "r-token": "fresh",
+    "tcl-cert": "fresh",
+    "tcl-token": "fresh",
+    "elisp-cert": "fresh",
+    "elisp-token": "fresh",
+    "lisp-cert": "fresh",
+    "ocaml-cert": "fresh",
+    "ocaml-token": "fresh",
+    "haskell-cert": "fresh",
+    "haskell-token": "fresh",
+    "c-cert": "fresh",
+    "c-token": "fresh",
+    "cpp-cert": "fresh",
+    "cpp-token": "fresh",
+    "swift-cert": "fresh",
+    "swift-token": "fresh",
+    "nim-cert": "fresh",
+    "nim-token": "fresh",
+    "kotlin-cert": "fresh",
+    "kotlin-token": "fresh",
+    "scala-cert": "fresh",
+    "scala-token": "fresh",
+    "groovy-cert": "fresh",
+    "groovy-token": "fresh",
+    "clojure-cert": "fresh",
+    "clojure-token": "fresh",
+    "fs-cert": "fresh",
+    "fs-token": "fresh",
+    "vb-cert": "fresh",
+    "vb-token": "fresh",
+    "crystal-cert": "fresh",
+    "erl-cert": "stale",
+    "erl-token": "fresh",
+    "erl-clear": "fresh",
+    "ex-cert": "stale",
+    "ex-token": "fresh",
+    "ex-clear": "fresh",
+    "d-cert": "fresh",
+    "d-token": "fresh",
+    "fortran-cert": "fresh",
+    "fortran-token": "fresh",
+    "pascal-cert": "fresh",
+    "pascal-token": "fresh",
+    "zig-cert": "fresh",
+    "zig-token": "fresh",
+    "julia-cert": "fresh",
+    "julia-token": "fresh",
+    "dart-cert": "stale",
+    "dart-reload": "fresh",
+    "psy2-cert": "fresh",
+    "psy2-token": "fresh",
+    "psy-password": "fresh",
+    "hikari-pass": "fresh",
+    "hikari-static": "rejected",
+    "dbcp-pass": "fresh",
+    "dbcp-static": "rejected",
+    "async-password": "fresh",
+    "node-pass": "fresh",
+    "node-password": "fresh",
+    "pgx-pass": "rejected",
+    "pgx-password": "fresh",
+    "pq-pass": "fresh",
+    "net-pass": "fresh",
+    "net-password": "fresh",
+    "diesel-pass": "fresh",
+    "async-passfile": "fresh",
+    "pgx-passfile": "rejected",
+    "sqlx-pass": "rejected",
+    "pg8000-password": "fresh",
+    "ts-pass": "fresh",
+    "ts-password": "fresh",
+    "ruby-password": "fresh",
+    "perl-password": "fresh",
+    "php-password": "fresh",
+    "lua-password": "fresh",
+    "r-password": "fresh",
+    "tcl-password": "fresh",
+    "elisp-password": "fresh",
+    "ocaml-password": "fresh",
+    "haskell-password": "fresh",
+    "c-password": "fresh",
+    "cpp-password": "fresh",
+    "swift-password": "fresh",
+    "nim-password": "fresh",
+    "kotlin-password": "fresh",
+    "scala-password": "fresh",
+    "groovy-password": "fresh",
+    "clojure-password": "fresh",
+    "fs-password": "fresh",
+    "vb-password": "fresh",
+    "erl-password": "fresh",
+    "ex-password": "fresh",
+    "d-password": "fresh",
+    "fortran-password": "fresh",
+    "pascal-password": "fresh",
+    "zig-password": "fresh",
+    "julia-password": "fresh",
+    "psy2-password": "fresh"
   }
 }

@@ -6,3 +6,7 @@ tests/java/lib/
 **/obj/
 __pycache__/
 .venv/
+
+*.cmi
+*.cmx
+*.o

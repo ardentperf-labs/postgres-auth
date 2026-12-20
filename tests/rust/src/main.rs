@@ -1,4 +1,5 @@
 use deadpool_postgres::{Manager, Pool};
+#[cfg(feature = "libpq")]
 use diesel::{PgConnection, RunQueryDsl, r2d2::ConnectionManager};
 use native_tls::{Certificate, Identity, TlsConnector};
 use postgres_native_tls::MakeTlsConnector;
@@ -40,6 +41,7 @@ impl MakeTlsConnect<Socket> for Reload {
 }
 // end
 
+#[cfg(feature = "libpq")]
 #[derive(diesel::QueryableByName)]
 struct Backend {
     #[diesel(sql_type = diesel::sql_types::Integer)]
@@ -55,7 +57,44 @@ async fn main() -> Result<(), Error> {
         "postgresql://reader@127.0.0.1:{port}/postgres?sslmode=verify-full&sslrootcert=root.crt&sslcert=client.crt&sslkey=client.key"
     );
     // end
+    let direct = std::env::var("DIRECT")? == "yes";
     if mode.starts_with("sqlx") {
+        if direct {
+            use sqlx::{Connection, PgConnection};
+            let opts = if mode == "sqlx-fixed" {
+                Some(
+                    PgConnectOptions::new()
+                        .host("127.0.0.1")
+                        .port(port)
+                        .username("reader")
+                        .database("postgres")
+                        .ssl_mode(PgSslMode::VerifyFull)
+                        .ssl_root_cert("root.crt")
+                        .ssl_client_cert_from_pem(fs::read("client.crt")?)
+                        .ssl_client_key_from_pem(fs::read("client.key")?),
+                )
+            } else {
+                None
+            };
+            let url = if mode == "sqlx-pass" {
+                format!(
+                    "postgresql://app@127.0.0.1:{port}/postgres?sslmode=verify-full&sslrootcert=root.crt"
+                )
+            } else {
+                dsn
+            };
+            let mut held = vec![];
+            for _ in 0..2 {
+                let mut c = if let Some(ref config) = opts {
+                    PgConnection::connect_with(config).await?
+                } else {
+                    PgConnection::connect(&url).await?
+                };
+                report(sqlx::query_scalar(PID).fetch_one(&mut c).await?);
+                held.push(c);
+            }
+            return Ok(());
+        }
         let pool = if mode == "sqlx-fixed" {
             // snippet sqlx-fixed
             let options = PgConnectOptions::new()
@@ -93,25 +132,40 @@ async fn main() -> Result<(), Error> {
             held.push(c);
         }
     } else if mode.starts_with("diesel") {
-        let url = if mode.starts_with("diesel-pass") {
-            // snippet diesel-pass
-            format!(
-                "postgresql://app@127.0.0.1:{port}/postgres?sslmode=verify-full&sslrootcert=root.crt&passfile=pgpass"
-            )
-            // end
-        } else {
-            dsn
-        };
-        let manager = ConnectionManager::<PgConnection>::new(url);
-        let pool = diesel::r2d2::Pool::builder()
-            .min_idle(Some(0))
-            .max_size(2)
-            .build(manager)?;
-        let mut held = vec![];
-        for _ in 0..2 {
-            let mut c = pool.get()?;
-            report(diesel::sql_query(PID).get_result::<Backend>(&mut c)?.pid);
-            held.push(c);
+        #[cfg(not(feature = "libpq"))]
+        panic!("build with --features libpq");
+        #[cfg(feature = "libpq")]
+        {
+            let url = if mode.starts_with("diesel-pass") {
+                // snippet diesel-pass
+                format!(
+                    "postgresql://app@127.0.0.1:{port}/postgres?sslmode=verify-full&sslrootcert=root.crt&passfile=pgpass"
+                )
+                // end
+            } else {
+                dsn
+            };
+            if direct {
+                use diesel::Connection;
+                let mut held = vec![];
+                for _ in 0..2 {
+                    let mut c = PgConnection::establish(&url)?;
+                    report(diesel::sql_query(PID).get_result::<Backend>(&mut c)?.pid);
+                    held.push(c);
+                }
+                return Ok(());
+            }
+            let manager = ConnectionManager::<PgConnection>::new(url);
+            let pool = diesel::r2d2::Pool::builder()
+                .min_idle(Some(0))
+                .max_size(2)
+                .build(manager)?;
+            let mut held = vec![];
+            for _ in 0..2 {
+                let mut c = pool.get()?;
+                report(diesel::sql_query(PID).get_result::<Backend>(&mut c)?.pid);
+                held.push(c);
+            }
         }
     } else {
         let mut cfg = tokio_postgres::Config::new();
@@ -120,6 +174,24 @@ async fn main() -> Result<(), Error> {
             .user("reader")
             .dbname("postgres")
             .ssl_mode(tokio_postgres::config::SslMode::Require);
+        if direct {
+            let fixed = tls()?;
+            let mut held = vec![];
+            for _ in 0..2 {
+                let c = if mode == "dead-fresh" {
+                    let (client, connection) = cfg.connect(Reload).await?;
+                    tokio::spawn(connection);
+                    client
+                } else {
+                    let (client, connection) = cfg.connect(fixed.clone()).await?;
+                    tokio::spawn(connection);
+                    client
+                };
+                report(c.query_one(PID, &[]).await?.get(0));
+                held.push(c);
+            }
+            return Ok(());
+        }
         let manager = if mode == "dead-fresh" {
             // snippet dead-manager
             Manager::new(cfg, Reload)

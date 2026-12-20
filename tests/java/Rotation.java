@@ -36,7 +36,9 @@ class Rotation {
             // end
         }
         DataSource pool;
-        if(args[0].startsWith("hikari")){
+        if ("yes".equals(System.getenv("DIRECT"))) {
+            pool = null;
+        } else if(args[0].startsWith("hikari")){
             var config = new HikariConfig();
             config.setJdbcUrl(url);
             config.setMaximumPoolSize(2);
@@ -49,10 +51,10 @@ class Rotation {
             config.setMaxTotal(2);
             pool = config;
         }
-        try (var closeable = (AutoCloseable)pool; var first = pool.getConnection()) {
+        try (var closeable = (AutoCloseable)pool; var first = (pool == null ? DriverManager.getConnection(url) : pool.getConnection())) {
             System.out.println(pid(first));
             in.nextLine();
-            try(var second = pool.getConnection()) {
+            try(var second = (pool == null ? DriverManager.getConnection(url) : pool.getConnection())) {
                 System.out.println(pid(second));
                 in.nextLine();
             } catch(SQLException e) {

@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Postgres Auth — Credential rotation examples</title>
+    <title>Postgres Auth — Compatibility matrix</title>
     <meta
       name="description"
-      content="Find locally tested PostgreSQL connection pool examples for rotating passwords, client certificates and tokens across languages and drivers."
+      content="Find locally tested pooled and direct PostgreSQL connections for rotating passwords, client certificates and tokens across languages and drivers."
     />
     <link rel="icon" href="assets/mark.svg" />
     <script>
@@ -29,12 +29,12 @@
     <a href="#content" class="skip">Skip to content</a>
     <header>
       <div class="wrap bar">
-        <a class="brand" href="#examples"
+        <a class="brand" href="#matrix"
           ><img src="assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
         >
         <nav aria-label="Primary">
-          <a href="#examples">Examples</a><a href="#matrix">Compatibility matrix</a
-          ><a href="#testing">How we test</a>
+          <a href="#matrix">Compatibility matrix</a><a href="#examples">Examples</a
+          ><a href="#testing">How I test</a>
         </nav>
         <div class="actions">
           <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
@@ -59,43 +59,57 @@
       <div class="hero">
         <div class="wrap">
           <div class="intro">
-            <h1>Postgres <em>Auth</em></h1>
-            <p>
-              Connect to Postgres with short-lived credentials, rotating passwords, and
-              authentication tokens.
+            <h1 id="heading">Compatibility <em>matrix</em></h1>
+            <p id="summary">
+              Does the next Postgres connection pick up a new certificate, password or token?
+              Compare pooled and direct connections.
             </p>
-            <p>Practical examples for every language, framework, and connection pool.</p>
-            <label class="search"
-              ><span data-icon="search"></span
-              ><input
-                id="search"
-                type="search"
-                aria-label="Search examples"
-                placeholder="Search languages, drivers, pools…"
-                aria-keyshortcuts="/"
-              /><kbd>/</kbd></label
-            >
+            <div class="evidence"><a href="#testing" id="verified"></a></div>
           </div>
           <img class="elephant" src="assets/elephant.webp" alt="" width="1536" height="1024" />
         </div>
       </div>
       <section class="wrap library" aria-labelledby="heading">
         <div class="tools">
-          <h2 id="heading">Browse examples</h2>
-          <span id="count" role="status"></span>
-          <button id="clear" class="reset" hidden>Clear</button>
+          <label class="search"
+            ><span data-icon="search"></span>
+            <input
+              id="search"
+              type="search"
+              aria-label="Search languages, pools and drivers"
+              placeholder="Search languages, pools, drivers…"
+              aria-keyshortcuts="/"
+            /><kbd>/</kbd>
+          </label>
           <div id="filters"></div>
         </div>
-        <p id="scope" hidden>
-          These tests cover files delivered to the application. Issuer integration and token
-          validation are outside the test. <a href="#testing">See test scope</a>
-        </p>
+        <div class="result-bar">
+          <label class="result-mode"
+            ><select id="connection" aria-label="Filter results by connection type">
+              <option value="results">Pooled results</option>
+              <option value="direct">Direct results</option>
+            </select></label
+          >
+          <div id="outcomes" role="group" aria-label="Rotation result">
+            <button data-outcome="all" aria-pressed="true">All <span></span></button>
+            <button data-outcome="works" aria-pressed="false">Works <span></span></button>
+            <button data-outcome="fails" aria-pressed="false">Does not work <span></span></button>
+          </div>
+          <label class="differences"
+            ><input type="checkbox" id="different" />Differences only</label
+          >
+          <span id="count" role="status"></span>
+          <button id="clear" class="reset" hidden>Clear filters</button>
+          <a id="packing" href="#dependencies">Driver dependencies</a>
+        </div>
+        <p id="scope" hidden><a href="#testing">How I tested the credential files</a></p>
+        <div id="offset-note" hidden>Scroll sideways to compare all columns →</div>
         <div id="list"></div>
       </section>
       <section id="testing" class="wrap article" hidden></section>
     </main>
     <footer class="wrap">
-      <a href="#testing" id="verified"></a
+      <a href="#testing">How I test</a
       ><a href="https://github.com/ardentperf-labs">ardentperf-labs ↗</a>
     </footer>
     <dialog aria-labelledby="title"><div class="panel"></div></dialog>

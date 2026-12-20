@@ -2,9 +2,11 @@
 name="rotation"
 edition="2024"
 version="0.1.0"
+[features]
+libpq=["dep:diesel"]
 [dependencies]
 sqlx={version="0.8",default-features=false,features=["postgres","runtime-tokio","tls-rustls-ring-webpki"]}
-diesel={version="2.3",features=["postgres","r2d2"],default-features=false}
+diesel={optional=true,version="2.3",features=["postgres","r2d2"],default-features=false}
 deadpool-postgres="0.14"
 tokio-postgres="0.7"
 postgres-native-tls="0.5"

@@ -205,7 +205,7 @@
     "id": "pgx-old-cert",
     "method": "cert",
     "access": "url",
-    "name": "pgx 5.12.0 \u00b7 File paths",
+    "name": "pgx 5.0.0\u20135.12.0 \u00b7 Unchanged parsed config",
     "expect": "stale",
     "snippet": "go-path"
   },
@@ -247,7 +247,8 @@
     "access": "config",
     "name": "pgx 5.13.0 \u00b7 PGPASSFILE",
     "expect": "rejected",
-    "snippet": "go-pass"
+    "snippet": "go-pass",
+    "directExpect": "fresh"
   },
   {
     "group": "pgx",
@@ -361,7 +362,7 @@
   },
   {
     "group": "diesel",
-    "runner": "rust",
+    "runner": "diesel",
     "id": "diesel-path",
     "method": "cert",
     "access": "url",
@@ -371,7 +372,7 @@
   },
   {
     "group": "diesel",
-    "runner": "rust",
+    "runner": "diesel",
     "id": "diesel-pass",
     "method": "password",
     "access": "url",
@@ -417,7 +418,8 @@
     "access": "url",
     "name": "pgx 5.13.0 \u00b7 passfile in the DSN",
     "expect": "rejected",
-    "snippet": "pgx-passfile"
+    "snippet": "pgx-passfile",
+    "directExpect": "fresh"
   },
   {
     "group": "sqlx",
@@ -427,7 +429,8 @@
     "access": "config",
     "name": "PGPASSFILE at pool creation",
     "expect": "rejected",
-    "snippet": "sqlx-pass"
+    "snippet": "sqlx-pass",
+    "directExpect": "fresh"
   },
   {
     "group": "pg8000",
@@ -511,7 +514,7 @@
   },
   {
     "group": "diesel",
-    "runner": "rust",
+    "runner": "diesel",
     "id": "diesel-pass-jwt",
     "method": "token",
     "access": "url",
@@ -528,5 +531,129 @@
     "name": "JWT in the password file",
     "expect": "fresh",
     "snippet": "async-passfile"
+  },
+  {
+    "group": "hikari",
+    "runner": "java",
+    "id": "hikari-static-jwt",
+    "method": "token",
+    "access": "url",
+    "name": "JWT embedded at startup",
+    "expect": "rejected",
+    "snippet": "jdbc-static",
+    "mode": "hikari-static"
+  },
+  {
+    "group": "dbcp",
+    "runner": "java",
+    "id": "dbcp-static-jwt",
+    "method": "token",
+    "access": "url",
+    "name": "JWT embedded at startup",
+    "expect": "rejected",
+    "snippet": "jdbc-static",
+    "mode": "dbcp-static"
+  },
+  {
+    "group": "ts",
+    "runner": "ts",
+    "id": "ts-path",
+    "method": "cert",
+    "access": "url",
+    "name": "Paths in the connection string",
+    "expect": "fresh",
+    "snippet": "node-path",
+    "mode": "node-path"
+  },
+  {
+    "group": "ts",
+    "runner": "ts",
+    "id": "ts-fixed",
+    "method": "cert",
+    "access": "code",
+    "name": "Preloaded certificate buffers",
+    "expect": "stale",
+    "snippet": "node-fixed",
+    "mode": "node-fixed"
+  },
+  {
+    "group": "ts",
+    "runner": "ts",
+    "id": "ts-pass",
+    "method": "password",
+    "access": "config",
+    "name": "PGPASSFILE with no inline password",
+    "expect": "fresh",
+    "snippet": "node-pass",
+    "mode": "node-pass"
+  },
+  {
+    "group": "ts",
+    "runner": "ts",
+    "id": "ts-password",
+    "method": "password",
+    "access": "code",
+    "name": "Password function reading a file",
+    "expect": "fresh",
+    "snippet": "node-secret",
+    "mode": "node-password"
+  },
+  {
+    "group": "ts",
+    "runner": "ts",
+    "id": "ts-token",
+    "method": "token",
+    "access": "code",
+    "name": "Password function reading a file",
+    "expect": "fresh",
+    "snippet": "node-secret",
+    "mode": "node-token"
+  },
+  {
+    "group": "pgx",
+    "runner": "go",
+    "id": "pgx-pass-jwt",
+    "method": "token",
+    "access": "config",
+    "name": "pgx 5.13.0 \u00b7 PGPASSFILE",
+    "expect": "rejected",
+    "snippet": "go-pass",
+    "mode": "pgx-pass",
+    "directExpect": "fresh"
+  },
+  {
+    "group": "pgx",
+    "runner": "go",
+    "id": "pgx-passfile-jwt",
+    "method": "token",
+    "access": "url",
+    "name": "pgx 5.13.0 \u00b7 passfile in the DSN",
+    "expect": "rejected",
+    "snippet": "pgx-passfile",
+    "mode": "pgx-passfile",
+    "directExpect": "fresh"
+  },
+  {
+    "group": "sqlx",
+    "runner": "rust",
+    "id": "sqlx-pass-jwt",
+    "method": "token",
+    "access": "config",
+    "name": "PGPASSFILE at pool creation",
+    "expect": "rejected",
+    "snippet": "sqlx-pass",
+    "mode": "sqlx-pass",
+    "directExpect": "fresh"
+  },
+  {
+    "group": "ts",
+    "runner": "ts",
+    "id": "ts-pass-jwt",
+    "method": "token",
+    "access": "config",
+    "name": "JWT in the password file",
+    "expect": "fresh",
+    "snippet": "node-pass",
+    "mode": "node-pass-jwt"
   }
 ]

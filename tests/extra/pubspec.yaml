@@ -1,0 +1,5 @@
+name: rotation
+environment:
+  sdk: ^3.10.0
+dependencies:
+  postgres: 3.7.2

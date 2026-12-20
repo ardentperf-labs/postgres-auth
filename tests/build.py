@@ -2,9 +2,12 @@
 
 import json
 import re
+import shlex
 import textwrap
 from pathlib import Path
 
+import languages
+from clients import clients
 from evidence import fingerprint
 
 base = Path(__file__).resolve().parent
@@ -22,7 +25,7 @@ groups = {
         "Configure pgJDBC through the JDBC URL and compare two ways to supply a password.",
     ],
     "node": [
-        "Node.js",
+        "JavaScript",
         "pg.Pool",
         "pg 8.23.1",
         "Use a connection string for certificates or a callback for passwords and tokens.",
@@ -30,11 +33,11 @@ groups = {
     "pgx": [
         "Go",
         "pgxpool",
-        "pgx 5.13.0 and 5.12.0",
+        "pgx 5.0.0 – 5.13.0",
         "Compare pgx versions and refresh the parsed configuration when the server CA changes.",
     ],
     "net": [
-        ".NET",
+        "C#",
         "Npgsql",
         "Npgsql 10.0.4 · .NET 10",
         "Rotate files with connection string settings or read a secret with a password provider.",
@@ -82,9 +85,17 @@ groups = {
         "Load certificates or secrets in a SQLAlchemy QueuePool connection factory.",
     ],
 }
+groups["ts"] = [
+    "TypeScript",
+    "pg.Pool",
+    "pg 8.23.1 · TypeScript 5.9.3",
+    "Use typed Node.js pool settings to load certificate paths or a rotating password.",
+]
 files = {
     "python": "python_pool.py",
     "node": "node/rotation.js",
+    "ts": "node/rotation.ts",
+    "diesel": "rust/src/main.rs",
     "java": "java/Rotation.java",
     "rust": "rust/src/main.rs",
     "go": "go/main.go",
@@ -92,6 +103,9 @@ files = {
     "dotnet": "dotnet/Program.cs",
 }
 cases = json.loads((base / "cases.json").read_text())
+groups.update(languages.groups)
+files.update(languages.files)
+cases.extend(languages.cases)
 report = json.loads((base / "results.json").read_text())
 assert report.pop("fingerprint") == fingerprint(), (
     "Integration suite has changed. Rerun tests/check.sh."
@@ -101,7 +115,7 @@ assert len(cases) == len(report["results"])
 
 def excerpt(source, key):
     pattern = r"(?:#|//) snippet " + key + r"\n(.*?)\n[ \t]*(?:#|//) end"
-    return textwrap.dedent(re.search(pattern, source, re.S)[1]).expandtabs(4)
+    return textwrap.dedent(re.search(pattern, source, re.DOTALL)[1]).expandtabs(4)
 
 
 def connection_string(code):
@@ -120,14 +134,60 @@ def connection_string(code):
     return url
 
 
+def environment(case):
+    env = languages.settings(case, 5432, False)
+    keys = {
+        "worker": ["METHOD", "TEST_PORT", "CLEAR_PEM"],
+        "env": [k for k in env if k.startswith("PG")],
+        "code": ["DATABASE_URL"],
+    }.get(case["style"], [])
+    if case["group"] == "lisp":
+        keys = ["PGPORT", "SSL_CERT_FILE"]
+    if case["group"] == "dart":
+        keys.append("RELOAD")
+    values = ["export DIRECT=no  # Set to yes for the direct test"]
+    for key in keys:
+        if key in ("PGPASSFILE", "SSL_CERT_FILE"):
+            value = '"$PWD/' + Path(env[key]).name + '"'
+        else:
+            value = shlex.quote(env[key])
+        values.append(f"export {key}={value}")
+    return "\n".join(values)
+
+
 for case in cases:
-    assert report["results"][case["id"]] == case.pop("expect")
+    expected = case.pop("expect")
+    assert report["results"][case["id"]] == expected
+    assert report["direct"][case["id"]] == case.pop("directExpect", expected)
+    assert set(report["observations"][case["id"]].values()) == {
+        report["results"][case["id"]]
+    }
     assert case["group"] in groups
+    assert set(report["directObservations"][case["id"]]) == set(
+        report["observations"][case["id"]]
+    )
+    assert set(report["directObservations"][case["id"]].values()) == {
+        report["direct"][case["id"]]
+    }
     case["file"] = files[case.pop("runner")]
     source = (base / case["file"]).read_text()
+    if "style" in case:
+        case["code"] = source.rstrip()
+        if case["access"] != "code":
+            case["url"] = languages.connection(case, 5432)
+        else:
+            case["env"] = environment(case)
+            if case["style"] == "code":
+                case["dsn"] = languages.connection(case, 5432)
+        continue
     key = case.pop("snippet")
     code = excerpt(source, key)
-    if case["access"] != "code" and key != "jdbc-static":
+    if key == "jdbc-static":
+        case["url"] = (
+            connection_string(code.split(" + java.nio.file.Files")[0]) + "VALUE"
+        )
+        assert case["url"].endswith("&password=VALUE")
+    elif case["access"] != "code":
         case["url"] = connection_string(code)
     if key.startswith("dead-"):
         parts = [excerpt(source, "dead-tls")]
@@ -149,12 +209,36 @@ for case in cases:
             + "\n"
             + excerpt(source, "pool")
         )
+    if case["group"] in ("node", "ts") and case["access"] == "code":
+        code = "const " + code + "\nconst pool = new Pool(options)"
+    if case["group"] == "net":
+        code = code.replace(" + extra", "").replace(
+            "pool = builder.Build()", "var pool = builder.Build()"
+        )
+    if case["group"] == "pg8000":
+        code = code.replace("None if direct else ", "")
     case["code"] = code
 out = base.parent / "docs/data.js"
 out.write_text(
     "const data = "
     + json.dumps(
-        dict(**report, cases=cases, groups=groups), indent=2, ensure_ascii=False
+        dict(
+            **report,
+            cases=cases,
+            groups=groups,
+            clients=clients,
+            programs={
+                file: (base / file).read_text().rstrip()
+                for file in sorted(set(files.values()))
+                if any(
+                    c["file"] == file and ("url" in c or "style" not in c)
+                    for c in cases
+                )
+            },
+            icons=sorted(p.stem for p in (base.parent / "docs/assets").glob("*.svg")),
+        ),
+        indent=2,
+        ensure_ascii=False,
     )
     + ";\n"
 )

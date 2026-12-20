@@ -8,12 +8,28 @@ def fingerprint():
     folder = Path(__file__).resolve().parent
     paths = [
         "cases.json",
+        "clients.py",
+        "languages.py",
+        *[
+            str(p.relative_to(folder))
+            for p in sorted((folder / "extra").glob("*"))
+            if p.is_file() and p.suffix not in (".o", ".cmx", ".cmi")
+        ],
         "check.sh",
         "run.py",
+        "go/earlier.sh",
+        "go/earlier.txt",
+        "providers/main.go",
+        "providers/setup.sh",
+        "providers/go.mod",
+        "providers/go.sum",
+        "issuers.py",
         "python_pool.py",
         "requirements.txt",
         "node/rotation.js",
+        "node/rotation.ts",
         "node/package-lock.json",
+        "node/package.json",
         "rust/src/main.rs",
         "rust/Cargo.toml",
         "rust/Cargo.lock",

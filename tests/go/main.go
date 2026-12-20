@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/x509"
 	"database/sql"
+	"database/sql/driver"
 	"errors"
 	"fmt"
 	"os"
@@ -13,7 +14,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
-	_ "github.com/lib/pq"
+	"github.com/lib/pq"
 )
 
 func check(err error) {
@@ -45,6 +46,23 @@ func main() {
 		// end
 	}
 	if strings.HasPrefix(mode, "pq-") {
+		if os.Getenv("DIRECT") == "yes" {
+			for i := 0; i < 2; i++ {
+				conn, err := (&pq.Driver{}).Open(dsn)
+				check(err)
+				defer conn.Close()
+				rows, err := conn.(interface {
+					Query(string, []driver.Value) (driver.Rows, error)
+				}).Query(query, nil)
+				check(err)
+				values := make([]driver.Value, 1)
+				check(rows.Next(values))
+				check(rows.Close())
+				fmt.Println(values[0])
+				input.Scan()
+			}
+			return
+		}
 		db, err := sql.Open("postgres", dsn)
 		check(err)
 		defer db.Close()
@@ -58,6 +76,42 @@ func main() {
 				defer conn.Close()
 				var pid int
 				check(conn.QueryRowContext(ctx, query).Scan(&pid))
+				fmt.Println(pid)
+			}
+			input.Scan()
+		}
+		return
+	}
+	if os.Getenv("DIRECT") == "yes" {
+		cfg, err := pgx.ParseConfig(dsn)
+		check(err)
+		for i := 0; i < 2; i++ {
+			if strings.Contains(mode, "refresh") {
+				cfg, err = pgx.ParseConfig(dsn)
+				check(err)
+			}
+			if mode == "pgx-token" || mode == "pgx-password" {
+				data, err := os.ReadFile("secret")
+				check(err)
+				cfg.Password = strings.TrimSuffix(string(data), "\n")
+			}
+			var c *pgx.Conn
+			if mode == "pgx-pass" || mode == "pgx-passfile" {
+				c, err = pgx.Connect(ctx, dsn)
+			} else {
+				c, err = pgx.ConnectConfig(ctx, cfg)
+			}
+			var caErr x509.UnknownAuthorityError
+			var login *pgconn.PgError
+			if errors.As(err, &caErr) {
+				fmt.Println("untrusted")
+			} else if errors.As(err, &login) && login.Code == "28P01" {
+				fmt.Println("rejected")
+			} else {
+				check(err)
+				defer c.Close(ctx)
+				var pid int
+				check(c.QueryRow(ctx, query).Scan(&pid))
 				fmt.Println(pid)
 			}
 			input.Scan()
