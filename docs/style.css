@@ -1414,6 +1414,17 @@ body[data-route="home"] :is(header, footer, .skip) {
   position: relative;
   width: min(89vw, 70dvh);
 }
+/* The ridge uses the engraving's 1536 × 1024 coordinates, with 576 units
+   of extra slope on each side. Its crest stays under the feet as the art scales. */
+.hillside {
+  position: absolute;
+  z-index: -1;
+  top: 84.375%;
+  left: -37.5%;
+  width: 175%;
+  aspect-ratio: 2688 / 1620;
+  background: url(assets/hillside.svg) center top / contain no-repeat;
+}
 .engraving::before,
 .engraving::after {
   content: "";

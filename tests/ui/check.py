@@ -47,6 +47,24 @@ def check_foreground(page):
     assert samples[0][2] != samples[1][2], "The cutout lost its transparent sky"
 
 
+def check_ground(page):
+    # A continuous foreground hides the distant scenery from the feet down.
+    art = page.locator(".cover-art").bounding_box()
+    y = art["y"] + art["height"] * 0.93
+    clip = {
+        "x": art["x"] + art["width"] * 0.2,
+        "y": y,
+        "width": art["width"] * 0.65,
+        "height": page.viewport_size["height"] - y,
+    }
+    samples = []
+    for color in ("black", "white"):
+        style = page.add_style_tag(content=".poster::before {background:" + color + "}")
+        samples.append(page.screenshot(clip=clip, animations="disabled"))
+        style.evaluate("el=>el.remove()")
+    assert samples[0] == samples[1], ("Gap under the elephant", page.viewport_size)
+
+
 def check_mobile_scroll(browser):
     page = browser.new_page(
         is_mobile=True, has_touch=True, viewport={"width": 390, "height": 720}
@@ -168,6 +186,7 @@ def check(browser):
     ):
         page.set_viewport_size({"width": width, "height": height})
         check_width(page)
+        check_ground(page)
         assert page.evaluate("""() => {
             const rect=s=>document.querySelector(s).getBoundingClientRect()
             const h=rect('#welcome img'),image=rect('.cover-art'),bill=rect('.billing')

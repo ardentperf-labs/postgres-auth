@@ -11010,6 +11010,7 @@ const data = {
     "go",
     "groovy",
     "haskell",
+    "hillside",
     "java",
     "javascript",
     "julia",
