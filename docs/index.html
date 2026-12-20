@@ -6,7 +6,7 @@
     <title>Postgres Auth | Credential rotation for Postgres clients</title>
     <meta
       name="description"
-      content="Find locally tested pooled and direct PostgreSQL connections for rotating client certificates, passwords, tokens and usernames across languages and drivers."
+      content="Find locally tested pooled and direct PostgreSQL connections for rotating client certificates, passwords, tokens, usernames and server CAs."
     />
     <link rel="icon" href="assets/mark.svg" />
     <script>
@@ -21,9 +21,9 @@
         );
       } catch {}
     </script>
-    <link rel="stylesheet" href="style.css?v=11" />
-    <script defer src="data.js?v=6"></script>
-    <script defer src="app.js?v=7"></script>
+    <link rel="stylesheet" href="style.css?v=12" />
+    <script defer src="data.js?v=7"></script>
+    <script defer src="app.js?v=8"></script>
   </head>
   <body data-route="home">
     <a href="#content" class="skip">Skip to content</a>
@@ -111,14 +111,8 @@
         <div class="wrap">
           <div class="intro">
             <h1 id="heading">Compatibility <em>matrix</em></h1>
-            <p id="summary">
-              Compare pooled and direct connections after rotating a certificate, password or
-              username.
-            </p>
-            <div class="evidence">
-              <a href="#testing" id="verified"></a
-              ><a id="trust-link" href="#trust">Server CA tests →</a>
-            </div>
+            <p id="summary"></p>
+            <a href="#testing" id="verified"></a>
           </div>
           <img
             class="elephant"
@@ -176,7 +170,7 @@
         <div class="jump-list">
           <a href="#tokens">Cloud IAM</a><a href="#spiffe">SPIFFE</a
           ><a href="#lengths">Length &amp; escaping</a> <a href="#roles">Vault &amp; OpenBao</a
-          ><a href="#certificates">Certificates</a><a href="#trust">Server CA tests</a>
+          ><a href="#certificates">Certificates</a><a href="#jdbc">Java pools</a>
         </div>
         <h2 id="tokens">Cloud IAM and the next login</h2>
         <p>
@@ -255,8 +249,8 @@
           PostgreSQL did not check the token’s claims or expiry.
         </p>
         <p>
-          In all 87 matching setups, the JWT-SVID and a rotating password produced the same result.
-          Open a password setup for the separate JWT test and its source.
+          In all <span id="jwt-count"></span> matching setups, the JWT-SVID and a rotating password
+          produced the same result. Open a password setup for the separate JWT test and its source.
         </p>
         <a class="matrix-link" href="#matrix/password">Compare password setups →</a>
         <h2 id="lengths">Can the whole value reach Postgres?</h2>
@@ -276,7 +270,7 @@
           The strings included <code>.-_:@/?#&amp;+%=</code> and a backslash. I tested the same
           inputs through each pool and directly through the driver.
         </p>
-        <a class="matrix-link" href="#matrix/long">See long-password results →</a>
+        <a class="matrix-link" href="#matrix/password">See long-password results →</a>
         <h3>Keep punctuation intact</h3>
         <p>
           I tested a password containing <code>:@/?#&amp;+%=</code> and a backslash. Passing the
@@ -350,14 +344,39 @@
           a <a href="#case/async-fixed">reused SSLContext</a> it stayed at 101.
         </p>
         <p>
-          <strong>Server trust.</strong> I changed the server certificate and its CA in a separate
-          test. <a href="#case/pgx-trust">pgx 5.13.0</a> reread the client key pair in the identity
-          test, but retained the old root bundle here.
+          <strong>Server CA.</strong> The client must verify the server certificate against a
+          trusted certificate authority (CA). When the server switched to a different CA, I replaced
+          the client’s CA file at the same path and kept its own certificate and key fixed.
+          <a href="#case/pgx-trust">pgx 5.13.0</a> retained the old root bundle.
           <a href="#case/pgx-trust-refresh">Reparsing the configuration</a> before connecting
           worked.
         </p>
-        <a class="matrix-link" href="#matrix/cert">Compare certificate setups →</a>
-        <a class="matrix-link" href="#trust">Compare server CA tests →</a>
+        <a class="matrix-link" href="#matrix/cert">Compare client certificate setups →</a>
+        <a class="matrix-link" href="#matrix/trust">Compare server CA tests →</a>
+        <h2 id="jdbc">Java pools with pgJDBC</h2>
+        <p>
+          I tested HikariCP, Commons DBCP 2, c3p0 and Tomcat JDBC Pool with pgJDBC 42.7.15. I kept
+          the pool running and compared its next physical connection with a direct
+          <code>DriverManager.getConnection</code> call using the same URL. I set c3p0 and Tomcat to
+          start with no idle connections so the second request had to open a new one.
+        </p>
+        <p>
+          <strong>URL only.</strong> All four pools picked up replacement
+          <a href="#case/c3p0-cert">client certificate and key files</a> and a
+          <a href="#case/tomcat-trust">new server CA</a> at the same paths. A
+          <a href="#case/tomcat-static">password in the startup URL</a> failed after rotation. A
+          <a href="#case/dbcp-static-user">fixed username</a> kept the old role.
+        </p>
+        <p>
+          <strong>Environment settings available.</strong> I left the password out of the URL and
+          set <a href="#case/c3p0-pass"><code>PGPASSFILE</code></a
+          >. For username changes I used
+          <a href="#case/tomcat-service-user"
+            ><code>service=rotation</code> with <code>PGSERVICEFILE</code></a
+          >
+          and a matching password file entry. Both setups worked with all four pools and directly.
+        </p>
+        <a class="matrix-link" href="#language/Java">Compare Java pools →</a>
       </section>
       <section id="testing" class="wrap article" hidden></section>
     </main>

@@ -28,6 +28,8 @@ clients = {
     ),
     "hikari": jdbc,
     "dbcp": jdbc,
+    "c3p0": jdbc,
+    "tomcat": jdbc,
     "net": npgsql,
     "node": node,
     "ts": node,

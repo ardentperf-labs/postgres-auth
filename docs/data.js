@@ -219,6 +219,15 @@ const data = {
     "async-startup-user": {
       "PostgreSQL": "oldUser"
     },
+    "c3p0-static-jwt": {
+      "JWT-SVID": "rejected"
+    },
+    "c3p0-static-user": {
+      "PostgreSQL": "oldUser"
+    },
+    "tomcat-trust": {
+      "TLS": "fresh"
+    },
     "psy-password": {
       "4096 :\\": "fresh",
       "HashiCorp Vault 1.21.4": "fresh",
@@ -438,6 +447,15 @@ const data = {
       "PostgreSQL": "fresh"
     },
     "async-reuse-user": {
+      "PostgreSQL": "oldUser"
+    },
+    "c3p0-trust": {
+      "TLS": "fresh"
+    },
+    "tomcat-cert": {
+      "TLS": "fresh"
+    },
+    "tomcat-pass-user": {
       "PostgreSQL": "oldUser"
     },
     "hikari-cert": {
@@ -688,6 +706,22 @@ const data = {
     "ts-login-user": {
       "PostgreSQL": "fresh"
     },
+    "c3p0-cert": {
+      "TLS": "fresh"
+    },
+    "c3p0-pass-user": {
+      "PostgreSQL": "oldUser"
+    },
+    "tomcat-pass": {
+      "4096 :\\": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "tomcat-service": {
+      "4096 :\\": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
     "hikari-pass": {
       "4096 :\\": "fresh",
       "HashiCorp Vault 1.21.4": "fresh",
@@ -933,6 +967,24 @@ const data = {
     },
     "crystal-startup-user": {
       "PostgreSQL": "oldUser"
+    },
+    "c3p0-pass": {
+      "4096 :\\": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "c3p0-service": {
+      "4096 :\\": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "tomcat-static": {
+      "4096 :\\": "rejected",
+      "HashiCorp Vault 1.21.4": "rejected",
+      "OpenBao 2.7.4": "rejected"
+    },
+    "tomcat-service-jwt": {
+      "JWT-SVID": "fresh"
     },
     "hikari-static": {
       "4096 :\\": "rejected",
@@ -1168,6 +1220,20 @@ const data = {
     "dart-startup-user": {
       "PostgreSQL": "oldUser"
     },
+    "c3p0-static": {
+      "4096 :\\": "rejected",
+      "HashiCorp Vault 1.21.4": "rejected",
+      "OpenBao 2.7.4": "rejected"
+    },
+    "c3p0-service-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "tomcat-pass-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "tomcat-service-user": {
+      "PostgreSQL": "fresh"
+    },
     "dbcp-cert": {
       "TLS": "fresh"
     },
@@ -1372,6 +1438,18 @@ const data = {
     "async-login-user": {
       "PostgreSQL": "fresh"
     },
+    "c3p0-pass-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "c3p0-service-user": {
+      "PostgreSQL": "fresh"
+    },
+    "tomcat-static-jwt": {
+      "JWT-SVID": "rejected"
+    },
+    "tomcat-static-user": {
+      "PostgreSQL": "oldUser"
+    },
     "async-dynamic-together": {
       "HashiCorp Vault 1.21.4": "fresh",
       "OpenBao 2.7.4": "fresh"
@@ -1451,6 +1529,9 @@ const data = {
     "psy2-service-user": "fresh",
     "pgx-login-user": "fresh",
     "async-startup-user": "oldUser",
+    "c3p0-static-jwt": "rejected",
+    "c3p0-static-user": "oldUser",
+    "tomcat-trust": "fresh",
     "psy-password": "fresh",
     "dbcp-static": "rejected",
     "pg8000-fixed": "stale",
@@ -1514,6 +1595,9 @@ const data = {
     "lisp-login-user": "fresh",
     "node-login-user": "fresh",
     "async-reuse-user": "oldUser",
+    "c3p0-trust": "fresh",
+    "tomcat-cert": "fresh",
+    "tomcat-pass-user": "oldUser",
     "hikari-cert": "fresh",
     "async-path": "fresh",
     "node-path": "fresh",
@@ -1576,6 +1660,10 @@ const data = {
     "julia-service-user": "fresh",
     "dart-login-user": "fresh",
     "ts-login-user": "fresh",
+    "c3p0-cert": "fresh",
+    "c3p0-pass-user": "oldUser",
+    "tomcat-pass": "fresh",
+    "tomcat-service": "fresh",
     "hikari-pass": "fresh",
     "async-fixed": "stale",
     "node-fixed": "stale",
@@ -1638,6 +1726,10 @@ const data = {
     "psy2-password-user": "oldUser",
     "crystal-login-user": "fresh",
     "crystal-startup-user": "oldUser",
+    "c3p0-pass": "fresh",
+    "c3p0-service": "fresh",
+    "tomcat-static": "rejected",
+    "tomcat-service-jwt": "fresh",
     "hikari-static": "rejected",
     "async-password": "fresh",
     "node-pass": "fresh",
@@ -1700,6 +1792,10 @@ const data = {
     "psy2-service": "fresh",
     "dead-login-user": "fresh",
     "dart-startup-user": "oldUser",
+    "c3p0-static": "rejected",
+    "c3p0-service-jwt": "fresh",
+    "tomcat-pass-jwt": "fresh",
+    "tomcat-service-user": "fresh",
     "dbcp-cert": "fresh",
     "async-token": "fresh",
     "node-password": "fresh",
@@ -1762,6 +1858,10 @@ const data = {
     "psy2-service-jwt": "fresh",
     "pg8000-login-user": "fresh",
     "async-login-user": "fresh",
+    "c3p0-pass-jwt": "fresh",
+    "c3p0-service-user": "fresh",
+    "tomcat-static-jwt": "rejected",
+    "tomcat-static-user": "oldUser",
     "async-dynamic-together": "fresh",
     "async-dynamic-wrong": "rejected",
     "async-user-update": "fresh",
@@ -1987,6 +2087,15 @@ const data = {
     "async-startup-user": {
       "PostgreSQL": "oldUser"
     },
+    "c3p0-static-jwt": {
+      "JWT-SVID": "rejected"
+    },
+    "c3p0-static-user": {
+      "PostgreSQL": "oldUser"
+    },
+    "tomcat-trust": {
+      "TLS": "fresh"
+    },
     "psy-password": {
       "4096 :\\": "fresh",
       "HashiCorp Vault 1.21.4": "fresh",
@@ -2206,6 +2315,15 @@ const data = {
       "PostgreSQL": "fresh"
     },
     "async-reuse-user": {
+      "PostgreSQL": "oldUser"
+    },
+    "c3p0-trust": {
+      "TLS": "fresh"
+    },
+    "tomcat-cert": {
+      "TLS": "fresh"
+    },
+    "tomcat-pass-user": {
       "PostgreSQL": "oldUser"
     },
     "hikari-cert": {
@@ -2456,6 +2574,22 @@ const data = {
     "ts-login-user": {
       "PostgreSQL": "fresh"
     },
+    "c3p0-cert": {
+      "TLS": "fresh"
+    },
+    "c3p0-pass-user": {
+      "PostgreSQL": "oldUser"
+    },
+    "tomcat-pass": {
+      "4096 :\\": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "tomcat-service": {
+      "4096 :\\": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
     "hikari-pass": {
       "4096 :\\": "fresh",
       "HashiCorp Vault 1.21.4": "fresh",
@@ -2702,6 +2836,24 @@ const data = {
     "crystal-startup-user": {
       "PostgreSQL": "oldUser"
     },
+    "c3p0-pass": {
+      "4096 :\\": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "c3p0-service": {
+      "4096 :\\": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "tomcat-static": {
+      "4096 :\\": "rejected",
+      "HashiCorp Vault 1.21.4": "rejected",
+      "OpenBao 2.7.4": "rejected"
+    },
+    "tomcat-service-jwt": {
+      "JWT-SVID": "fresh"
+    },
     "hikari-static": {
       "4096 :\\": "rejected",
       "HashiCorp Vault 1.21.4": "rejected",
@@ -2936,6 +3088,20 @@ const data = {
     "dart-startup-user": {
       "PostgreSQL": "oldUser"
     },
+    "c3p0-static": {
+      "4096 :\\": "rejected",
+      "HashiCorp Vault 1.21.4": "rejected",
+      "OpenBao 2.7.4": "rejected"
+    },
+    "c3p0-service-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "tomcat-pass-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "tomcat-service-user": {
+      "PostgreSQL": "fresh"
+    },
     "dbcp-cert": {
       "TLS": "fresh"
     },
@@ -3140,6 +3306,18 @@ const data = {
     "async-login-user": {
       "PostgreSQL": "fresh"
     },
+    "c3p0-pass-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "c3p0-service-user": {
+      "PostgreSQL": "fresh"
+    },
+    "tomcat-static-jwt": {
+      "JWT-SVID": "rejected"
+    },
+    "tomcat-static-user": {
+      "PostgreSQL": "oldUser"
+    },
     "async-dynamic-together": {
       "HashiCorp Vault 1.21.4": "fresh",
       "OpenBao 2.7.4": "fresh"
@@ -3221,6 +3399,9 @@ const data = {
     "psy2-service-user": "fresh",
     "pgx-login-user": "fresh",
     "async-startup-user": "oldUser",
+    "c3p0-static-jwt": "rejected",
+    "c3p0-static-user": "oldUser",
+    "tomcat-trust": "fresh",
     "psy-password": "fresh",
     "dbcp-static": "rejected",
     "pg8000-fixed": "stale",
@@ -3284,6 +3465,9 @@ const data = {
     "lisp-login-user": "fresh",
     "node-login-user": "fresh",
     "async-reuse-user": "oldUser",
+    "c3p0-trust": "fresh",
+    "tomcat-cert": "fresh",
+    "tomcat-pass-user": "oldUser",
     "hikari-cert": "fresh",
     "async-path": "fresh",
     "node-path": "fresh",
@@ -3346,6 +3530,10 @@ const data = {
     "julia-service-user": "fresh",
     "dart-login-user": "fresh",
     "ts-login-user": "fresh",
+    "c3p0-cert": "fresh",
+    "c3p0-pass-user": "oldUser",
+    "tomcat-pass": "fresh",
+    "tomcat-service": "fresh",
     "hikari-pass": "fresh",
     "async-fixed": "stale",
     "node-fixed": "stale",
@@ -3408,6 +3596,10 @@ const data = {
     "psy2-password-user": "oldUser",
     "crystal-login-user": "fresh",
     "crystal-startup-user": "oldUser",
+    "c3p0-pass": "fresh",
+    "c3p0-service": "fresh",
+    "tomcat-static": "rejected",
+    "tomcat-service-jwt": "fresh",
     "hikari-static": "rejected",
     "async-password": "fresh",
     "node-pass": "fresh",
@@ -3470,6 +3662,10 @@ const data = {
     "psy2-service": "fresh",
     "dead-login-user": "fresh",
     "dart-startup-user": "oldUser",
+    "c3p0-static": "rejected",
+    "c3p0-service-jwt": "fresh",
+    "tomcat-pass-jwt": "fresh",
+    "tomcat-service-user": "fresh",
     "dbcp-cert": "fresh",
     "async-token": "fresh",
     "node-password": "fresh",
@@ -3532,12 +3728,16 @@ const data = {
     "psy2-service-jwt": "fresh",
     "pg8000-login-user": "fresh",
     "async-login-user": "fresh",
+    "c3p0-pass-jwt": "fresh",
+    "c3p0-service-user": "fresh",
+    "tomcat-static-jwt": "rejected",
+    "tomcat-static-user": "oldUser",
     "async-dynamic-together": "fresh",
     "async-dynamic-wrong": "rejected",
     "async-user-update": "fresh",
     "async-user-fixed": "oldUser"
   },
-  "combinedCount": 252,
+  "combinedCount": 258,
   "cases": [
     {
       "id": "psy-cert",
@@ -3588,7 +3788,7 @@ const data = {
       "access": "url",
       "definition": "cases.json#L22-L31",
       "file": "java/Rotation.java",
-      "sourceLines": "#L21-L23",
+      "sourceLines": "#L22-L24",
       "url": "jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&sslmode=verify-full&sslrootcert=root.crt&sslcert=client.crt&sslkey=client.pk8",
       "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?user=reader&sslmode=verify-full&sslrootcert=root.crt\"\n    + \"&sslcert=client.crt&sslkey=client.pk8\";"
     },
@@ -3600,7 +3800,7 @@ const data = {
       "access": "config",
       "definition": "cases.json#L32-L41",
       "file": "java/Rotation.java",
-      "sourceLines": "#L39-L40",
+      "sourceLines": "#L40-L41",
       "url": "jdbc:postgresql://127.0.0.1:5432/postgres?user=app&sslmode=verify-full&sslrootcert=root.crt",
       "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?user=app&sslmode=verify-full&sslrootcert=root.crt\";",
       "jwt": "hikari-pass-jwt",
@@ -3629,7 +3829,7 @@ const data = {
       "access": "url",
       "definition": "cases.json#L42-L51",
       "file": "java/Rotation.java",
-      "sourceLines": "#L32-L35",
+      "sourceLines": "#L33-L36",
       "url": "jdbc:postgresql://127.0.0.1:5432/postgres?user=app&sslmode=verify-full&sslrootcert=root.crt&password=VALUE",
       "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?user=app&sslmode=verify-full&sslrootcert=root.crt\"\n    + \"&password=\" + java.net.URLEncoder.encode(java.nio.file.Files.readString(\n        java.nio.file.Path.of(\"secret\")).strip(), java.nio.charset.StandardCharsets.UTF_8);",
       "jwt": "hikari-static-jwt",
@@ -3658,7 +3858,7 @@ const data = {
       "access": "url",
       "definition": "cases.json#L52-L61",
       "file": "java/Rotation.java",
-      "sourceLines": "#L21-L23",
+      "sourceLines": "#L22-L24",
       "url": "jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&sslmode=verify-full&sslrootcert=root.crt&sslcert=client.crt&sslkey=client.pk8",
       "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?user=reader&sslmode=verify-full&sslrootcert=root.crt\"\n    + \"&sslcert=client.crt&sslkey=client.pk8\";"
     },
@@ -3670,7 +3870,7 @@ const data = {
       "access": "config",
       "definition": "cases.json#L62-L71",
       "file": "java/Rotation.java",
-      "sourceLines": "#L39-L40",
+      "sourceLines": "#L40-L41",
       "url": "jdbc:postgresql://127.0.0.1:5432/postgres?user=app&sslmode=verify-full&sslrootcert=root.crt",
       "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?user=app&sslmode=verify-full&sslrootcert=root.crt\";",
       "jwt": "dbcp-pass-jwt",
@@ -3699,7 +3899,7 @@ const data = {
       "access": "url",
       "definition": "cases.json#L72-L81",
       "file": "java/Rotation.java",
-      "sourceLines": "#L32-L35",
+      "sourceLines": "#L33-L36",
       "url": "jdbc:postgresql://127.0.0.1:5432/postgres?user=app&sslmode=verify-full&sslrootcert=root.crt&password=VALUE",
       "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?user=app&sslmode=verify-full&sslrootcert=root.crt\"\n    + \"&password=\" + java.net.URLEncoder.encode(java.nio.file.Files.readString(\n        java.nio.file.Path.of(\"secret\")).strip(), java.nio.charset.StandardCharsets.UTF_8);",
       "jwt": "dbcp-static-jwt",
@@ -4560,7 +4760,7 @@ const data = {
       "access": "config",
       "definition": "cases.json#L447-L456",
       "file": "java/Rotation.java",
-      "sourceLines": "#L39-L40",
+      "sourceLines": "#L40-L41",
       "url": "jdbc:postgresql://127.0.0.1:5432/postgres?user=app&sslmode=verify-full&sslrootcert=root.crt",
       "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?user=app&sslmode=verify-full&sslrootcert=root.crt\";"
     },
@@ -4572,7 +4772,7 @@ const data = {
       "access": "config",
       "definition": "cases.json#L457-L466",
       "file": "java/Rotation.java",
-      "sourceLines": "#L39-L40",
+      "sourceLines": "#L40-L41",
       "url": "jdbc:postgresql://127.0.0.1:5432/postgres?user=app&sslmode=verify-full&sslrootcert=root.crt",
       "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?user=app&sslmode=verify-full&sslrootcert=root.crt\";"
     },
@@ -4645,7 +4845,7 @@ const data = {
       "mode": "hikari-static",
       "definition": "cases.json#L517-L527",
       "file": "java/Rotation.java",
-      "sourceLines": "#L32-L35",
+      "sourceLines": "#L33-L36",
       "url": "jdbc:postgresql://127.0.0.1:5432/postgres?user=app&sslmode=verify-full&sslrootcert=root.crt&password=VALUE",
       "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?user=app&sslmode=verify-full&sslrootcert=root.crt\"\n    + \"&password=\" + java.net.URLEncoder.encode(java.nio.file.Files.readString(\n        java.nio.file.Path.of(\"secret\")).strip(), java.nio.charset.StandardCharsets.UTF_8);"
     },
@@ -4658,7 +4858,7 @@ const data = {
       "mode": "dbcp-static",
       "definition": "cases.json#L528-L538",
       "file": "java/Rotation.java",
-      "sourceLines": "#L32-L35",
+      "sourceLines": "#L33-L36",
       "url": "jdbc:postgresql://127.0.0.1:5432/postgres?user=app&sslmode=verify-full&sslrootcert=root.crt&password=VALUE",
       "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?user=app&sslmode=verify-full&sslrootcert=root.crt\"\n    + \"&password=\" + java.net.URLEncoder.encode(java.nio.file.Files.readString(\n        java.nio.file.Path.of(\"secret\")).strip(), java.nio.charset.StandardCharsets.UTF_8);"
     },
@@ -6430,7 +6630,7 @@ const data = {
       "mode": "hikari-cert",
       "definition": "cases.json#L1546-L1556",
       "file": "java/Rotation.java",
-      "sourceLines": "#L21-L23",
+      "sourceLines": "#L22-L24",
       "url": "jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&sslmode=verify-full&sslrootcert=root.crt&sslcert=client.crt&sslkey=client.pk8",
       "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?user=reader&sslmode=verify-full&sslrootcert=root.crt\"\n    + \"&sslcert=client.crt&sslkey=client.pk8\";"
     },
@@ -6443,7 +6643,7 @@ const data = {
       "mode": "dbcp-cert",
       "definition": "cases.json#L1557-L1567",
       "file": "java/Rotation.java",
-      "sourceLines": "#L21-L23",
+      "sourceLines": "#L22-L24",
       "url": "jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&sslmode=verify-full&sslrootcert=root.crt&sslcert=client.crt&sslkey=client.pk8",
       "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?user=reader&sslmode=verify-full&sslrootcert=root.crt\"\n    + \"&sslcert=client.crt&sslkey=client.pk8\";"
     },
@@ -7939,7 +8139,7 @@ const data = {
       "usernameOnly": true,
       "definition": "cases.json#L2525-L2536",
       "file": "java/Rotation.java",
-      "sourceLines": "#L39-L40",
+      "sourceLines": "#L40-L41",
       "url": "jdbc:postgresql://127.0.0.1:5432/postgres?user=app&sslmode=verify-full&sslrootcert=root.crt",
       "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?user=app&sslmode=verify-full&sslrootcert=root.crt\";"
     },
@@ -7952,7 +8152,7 @@ const data = {
       "service": true,
       "definition": "cases.json#L2537-L2547",
       "file": "java/Rotation.java",
-      "sourceLines": "#L27-L28",
+      "sourceLines": "#L28-L29",
       "url": "jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&sslmode=verify-full&sslrootcert=root.crt",
       "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?service=rotation&sslmode=verify-full&sslrootcert=root.crt\";",
       "jwt": "hikari-service-jwt",
@@ -7983,7 +8183,7 @@ const data = {
       "mode": "hikari-service",
       "definition": "cases.json#L2548-L2559",
       "file": "java/Rotation.java",
-      "sourceLines": "#L27-L28",
+      "sourceLines": "#L28-L29",
       "url": "jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&sslmode=verify-full&sslrootcert=root.crt",
       "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?service=rotation&sslmode=verify-full&sslrootcert=root.crt\";"
     },
@@ -7998,7 +8198,7 @@ const data = {
       "usernameOnly": true,
       "definition": "cases.json#L2560-L2572",
       "file": "java/Rotation.java",
-      "sourceLines": "#L27-L28",
+      "sourceLines": "#L28-L29",
       "url": "jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&sslmode=verify-full&sslrootcert=root.crt",
       "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?service=rotation&sslmode=verify-full&sslrootcert=root.crt\";"
     },
@@ -8012,7 +8212,7 @@ const data = {
       "usernameOnly": true,
       "definition": "cases.json#L2573-L2584",
       "file": "java/Rotation.java",
-      "sourceLines": "#L32-L35",
+      "sourceLines": "#L33-L36",
       "url": "jdbc:postgresql://127.0.0.1:5432/postgres?user=app&sslmode=verify-full&sslrootcert=root.crt&password=VALUE",
       "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?user=app&sslmode=verify-full&sslrootcert=root.crt\"\n    + \"&password=\" + java.net.URLEncoder.encode(java.nio.file.Files.readString(\n        java.nio.file.Path.of(\"secret\")).strip(), java.nio.charset.StandardCharsets.UTF_8);"
     },
@@ -8026,7 +8226,7 @@ const data = {
       "usernameOnly": true,
       "definition": "cases.json#L2585-L2596",
       "file": "java/Rotation.java",
-      "sourceLines": "#L39-L40",
+      "sourceLines": "#L40-L41",
       "url": "jdbc:postgresql://127.0.0.1:5432/postgres?user=app&sslmode=verify-full&sslrootcert=root.crt",
       "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?user=app&sslmode=verify-full&sslrootcert=root.crt\";"
     },
@@ -8039,7 +8239,7 @@ const data = {
       "service": true,
       "definition": "cases.json#L2597-L2607",
       "file": "java/Rotation.java",
-      "sourceLines": "#L27-L28",
+      "sourceLines": "#L28-L29",
       "url": "jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&sslmode=verify-full&sslrootcert=root.crt",
       "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?service=rotation&sslmode=verify-full&sslrootcert=root.crt\";",
       "jwt": "dbcp-service-jwt",
@@ -8070,7 +8270,7 @@ const data = {
       "mode": "dbcp-service",
       "definition": "cases.json#L2608-L2619",
       "file": "java/Rotation.java",
-      "sourceLines": "#L27-L28",
+      "sourceLines": "#L28-L29",
       "url": "jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&sslmode=verify-full&sslrootcert=root.crt",
       "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?service=rotation&sslmode=verify-full&sslrootcert=root.crt\";"
     },
@@ -8085,7 +8285,7 @@ const data = {
       "usernameOnly": true,
       "definition": "cases.json#L2620-L2632",
       "file": "java/Rotation.java",
-      "sourceLines": "#L27-L28",
+      "sourceLines": "#L28-L29",
       "url": "jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&sslmode=verify-full&sslrootcert=root.crt",
       "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?service=rotation&sslmode=verify-full&sslrootcert=root.crt\";"
     },
@@ -8099,7 +8299,7 @@ const data = {
       "usernameOnly": true,
       "definition": "cases.json#L2633-L2644",
       "file": "java/Rotation.java",
-      "sourceLines": "#L32-L35",
+      "sourceLines": "#L33-L36",
       "url": "jdbc:postgresql://127.0.0.1:5432/postgres?user=app&sslmode=verify-full&sslrootcert=root.crt&password=VALUE",
       "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?user=app&sslmode=verify-full&sslrootcert=root.crt\"\n    + \"&password=\" + java.net.URLEncoder.encode(java.nio.file.Files.readString(\n        java.nio.file.Path.of(\"secret\")).strip(), java.nio.charset.StandardCharsets.UTF_8);"
     },
@@ -10328,6 +10528,396 @@ const data = {
       "code": "case = \"async-reuse\"\ndirect = False\nshared = ssl.create_default_context(cafile=\"root.crt\")\ndef settings():\n    return dict(\n        host=\"127.0.0.1\",\n        port=port,\n        database=\"postgres\",\n        ssl=shared,\n        **json.loads(Path(\"login.json\").read_text()),\n    )\n\nstartup = settings()\npool = (\n    None\n    if direct\n    else await asyncpg.create_pool(**startup, min_size=0, max_size=2)\n)\nfirst = await asyncpg.connect(**startup) if direct else await pool.acquire()\nprint(await first.fetchval(query), flush=True)\ninput()\noptions = startup if case == \"async-startup\" else settings()\nif case == \"async-reuse\":\n    options[\"user\"] = startup[\"user\"]\nif pool:\n    pool.set_connect_args(**options)"
     },
     {
+      "id": "c3p0-cert",
+      "name": "Client files in the JDBC URL",
+      "group": "c3p0",
+      "method": "cert",
+      "access": "url",
+      "definition": "cases.json#L4173-L4182",
+      "file": "java/Rotation.java",
+      "sourceLines": "#L22-L24",
+      "url": "jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&sslmode=verify-full&sslrootcert=root.crt&sslcert=client.crt&sslkey=client.pk8",
+      "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?user=reader&sslmode=verify-full&sslrootcert=root.crt\"\n    + \"&sslcert=client.crt&sslkey=client.pk8\";"
+    },
+    {
+      "id": "c3p0-pass",
+      "name": "PGPASSFILE and a passwordless URL",
+      "group": "c3p0",
+      "method": "password",
+      "access": "config",
+      "definition": "cases.json#L4183-L4192",
+      "file": "java/Rotation.java",
+      "sourceLines": "#L40-L41",
+      "url": "jdbc:postgresql://127.0.0.1:5432/postgres?user=app&sslmode=verify-full&sslrootcert=root.crt",
+      "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?user=app&sslmode=verify-full&sslrootcert=root.crt\";",
+      "jwt": "c3p0-pass-jwt",
+      "combined": {
+        "c3p0-cert": {
+          "cert": [
+            "fresh",
+            "fresh"
+          ],
+          "password": [
+            "fresh",
+            "fresh"
+          ],
+          "username": [
+            "oldUser",
+            "oldUser"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c3p0-static",
+      "name": "Password embedded at startup",
+      "group": "c3p0",
+      "method": "password",
+      "access": "url",
+      "definition": "cases.json#L4193-L4202",
+      "file": "java/Rotation.java",
+      "sourceLines": "#L33-L36",
+      "url": "jdbc:postgresql://127.0.0.1:5432/postgres?user=app&sslmode=verify-full&sslrootcert=root.crt&password=VALUE",
+      "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?user=app&sslmode=verify-full&sslrootcert=root.crt\"\n    + \"&password=\" + java.net.URLEncoder.encode(java.nio.file.Files.readString(\n        java.nio.file.Path.of(\"secret\")).strip(), java.nio.charset.StandardCharsets.UTF_8);",
+      "jwt": "c3p0-static-jwt",
+      "combined": {
+        "c3p0-cert": {
+          "cert": [
+            "fresh",
+            "fresh"
+          ],
+          "password": [
+            "rejected",
+            "rejected"
+          ],
+          "username": [
+            "oldUser",
+            "oldUser"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c3p0-pass-jwt",
+      "name": "JWT in the password file",
+      "group": "c3p0",
+      "method": "token",
+      "access": "config",
+      "definition": "cases.json#L4203-L4212",
+      "file": "java/Rotation.java",
+      "sourceLines": "#L40-L41",
+      "url": "jdbc:postgresql://127.0.0.1:5432/postgres?user=app&sslmode=verify-full&sslrootcert=root.crt",
+      "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?user=app&sslmode=verify-full&sslrootcert=root.crt\";"
+    },
+    {
+      "id": "c3p0-static-jwt",
+      "name": "JWT embedded at startup",
+      "group": "c3p0",
+      "method": "token",
+      "access": "url",
+      "mode": "c3p0-static",
+      "definition": "cases.json#L4213-L4223",
+      "file": "java/Rotation.java",
+      "sourceLines": "#L33-L36",
+      "url": "jdbc:postgresql://127.0.0.1:5432/postgres?user=app&sslmode=verify-full&sslrootcert=root.crt&password=VALUE",
+      "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?user=app&sslmode=verify-full&sslrootcert=root.crt\"\n    + \"&password=\" + java.net.URLEncoder.encode(java.nio.file.Files.readString(\n        java.nio.file.Path.of(\"secret\")).strip(), java.nio.charset.StandardCharsets.UTF_8);"
+    },
+    {
+      "id": "c3p0-trust",
+      "name": "Root CA path in the JDBC URL",
+      "group": "c3p0",
+      "method": "trust",
+      "access": "url",
+      "mode": "c3p0-cert",
+      "definition": "cases.json#L4224-L4234",
+      "file": "java/Rotation.java",
+      "sourceLines": "#L22-L24",
+      "url": "jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&sslmode=verify-full&sslrootcert=root.crt&sslcert=client.crt&sslkey=client.pk8",
+      "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?user=reader&sslmode=verify-full&sslrootcert=root.crt\"\n    + \"&sslcert=client.crt&sslkey=client.pk8\";"
+    },
+    {
+      "id": "c3p0-pass-user",
+      "name": "Fixed user · PGPASSFILE and a passwordless URL",
+      "group": "c3p0",
+      "method": "username",
+      "access": "config",
+      "mode": "c3p0-pass",
+      "usernameOnly": true,
+      "definition": "cases.json#L4235-L4246",
+      "file": "java/Rotation.java",
+      "sourceLines": "#L40-L41",
+      "url": "jdbc:postgresql://127.0.0.1:5432/postgres?user=app&sslmode=verify-full&sslrootcert=root.crt",
+      "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?user=app&sslmode=verify-full&sslrootcert=root.crt\";"
+    },
+    {
+      "id": "c3p0-service",
+      "name": "Service file and PGPASSFILE",
+      "group": "c3p0",
+      "method": "password",
+      "access": "config",
+      "service": true,
+      "definition": "cases.json#L4247-L4257",
+      "file": "java/Rotation.java",
+      "sourceLines": "#L28-L29",
+      "url": "jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&sslmode=verify-full&sslrootcert=root.crt",
+      "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?service=rotation&sslmode=verify-full&sslrootcert=root.crt\";",
+      "jwt": "c3p0-service-jwt",
+      "combined": {
+        "c3p0-cert": {
+          "cert": [
+            "fresh",
+            "fresh"
+          ],
+          "password": [
+            "fresh",
+            "fresh"
+          ],
+          "username": [
+            "fresh",
+            "fresh"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c3p0-service-jwt",
+      "name": "Service file and PGPASSFILE",
+      "group": "c3p0",
+      "method": "token",
+      "access": "config",
+      "service": true,
+      "mode": "c3p0-service",
+      "definition": "cases.json#L4258-L4269",
+      "file": "java/Rotation.java",
+      "sourceLines": "#L28-L29",
+      "url": "jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&sslmode=verify-full&sslrootcert=root.crt",
+      "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?service=rotation&sslmode=verify-full&sslrootcert=root.crt\";"
+    },
+    {
+      "id": "c3p0-service-user",
+      "name": "Service file and PGPASSFILE",
+      "group": "c3p0",
+      "method": "username",
+      "access": "config",
+      "service": true,
+      "mode": "c3p0-service",
+      "usernameOnly": true,
+      "definition": "cases.json#L4270-L4282",
+      "file": "java/Rotation.java",
+      "sourceLines": "#L28-L29",
+      "url": "jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&sslmode=verify-full&sslrootcert=root.crt",
+      "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?service=rotation&sslmode=verify-full&sslrootcert=root.crt\";"
+    },
+    {
+      "id": "c3p0-static-user",
+      "name": "Fixed user · Password embedded at startup",
+      "group": "c3p0",
+      "method": "username",
+      "access": "url",
+      "mode": "c3p0-static",
+      "usernameOnly": true,
+      "definition": "cases.json#L4283-L4294",
+      "file": "java/Rotation.java",
+      "sourceLines": "#L33-L36",
+      "url": "jdbc:postgresql://127.0.0.1:5432/postgres?user=app&sslmode=verify-full&sslrootcert=root.crt&password=VALUE",
+      "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?user=app&sslmode=verify-full&sslrootcert=root.crt\"\n    + \"&password=\" + java.net.URLEncoder.encode(java.nio.file.Files.readString(\n        java.nio.file.Path.of(\"secret\")).strip(), java.nio.charset.StandardCharsets.UTF_8);"
+    },
+    {
+      "id": "tomcat-cert",
+      "name": "Client files in the JDBC URL",
+      "group": "tomcat",
+      "method": "cert",
+      "access": "url",
+      "definition": "cases.json#L4295-L4304",
+      "file": "java/Rotation.java",
+      "sourceLines": "#L22-L24",
+      "url": "jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&sslmode=verify-full&sslrootcert=root.crt&sslcert=client.crt&sslkey=client.pk8",
+      "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?user=reader&sslmode=verify-full&sslrootcert=root.crt\"\n    + \"&sslcert=client.crt&sslkey=client.pk8\";"
+    },
+    {
+      "id": "tomcat-pass",
+      "name": "PGPASSFILE and a passwordless URL",
+      "group": "tomcat",
+      "method": "password",
+      "access": "config",
+      "definition": "cases.json#L4305-L4314",
+      "file": "java/Rotation.java",
+      "sourceLines": "#L40-L41",
+      "url": "jdbc:postgresql://127.0.0.1:5432/postgres?user=app&sslmode=verify-full&sslrootcert=root.crt",
+      "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?user=app&sslmode=verify-full&sslrootcert=root.crt\";",
+      "jwt": "tomcat-pass-jwt",
+      "combined": {
+        "tomcat-cert": {
+          "cert": [
+            "fresh",
+            "fresh"
+          ],
+          "password": [
+            "fresh",
+            "fresh"
+          ],
+          "username": [
+            "oldUser",
+            "oldUser"
+          ]
+        }
+      }
+    },
+    {
+      "id": "tomcat-static",
+      "name": "Password embedded at startup",
+      "group": "tomcat",
+      "method": "password",
+      "access": "url",
+      "definition": "cases.json#L4315-L4324",
+      "file": "java/Rotation.java",
+      "sourceLines": "#L33-L36",
+      "url": "jdbc:postgresql://127.0.0.1:5432/postgres?user=app&sslmode=verify-full&sslrootcert=root.crt&password=VALUE",
+      "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?user=app&sslmode=verify-full&sslrootcert=root.crt\"\n    + \"&password=\" + java.net.URLEncoder.encode(java.nio.file.Files.readString(\n        java.nio.file.Path.of(\"secret\")).strip(), java.nio.charset.StandardCharsets.UTF_8);",
+      "jwt": "tomcat-static-jwt",
+      "combined": {
+        "tomcat-cert": {
+          "cert": [
+            "fresh",
+            "fresh"
+          ],
+          "password": [
+            "rejected",
+            "rejected"
+          ],
+          "username": [
+            "oldUser",
+            "oldUser"
+          ]
+        }
+      }
+    },
+    {
+      "id": "tomcat-pass-jwt",
+      "name": "JWT in the password file",
+      "group": "tomcat",
+      "method": "token",
+      "access": "config",
+      "definition": "cases.json#L4325-L4334",
+      "file": "java/Rotation.java",
+      "sourceLines": "#L40-L41",
+      "url": "jdbc:postgresql://127.0.0.1:5432/postgres?user=app&sslmode=verify-full&sslrootcert=root.crt",
+      "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?user=app&sslmode=verify-full&sslrootcert=root.crt\";"
+    },
+    {
+      "id": "tomcat-static-jwt",
+      "name": "JWT embedded at startup",
+      "group": "tomcat",
+      "method": "token",
+      "access": "url",
+      "mode": "tomcat-static",
+      "definition": "cases.json#L4335-L4345",
+      "file": "java/Rotation.java",
+      "sourceLines": "#L33-L36",
+      "url": "jdbc:postgresql://127.0.0.1:5432/postgres?user=app&sslmode=verify-full&sslrootcert=root.crt&password=VALUE",
+      "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?user=app&sslmode=verify-full&sslrootcert=root.crt\"\n    + \"&password=\" + java.net.URLEncoder.encode(java.nio.file.Files.readString(\n        java.nio.file.Path.of(\"secret\")).strip(), java.nio.charset.StandardCharsets.UTF_8);"
+    },
+    {
+      "id": "tomcat-trust",
+      "name": "Root CA path in the JDBC URL",
+      "group": "tomcat",
+      "method": "trust",
+      "access": "url",
+      "mode": "tomcat-cert",
+      "definition": "cases.json#L4346-L4356",
+      "file": "java/Rotation.java",
+      "sourceLines": "#L22-L24",
+      "url": "jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&sslmode=verify-full&sslrootcert=root.crt&sslcert=client.crt&sslkey=client.pk8",
+      "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?user=reader&sslmode=verify-full&sslrootcert=root.crt\"\n    + \"&sslcert=client.crt&sslkey=client.pk8\";"
+    },
+    {
+      "id": "tomcat-pass-user",
+      "name": "Fixed user · PGPASSFILE and a passwordless URL",
+      "group": "tomcat",
+      "method": "username",
+      "access": "config",
+      "mode": "tomcat-pass",
+      "usernameOnly": true,
+      "definition": "cases.json#L4357-L4368",
+      "file": "java/Rotation.java",
+      "sourceLines": "#L40-L41",
+      "url": "jdbc:postgresql://127.0.0.1:5432/postgres?user=app&sslmode=verify-full&sslrootcert=root.crt",
+      "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?user=app&sslmode=verify-full&sslrootcert=root.crt\";"
+    },
+    {
+      "id": "tomcat-service",
+      "name": "Service file and PGPASSFILE",
+      "group": "tomcat",
+      "method": "password",
+      "access": "config",
+      "service": true,
+      "definition": "cases.json#L4369-L4379",
+      "file": "java/Rotation.java",
+      "sourceLines": "#L28-L29",
+      "url": "jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&sslmode=verify-full&sslrootcert=root.crt",
+      "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?service=rotation&sslmode=verify-full&sslrootcert=root.crt\";",
+      "jwt": "tomcat-service-jwt",
+      "combined": {
+        "tomcat-cert": {
+          "cert": [
+            "fresh",
+            "fresh"
+          ],
+          "password": [
+            "fresh",
+            "fresh"
+          ],
+          "username": [
+            "fresh",
+            "fresh"
+          ]
+        }
+      }
+    },
+    {
+      "id": "tomcat-service-jwt",
+      "name": "Service file and PGPASSFILE",
+      "group": "tomcat",
+      "method": "token",
+      "access": "config",
+      "service": true,
+      "mode": "tomcat-service",
+      "definition": "cases.json#L4380-L4391",
+      "file": "java/Rotation.java",
+      "sourceLines": "#L28-L29",
+      "url": "jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&sslmode=verify-full&sslrootcert=root.crt",
+      "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?service=rotation&sslmode=verify-full&sslrootcert=root.crt\";"
+    },
+    {
+      "id": "tomcat-service-user",
+      "name": "Service file and PGPASSFILE",
+      "group": "tomcat",
+      "method": "username",
+      "access": "config",
+      "service": true,
+      "mode": "tomcat-service",
+      "usernameOnly": true,
+      "definition": "cases.json#L4392-L4404",
+      "file": "java/Rotation.java",
+      "sourceLines": "#L28-L29",
+      "url": "jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&sslmode=verify-full&sslrootcert=root.crt",
+      "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?service=rotation&sslmode=verify-full&sslrootcert=root.crt\";"
+    },
+    {
+      "id": "tomcat-static-user",
+      "name": "Fixed user · Password embedded at startup",
+      "group": "tomcat",
+      "method": "username",
+      "access": "url",
+      "mode": "tomcat-static",
+      "usernameOnly": true,
+      "definition": "cases.json#L4405-L4416",
+      "file": "java/Rotation.java",
+      "sourceLines": "#L33-L36",
+      "url": "jdbc:postgresql://127.0.0.1:5432/postgres?user=app&sslmode=verify-full&sslrootcert=root.crt&password=VALUE",
+      "code": "url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n    + \"?user=app&sslmode=verify-full&sslrootcert=root.crt\"\n    + \"&password=\" + java.net.URLEncoder.encode(java.nio.file.Files.readString(\n        java.nio.file.Path.of(\"secret\")).strip(), java.nio.charset.StandardCharsets.UTF_8);"
+    },
+    {
       "id": "async-dynamic-together",
       "name": "Reload the username and password together",
       "group": "async",
@@ -10544,6 +11134,18 @@ const data = {
       "Commons DBCP 2",
       "Commons DBCP 2.14.0 · pgJDBC 42.7.15",
       "Rotate credentials through pgJDBC settings in a BasicDataSource."
+    ],
+    "c3p0": [
+      "Java",
+      "c3p0",
+      "c3p0 0.15.1 · pgJDBC 42.7.15",
+      "Compare a startup password with files read by pgJDBC through ComboPooledDataSource."
+    ],
+    "tomcat": [
+      "Java",
+      "Tomcat JDBC Pool",
+      "Tomcat JDBC Pool 11.0.30 · pgJDBC 42.7.15",
+      "Test pgJDBC URL settings and service files with the Tomcat JDBC DataSource."
     ],
     "pq": [
       "Go",
@@ -10772,6 +11374,16 @@ const data = {
       "driver": "pgJDBC",
       "note": "The JVM loads the pool and pgJDBC JARs. TLS comes from the JDK."
     },
+    "c3p0": {
+      "kind": "runtime",
+      "driver": "pgJDBC",
+      "note": "The JVM loads the pool and pgJDBC JARs. TLS comes from the JDK."
+    },
+    "tomcat": {
+      "kind": "runtime",
+      "driver": "pgJDBC",
+      "note": "The JVM loads the pool and pgJDBC JARs. TLS comes from the JDK."
+    },
     "net": {
       "kind": "runtime",
       "driver": "Npgsql",
@@ -10989,7 +11601,7 @@ const data = {
     "extra/rotation.rb": "require 'pg'\nrequire 'connection_pool'\n\npool = ConnectionPool.new(size: 2) { PG.connect(ENV.fetch('DATABASE_URL')) }\ndef report(client)\n  puts client.backend_pid\n  STDOUT.flush\n  STDIN.gets\nend\nif ENV[\"DIRECT\"] == \"yes\"\n  PG.connect(ENV.fetch(\"DATABASE_URL\")) do |first|\n    report(first)\n    PG.connect(ENV.fetch(\"DATABASE_URL\")) { |second| report(second) }\n  end\n  exit\nend\npool.with do |first|\n  report(first)\n  Thread.new { pool.with { |second| report(second) } }.value\nend\npool.shutdown(&:close)",
     "go/main.go": "package main\n\nimport (\n\t\"bufio\"\n\t\"context\"\n\t\"crypto/x509\"\n\t\"database/sql\"\n\t\"database/sql/driver\"\n\t\"errors\"\n\t\"fmt\"\n\t\"os\"\n\t\"strings\"\n\n\t\"github.com/jackc/pgx/v5\"\n\t\"github.com/jackc/pgx/v5/pgconn\"\n\t\"github.com/jackc/pgx/v5/pgxpool\"\n\t\"github.com/lib/pq\"\n)\n\nfunc check(err error) {\n\tif err != nil {\n\t\tpanic(err)\n\t}\n}\n\nfunc main() {\n\tmode, port := os.Args[1], os.Args[2]\n\tctx := context.Background()\n\tinput := bufio.NewScanner(os.Stdin)\n\tconst query = \"select pg_backend_pid()\"\n\t// snippet go-path\n\tdsn := \"postgresql://reader@127.0.0.1:\" + port + \"/postgres\" +\n\t\t\"?sslmode=verify-full&sslrootcert=root.crt\" +\n\t\t\"&sslcert=client.crt&sslkey=client.key\"\n\t// end\n\tif mode == \"pgx-login\" || strings.Contains(mode, \"pass\") || strings.Contains(mode, \"token\") {\n\t\t// snippet go-pass\n\t\tdsn = \"postgresql://app@127.0.0.1:\" + port + \"/postgres\" +\n\t\t\t\"?sslmode=verify-full&sslrootcert=root.crt\"\n\t\t// end\n\t}\n\tif mode == \"pgx-passfile\" {\n\t\t// snippet pgx-passfile\n\t\tdsn = \"postgresql://app@127.0.0.1:\" + port + \"/postgres\" +\n\t\t\t\"?sslmode=verify-full&sslrootcert=root.crt&passfile=pgpass\"\n\t\t// end\n\t}\n\tif os.Getenv(\"KEYPAIR\") != \"\" {\n\t\tdsn += \"&sslcert=client.crt&sslkey=client.key\"\n\t}\n\tif strings.HasPrefix(mode, \"pq-\") {\n\t\tif os.Getenv(\"DIRECT\") == \"yes\" {\n\t\t\tfor i := 0; i < 2; i++ {\n\t\t\t\tconn, err := (&pq.Driver{}).Open(dsn)\n\t\t\t\tcheck(err)\n\t\t\t\tdefer conn.Close()\n\t\t\t\trows, err := conn.(interface {\n\t\t\t\t\tQuery(string, []driver.Value) (driver.Rows, error)\n\t\t\t\t}).Query(query, nil)\n\t\t\t\tcheck(err)\n\t\t\t\tvalues := make([]driver.Value, 1)\n\t\t\t\tcheck(rows.Next(values))\n\t\t\t\tcheck(rows.Close())\n\t\t\t\tfmt.Println(values[0])\n\t\t\t\tinput.Scan()\n\t\t\t}\n\t\t\treturn\n\t\t}\n\t\tdb, err := sql.Open(\"postgres\", dsn)\n\t\tcheck(err)\n\t\tdefer db.Close()\n\t\tfor i := 0; i < 2; i++ {\n\t\t\tconn, err := db.Conn(ctx)\n\t\t\tvar pqErr interface{ SQLState() string }\n\t\t\tif errors.As(err, &pqErr) && pqErr.SQLState() == \"28P01\" {\n\t\t\t\tfmt.Println(\"rejected\")\n\t\t\t} else {\n\t\t\t\tcheck(err)\n\t\t\t\tdefer conn.Close()\n\t\t\t\tvar pid int\n\t\t\t\tcheck(conn.QueryRowContext(ctx, query).Scan(&pid))\n\t\t\t\tfmt.Println(pid)\n\t\t\t}\n\t\t\tinput.Scan()\n\t\t}\n\t\treturn\n\t}\n\tif os.Getenv(\"DIRECT\") == \"yes\" {\n\t\tcfg, err := pgx.ParseConfig(dsn)\n\t\tcheck(err)\n\t\tfor i := 0; i < 2; i++ {\n\t\t\tif strings.Contains(mode, \"refresh\") || os.Getenv(\"KEYPAIR\") == \"pgx-old-refresh\" {\n\t\t\t\tcfg, err = pgx.ParseConfig(dsn)\n\t\t\t\tcheck(err)\n\t\t\t}\n\t\t\tif mode == \"pgx-login\" {\n\t\t\t\tdata, err := os.ReadFile(\"login\")\n\t\t\t\tcheck(err)\n\t\t\t\tcfg.User, cfg.Password, _ = strings.Cut(strings.TrimSuffix(string(data), \"\\n\"), \"\\n\")\n\t\t\t}\n\t\t\tif mode == \"pgx-token\" || mode == \"pgx-password\" {\n\t\t\t\tdata, err := os.ReadFile(\"secret\")\n\t\t\t\tcheck(err)\n\t\t\t\tcfg.Password = strings.TrimSuffix(string(data), \"\\n\")\n\t\t\t}\n\t\t\tvar c *pgx.Conn\n\t\t\tif (mode == \"pgx-pass\" || mode == \"pgx-passfile\") && os.Getenv(\"KEYPAIR\") != \"pgx-old-cert\" {\n\t\t\t\tc, err = pgx.Connect(ctx, dsn)\n\t\t\t} else {\n\t\t\t\tc, err = pgx.ConnectConfig(ctx, cfg)\n\t\t\t}\n\t\t\tvar caErr x509.UnknownAuthorityError\n\t\t\tvar login *pgconn.PgError\n\t\t\tif errors.As(err, &caErr) {\n\t\t\t\tfmt.Println(\"untrusted\")\n\t\t\t} else if errors.As(err, &login) && login.Code == \"28P01\" {\n\t\t\t\tfmt.Println(\"rejected\")\n\t\t\t} else {\n\t\t\t\tcheck(err)\n\t\t\t\tdefer c.Close(ctx)\n\t\t\t\tvar pid int\n\t\t\t\tcheck(c.QueryRow(ctx, query).Scan(&pid))\n\t\t\t\tfmt.Println(pid)\n\t\t\t}\n\t\t\tinput.Scan()\n\t\t}\n\t\treturn\n\t}\n\t// snippet parse\n\tcfg, err := pgxpool.ParseConfig(dsn)\n\tcheck(err)\n\t// end\n\tif strings.Contains(mode, \"refresh\") || os.Getenv(\"KEYPAIR\") == \"pgx-old-refresh\" {\n\t\t// snippet pgx-refresh\n\t\tcfg.BeforeConnect = func(ctx context.Context, c *pgx.ConnConfig) error {\n\t\t\tlatest, err := pgx.ParseConfig(dsn)\n\t\t\tif err != nil {\n\t\t\t\treturn err\n\t\t\t}\n\t\t\t*c = *latest\n\t\t\treturn nil\n\t\t}\n\t\t// end\n\t}\n\trefresh := cfg.BeforeConnect\n\tif mode == \"pgx-login\" {\n\t\t// snippet pgx-login\n\t\tcfg.BeforeConnect = func(ctx context.Context, c *pgx.ConnConfig) error {\n\t\t\tdata, err := os.ReadFile(\"login\")\n\t\t\tif err != nil {\n\t\t\t\treturn err\n\t\t\t}\n\t\t\tc.User, c.Password, _ = strings.Cut(strings.TrimSuffix(string(data), \"\\n\"), \"\\n\")\n\t\t\treturn nil\n\t\t}\n\t\t// end\n\t} else if mode == \"pgx-password\" || mode == \"pgx-token\" {\n\t\t// snippet pgx-secret\n\t\tcfg.BeforeConnect = func(ctx context.Context, c *pgx.ConnConfig) error {\n\t\t\tsecret, err := os.ReadFile(\"secret\")\n\t\t\tif err != nil {\n\t\t\t\treturn err\n\t\t\t}\n\t\t\tc.Password = strings.TrimSuffix(string(secret), \"\\n\")\n\t\t\treturn nil\n\t\t}\n\t\t// end\n\t}\n\tif refresh != nil && (mode == \"pgx-login\" || mode == \"pgx-password\") {\n\t\tlogin := cfg.BeforeConnect\n\t\tcfg.BeforeConnect = func(ctx context.Context, c *pgx.ConnConfig) error {\n\t\t\tif err := refresh(ctx, c); err != nil {\n\t\t\t\treturn err\n\t\t\t}\n\t\t\treturn login(ctx, c)\n\t\t}\n\t}\n\t// snippet pool\n\tpool, err := pgxpool.NewWithConfig(ctx, cfg)\n\tcheck(err)\n\tdefer pool.Close()\n\t// end\n\tfor i := 0; i < 2; i++ {\n\t\tc, err := pool.Acquire(ctx)\n\t\tvar caErr x509.UnknownAuthorityError\n\t\tvar loginErr *pgconn.PgError\n\t\tif errors.As(err, &caErr) {\n\t\t\tfmt.Println(\"untrusted\")\n\t\t} else if errors.As(err, &loginErr) && loginErr.Code == \"28P01\" {\n\t\t\tfmt.Println(\"rejected\")\n\t\t} else {\n\t\t\tcheck(err)\n\t\t\tdefer c.Release()\n\t\t\tvar pid int\n\t\t\tcheck(c.QueryRow(ctx, query).Scan(&pid))\n\t\t\tfmt.Println(pid)\n\t\t}\n\t\tinput.Scan()\n\t}\n}",
     "handoff.py": "\"\"\"Local client boundary checks, separate from cloud IAM service validation.\"\"\"\n\nimport argparse\nimport asyncio\nimport datetime\nimport hashlib\nimport json\nimport os\nimport secrets\nimport socket\nimport ssl\nimport subprocess as sp\nimport tempfile\nfrom pathlib import Path\nfrom urllib.parse import quote\n\nimport asyncpg\nimport psycopg\nimport run as r\nfrom evidence import fingerprint\nfrom issuers import ISSUERS, database_api\nfrom psycopg import sql\n\nHERE = Path(__file__).resolve().parent\nREPORT = HERE / \"handoff-results.json\"\nLENGTHS = (100, 101, 1024, 2048, 4096, 8192)\nCASES = (\n    \"psy-password\",\n    \"async-password\",\n    \"hikari-pass\",\n    \"node-password\",\n    \"ts-password\",\n    \"pgx-password\",\n    \"sqlx-pass\",\n    \"diesel-pass\",\n    \"net-pass\",\n)\n\n\ndef digest():\n    return hashlib.sha256(\n        Path(__file__).read_bytes() + fingerprint().encode()\n    ).hexdigest()\n\n\ndef password(value, user=\"wire\"):\n    r.admin.execute(\n        sql.SQL(\"ALTER ROLE {} PASSWORD {}\").format(\n            sql.Identifier(user), sql.Literal(value)\n        )\n    )\n    return value\n\n\ndef psql(source, value):\n    # libpq sends the opaque password inside verified TLS. Use a real terminal\n    # for -W so the prompt, including its input buffer, is part of the test.\n    env = {k: v for k, v in os.environ.items() if not k.startswith(\"PG\")}\n    env.update(\n        HOME=os.getcwd(),\n        LC_ALL=\"C\",\n        PGHOST=\"127.0.0.1\",\n        PGPORT=str(r.port),\n        PGUSER=\"wire\",\n        PGDATABASE=\"postgres\",\n        PGSSLMODE=\"verify-full\",\n        PGSSLROOTCERT=\"root.crt\",\n    )\n    args = [str(r.BIN / \"psql\"), \"-XAt\", \"-c\", \"SELECT current_user\"]\n    if source == \"prompt\":\n        import pexpect\n\n        with pexpect.spawn(\n            args[0], args[1:] + [\"-W\"], env=env, timeout=6, encoding=\"ascii\"\n        ) as child:\n            child.expect_exact(\"Password: \")\n            child.sendline(value)\n            child.expect(pexpect.EOF)\n            output = child.before\n            child.close()\n            status = child.exitstatus\n    else:\n        if source == \"environment\":\n            env[\"PGPASSWORD\"] = value\n        else:\n            escaped = value.replace(\"\\\\\", \"\\\\\\\\\").replace(\":\", \"\\\\:\")\n            Path(\"wire.pass\").write_text(\n                f\"127.0.0.1:{r.port}:postgres:wire:{escaped}\\n\"\n            )\n            env[\"PGPASSFILE\"] = str(Path(\"wire.pass\").absolute())\n        proc = sp.run(\n            [*args, \"-w\"],\n            capture_output=True,\n            env=env,\n            text=True,\n            timeout=6,\n            check=False,\n        )\n        status, output = proc.returncode, proc.stdout + proc.stderr\n    if status == 0:\n        assert \"wire\" in output.splitlines()\n        return True\n    assert \"password authentication failed\" in output or \"password packet\" in output, (\n        source,\n        len(value),\n        status,\n    )\n    return False\n\n\ndef psql_trust():\n    \"\"\"Reconnect inside one psql process with and without the replacement CA.\"\"\"\n    r.admin.execute(\"CREATE ROLE reader LOGIN\")\n    r.rotate(\"a\", \"trust\", None)\n    dsn = (\n        f\"postgresql://reader@127.0.0.1:{r.port}/postgres?sslmode=verify-full\"\n        \"&sslrootcert=root.crt&sslcert=client.crt&sslkey=client.key\"\n    )\n    for keep_root in (True, False):\n        with sp.Popen(\n            [r.BIN / \"psql\", \"-XAtqw\", \"-d\", dsn],\n            text=True,\n            stdin=sp.PIPE,\n            stdout=sp.PIPE,\n            stderr=sp.PIPE,\n        ) as p:\n            p.stdin.write(\"select pg_backend_pid();\\n\")\n            p.stdin.flush()\n            first = r.read(p)\n            assert r.observe(first) == 101\n            r.reload_server(\"alternate\", \"other\", keep_root)\n            output, error = p.communicate(\n                \"\\\\connect -\\nselect pg_backend_pid();\\n\", timeout=10\n            )\n            if keep_root:\n                assert p.returncode and \"certificate verify failed\" in error, error\n            else:\n                assert p.returncode == 0 and output.strip().isdigit(), error\n                assert output.strip() != first\n            r.reload_server(\"server\", \"ca\")\n    return {\"originalRoot\": \"untrusted\", \"replacementRoot\": \"fresh\"}\n\n\ndef sizes():\n    results = {}\n    for length in LENGTHS:\n        value = password(secrets.token_hex(length // 2) + (\"z\" if length % 2 else \"\"))\n        checks = {\n            source: psql(source, value)\n            for source in (\"environment\", \"file\", \"prompt\")\n            if source != \"prompt\" or length < 4096\n        }\n        print(\"psql\", length, checks, flush=True)\n        assert all(checks.values())\n        if length == 2048:\n            assert not psql(\"environment\", value[:1024])\n        results[str(length)] = checks\n    return results\n\n\ndef new_logins():\n    value = password(\"A:@/?#&+%=\\\\end\" + secrets.token_hex(12))\n    host = f\"127.0.0.1:{r.port}\"\n    url = f\"postgresql://wire@{host}/postgres?sslmode=verify-full&sslrootcert=root.crt\"\n    assert psql(\"file\", value)\n    with psycopg.connect(url, password=value) as held:\n        with psycopg.connect(\n            url.replace(\"wire@\", f\"wire:{quote(value, safe='')}@\")\n        ) as other:\n            assert other.info.backend_pid != held.info.backend_pid\n        r.admin.execute(\"ALTER ROLE wire VALID UNTIL 'yesterday'\")\n        try:\n            with psycopg.connect(url, password=value):\n                raise AssertionError(\"expired credential was accepted\")\n        except psycopg.OperationalError as exc:\n            assert \"password authentication failed\" in str(exc)\n        assert held.execute(\"SELECT current_user\").fetchone() == (\"wire\",)\n    return {\"uri\": True, \"file\": True, \"existingSession\": True, \"expiredLogin\": False}\n\n\ndef long_passwords():\n    cases = json.loads((HERE / \"cases.json\").read_text())\n\n    def issue():\n        return password(secrets.token_hex(2048), \"app\")\n\n    results = {}\n    for key in CASES:\n        case = next(c for c in cases if c[\"id\"] == key)\n        pair = [r.check(case, issue=issue, direct=d) for d in (False, True)]\n        print(key, pair, flush=True)\n        assert pair == [case[\"expect\"], case.get(\"directExpect\", case[\"expect\"])]\n        results[key] = pair\n    return results\n\n\ndef configure_dynamic(api):\n    api(\n        \"database/roles/app\",\n        {\n            \"db_name\": \"local\",\n            \"default_ttl\": \"5m\",\n            \"max_ttl\": \"15m\",\n            \"creation_statements\": \"\"\"CREATE ROLE \"{{name}}\" WITH LOGIN PASSWORD '{{password}}' VALID UNTIL '{{expiration}}';\"\"\",\n        },\n    )\n\n\nasync def dynamic(api, direct, mode):\n    # Isolate username rotation by giving two local roles the same password.\n    if api is None:\n        users = iter([\"alpha\", \"beta\"])\n        shared = secrets.token_hex(32)\n        for user in (\"alpha\", \"beta\"):\n            password(shared, user)\n\n    def issue():\n        secret = (\n            api(\"database/creds/app\")\n            if api\n            else {\"username\": next(users), \"password\": shared}\n        )\n        record = {\"user\": secret[\"username\"], \"password\": secret[\"password\"]}\n        Path(\"next.json\").write_text(json.dumps(record))\n        os.replace(\"next.json\", \"login.json\")\n        return record\n\n    port = r.port\n    # snippet settings\n    ctx = ssl.create_default_context(cafile=\"root.crt\")\n\n    def settings():\n        return dict(\n            host=\"127.0.0.1\",\n            port=port,\n            database=\"postgres\",\n            ssl=ctx,\n            **json.loads(Path(\"login.json\").read_text()),\n        )\n\n    # end\n    a = issue()\n    pool = (\n        None\n        if direct\n        else await asyncpg.create_pool(**settings(), min_size=0, max_size=2)\n    )\n    # snippet startup\n    startup = settings()\n    # end\n    first = await asyncpg.connect(**startup) if direct else await pool.acquire()\n    try:\n        assert await first.fetchval(\"select current_user\") == a[\"user\"]\n        b = issue()\n        assert a[\"user\"] != b[\"user\"]\n        assert (a[\"password\"] == b[\"password\"]) == (api is None)\n        if mode == \"fixed\":\n            # snippet fixed\n            options = startup\n            # end\n        elif mode == \"update\":\n            # snippet update\n            options = settings()\n            # end\n        elif mode == \"wrong\":\n            # snippet wrong\n            options = settings()\n            options[\"user\"] = await first.fetchval(\"select current_user\")\n            # end\n        else:\n            # snippet together\n            options = settings()\n            # end\n        try:\n            if direct:\n                second = await asyncpg.connect(**options)\n            else:\n                # snippet reload\n                pool.set_connect_args(**options)\n                second = await pool.acquire()\n                # end\n        except asyncpg.InvalidPasswordError as exc:\n            assert mode == \"wrong\" and exc.sqlstate == \"28P01\"\n            assert await first.fetchval(\"select current_user\") == a[\"user\"]\n            return \"rejected\"\n        try:\n            assert mode != \"wrong\"\n            assert first.get_server_pid() != second.get_server_pid()\n            actual = await second.fetchval(\"select current_user\")\n            assert actual in (a[\"user\"], b[\"user\"])\n            assert await first.fetchval(\"select current_user\") == a[\"user\"]\n            return \"fresh\" if actual == b[\"user\"] else \"oldUser\"\n        finally:\n            if direct:\n                await second.close()\n            else:\n                await pool.release(second)\n    finally:\n        if direct:\n            await first.close()\n        else:\n            await pool.release(first)\n            await pool.close()\n\n\ndef main():\n    definitions = json.loads((HERE / \"cases.json\").read_text())\n    dynamic_cases = {c[\"id\"]: c for c in definitions if c[\"runner\"] == \"handoff\"}\n    parser = argparse.ArgumentParser(description=__doc__)\n    parser.add_argument(\n        \"case\",\n        nargs=\"?\",\n        choices=[\"trust\", \"lengths\", \"login\", \"clients\", *dynamic_cases],\n    )\n    selected = parser.parse_args().case\n    with tempfile.TemporaryDirectory() as tmp:\n        os.chdir(tmp)\n        os.umask(0o077)\n        with socket.socket() as s:\n            s.bind((\"127.0.0.1\", 0))\n            r.port = s.getsockname()[1]\n        r.prepare()\n        r.server_files(\"server\", \"ca\")\n        with Path(\"data/pg_hba.conf\").open(\"a\") as config:\n            config.write(\n                \"hostssl postgres wire 127.0.0.1/32 password\\nhostssl postgres all 127.0.0.1/32 scram-sha-256\\n\"\n            )\n        r.call(r.BIN / \"pg_ctl\", \"-D\", \"data\", \"-l\", \"pg.log\", \"-w\", \"start\")\n        try:\n            with psycopg.connect(\n                host=tmp, port=r.port, user=\"admin\", dbname=\"postgres\", autocommit=True\n            ) as db:\n                r.admin = db\n                for cmd in (\n                    \"CREATE ROLE alpha LOGIN\",\n                    \"CREATE ROLE beta LOGIN\",\n                    \"CREATE ROLE wire LOGIN\",\n                    \"CREATE ROLE app LOGIN\",\n                    \"CREATE ROLE manager LOGIN CREATEROLE\",\n                ):\n                    db.execute(cmd)\n                results = {\n                    \"date\": str(datetime.date.today()),\n                    \"postgres\": db.execute(\"show server_version\")\n                    .fetchone()[0]\n                    .split()[0],\n                    \"fingerprint\": digest(),\n                    \"psql\": sp.check_output(\n                        [r.BIN / \"psql\", \"--version\"], text=True\n                    ).split()[2],\n                }\n                for key, test in [\n                    (\"trust\", psql_trust),\n                    (\"lengths\", sizes),\n                    (\"login\", new_logins),\n                    (\"clients\", long_passwords),\n                ]:\n                    if selected in (None, key):\n                        results[key] = test()\n                        print(key, \"verified\")\n                results[\"username\"] = {}\n                for key, case in dynamic_cases.items():\n                    if not case.get(\"usernameOnly\") or (selected and key != selected):\n                        continue\n                    pair = [\n                        asyncio.run(dynamic(None, d, case[\"snippet\"]))\n                        for d in (False, True)\n                    ]\n                    print(key, pair, flush=True)\n                    assert pair == [case[\"expect\"]] * 2\n                    results[\"username\"][key] = pair\n                if selected is None or (\n                    selected in dynamic_cases and selected not in results[\"username\"]\n                ):\n                    results[\"dynamic\"] = {}\n                    for binary, name in ISSUERS.items():\n                        with database_api(binary, db, r.port) as api:\n                            configure_dynamic(api)\n                            results[\"dynamic\"][name] = {}\n                            for key, case in dynamic_cases.items():\n                                if case.get(\"usernameOnly\") or (\n                                    selected and key != selected\n                                ):\n                                    continue\n                                pair = [\n                                    asyncio.run(dynamic(api, direct, case[\"snippet\"]))\n                                    for direct in (False, True)\n                                ]\n                                print(key, name, \"pooled\", pair[0], \"direct\", pair[1])\n                                assert pair == [case[\"expect\"]] * 2\n                                results[\"dynamic\"][name][key] = pair\n                if not selected:\n                    REPORT.write_text(json.dumps(results, indent=2) + \"\\n\")\n        finally:\n            r.call(r.BIN / \"pg_ctl\", \"-D\", \"data\", \"-m\", \"fast\", \"-w\", \"stop\")\n\n\nif __name__ == \"__main__\":\n    main()",
-    "java/Rotation.java": "import com.zaxxer.hikari.HikariConfig;\nimport com.zaxxer.hikari.HikariDataSource;\nimport org.apache.commons.dbcp2.BasicDataSource;\nimport javax.sql.DataSource;\nimport java.sql.*;\nimport java.util.Scanner;\n\nclass Rotation {\n    static int pid(Connection c) throws SQLException {\n        try (var s=c.createStatement(); var rs=s.executeQuery(\"select pg_backend_pid()\")) {\n            rs.next();\n            return rs.getInt(1);\n        }\n    }\n    public static void main(String[] args) throws Exception {\n        var in = new Scanner(System.in);\n        String port = args[1];\n        String url;\n        if (args[0].endsWith(\"cert\")) {\n            // snippet jdbc-cert\n            url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n                + \"?user=reader&sslmode=verify-full&sslrootcert=root.crt\"\n                + \"&sslcert=client.crt&sslkey=client.pk8\";\n            // end\n        } else if(args[0].endsWith(\"service\")) {\n            // snippet jdbc-service\n            url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n                + \"?service=rotation&sslmode=verify-full&sslrootcert=root.crt\";\n            // end\n        } else if(args[0].endsWith(\"static\")) {\n            // snippet jdbc-static\n            url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n                + \"?user=app&sslmode=verify-full&sslrootcert=root.crt\"\n                + \"&password=\" + java.net.URLEncoder.encode(java.nio.file.Files.readString(\n                    java.nio.file.Path.of(\"secret\")).strip(), java.nio.charset.StandardCharsets.UTF_8);\n            // end\n        } else {\n            // snippet jdbc-pass\n            url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n                + \"?user=app&sslmode=verify-full&sslrootcert=root.crt\";\n            // end\n        }\n        if (System.getenv(\"KEYPAIR\") != null)\n            url += \"&sslcert=client.crt&sslkey=client.pk8\";\n        DataSource pool;\n        if (\"yes\".equals(System.getenv(\"DIRECT\"))) {\n            pool = null;\n        } else if(args[0].startsWith(\"hikari\")){\n            var config = new HikariConfig();\n            config.setJdbcUrl(url);\n            config.setMaximumPoolSize(2);\n            config.setMinimumIdle(0);\n            config.setConnectionTimeout(3000);\n            pool = new HikariDataSource(config);\n        } else {\n            var config = new BasicDataSource();\n            config.setUrl(url);\n            config.setMaxTotal(2);\n            pool = config;\n        }\n        try (var closeable = (AutoCloseable)pool; var first = (pool == null ? DriverManager.getConnection(url) : pool.getConnection())) {\n            System.out.println(pid(first));\n            in.nextLine();\n            try(var second = (pool == null ? DriverManager.getConnection(url) : pool.getConnection())) {\n                System.out.println(pid(second));\n                in.nextLine();\n            } catch(SQLException e) {\n                Throwable cause=e;\n                while (cause.getCause()!=null) cause=cause.getCause();\n                if (!(cause instanceof SQLException sql) || !\"28P01\".equals(sql.getSQLState())) throw e;\n                System.out.println(\"rejected\");\n                in.nextLine();\n            }\n        }\n    }\n}",
+    "java/Rotation.java": "import com.mchange.v2.c3p0.ComboPooledDataSource;\nimport com.zaxxer.hikari.HikariConfig;\nimport com.zaxxer.hikari.HikariDataSource;\nimport org.apache.commons.dbcp2.BasicDataSource;\nimport javax.sql.DataSource;\nimport java.sql.*;\nimport java.util.Scanner;\n\nclass Rotation {\n    static int pid(Connection c) throws SQLException {\n        try (var s=c.createStatement(); var rs=s.executeQuery(\"select pg_backend_pid()\")) {\n            rs.next();\n            return rs.getInt(1);\n        }\n    }\n    public static void main(String[] args) throws Exception {\n        var in = new Scanner(System.in);\n        String port = args[1];\n        String url;\n        if (args[0].endsWith(\"cert\")) {\n            // snippet jdbc-cert\n            url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n                + \"?user=reader&sslmode=verify-full&sslrootcert=root.crt\"\n                + \"&sslcert=client.crt&sslkey=client.pk8\";\n            // end\n        } else if (args[0].endsWith(\"service\")) {\n            // snippet jdbc-service\n            url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n                + \"?service=rotation&sslmode=verify-full&sslrootcert=root.crt\";\n            // end\n        } else if (args[0].endsWith(\"static\")) {\n            // snippet jdbc-static\n            url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n                + \"?user=app&sslmode=verify-full&sslrootcert=root.crt\"\n                + \"&password=\" + java.net.URLEncoder.encode(java.nio.file.Files.readString(\n                    java.nio.file.Path.of(\"secret\")).strip(), java.nio.charset.StandardCharsets.UTF_8);\n            // end\n        } else {\n            // snippet jdbc-pass\n            url = \"jdbc:postgresql://127.0.0.1:\" + port + \"/postgres\"\n                + \"?user=app&sslmode=verify-full&sslrootcert=root.crt\";\n            // end\n        }\n        if (System.getenv(\"KEYPAIR\") != null)\n            url += \"&sslcert=client.crt&sslkey=client.pk8\";\n        DataSource pool;\n        if (\"yes\".equals(System.getenv(\"DIRECT\"))) {\n            pool = null;\n        } else if (args[0].startsWith(\"hikari\")) {\n            var config = new HikariConfig();\n            config.setJdbcUrl(url);\n            config.setMaximumPoolSize(2);\n            config.setMinimumIdle(0);\n            config.setConnectionTimeout(3000);\n            pool = new HikariDataSource(config);\n        } else if (args[0].startsWith(\"c3p0\")) {\n            // Acquire only the connection under test, with no spare before rotation.\n            var config = new ComboPooledDataSource();\n            config.setJdbcUrl(url);\n            config.setInitialPoolSize(0);\n            config.setMinPoolSize(0);\n            config.setMaxPoolSize(2);\n            config.setAcquireIncrement(1);\n            config.setAcquireRetryAttempts(1);\n            pool = config;\n        } else if (args[0].startsWith(\"tomcat\")) {\n            var config = new org.apache.tomcat.jdbc.pool.DataSource();\n            config.setUrl(url);\n            config.setDriverClassName(\"org.postgresql.Driver\");\n            config.setInitialSize(0);\n            config.setMinIdle(0);\n            config.setMaxActive(2);\n            config.setMaxIdle(2);\n            pool = config;\n        } else if (args[0].startsWith(\"dbcp\")) {\n            var config = new BasicDataSource();\n            config.setUrl(url);\n            config.setMaxTotal(2);\n            pool = config;\n        } else {\n            throw new IllegalArgumentException(args[0]);\n        }\n        // Tomcat exposes close() without implementing AutoCloseable.\n        try (AutoCloseable close = pool instanceof org.apache.tomcat.jdbc.pool.DataSource t\n                ? t::close : (AutoCloseable) pool;\n             var first = pool == null ? DriverManager.getConnection(url) : pool.getConnection()) {\n            System.out.println(pid(first));\n            in.nextLine();\n            try (var second = pool == null ? DriverManager.getConnection(url) : pool.getConnection()) {\n                System.out.println(pid(second));\n                in.nextLine();\n            } catch (SQLException e) {\n                Throwable cause = e;\n                while (cause.getCause() != null) cause = cause.getCause();\n                if (!(cause instanceof SQLException sql) || !\"28P01\".equals(sql.getSQLState())) throw e;\n                System.out.println(\"rejected\");\n                in.nextLine();\n            }\n        }\n    }\n}",
     "node/rotation.js": "const { Pool, Client } = require('pg')\nconst { readFileSync } = require('node:fs')\nconst { createInterface } = require('node:readline')\nconst [mode, port] = process.argv.slice(2)\nlet options\nconst keypair = process.env.KEYPAIR\nconst files = '&sslcert=client.crt&sslkey=client.key'\nconst fixed = keypair?.endsWith('-fixed') ? {\n  cert: readFileSync('client.crt'), key: readFileSync('client.key'),\n} : undefined\nfunction loginTLS() {\n  const ca = readFileSync('root.crt')\n  if (!keypair || fixed) return { ca, ...fixed }\n  return { ca, cert: readFileSync('client.crt'), key: readFileSync('client.key') }\n}\nif (mode === 'node-path') {\n  // snippet node-path\n  options = {\n    connectionString:\n      `postgresql://reader@127.0.0.1:${port}/postgres` +\n      '?sslmode=verify-full&sslrootcert=root.crt' +\n      '&sslcert=client.crt&sslkey=client.key',\n  }\n  // end\n} else if (mode === 'node-fixed') {\n  // snippet node-fixed\n  options = {\n    host: '127.0.0.1',\n    port,\n    user: 'reader',\n    database: 'postgres',\n    ssl: {\n      ca: readFileSync('root.crt'),\n      cert: readFileSync('client.crt'),\n      key: readFileSync('client.key'),\n    },\n  }\n  // end\n} else if (mode === 'node-pass' || mode === 'node-pass-jwt') {\n  // snippet node-pass\n  options = {\n    connectionString:\n      `postgresql://app@127.0.0.1:${port}/postgres` +\n      '?sslmode=verify-full&sslrootcert=root.crt',\n  }\n  // end\n} else if (mode === 'node-login') {\n  // snippet node-login\n  class LoginClient extends Client {\n    constructor() {\n      const [user, password] = readFileSync('login', 'utf8').split('\\n')\n      super({host: '127.0.0.1', port, database: 'postgres', user, password,\n        ssl: loginTLS()})\n    }\n  }\n  options = { Client: LoginClient }\n  // end\n} else {\n  // snippet node-secret\n  options = {\n    host: '127.0.0.1',\n    port,\n    user: 'app',\n    database: 'postgres',\n    ssl: { ca: readFileSync('root.crt') },\n    password: () => readFileSync('secret', 'utf8').trimEnd(),\n  }\n  // end\n}\n\nif (keypair && mode !== 'node-login') {\n  if (mode === 'node-password' && !fixed) {\n    class KeyClient extends Client {\n      constructor() {\n        super({ ...options, ssl: loginTLS() })\n      }\n    }\n    options.Client = KeyClient\n  } else if (fixed) {\n    delete options.connectionString\n    Object.assign(options, { host: '127.0.0.1', port, database: 'postgres', user: 'app', ssl: loginTLS() })\n  } else {\n    options.connectionString = `postgresql://app@127.0.0.1:${port}/postgres?sslmode=verify-full&sslrootcert=root.crt` + files\n  }\n}\n\nasync function main() {\n  const lines = createInterface({ input: process.stdin })\n  const input = lines[Symbol.asyncIterator]()\n  const pool = process.env.DIRECT === 'yes' ? null : new Pool(options)\n  const clients = []\n  for (let i = 0; i < 2; i++) {\n    const client = pool ? await pool.connect() : options.Client ? new options.Client() : new Client(options)\n    if (!pool) await client.connect()\n    clients.push(client)\n    console.log(\n      (await client.query('select pg_backend_pid() as pid')).rows[0].pid,\n    )\n    await input.next()\n  }\n  lines.close()\n  if (pool) {\n    clients.forEach((c) => {\n      if ('release' in c && typeof c.release === 'function') c.release()\n    })\n    await pool.end()\n  } else {\n    await Promise.all(clients.map((c) => c.end()))\n  }\n}\nmain().catch((e) => {\n  console.error(e)\n  process.exit(1)\n})",
     "node/rotation.ts": "import { Pool, Client, type PoolConfig } from 'pg'\nimport { readFileSync } from 'node:fs'\nimport { createInterface } from 'node:readline'\nconst mode = process.argv[2]\nconst port = Number(process.argv[3])\nlet options: Omit<PoolConfig, 'Client'> & { Client?: new () => Client }\nconst keypair = process.env.KEYPAIR\nconst files = '&sslcert=client.crt&sslkey=client.key'\nconst fixed = keypair?.endsWith('-fixed') ? {\n  cert: readFileSync('client.crt'), key: readFileSync('client.key'),\n} : undefined\nfunction loginTLS() {\n  const ca = readFileSync('root.crt')\n  if (!keypair || fixed) return { ca, ...fixed }\n  return { ca, cert: readFileSync('client.crt'), key: readFileSync('client.key') }\n}\nif (mode === 'node-path') {\n  // snippet node-path\n  options = {\n    connectionString:\n      `postgresql://reader@127.0.0.1:${port}/postgres` +\n      '?sslmode=verify-full&sslrootcert=root.crt' +\n      '&sslcert=client.crt&sslkey=client.key',\n  }\n  // end\n} else if (mode === 'node-fixed') {\n  // snippet node-fixed\n  options = {\n    host: '127.0.0.1',\n    port,\n    user: 'reader',\n    database: 'postgres',\n    ssl: {\n      ca: readFileSync('root.crt'),\n      cert: readFileSync('client.crt'),\n      key: readFileSync('client.key'),\n    },\n  }\n  // end\n} else if (mode === 'node-pass' || mode === 'node-pass-jwt') {\n  // snippet node-pass\n  options = {\n    connectionString:\n      `postgresql://app@127.0.0.1:${port}/postgres` +\n      '?sslmode=verify-full&sslrootcert=root.crt',\n  }\n  // end\n} else if (mode === 'node-login') {\n  // snippet node-login\n  class LoginClient extends Client {\n    constructor() {\n      const [user, password] = readFileSync('login', 'utf8').split('\\n')\n      super({host: '127.0.0.1', port, database: 'postgres', user, password,\n        ssl: loginTLS()})\n    }\n  }\n  options = { Client: LoginClient }\n  // end\n} else {\n  // snippet node-secret\n  options = {\n    host: '127.0.0.1',\n    port,\n    user: 'app',\n    database: 'postgres',\n    ssl: { ca: readFileSync('root.crt') },\n    password: () => readFileSync('secret', 'utf8').trimEnd(),\n  }\n  // end\n}\n\nif (keypair && mode !== 'node-login') {\n  if (mode === 'node-password' && !fixed) {\n    class KeyClient extends Client {\n      constructor() {\n        super({ ...options, ssl: loginTLS() })\n      }\n    }\n    options.Client = KeyClient\n  } else if (fixed) {\n    delete options.connectionString\n    Object.assign(options, { host: '127.0.0.1', port, database: 'postgres', user: 'app', ssl: loginTLS() })\n  } else {\n    options.connectionString = `postgresql://app@127.0.0.1:${port}/postgres?sslmode=verify-full&sslrootcert=root.crt` + files\n  }\n}\n\nasync function main() {\n  const lines = createInterface({ input: process.stdin })\n  const input = lines[Symbol.asyncIterator]()\n  const pool = process.env.DIRECT === 'yes' ? null : new Pool(options)\n  const clients: Client[] = []\n  for (let i = 0; i < 2; i++) {\n    const client = pool ? await pool.connect() : options.Client ? new options.Client() : new Client(options)\n    if (!pool) await client.connect()\n    clients.push(client)\n    console.log(\n      (await client.query('select pg_backend_pid() as pid')).rows[0].pid,\n    )\n    await input.next()\n  }\n  lines.close()\n  if (pool) {\n    clients.forEach((c) => {\n      if ('release' in c && typeof c.release === 'function') c.release()\n    })\n    await pool.end()\n  } else {\n    await Promise.all(clients.map((c) => c.end()))\n  }\n}\nmain().catch((e) => {\n  console.error(e)\n  process.exit(1)\n})",
     "python_pool.py": "import asyncio\nimport json\nimport os\nimport ssl\nimport sys\nfrom pathlib import Path\n\nimport asyncpg\nimport pg8000.dbapi\nfrom sqlalchemy.pool import QueuePool\n\ncase, port = sys.argv[1:]\nport = int(port)\nquery = \"select pg_backend_pid()\"\n\ndirect = os.environ[\"DIRECT\"] == \"yes\"\n\n\nkeypair = os.getenv(\"KEYPAIR\")\npaths = \"&sslcert=client.crt&sslkey=client.key\" if keypair else \"\"\nshared = ssl.create_default_context(cafile=\"root.crt\")\nif keypair and keypair.endswith(\"-fixed\"):\n    shared.load_cert_chain(\"client.crt\", \"client.key\")\n\n\ndef login_context():\n    if keypair != \"pg8000-fresh\":\n        return shared\n    ctx = ssl.create_default_context(cafile=\"root.crt\")\n    ctx.load_cert_chain(\"client.crt\", \"client.key\")\n    return ctx\n\n\nasync def test_async():\n    if case in (\"async-login\", \"async-startup\", \"async-reuse\"):\n        # snippet async-settings\n        def settings():\n            return dict(\n                host=\"127.0.0.1\",\n                port=port,\n                database=\"postgres\",\n                ssl=shared,\n                **json.loads(Path(\"login.json\").read_text()),\n            )\n\n        startup = settings()\n        # end\n        if keypair == \"async-path\":\n\n            def settings():\n                return dict(\n                    dsn=f\"postgresql://127.0.0.1:{port}/postgres?sslmode=verify-full&sslrootcert=root.crt\"\n                    + paths,\n                    **json.loads(Path(\"login.json\").read_text()),\n                )\n\n            startup = settings()\n        # snippet async-reload\n        pool = (\n            None\n            if direct\n            else await asyncpg.create_pool(**startup, min_size=0, max_size=2)\n        )\n        first = await asyncpg.connect(**startup) if direct else await pool.acquire()\n        print(await first.fetchval(query), flush=True)\n        input()\n        options = startup if case == \"async-startup\" else settings()\n        if case == \"async-reuse\":\n            options[\"user\"] = startup[\"user\"]\n        if pool:\n            pool.set_connect_args(**options)\n        # end\n        try:\n            second = (\n                await asyncpg.connect(**options) if direct else await pool.acquire()\n            )\n        except asyncpg.InvalidPasswordError as exc:\n            assert exc.sqlstate == \"28P01\"\n            print(\"rejected\", flush=True)\n            input()\n        else:\n            print(await second.fetchval(query), flush=True)\n            input()\n            if pool:\n                await pool.release(second)\n            else:\n                await second.close()\n        if pool:\n            await pool.release(first)\n            await pool.close()\n        else:\n            await first.close()\n        return\n    if keypair:\n        # Keep the password source unchanged as the TLS configuration varies.\n        opts = {\n            \"host\": \"127.0.0.1\",\n            \"port\": port,\n            \"user\": \"app\",\n            \"database\": \"postgres\",\n        }\n        if keypair == \"async-fixed\":\n            opts[\"ssl\"] = shared\n        else:\n            opts = {\n                \"dsn\": f\"postgresql://app@127.0.0.1:{port}/postgres?sslmode=verify-full&sslrootcert=root.crt\"\n                + paths\n            }\n        if case == \"async-passfile\":\n            opts[\"passfile\"] = \"pgpass\"\n        else:\n            opts[\"password\"] = lambda: Path(\"secret\").read_text().rstrip(\"\\n\")\n        pool = (\n            None\n            if direct\n            else await asyncpg.create_pool(**opts, min_size=0, max_size=2)\n        )\n        held = []\n        for _ in range(2):\n            c = await asyncpg.connect(**opts) if direct else await pool.acquire()\n            held.append(c)\n            print(await c.fetchval(query), flush=True)\n            input()\n        for c in held:\n            if pool:\n                await pool.release(c)\n            else:\n                await c.close()\n        if pool:\n            await pool.close()\n        return\n\n    if direct:\n        ctx = ssl.create_default_context(cafile=\"root.crt\")\n        if case == \"async-fixed\":\n            ctx.load_cert_chain(\"client.crt\", \"client.key\")\n        held = []\n        for _ in range(2):\n            if case == \"async-path\" or case.startswith(\"async-passfile\"):\n                url = f\"postgresql://{'reader' if case == 'async-path' else 'app'}@127.0.0.1:{port}/postgres?sslmode=verify-full&sslrootcert=root.crt&\"\n                c = await asyncpg.connect(\n                    url\n                    + (\n                        \"sslcert=client.crt&sslkey=client.key\"\n                        if case == \"async-path\"\n                        else \"passfile=pgpass\"\n                    )\n                )\n            else:\n                fixed = case == \"async-fixed\"\n                c = await asyncpg.connect(\n                    host=\"127.0.0.1\",\n                    port=port,\n                    database=\"postgres\",\n                    user=\"reader\" if fixed else \"app\",\n                    ssl=ctx,\n                    password=None\n                    if fixed\n                    else lambda: Path(\"secret\").read_text().rstrip(\"\\n\"),\n                )\n            held.append(c)\n            print(await c.fetchval(query), flush=True)\n            input()\n        for c in held:\n            await c.close()\n        return\n    if case == \"async-path\":\n        # snippet async-path\n        dsn = (\n            f\"postgresql://reader@127.0.0.1:{port}/postgres\"\n            \"?sslmode=verify-full&sslrootcert=root.crt\"\n            \"&sslcert=client.crt&sslkey=client.key\"\n        )\n        pool = await asyncpg.create_pool(dsn, min_size=0, max_size=2)\n        # end\n    elif case.startswith(\"async-passfile\"):\n        # snippet async-passfile\n        dsn = (\n            f\"postgresql://app@127.0.0.1:{port}/postgres\"\n            \"?sslmode=verify-full&sslrootcert=root.crt\"\n            \"&passfile=pgpass\"\n        )\n        pool = await asyncpg.create_pool(dsn, min_size=0, max_size=2)\n        # end\n    elif case == \"async-fixed\":\n        # snippet async-fixed\n        ctx = ssl.create_default_context(cafile=\"root.crt\")\n        ctx.load_cert_chain(\"client.crt\", \"client.key\")\n        pool = await asyncpg.create_pool(\n            host=\"127.0.0.1\",\n            port=port,\n            database=\"postgres\",\n            user=\"reader\",\n            ssl=ctx,\n            min_size=0,\n            max_size=2,\n        )\n        # end\n    else:\n        # snippet async-secret\n        pool = await asyncpg.create_pool(\n            host=\"127.0.0.1\",\n            port=port,\n            database=\"postgres\",\n            user=\"app\",\n            ssl=ssl.create_default_context(cafile=\"root.crt\"),\n            password=lambda: Path(\"secret\").read_text().rstrip(\"\\n\"),\n            min_size=0,\n            max_size=2,\n        )\n        # end\n    async with pool.acquire() as first:\n        print(await first.fetchval(query), flush=True)\n        input()\n        async with pool.acquire() as second:\n            print(await second.fetchval(query), flush=True)\n            input()\n    await pool.close()\n\n\nif case.startswith(\"async\"):\n    asyncio.run(test_async())\nelif case.startswith(\"psy\"):\n    from psycopg_pool import ConnectionPool\n\n    if case == \"psy-cert\":\n        # snippet psy-cert\n        dsn = (\n            f\"postgresql://reader@127.0.0.1:{port}/postgres\"\n            \"?sslmode=verify-full&sslrootcert=root.crt\"\n            \"&sslcert=client.crt&sslkey=client.key\"\n        )\n        # end\n    elif case == \"psy-service\":\n        # snippet psy-service\n        dsn = (\n            f\"postgresql://127.0.0.1:{port}/postgres\"\n            \"?service=rotation&sslmode=verify-full&sslrootcert=root.crt\"\n        )\n        # end\n    else:\n        # snippet psy-password\n        dsn = (\n            f\"postgresql://app@127.0.0.1:{port}/postgres\"\n            \"?sslmode=verify-full&sslrootcert=root.crt\"\n            \"&passfile=pgpass\"\n        )\n        # end\n    dsn += paths\n    if direct:\n        import psycopg\n\n        with psycopg.connect(dsn) as first:\n            print(first.execute(query).fetchone()[0], flush=True)\n            input()\n            with psycopg.connect(dsn) as second:\n                print(second.execute(query).fetchone()[0], flush=True)\n                input()\n        sys.exit(0)\n    with (\n        ConnectionPool(dsn, min_size=0, max_size=2) as pool,\n        pool.connection() as first,\n    ):\n        print(first.execute(query).fetchone()[0], flush=True)\n        input()\n        with pool.connection() as second:\n            print(second.execute(query).fetchone()[0], flush=True)\n            input()\nelse:\n    if case == \"pg8000-fresh\":\n        # snippet pg8000-fresh\n        def connect():\n            ctx = ssl.create_default_context(cafile=\"root.crt\")\n            ctx.load_cert_chain(\"client.crt\", \"client.key\")\n            return pg8000.dbapi.connect(\n                user=\"reader\",\n                database=\"postgres\",\n                port=port,\n                host=\"127.0.0.1\",\n                ssl_context=ctx,\n            )\n\n        pool = None if direct else QueuePool(connect, pool_size=2)\n        # end\n    elif case == \"pg8000-login\":\n        # snippet pg8000-login\n        def connect():\n            user, password = Path(\"login\").read_text().splitlines()\n            return pg8000.dbapi.connect(\n                host=\"127.0.0.1\",\n                port=port,\n                database=\"postgres\",\n                user=user,\n                password=password,\n                ssl_context=login_context(),\n            )\n\n        pool = None if direct else QueuePool(connect, pool_size=2)\n        # end\n    elif case in (\"pg8000-password\", \"pg8000-token\"):\n        # snippet pg8000-secret\n        def connect():\n            return pg8000.dbapi.connect(\n                host=\"127.0.0.1\",\n                port=port,\n                database=\"postgres\",\n                user=\"app\",\n                ssl_context=login_context(),\n                password=Path(\"secret\").read_text().rstrip(\"\\n\"),\n            )\n\n        pool = None if direct else QueuePool(connect, pool_size=2)\n        # end\n    else:\n        # snippet pg8000-fixed\n        ctx = ssl.create_default_context(cafile=\"root.crt\")\n        ctx.load_cert_chain(\"client.crt\", \"client.key\")\n\n        def connect():\n            return pg8000.dbapi.connect(\n                user=\"reader\",\n                database=\"postgres\",\n                port=port,\n                host=\"127.0.0.1\",\n                ssl_context=ctx,\n            )\n\n        pool = None if direct else QueuePool(connect, pool_size=2)\n        # end\n    first = connect() if direct else pool.connect()\n    cur = first.cursor()\n    cur.execute(query)\n    print(cur.fetchone()[0], flush=True)\n    input()\n    second = connect() if direct else pool.connect()\n    cur = second.cursor()\n    cur.execute(query)\n    print(cur.fetchone()[0], flush=True)\n    input()\n    first.close()\n    second.close()\n    if pool:\n        pool.dispose()",

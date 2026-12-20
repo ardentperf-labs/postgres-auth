@@ -62,6 +62,18 @@ groups = {
         "Commons DBCP 2.14.0 · pgJDBC 42.7.15",
         "Rotate credentials through pgJDBC settings in a BasicDataSource.",
     ],
+    "c3p0": [
+        "Java",
+        "c3p0",
+        "c3p0 0.15.1 · pgJDBC 42.7.15",
+        "Compare a startup password with files read by pgJDBC through ComboPooledDataSource.",
+    ],
+    "tomcat": [
+        "Java",
+        "Tomcat JDBC Pool",
+        "Tomcat JDBC Pool 11.0.30 · pgJDBC 42.7.15",
+        "Test pgJDBC URL settings and service files with the Tomcat JDBC DataSource.",
+    ],
     "pq": [
         "Go",
         "database/sql",

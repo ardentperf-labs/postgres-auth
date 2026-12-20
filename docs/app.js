@@ -16,7 +16,7 @@ const symbols = {
   cert: "M5 19H3V4h18v15h-2M7 8h10m-2 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m-5 3-1 5 3-2 3 2-1-5",
   password: "M14 13a6 6 0 1 0-3-3L2 19v3h4v-3h3v-3h2zM17 7h.1",
   username: "M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0",
-  trust: "m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10",
+  trust: "M3 3h18v7H3zM3 14h18v7H3zM7 6.5h1m-1 11h1",
   copy: "M9 9h12v12H9zM5 15H3V3h12v2",
   fresh: "m4 12 5 5L20 6",
   warn: "M12 4v10m0 5v1",
@@ -49,12 +49,12 @@ const rotations = {
   cert: "Certificate",
   password: "Password",
   username: "Username",
+  trust: "Server CA",
 };
-const methods = { ...rotations, trust: "Server CA", token: "Password · JWT-SVID" };
-const authCases = data.cases.filter((c) => Object.hasOwn(rotations, c.method));
-const trustCases = data.cases.filter((c) => c.method === "trust");
+const methods = { ...rotations, token: "Password · JWT-SVID" };
+const matrixCases = data.cases.filter((c) => Object.hasOwn(rotations, c.method));
+const trustCases = matrixCases.filter((c) => c.method === "trust");
 const byId = new Map(data.cases.map((c) => [c.id, c]));
-let trustPage = false;
 const levels = { url: "URL only", config: "Configuration", code: "Code changes" };
 const logos = {
   Python: "python",
@@ -86,7 +86,8 @@ function languageIcon(lang) {
 }
 const langs = [...new Set(Object.values(data.groups).map((g) => g[0]))].sort();
 $("#verified").innerHTML =
-  icon("method") + `${langs.length} languages · PostgreSQL ${data.postgres} · Tested ${data.date}`;
+  icon("method") +
+  `<span>${langs.length} languages · PostgreSQL ${data.postgres} · <time datetime="${data.date}">Tested ${data.date}</time></span>`;
 const filters = [
   ["language", "All languages", Object.fromEntries(langs.map((l) => [l, l]))],
   ["method", "All rotations", rotations],
@@ -180,7 +181,7 @@ function table(rows) {
     }
     return 0;
   });
-  return `<div class="table" tabindex="0" role="region" aria-label="Scrollable rotation results"><table aria-label="${trustPage ? "Server CA rotation" : "Credential rotation compatibility"}">
+  return `<div class="table" tabindex="0" role="region" aria-label="Scrollable rotation results"><table aria-label="PostgreSQL rotation compatibility">
     <thead><tr>${Object.entries(columns)
       .map(
         ([key, label]) =>
@@ -223,7 +224,7 @@ function render() {
     .trim()
     .replace(/\bno libpq\b/g, "without-libpq")
     .split(/\s+/);
-  const candidates = (trustPage ? trustCases : authCases).filter((c) => {
+  const candidates = matrixCases.filter((c) => {
     const [lang, ...rest] = data.groups[c.group];
     const related = {
       password:
@@ -235,7 +236,7 @@ function render() {
         ? "username"
         : "vault hashicorp openbao dynamic roles username pair lease",
       cert: "mtls tls ssl client certificate key pair rotation",
-      trust: "server trust root ca bundle tls sslrootcert",
+      trust: "server trust root ca bundle tls sslrootcert certificate authority verification",
     };
     const aliases = {
       "C#": "csharp .net dotnet",
@@ -291,10 +292,9 @@ function render() {
   $("#count").textContent = matrix ? matches.length + " configurations" : groups.length + " guides";
   $("#count").classList.toggle("sr-only", matrix);
   const q = search.value;
-  const note = trustPage
-    ? `I kept the client key pair fixed. Each setup also rejected the new server with the old CA. <a href='#testing'>How I test</a> · <a href='#psql'>psql results</a>`
-    : /server trust|server ca|sslrootcert|root ca/i.test(q)
-      ? "Looking for a change to the server’s certificate authority? <a href='#trust'>See server CA tests</a>."
+  const note =
+    $("#method").value === "trust" || /server trust|server ca|sslrootcert|root ca/i.test(q)
+      ? `Each client rejected the server’s new certificate with the old CA. Could it verify the server after I replaced the CA file in place? <a href="#testing">How I test</a> · <a href="#psql">psql results</a>`
       : /vault|openbao|dynamic/i.test(q) || $("#method").value === "username"
         ? "I checked the username on both connections for every driver. I also tested <a href='#roles'>dynamic login pairs with asyncpg</a>."
         : /\b(aws|amazon|rds|aurora|google|gcp|alloydb|cloud|azure|entra|iam|spiffe|svid|token|jwt)\b/i.test(
@@ -316,17 +316,21 @@ function render() {
       : groups
           .map((g) => {
             const items = matches.filter((c) => c.group === g);
-            const tags = [...new Set(items.map((c) => c.method))];
-            const filtered = !$("#clear").hidden;
-            return `<a class="card" href="#guide/${filtered ? items[0].id : authCases.find((c) => c.group === g).id}">${cardHeading(g)}
-        <p>${data.groups[g][3]}</p><div class="tags">${tags.map(tag).join("")}${items.every((c) => data.results[c.id] !== "fresh" && data.direct[c.id] !== "fresh") ? badge(items[0]) : ""}</div></a>`;
+            const tags = Object.keys(rotations).filter((method) =>
+              items.some((item) => item.method === method),
+            );
+            const description = $("#method").value
+              ? items.map((item) => item.name).join(" · ")
+              : data.groups[g][3];
+            return `<a class="card" href="#guide/${items[0].id}">${cardHeading(g)}
+        <p>${description}</p><div class="tags">${tags.map(tag).join("")}${items.every((c) => data.results[c.id] !== "fresh" && data.direct[c.id] !== "fresh") ? badge(items[0]) : ""}</div></a>`;
           })
           .join("");
   if ($(".table")) {
     $(".table").scrollLeft = previousOffset;
     positionHeader();
   }
-  if ($("#list .reset")) $("#list .reset").onclick = reset;
+  if ($("#list .reset")) $("#list .reset").onclick = clearFilters;
 }
 $("#outcomes").onclick = (event) => {
   const button = event.target.closest("button");
@@ -336,11 +340,11 @@ $("#outcomes").onclick = (event) => {
   }
 };
 sortOrder.onchange = render;
-function reset(method = "", language = "", query = "") {
+function reset(method = "", language = "") {
   outcomeFilter = "all";
-  search.value = query;
+  search.value = "";
   for (const s of document.querySelectorAll("#filters select")) s.value = "";
-  if (typeof method === "string") $("#method").value = method;
+  $("#method").value = method;
   $("#language").value = language;
   filterChanged();
 }
@@ -384,7 +388,7 @@ function directTest(c) {
     return "I started two separate Postgrex clients without Poolboy. Each client still uses its own DBConnection process.";
   if (["fs", "vb", "net"].includes(g))
     return "I added Pooling=false to the Npgsql connection string.";
-  if (c.style === "jdbc" || ["hikari", "dbcp"].includes(g))
+  if (data.clients[g].driver === "pgJDBC")
     return "I passed the same JDBC URL to DriverManager.getConnection twice.";
   const api = {
     psy: "psycopg.connect",
@@ -459,7 +463,7 @@ function explain(c) {
     (c.method === "cert"
       ? "PostgreSQL saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths."
       : c.method === "trust"
-        ? "The second backend connected to the server with its replacement trust chain."
+        ? "The new connection verified the server certificate with the replacement CA."
         : "The second backend authenticated with the replacement password. The role name stayed the same.");
   const sameResult = data.direct[c.id] === result;
   const notes = [
@@ -473,7 +477,7 @@ function explain(c) {
   ];
   if (c.method === "trust") {
     notes.push(
-      "I changed the server certificate and replaced root.crt at the same path. The client certificate and key stayed fixed. In a separate run, this setup rejected the new server when I kept the old CA file.",
+      "I kept server certificate verification enabled and left the client certificate and key unchanged. With the original CA file, this client rejected the new server certificate. I repeated the test after replacing root.crt at the same path.",
     );
     if (result === "untrusted") {
       const fix =
@@ -483,7 +487,7 @@ function explain(c) {
       if (fix) notes.push(`<a href="#case/${fix.id}">See a working setup · ${fix.name}</a>`);
     }
   }
-  if (c.method === "cert" && !["hikari", "dbcp", "dead"].includes(c.group) && c.style !== "jdbc") {
+  if (c.method === "cert" && c.group !== "dead" && data.clients[c.group].driver !== "pgJDBC") {
     notes.push(
       "The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.",
     );
@@ -542,10 +546,7 @@ function explain(c) {
     notes.push(
       "This pg release emitted a deprecation warning for pgpass. The password callback also passed.",
     );
-  if (
-    ["cert", "trust"].includes(c.method) &&
-    (c.style === "jdbc" || ["hikari", "dbcp"].includes(c.group))
-  )
+  if (["cert", "trust"].includes(c.method) && data.clients[c.group].driver === "pgJDBC")
     notes.push(
       "The test used the default pgJDBC SSL factory with a PEM certificate and an unencrypted PKCS#8 key in DER format.",
     );
@@ -610,7 +611,7 @@ function reproduction(item) {
 }
 function combinedTests(c) {
   if (c.method === "cert") {
-    const logins = authCases.filter((row) => row.combined?.[c.id]);
+    const logins = matrixCases.filter((row) => row.combined?.[c.id]);
     return `<p>Also tested with a login · ${logins.map((row) => `<a href="#case/${row.id}">${row.name}</a>`).join(" · ")}</p>`;
   }
   const login = c.usernameOnly ? byId.get(c.id.replace(/-user$/, "")) : c;
@@ -646,9 +647,9 @@ function combinedTests(c) {
       .join("")}</tbody></table>`;
     })
     .join("");
-  return `<button class="combined-toggle" aria-expanded="false" aria-controls="mixed-${c.id}">Compare all three rotations with a client certificate</button>
+  return `<button class="combined-toggle" aria-expanded="false" aria-controls="mixed-${c.id}">Compare certificate, password and username</button>
     <div class="combined" id="mixed-${c.id}" hidden>
-    <p>I presented the certificate during TLS and used SCRAM for login. I changed one credential per run. The other two stayed fixed.</p>
+    <p>I presented the client certificate during TLS and used SCRAM for login. I changed one credential per run and kept the server CA fixed.</p>
     ${details && !["node-pass", "ts-pass"].includes(login.id) ? `<p>${details}</p>` : ""}
     ${rows}
     <div class="proof-links"><a href="${repo + login.definition}">Login definition ↗</a><a href="${repo}run.py">Combined test ↗</a><a href="${repo}combined-results.json">Recorded results ↗</a></div>
@@ -663,8 +664,10 @@ function show(c) {
     <h2 id="title">${name}</h2><p class="muted">${lang} · ${versions}</p>
     <p class="client-info"><b>${clientLabel(c)}</b> · ${data.clients[c.group].note}</p>
     <p>I tested the next physical connection twice, once through the running pool and once directly through the driver.</p>` +
-    (trustPage ? trustCases : [...authCases, ...(c.method === "token" ? [c] : [])])
-      .filter((item) => item.group === c.group)
+    data.cases
+      .filter(
+        (item) => item.group === c.group && (item === c || Object.hasOwn(rotations, item.method)),
+      )
       .sort((a, b) => Number(b === c) - Number(a === c))
       .map(
         (item) =>
@@ -729,13 +732,18 @@ function show(c) {
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
 }
+function listHash() {
+  if (!matrix) return "#examples";
+  const method = $("#method").value;
+  return method ? "#matrix/" + method : "#matrix";
+}
 function closeGuide() {
   dialog.close();
   const link =
     document.activeElement.hash === location.hash
       ? document.activeElement
       : $('.card[href="' + location.hash + '"],td a[href="' + location.hash + '"]');
-  history.replaceState(null, "", trustPage ? "#trust" : matrix ? "#matrix" : "#examples");
+  history.replaceState(null, "", listHash());
   document.title = $("#heading").textContent + " | Postgres Auth";
   if (link) link.focus({ preventScroll: true });
   else render();
@@ -747,14 +755,25 @@ dialog.oncancel = (e) => {
 dialog.onclick = (e) => {
   if (e.target === dialog) closeGuide();
 };
+$("#jwt-count").textContent = matrixCases.filter((c) => c.jwt).length;
+const completeGroups = new Set(
+  matrixCases
+    .filter((c) =>
+      Object.values(c.combined || {}).some((checks) =>
+        Object.values(checks).every((pair) => pair.every((result) => result === "fresh")),
+      ),
+    )
+    .map((c) => c.group),
+);
 $("#testing").innerHTML = `<h1>How I test</h1>
-<p>On ${data.date} I ran ${authCases.length} credential tests and ${trustCases.length} server CA setups against a temporary PostgreSQL ${data.postgres} cluster on Linux. Each example starts with an application that already knows how to connect. A separate process replaces the files.</p>
+<p>On ${data.date} I ran ${matrixCases.length} rotation tests across four categories against a temporary PostgreSQL ${data.postgres} cluster on Linux. Each example starts with an application that already knows how to connect. A separate process replaces the files. The client must verify the server certificate against a trusted certificate authority (CA).</p>
 <h2>Pooled and direct connections</h2>
 <p>For the pooled test I borrow a connection, record its backend PID and keep it checked out. After replacing the files, I borrow a second connection from the same pool. For a successful login I check that the new PID differs and the backend started after rotation. I also confirm the first connection is still open.</p><p>I repeat the rotation in a separate run using the driver directly, with the first session still open. I identify tests that use an application-managed list of idle connections in the driver notes. A result for that list applies only to the application’s connection factory. These tests cover new connections only. I did not test when pools retire existing sessions or what happens midway through a file update.</p>
-<p>“Works” means I observed the replacement credential. “Does not work” includes a stale certificate or username, a rejected login or a failed TLS check. I label failures on the first login separately. “Both work” includes rows where both connections picked up the change. “Any failure” includes rows where either or both failed to pick it up.</p>
-<h2>All three rotations</h2><p>I tested each login setup that could connect with each client certificate setup for that driver. Across ${Object.keys(data.groups).length} client and pool combinations, that gave me ${data.combinedCount} configurations counting pgx versions separately. For each one I ran six tests. I rotated the certificate, the password and the username separately, in pooled and direct mode. PostgreSQL observed the client certificate during TLS and authenticated the login with SCRAM.</p>
-<p>In 38 of the 43 client groups, at least one setup passed all six checks. The tested <a href="#case/pq-pass-user">Go lib/pq</a>, <a href="#case/sqlx-pass-user">SQLx</a> and Npgsql setups in <a href="#case/net-pass-user">C#</a>, <a href="#case/fs-password-user">F#</a> and <a href="#case/vb-password-user">Visual Basic</a> kept the startup username. These results apply to the configurations shown.</p><p>Open a <a href="#matrix/password">password setup</a> and choose “Compare all three rotations” to see the results together. Two file escaping controls failed on the first login, so no second connection was possible. <a href="${repo}combined-results.json">Read the measurements ↗</a></p>
-<h2>Client certificates</h2><p>Both certificates identify the same role by common name. I replace the certificate and private key at the same paths and check the client serial in pg_stat_ssl. A change from 101 to 202 proves the new pair was used. Seeing 101 twice means the client kept the old certificate. The server and its CA stay fixed during these tests. </p><h2>Server CA rotation</h2><p>In <a href="#trust">separate tests</a> I keep the client identity fixed, switch the server to a certificate signed by another CA and replace the trusted root at the original path. A fresh control connection verifies the new chain. In another run, I require the same client to reject the new server with the original root. I check for an explicit certificate error or TLS alert. A generic connection failure cannot pass this test.</p>
+<p>“Works” means the new connection used the replacement credential or verified the server with the new CA. “Does not work” includes a stale certificate or username, a rejected login or a failed TLS check. I label failures on the first login separately. “Both work” includes rows where both connections picked up the change. “Any failure” includes rows where either or both failed to pick it up.</p>
+<h2>Client credentials tested together</h2><p>I tested each login setup that could connect with each client certificate setup for that driver. Across ${Object.keys(data.groups).length} client and pool combinations, that gave me ${data.combinedCount} configurations counting pgx versions separately. For each one I ran six tests. I rotated the certificate, the password and the username separately, in pooled and direct mode. PostgreSQL observed the client certificate during TLS and authenticated the login with SCRAM.</p>
+<p>In ${completeGroups.size} of the ${Object.keys(data.groups).length} client groups, at least one setup passed all six checks. The tested <a href="#case/pq-pass-user">Go lib/pq</a>, <a href="#case/sqlx-pass-user">SQLx</a> and Npgsql setups in <a href="#case/net-pass-user">C#</a>, <a href="#case/fs-password-user">F#</a> and <a href="#case/vb-password-user">Visual Basic</a> kept the startup username. These results apply to the configurations shown.</p><p>Open a <a href="#matrix/password">password setup</a> and choose “Compare certificate, password and username” to see the results together. Two file escaping controls failed on the first login, so no second connection was possible. <a href="${repo}combined-results.json">Read the measurements ↗</a></p>
+<h2>Client certificates</h2><p>Both certificates identify the same role by common name. I replace the certificate and private key at the same paths and check the client serial in pg_stat_ssl. A change from 101 to 202 proves the new pair was used. Seeing 101 twice means the client kept the old certificate. The server and its CA stay fixed during these tests.</p><h2>Server CA rotation</h2><p>I tested ${trustCases.length} setups with the client certificate and key held fixed. I switched the server to a certificate signed by a different CA. With only the old CA trusted, the client had to reject the new certificate with a verification error or TLS alert. A generic connection failure could not pass this check.</p>
+<p>I repeated each test with the new CA file at the original path. A fresh control connection verified the new chain. I then checked whether a new connection from the running pool or direct client could verify it too. <a href="#matrix/trust">Compare Server CA results →</a></p>
 <p id="psql">In psql ${data.handoff.psql} I ran <code>\\connect -</code> in the same process. Keeping the old CA caused a certificate error. Replacing the CA file let psql connect to a new backend. <a href="${repo + data.handoff.trustSource}">Read the psql test ↗</a></p>
 <h2>Passwords</h2><p>For each standard password setup, I tested both pooled and direct connections against HashiCorp Vault and OpenBao. Each local server rotated a PostgreSQL static role. My test harness wrote the new credential to disk. I also made control connections to verify that the old value failed and the new one worked.</p>
 <p>I also use 4,096-character passwords with URL delimiters, colons and backslashes. Two <a href="#lengths">file escaping tests</a> failed at the first login. I checked each file independently with libpq.</p>
@@ -789,29 +808,23 @@ function route() {
   }
   const home = !page || page === "home";
   const testing = page === "testing" || page === "dependencies" || page === "psql";
-  const clients = ["clients", "tokens", "spiffe", "roles", "lengths", "certificates"].includes(
-    page,
-  );
-  const previousMatrix = matrix,
-    previousTrust = trustPage;
-  trustPage = page === "trust" || (page === "matrix" && id === "trust") || c?.method === "trust";
-  matrix = trustPage || (page !== "examples" && page !== "guide");
-  $("#method").parentNode.hidden = trustPage;
-  $("#method").disabled = trustPage;
-  sortOrder.querySelector('[value="method"]').hidden = trustPage;
-  if (trustPage && sortOrder.value === "method") sortOrder.value = "language";
-  $("#trust-link").href = trustPage ? "#matrix" : "#trust";
-  $("#trust-link").textContent = trustPage ? "← Credential matrix" : "Server CA tests →";
-  $("#heading").innerHTML = trustPage
-    ? "Server <em>CA rotation</em>"
-    : matrix
-      ? "Compatibility <em>matrix</em>"
-      : "Connection <em>examples</em>";
-  $("#summary").textContent = trustPage
-    ? "When the server switches certificate authorities, will a new connection use the replacement CA file?"
-    : matrix
-      ? "Compare pooled and direct connections after rotating a certificate, password or username. Tokens use the password field."
-      : "Find tested settings and code for rotating client certificates, passwords and usernames.";
+  const clients = [
+    "clients",
+    "tokens",
+    "spiffe",
+    "roles",
+    "lengths",
+    "certificates",
+    "jdbc",
+  ].includes(page);
+  const previousMatrix = matrix;
+  matrix = page !== "examples" && page !== "guide";
+  $("#heading").innerHTML = matrix
+    ? "Compatibility <em>matrix</em>"
+    : "Connection <em>examples</em>";
+  $("#summary").textContent = matrix
+    ? "Compare pooled and direct connections when a client certificate, password, username or server CA changes. Tokens use the password field."
+    : "Find tested settings and code for rotating client certificates, passwords, usernames and server CAs.";
   document.title =
     (clients ? "Client guide" : testing ? "How I test" : $("#heading").textContent) +
     " | Postgres Auth";
@@ -823,36 +836,24 @@ function route() {
   for (const a of document.querySelectorAll("nav a")) {
     if (
       !home &&
-      a.hash ===
-        (clients || trustPage
-          ? "#clients"
-          : testing
-            ? "#testing"
-            : matrix
-              ? "#matrix"
-              : "#examples")
+      a.hash === (clients ? "#clients" : testing ? "#testing" : matrix ? "#matrix" : "#examples")
     )
       a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   }
   if (c) {
-    if (previousTrust !== trustPage) reset();
-    else if (previousMatrix !== matrix || !$("#list").childElementCount) render();
+    if (previousMatrix !== matrix || !$("#list").childElementCount) render();
     show(c);
   } else {
+    const returningToList = dialog.open && location.hash === listHash();
     dialog.close();
+    if (returningToList) {
+      document.body.dataset.route = page;
+      return;
+    }
     if (page === "language" && langs.includes(id)) {
       reset("", id);
-    } else if (page === "matrix" && Object.hasOwn(rotations, id)) reset(id);
-    else if (page === "matrix" && id === "token") reset("password", "", "JWT");
-    else if (page === "matrix" && id === "long") reset("password", "", "4096");
-    else if (page === "matrix" && id === "dynamic") reset("username", "", "dynamic");
-    else if (previousTrust !== trustPage || page === "trust") reset();
-    else if (
-      page === "matrix" &&
-      (document.body.dataset.route === "home" || document.body.dataset.route === "language")
-    )
-      reset();
+    } else if (page === "matrix") reset(Object.hasOwn(rotations, id) ? id : "");
     else if (!home && !clients && !testing) render();
     if ((testing && page !== "testing") || (clients && page !== "clients"))
       $("#" + page).scrollIntoView();
@@ -860,9 +861,16 @@ function route() {
   }
   document.body.dataset.route = page || "home";
 }
-$("#filters").onchange = filterChanged;
+$("#filters").onchange = (event) => {
+  if (matrix && event.target.id === "method") history.replaceState(null, "", listHash());
+  filterChanged();
+};
 search.oninput = render;
-$("#clear").onclick = reset;
+function clearFilters() {
+  reset();
+  history.replaceState(null, "", listHash());
+}
+$("#clear").onclick = clearFilters;
 document.onkeydown = (e) => {
   if (
     e.key === "/" &&

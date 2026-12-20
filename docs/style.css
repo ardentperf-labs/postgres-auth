@@ -247,12 +247,16 @@ em {
   line-height: 1.45;
   letter-spacing: -0.018em;
 }
-.evidence {
+#verified {
+  gap: 7px;
   margin-top: 15px;
   color: var(--teal);
   font-size: 14px;
   font-weight: 575;
   width: fit-content;
+}
+#verified time {
+  white-space: nowrap;
 }
 .elephant {
   width: 28%;
@@ -510,6 +514,10 @@ footer {
   flex-wrap: wrap;
   margin-top: auto;
 }
+.tags:has(.tag:nth-child(4)) {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+}
 .tag,
 .state {
   gap: 5px;
@@ -549,9 +557,6 @@ footer.wrap {
   padding: 24px 0;
   font-size: 14px;
   flex-wrap: wrap;
-}
-#verified {
-  gap: 7px;
 }
 #list > div {
   grid-column: 1/-1;
@@ -864,7 +869,7 @@ tbody tr:last-child td {
   .intro p {
     font-size: 15px;
   }
-  .evidence {
+  #verified {
     font-size: 13px;
     margin-top: 10px;
   }
@@ -1609,26 +1614,10 @@ body[data-route="home"] :is(header, footer, .skip) {
       url(assets/ridges.svg) center bottom/100% 40% no-repeat;
   }
 }
-.evidence {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 20px;
-  align-items: center;
-}
-#trust-link {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 .jwt-test {
   padding-top: 10px;
   font-size: 14px;
 }
-@media (max-width: 700px) {
-  #filters:has(#method:disabled) label:last-child {
-    grid-column: 1/-1;
-  }
-}
-
 .combined-toggle {
   display: block;
   text-align: left;

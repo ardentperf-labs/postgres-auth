@@ -219,6 +219,15 @@
     "async-startup-user": {
       "PostgreSQL": "oldUser"
     },
+    "c3p0-static-jwt": {
+      "JWT-SVID": "rejected"
+    },
+    "c3p0-static-user": {
+      "PostgreSQL": "oldUser"
+    },
+    "tomcat-trust": {
+      "TLS": "fresh"
+    },
     "psy-password": {
       "4096 :\\": "fresh",
       "HashiCorp Vault 1.21.4": "fresh",
@@ -438,6 +447,15 @@
       "PostgreSQL": "fresh"
     },
     "async-reuse-user": {
+      "PostgreSQL": "oldUser"
+    },
+    "c3p0-trust": {
+      "TLS": "fresh"
+    },
+    "tomcat-cert": {
+      "TLS": "fresh"
+    },
+    "tomcat-pass-user": {
       "PostgreSQL": "oldUser"
     },
     "hikari-cert": {
@@ -688,6 +706,22 @@
     "ts-login-user": {
       "PostgreSQL": "fresh"
     },
+    "c3p0-cert": {
+      "TLS": "fresh"
+    },
+    "c3p0-pass-user": {
+      "PostgreSQL": "oldUser"
+    },
+    "tomcat-pass": {
+      "4096 :\\": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "tomcat-service": {
+      "4096 :\\": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
     "hikari-pass": {
       "4096 :\\": "fresh",
       "HashiCorp Vault 1.21.4": "fresh",
@@ -933,6 +967,24 @@
     },
     "crystal-startup-user": {
       "PostgreSQL": "oldUser"
+    },
+    "c3p0-pass": {
+      "4096 :\\": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "c3p0-service": {
+      "4096 :\\": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "tomcat-static": {
+      "4096 :\\": "rejected",
+      "HashiCorp Vault 1.21.4": "rejected",
+      "OpenBao 2.7.4": "rejected"
+    },
+    "tomcat-service-jwt": {
+      "JWT-SVID": "fresh"
     },
     "hikari-static": {
       "4096 :\\": "rejected",
@@ -1168,6 +1220,20 @@
     "dart-startup-user": {
       "PostgreSQL": "oldUser"
     },
+    "c3p0-static": {
+      "4096 :\\": "rejected",
+      "HashiCorp Vault 1.21.4": "rejected",
+      "OpenBao 2.7.4": "rejected"
+    },
+    "c3p0-service-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "tomcat-pass-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "tomcat-service-user": {
+      "PostgreSQL": "fresh"
+    },
     "dbcp-cert": {
       "TLS": "fresh"
     },
@@ -1371,6 +1437,18 @@
     },
     "async-login-user": {
       "PostgreSQL": "fresh"
+    },
+    "c3p0-pass-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "c3p0-service-user": {
+      "PostgreSQL": "fresh"
+    },
+    "tomcat-static-jwt": {
+      "JWT-SVID": "rejected"
+    },
+    "tomcat-static-user": {
+      "PostgreSQL": "oldUser"
     }
   },
   "direct": {
@@ -1437,6 +1515,9 @@
     "psy2-service-user": "fresh",
     "pgx-login-user": "fresh",
     "async-startup-user": "oldUser",
+    "c3p0-static-jwt": "rejected",
+    "c3p0-static-user": "oldUser",
+    "tomcat-trust": "fresh",
     "psy-password": "fresh",
     "dbcp-static": "rejected",
     "pg8000-fixed": "stale",
@@ -1500,6 +1581,9 @@
     "lisp-login-user": "fresh",
     "node-login-user": "fresh",
     "async-reuse-user": "oldUser",
+    "c3p0-trust": "fresh",
+    "tomcat-cert": "fresh",
+    "tomcat-pass-user": "oldUser",
     "hikari-cert": "fresh",
     "async-path": "fresh",
     "node-path": "fresh",
@@ -1562,6 +1646,10 @@
     "julia-service-user": "fresh",
     "dart-login-user": "fresh",
     "ts-login-user": "fresh",
+    "c3p0-cert": "fresh",
+    "c3p0-pass-user": "oldUser",
+    "tomcat-pass": "fresh",
+    "tomcat-service": "fresh",
     "hikari-pass": "fresh",
     "async-fixed": "stale",
     "node-fixed": "stale",
@@ -1624,6 +1712,10 @@
     "psy2-password-user": "oldUser",
     "crystal-login-user": "fresh",
     "crystal-startup-user": "oldUser",
+    "c3p0-pass": "fresh",
+    "c3p0-service": "fresh",
+    "tomcat-static": "rejected",
+    "tomcat-service-jwt": "fresh",
     "hikari-static": "rejected",
     "async-password": "fresh",
     "node-pass": "fresh",
@@ -1686,6 +1778,10 @@
     "psy2-service": "fresh",
     "dead-login-user": "fresh",
     "dart-startup-user": "oldUser",
+    "c3p0-static": "rejected",
+    "c3p0-service-jwt": "fresh",
+    "tomcat-pass-jwt": "fresh",
+    "tomcat-service-user": "fresh",
     "dbcp-cert": "fresh",
     "async-token": "fresh",
     "node-password": "fresh",
@@ -1747,7 +1843,11 @@
     "julia-password-user": "oldUser",
     "psy2-service-jwt": "fresh",
     "pg8000-login-user": "fresh",
-    "async-login-user": "fresh"
+    "async-login-user": "fresh",
+    "c3p0-pass-jwt": "fresh",
+    "c3p0-service-user": "fresh",
+    "tomcat-static-jwt": "rejected",
+    "tomcat-static-user": "oldUser"
   },
   "directObservations": {
     "psy-cert": {
@@ -1969,6 +2069,15 @@
     "async-startup-user": {
       "PostgreSQL": "oldUser"
     },
+    "c3p0-static-jwt": {
+      "JWT-SVID": "rejected"
+    },
+    "c3p0-static-user": {
+      "PostgreSQL": "oldUser"
+    },
+    "tomcat-trust": {
+      "TLS": "fresh"
+    },
     "psy-password": {
       "4096 :\\": "fresh",
       "HashiCorp Vault 1.21.4": "fresh",
@@ -2188,6 +2297,15 @@
       "PostgreSQL": "fresh"
     },
     "async-reuse-user": {
+      "PostgreSQL": "oldUser"
+    },
+    "c3p0-trust": {
+      "TLS": "fresh"
+    },
+    "tomcat-cert": {
+      "TLS": "fresh"
+    },
+    "tomcat-pass-user": {
       "PostgreSQL": "oldUser"
     },
     "hikari-cert": {
@@ -2438,6 +2556,22 @@
     "ts-login-user": {
       "PostgreSQL": "fresh"
     },
+    "c3p0-cert": {
+      "TLS": "fresh"
+    },
+    "c3p0-pass-user": {
+      "PostgreSQL": "oldUser"
+    },
+    "tomcat-pass": {
+      "4096 :\\": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "tomcat-service": {
+      "4096 :\\": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
     "hikari-pass": {
       "4096 :\\": "fresh",
       "HashiCorp Vault 1.21.4": "fresh",
@@ -2684,6 +2818,24 @@
     "crystal-startup-user": {
       "PostgreSQL": "oldUser"
     },
+    "c3p0-pass": {
+      "4096 :\\": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "c3p0-service": {
+      "4096 :\\": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "tomcat-static": {
+      "4096 :\\": "rejected",
+      "HashiCorp Vault 1.21.4": "rejected",
+      "OpenBao 2.7.4": "rejected"
+    },
+    "tomcat-service-jwt": {
+      "JWT-SVID": "fresh"
+    },
     "hikari-static": {
       "4096 :\\": "rejected",
       "HashiCorp Vault 1.21.4": "rejected",
@@ -2918,6 +3070,20 @@
     "dart-startup-user": {
       "PostgreSQL": "oldUser"
     },
+    "c3p0-static": {
+      "4096 :\\": "rejected",
+      "HashiCorp Vault 1.21.4": "rejected",
+      "OpenBao 2.7.4": "rejected"
+    },
+    "c3p0-service-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "tomcat-pass-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "tomcat-service-user": {
+      "PostgreSQL": "fresh"
+    },
     "dbcp-cert": {
       "TLS": "fresh"
     },
@@ -3121,9 +3287,21 @@
     },
     "async-login-user": {
       "PostgreSQL": "fresh"
+    },
+    "c3p0-pass-jwt": {
+      "JWT-SVID": "fresh"
+    },
+    "c3p0-service-user": {
+      "PostgreSQL": "fresh"
+    },
+    "tomcat-static-jwt": {
+      "JWT-SVID": "rejected"
+    },
+    "tomcat-static-user": {
+      "PostgreSQL": "oldUser"
     }
   },
-  "fingerprint": "3586d18c27519b453ec9d41de3cedd05ea7dcfaa7d7a35e1e9cef8e2c915206a",
+  "fingerprint": "7efd6212ad56504678ffda20e2182d6b3a7a17bb60f4fbe40ce0d72f3e39d56b",
   "postgres": "18.7",
   "date": "2026-12-20",
   "results": {
@@ -3190,6 +3368,9 @@
     "psy2-service-user": "fresh",
     "pgx-login-user": "fresh",
     "async-startup-user": "oldUser",
+    "c3p0-static-jwt": "rejected",
+    "c3p0-static-user": "oldUser",
+    "tomcat-trust": "fresh",
     "psy-password": "fresh",
     "dbcp-static": "rejected",
     "pg8000-fixed": "stale",
@@ -3253,6 +3434,9 @@
     "lisp-login-user": "fresh",
     "node-login-user": "fresh",
     "async-reuse-user": "oldUser",
+    "c3p0-trust": "fresh",
+    "tomcat-cert": "fresh",
+    "tomcat-pass-user": "oldUser",
     "hikari-cert": "fresh",
     "async-path": "fresh",
     "node-path": "fresh",
@@ -3315,6 +3499,10 @@
     "julia-service-user": "fresh",
     "dart-login-user": "fresh",
     "ts-login-user": "fresh",
+    "c3p0-cert": "fresh",
+    "c3p0-pass-user": "oldUser",
+    "tomcat-pass": "fresh",
+    "tomcat-service": "fresh",
     "hikari-pass": "fresh",
     "async-fixed": "stale",
     "node-fixed": "stale",
@@ -3377,6 +3565,10 @@
     "psy2-password-user": "oldUser",
     "crystal-login-user": "fresh",
     "crystal-startup-user": "oldUser",
+    "c3p0-pass": "fresh",
+    "c3p0-service": "fresh",
+    "tomcat-static": "rejected",
+    "tomcat-service-jwt": "fresh",
     "hikari-static": "rejected",
     "async-password": "fresh",
     "node-pass": "fresh",
@@ -3439,6 +3631,10 @@
     "psy2-service": "fresh",
     "dead-login-user": "fresh",
     "dart-startup-user": "oldUser",
+    "c3p0-static": "rejected",
+    "c3p0-service-jwt": "fresh",
+    "tomcat-pass-jwt": "fresh",
+    "tomcat-service-user": "fresh",
     "dbcp-cert": "fresh",
     "async-token": "fresh",
     "node-password": "fresh",
@@ -3500,6 +3696,10 @@
     "julia-password-user": "oldUser",
     "psy2-service-jwt": "fresh",
     "pg8000-login-user": "fresh",
-    "async-login-user": "fresh"
+    "async-login-user": "fresh",
+    "c3p0-pass-jwt": "fresh",
+    "c3p0-service-user": "fresh",
+    "tomcat-static-jwt": "rejected",
+    "tomcat-static-user": "oldUser"
   }
 }

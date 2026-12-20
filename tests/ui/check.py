@@ -232,30 +232,31 @@ def check(browser):
     assert page.evaluate("document.activeElement.matches('a.poster')")
     page.keyboard.press("Enter")
     page.wait_for_selector(".table table")
-    cases = page.evaluate("authCases")
+    cases = page.evaluate("matrixCases")
     trust = page.evaluate("trustCases")
-    assert len(trust) == 56 and len(cases) == 235
+    assert len(trust) == 58 and len(cases) == 307
     assert page.locator("#method option").all_text_contents() == [
         "All rotations",
         "Certificate",
         "Password",
         "Username",
+        "Server CA",
     ]
-    assert {c["group"] for c in trust} == set(page.evaluate("Object.keys(data.groups)"))
     groups = set(page.evaluate("Object.keys(data.groups)"))
-    for axis in ("password", "username", "cert"):
+    for axis in ("password", "username", "cert", "trust"):
         assert {c["group"] for c in cases if c["method"] == axis} == groups
-    assert page.evaluate("data.combinedCount") == 252
+    assert page.evaluate("data.combinedCount") == 258
     all_six = {
         c["group"]
         for c in cases
         for combo in c.get("combined", {}).values()
         if all(outcomes == ["fresh", "fresh"] for outcomes in combo.values())
     }
-    assert len(all_six) == 38 and groups - all_six == {"net", "fs", "vb", "sqlx", "pq"}
+    assert len(all_six) == 40 and groups - all_six == {"net", "fs", "vb", "sqlx", "pq"}
     assert page.evaluate("""Array.from(document.querySelectorAll('#testing a[href^="#case/"]'))
       .every(a=>data.cases.some(c=>a.hash==='#case/'+c.id))""")
-    assert page.locator(".table .trust,.table .token").count() == 0
+    assert page.locator(".table .token").count() == 0
+    assert page.locator(".table .trust").count() == len(trust)
     total = page.evaluate("Object.keys(data.groups).length")
     assert page.locator(".table tbody tr").count() == len(cases)
     assert page.locator("nav [aria-current]").get_attribute("href") == "#matrix"
@@ -323,7 +324,7 @@ def check(browser):
         button = page.locator(f'button[data-outcome="{outcome}"]')
         button.click()
         expected = page.evaluate(
-            """success=>authCases.filter(c=>
+            """success=>matrixCases.filter(c=>
           (data.results[c.id]==='fresh' && data.direct[c.id]==='fresh')===success
         ).map(c=>'#case/'+c.id)""",
             success,
@@ -340,7 +341,7 @@ def check(browser):
         assert (
             page.locator(".table tbody tr").count()
             == page.evaluate(
-                """kind=>authCases.filter(c=>{
+                """kind=>matrixCases.filter(c=>{
             const k=data.clients[c.group].kind
             return kind==='independent'?k!=='libpq':k===kind
         }).length""",
@@ -361,10 +362,10 @@ def check(browser):
     page.select_option("#language", "Java")
     page.select_option("#method", "password")
     page.select_option("#access", "url")
-    assert page.locator(".table tbody tr").count() == 2
-    assert page.locator(".table tbody .warn").count() == 4
+    assert page.locator(".table tbody tr").count() == 4
+    assert page.locator(".table tbody .warn").count() == 8
     page.select_option("#access", "nocode")
-    assert page.locator(".table tbody tr").count() == 6
+    assert page.locator(".table tbody tr").count() == 12
     page.click("#clear")
     assert page.locator(".table tbody tr").count() == len(cases)
     audit(page)
@@ -376,19 +377,27 @@ def check(browser):
     catalog = (HERE.parent / "cases.json").read_text().splitlines()
     all_cases = json.loads("\n".join(catalog))
     linked = set()
-    for i, case in enumerate(cases + trust):
-        if i == len(cases):
-            page.click("#trust-link")
-            page.wait_for_selector(".table .trust")
-            assert page.locator("#method").is_hidden()
-            assert page.locator(".table tbody tr").count() == len(trust)
-            assert page.locator(".table .trust").count() == len(trust)
-            audit(page)
-            assert page.locator('#sort option[value="method"]').is_hidden()
-            page.click('button[data-outcome="fails"]')
-            assert page.locator(".table tbody tr").count() == 11
-            assert page.locator(".table td:nth-child(7) .fresh").count() == 1
-            page.click("#clear")
+    page.select_option("#method", "trust")
+    assert page.url.endswith("#matrix/trust")
+    assert page.locator(".table tbody tr").count() == len(trust)
+    assert page.locator(".table .trust").count() == len(trust)
+    assert page.locator("#method").is_visible() and page.locator("#method").is_enabled()
+    assert page.locator("#sort option[value='method']").evaluate("e=>!e.hidden")
+    assert "verify" in page.locator("#scope").inner_text()
+    assert page.locator("nav [aria-current]").get_attribute("href") == "#matrix"
+    audit(page)
+    page.click('button[data-outcome="fails"]')
+    assert page.locator(".table tbody tr").count() == 11
+    assert page.locator(".table td:nth-child(7) .fresh").count() == 1
+    page.click('.table a[href="#case/dart-trust"]')
+    page.wait_for_selector("dialog[open]")
+    page.go_back()
+    page.wait_for_selector("dialog", state="hidden")
+    assert page.url.endswith("#matrix/trust")
+    assert page.locator(".table tbody tr").count() == 11
+    page.click("#clear")
+    assert page.url.endswith("#matrix")
+    for i, case in enumerate(cases):
         page.click(f'a[href="#case/{case["id"]}"]')
         page.wait_for_selector("dialog[open]")
         link = page.locator("details[open] .definition").first.get_attribute("href")
@@ -496,8 +505,6 @@ def check(browser):
         page.wait_for_selector("dialog", state="hidden")
         assert page.evaluate("document.activeElement.hash") == "#case/" + case["id"]
     assert linked == {c["id"] for c in all_cases}
-    page.click("#trust-link")
-    page.wait_for_selector(".table .cert")
     assert page.locator(".table tbody tr").count() == len(cases)
     page.click('nav a[href="#clients"]')
     page.wait_for_selector("#clients h1")
@@ -505,16 +512,34 @@ def check(browser):
     audit(page)
     assert page.evaluate("""Array.from(document.querySelectorAll('#clients a[href^="#case/"]'))
       .every(a=>data.cases.some(c=>a.hash==='#case/'+c.id))""")
+    assert page.locator("#jwt-count").inner_text() == "93"
+    page.click('a[href="#language/Java"]')
+    page.wait_for_selector(".table .trust")
+    assert page.locator("#language").input_value() == "Java"
+    assert page.locator(".table tbody tr").count() == 32
+    for group in ("hikari", "dbcp", "c3p0", "tomcat"):
+        for suffix in ("cert", "trust", "pass", "service", "service-user"):
+            assert (
+                page.locator(f'tr:has(a[href="#case/{group}-{suffix}"]) .fresh').count()
+                == 2
+            )
+        for suffix in ("static", "pass-user", "static-user"):
+            assert (
+                page.locator(f'tr:has(a[href="#case/{group}-{suffix}"]) .warn').count()
+                == 2
+            )
+    page.click('nav a[href="#clients"]')
+    page.wait_for_selector("#clients h1")
     for method, count in [
-        ("long", 89),
-        ("username", 91),
-        ("cert", 55),
-        ("password", 89),
+        ("trust", 58),
+        ("username", 97),
+        ("cert", 57),
+        ("password", 95),
     ]:
         page.click(f'.matrix-link[href="#matrix/{method}"]')
         page.wait_for_function(
             "v=>document.querySelector('#method').value===v",
-            arg="password" if method == "long" else method,
+            arg=method,
         )
         assert page.locator(".table tbody tr").count() == count
         page.click("#clear")
@@ -523,6 +548,18 @@ def check(browser):
     page.click('nav a[href="#examples"]')
     page.wait_for_selector(".card")
     assert page.locator(".card").count() == total
+    assert page.locator(".card .tag.trust").count() == total
+    page.select_option("#method", "trust")
+    assert page.locator(".card .tag").count() == total
+    assert page.evaluate("""[...document.querySelectorAll('.card')].every(card=>{
+        const row = byId.get(card.hash.split('/')[1]);
+        return row.method==='trust' && card.querySelector('p').innerText.includes(row.name);
+    })""")
+    page.locator(".card").first.click()
+    page.wait_for_selector("dialog[open]")
+    assert "Server CA" in page.locator("details[open] summary").inner_text()
+    page.keyboard.press("Escape")
+    page.click("#clear")
     check_width(page)
     audit(page)
     for width in (320, 375, 390, 700, 701, 740, 768, 900, 1081, 1151, 1440):
@@ -539,11 +576,9 @@ def check(browser):
     page.wait_for_selector("#testing h1")
     check_width(page)
     audit(page)
-    for legacy, count in [("dynamic", 2), ("token", 87), ("trust", 56)]:
-        page.goto(INDEX + "#matrix/" + legacy)
-        page.wait_for_function(
-            "n=>document.querySelectorAll('.table tbody tr').length===n", arg=count
-        )
+    page.goto(INDEX + "#matrix/trust")
+    page.wait_for_function("document.querySelector('#method').value==='trust'")
+    assert page.locator(".table tbody tr").count() == 58
     page.click('#scope a[href="#psql"]')
     page.wait_for_selector("#psql")
     assert page.locator("#psql code").inner_text() == r"\connect -"

@@ -1,5 +1,5 @@
 {
-  "fingerprint": "3586d18c27519b453ec9d41de3cedd05ea7dcfaa7d7a35e1e9cef8e2c915206a",
+  "fingerprint": "7efd6212ad56504678ffda20e2182d6b3a7a17bb60f4fbe40ce0d72f3e39d56b",
   "postgres": "18.7",
   "results": {
     "psy-password+psy-cert": {
@@ -282,6 +282,20 @@
         "fresh"
       ]
     },
+    "tomcat-pass+tomcat-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
     "hikari-pass+hikari-cert": {
       "cert": [
         "fresh",
@@ -518,6 +532,20 @@
       "username": [
         "fresh",
         "fresh"
+      ]
+    },
+    "tomcat-static+tomcat-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
       ]
     },
     "hikari-static+hikari-cert": {
@@ -1263,6 +1291,20 @@
       ]
     },
     "psy2-service+psy2-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "tomcat-service+tomcat-cert": {
       "cert": [
         "fresh",
         "fresh"
@@ -2522,6 +2564,20 @@
         "fresh"
       ]
     },
+    "c3p0-pass+c3p0-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
     "dbcp-static+dbcp-cert": {
       "cert": [
         "fresh",
@@ -3264,6 +3320,20 @@
         "fresh"
       ]
     },
+    "c3p0-static+c3p0-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
     "async-password+async-path": {
       "cert": [
         "fresh",
@@ -3517,6 +3587,20 @@
       ]
     },
     "pascal-service+pascal-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "c3p0-service+c3p0-cert": {
       "cert": [
         "fresh",
         "fresh"
