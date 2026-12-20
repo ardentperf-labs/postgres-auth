@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PostgreSQL client configuration for short-lived credentials | Postgres Auth</title>
+<meta name="description" content="Configure PostgreSQL clients for cloud IAM tokens, SPIFFE JWT-SVIDs, Vault and OpenBao dynamic logins, password files and TLS certificate rotation.">
+<link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/guide/">
+<link rel="sitemap" type="application/xml" href="../sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Postgres Auth">
+<meta property="og:title" content="PostgreSQL client configuration for short-lived credentials">
+<meta property="og:description" content="Configure PostgreSQL clients for cloud IAM tokens, SPIFFE JWT-SVIDs, Vault and OpenBao dynamic logins, password files and TLS certificate rotation.">
+<meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/guide/">
+<meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/mark.svg">
+<script>
+  try {
+    const root = document.documentElement;
+    const theme = localStorage.theme || "system";
+    root.dataset.theme = theme;
+    root.classList.toggle(
+      "dark",
+      theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme:dark)").matches),
+    );
+  } catch {}
+</script>
+
+<link rel="stylesheet" href="../style.css?v=15">
+<noscript><style>.copy,.program,#appearance{display:none}</style></noscript>
+<script defer src="../app.js?v=12"></script>
+</head><body data-route="guide"><a href="#content" class="skip">Skip to content</a>
+ <header>
+  <div class="wrap bar">
+    <a class="brand" href="../"
+      ><img src="../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
+    >
+    <nav aria-label="Primary">
+      <a href="../matrix/"
+        ><span class="wide-nav">Compatibility matrix</span><span class="short-nav">Matrix</span></a
+      >
+      <a href="../drivers/">Drivers</a>
+      <a aria-current="page" href="../guide/">Client guide</a>
+      <a href="../testing/">How I test</a>
+    </nav>
+    <div class="actions">
+      <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
+        ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path
+            d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.23 1.84 1.23 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.3c0 .32.22.7.82.58A12 12 0 0 0 12 0Z"
+          /></svg
+        ><span>GitHub</span></a
+      >
+      <label id="appearance"
+        ><span id="theme-icon"></span
+        ><select id="theme" aria-label="Color theme">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select></label
+      >
+    </div>
+  </div>
+</header>
+<template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><section class="wrap article client-guide" id="clients">
+  <a class="back" href="../matrix/">← Compatibility matrix</a>
+  <h1>Client <em>configuration</em></h1>
+  <p class="lead">
+    Start with what changes on disk. Then check where your driver reads it and what the next
+    physical connection sends.
+  </p>
+  <div class="jump-list">
+    <a href="#tokens">Cloud IAM</a><a href="#spiffe">SPIFFE</a
+    ><a href="#lengths">Length &amp; escaping</a> <a href="#roles">Vault &amp; OpenBao</a
+    ><a href="#certificates">Certificates</a><a href="#jdbc">Java pools</a>
+  </div>
+  <h2 id="tokens">Cloud IAM and the next login</h2>
+  <p>
+    Borrowing an existing session can hide an expired credential. In a local test I expired a
+    PostgreSQL password with <code>VALID UNTIL</code>. The original session could still run a query.
+    A new login failed.
+  </p>
+  <p>
+    Check when your driver reads its password. A
+    <a href="../drivers/node-postgres/#pooled-node-token">Node.js password callback</a> read the replacement token. A
+    <a href="../drivers/pgjdbc/#pooled-hikari-static-jwt">JDBC URL built at startup</a> kept the original. For an
+    application you can only configure, try the
+    <a href="../drivers/pgjdbc/#pooled-hikari-pass-jwt">pgJDBC password file setup</a>.
+  </p>
+  <aside class="provider-notes" aria-label="Cloud provider documentation">
+    <h3>Check your provider’s requirements</h3>
+    <p>
+      I tested the client with a locally signed JWT-SVID as a SCRAM password. I did not authenticate
+      to a cloud service. Use the provider docs to check how your app obtains and renews the token.
+    </p>
+    <dl>
+      <dt>AWS</dt>
+      <dd>
+        Does the signed hostname match the endpoint? Are the signing credentials still valid? Check
+        token size and expiry for
+        <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html"
+          >RDS</a
+        >
+        or
+        <a
+          href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/UsingWithRDS.IAMDBAuth.html"
+          >Aurora</a
+        >. Check
+        <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy-connecting.html"
+          >RDS Proxy</a
+        >
+        separately.
+      </dd>
+      <dt>Google Cloud</dt>
+      <dd>
+        Who refreshes the token, your app or a connector? Check the service account username, TLS
+        and login limits for
+        <a href="https://docs.cloud.google.com/sql/docs/postgres/iam-authentication">Cloud SQL</a>
+        and the
+        <a href="https://docs.cloud.google.com/alloydb/docs/connect-iam"
+          >AlloyDB login instructions</a
+        >.
+      </dd>
+      <dt>Azure</dt>
+      <dd>
+        Check the
+        <a
+          href="https://learn.microsoft.com/en-us/azure/postgresql/security/security-entra-configure"
+          >Entra resource and exact role name</a
+        >. Use the expiry returned for your
+        <a
+          href="https://learn.microsoft.com/en-us/azure/postgresql/security/security-entra-concepts"
+          >identity type</a
+        >
+        when planning a refresh.
+      </dd>
+    </dl>
+    <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/PROVIDERS.md"
+      >Compare token lifetimes, limits and TLS guidance ↗</a
+    >
+  </aside>
+  <h2 id="spiffe">SPIFFE JWT-SVIDs as passwords</h2>
+  <p>
+    I signed and validated a JWT-SVID locally, then set the signed string as the PostgreSQL role’s
+    SCRAM password. The client had to read the new string on the next connection. PostgreSQL did not
+    check the token’s claims or expiry.
+  </p>
+  <p>
+    In all <span id="jwt-count">191</span> matching setups, the JWT-SVID and a rotating
+    password produced the same result. Open a password setup for the separate JWT test and its
+    source.
+  </p>
+  <a class="matrix-link" href="../matrix/?rotation=password">Compare password setups →</a>
+  <h2 id="lengths">Can the whole value reach Postgres?</h2>
+  <p>
+    Test each input path. A terminal prompt, a URL parser and a password file can handle the same
+    string differently. I sent synthetic ASCII passwords over verified TLS to PostgreSQL’s password
+    authentication method.
+  </p>
+  <div id="length-results"><table aria-label="Tested ASCII password sizes in psql"><thead><tr><th scope="col">psql 19.0</th><th scope="col">Sizes accepted in characters</th></tr></thead><tbody><tr><th scope="row">Password prompt</th><td>100 · 101 · 1024 · 2048</td></tr><tr><th scope="row">PGPASSWORD</th><td>100 · 101 · 1024 · 2048 · 4096 · 8192</td></tr><tr><th scope="row">PGPASSFILE</th><td>100 · 101 · 1024 · 2048 · 4096 · 8192</td></tr></tbody></table></div>
+  <p>
+    Sending only the first 1,024 characters of a 2,048-character password failed. These are tested
+    sizes on Linux, not maximum lengths. For the prompt I used a pseudo-terminal. I skipped larger
+    prompt inputs to avoid measuring the terminal’s line limit.
+  </p>
+  <p>
+    I tested <strong>4,096-character passwords</strong> with SCRAM in every password setup. The
+    strings included <code>.-_:@/?#&amp;+%=</code> and a backslash. Each result covers one
+    connection type.
+  </p>
+  <a class="matrix-link" href="../matrix/?rotation=password">See long-password results →</a>
+  <h3>Keep punctuation intact</h3>
+  <p>
+    I tested a password containing <code>:@/?#&amp;+%=</code> and a backslash. Passing the value
+    directly to psycopg worked, as did percent-encoding it once in the URI password field. In a
+    <a href="https://www.postgresql.org/docs/current/libpq-pgpass.html">libpq password file</a>
+    I escaped colons and backslashes with a backslash and used permissions <code>0600</code>.
+  </p>
+  <p>
+    For a CLI login, check the
+    <a href="https://docs.cloud.google.com/sql/docs/postgres/iam-logins"
+      >Cloud SQL prompt warning</a
+    >
+    and
+    <a href="https://www.postgresql.org/docs/current/libpq-envars.html"
+      >PostgreSQL’s warning about exposing secrets in the environment</a
+    >.
+  </p>
+  <p>
+    <a href="../drivers/asyncpg/#pooled-async-passfile-escaped">asyncpg 0.32.0</a> and
+    <a href="../drivers/sqlx/#pooled-sqlx-pass-escaped">SQLx 0.8.6</a> rejected the first login with
+    libpq-style escapes in the password field. I repeated the test with a colon and a backslash
+    separately. Either escape triggered the failure. Both clients accepted the literal characters in
+    the last field. With that format, <a href="../drivers/asyncpg/#pooled-async-passfile">asyncpg</a> picked up
+    the replacement. <a href="../drivers/sqlx/#direct-sqlx-pass">SQLx</a> did so only in the direct test.
+  </p>
+  <div class="proof-links" id="boundary-tests"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/handoff.py#L60-L165">psql test ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/handoff.py#L168-L185">Expiry and escaping test ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/handoff.py#L188-L201">4,096 hex characters test ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/run.py#L203-L209">4,096 with punctuation test ↗</a></div>
+  <h2 id="roles">Does the username change too?</h2>
+  <p>
+    With a static role, I rotated the password for the same user. With
+    <a href="https://developer.hashicorp.com/vault/docs/secrets/databases/postgresql"
+      >dynamic roles</a
+    >, I requested a second credential from each local issuer, HashiCorp Vault and OpenBao. Both
+    returned a new username and password. I verified the change and checked the role on the new
+    backend. In <span id="dynamic-count">90</span> setups I ran this alongside the
+    isolated username change. <span id="dynamic-outcomes">With both fields changed, 80 setups connected as the new role, 3 kept the old role and 7 failed authentication.</span> Search for
+    “dynamic” in the matrix and open a row to see both measurements.
+  </p>
+  <p>
+    <a href="../drivers/asyncpg/#pooled-async-dynamic-wrong">Using the old username with the new password</a>
+    failed in asyncpg. I replaced a single JSON file with both fields and passed the new settings to
+    <a href="../drivers/asyncpg/#pooled-async-dynamic-together"><code>pool.set_connect_args()</code></a
+    >. The next session reported the new role in <code>current_user</code>. The first session kept
+    its original role.
+  </p>
+  <p>
+    Distinguish
+    <a href="https://developer.hashicorp.com/vault/docs/concepts/lease">renewing a lease</a>
+    from requesting another credential. If an agent writes the file, check
+    <a href="https://developer.hashicorp.com/vault/docs/agent-and-proxy/agent/template"
+      >when it renews or fetches a replacement</a
+    >. A
+    <a href="https://developer.hashicorp.com/vault/docs/agent-and-proxy/proxy/caching"
+      >caching proxy</a
+    >
+    can return the earlier response. I checked that both fields actually changed before evaluating
+    each dynamic login.
+  </p>
+  <p>
+    I also tested a username change alone in every driver by giving two local roles the same
+    password. A password file can supply a secret for a user the application already chose. With
+    <a href="../drivers/pgjdbc/#pooled-hikari-pass-user">a fixed JDBC username</a>, the next session still used
+    that role. With <a href="../drivers/pgjdbc/#pooled-hikari-service-user">a pgJDBC service file</a>, the new
+    session picked up the replacement username.
+  </p>
+  <p>
+    <a href="../drivers/asyncpg/#pooled-async-user-fixed">Reusing the original username</a> let the new login
+    succeed under the old role.
+    <a href="../drivers/asyncpg/#pooled-async-user-update">Reloading the username</a> switched roles.
+  </p>
+  <a class="matrix-link" href="../matrix/?rotation=username">Compare username tests →</a>
+  <h3>What if the pool cannot reload a login?</h3>
+  <p>
+    HashiCorp’s
+    <a href="https://developer.hashicorp.com/vault/tutorials/app-integration/spring-reload-secrets"
+      >Spring tutorial</a
+    >
+    refreshes the data source after a lease event. Its
+    <a href="https://github.com/hashicorp/hello-vault-go/blob/main/sample-app/database.go"
+      >Go example</a
+    >
+    opens and checks a replacement pool.
+  </p>
+  <p>
+    With each issuer, a new pool connected as the new role in my tests of Spring Cloud RefreshScope
+    with HikariCP, explicit HikariCP, DBCP 2 and Tomcat replacements, Go’s database/sql with lib/pq,
+    and Npgsql in C#, F# and Visual Basic. I signaled the file change directly. These tests cover
+    pool replacement, so I report them separately from the matrix. I did not test lease timers,
+    framework event delivery or a GraalVM build.
+  </p>
+  <div class="proof-links">
+    <a id="replacement-source" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/handoff.py#L301-L347">Test definition ↗</a>
+    <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/reload/Refresh.java"
+      >Spring ↗</a
+    >
+    <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/reload/Replace.java"
+      >Java ↗</a
+    >
+    <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/reload/replace.go"
+      >Go ↗</a
+    >
+    <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/reload/Reload.cs"
+      >C# ↗</a
+    >
+    <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/reload/Reload.fs"
+      >F# ↗</a
+    >
+    <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/reload/Reload.vb"
+      >Visual Basic ↗</a
+    >
+  </div>
+  <p>Reproduce with <code>bash tests/docker.sh --replace</code>.</p>
+  <h2 id="certificates">Which TLS files changed?</h2>
+  <p>
+    <strong>Client identity.</strong> A successful login can use the old certificate. I kept both
+    certificates valid and checked their serial numbers in <code>pg_stat_ssl</code>. With
+    <a href="../drivers/asyncpg/#pooled-async-path">asyncpg file paths</a> the serial changed from 101 to 202.
+    With a <a href="../drivers/asyncpg/#pooled-async-fixed">reused SSLContext</a> it stayed at 101.
+  </p>
+  <p>
+    <strong>Server CA.</strong> The client must verify the server certificate against a trusted
+    certificate authority (CA). When the server switched to a different CA, I replaced the client’s
+    CA file at the same path and kept its own certificate and key fixed.
+    <a href="../drivers/pgx/#pooled-pgx-trust">pgx 5.13.0</a> retained the old root bundle.
+    <a href="../drivers/pgx/#pooled-pgx-trust-refresh">Reparsing the configuration</a> before connecting
+    worked.
+  </p>
+  <a class="matrix-link" href="../matrix/?rotation=certificate">Compare client certificate setups →</a>
+  <a class="matrix-link" href="../matrix/?rotation=server-ca">Compare server CA tests →</a>
+  <h2 id="jdbc">Java pools with pgJDBC</h2>
+  <p>
+    I tested HikariCP, Commons DBCP 2, c3p0 and Tomcat JDBC Pool with pgJDBC 42.7.15. I kept the
+    pool running and compared its next physical connection with a direct
+    <code>DriverManager.getConnection</code> call using the same URL. I set c3p0 and Tomcat to start
+    with no idle connections so the second request had to open a new one.
+  </p>
+  <p>
+    <strong>URL only.</strong> All four pools picked up replacement
+    <a href="../drivers/pgjdbc/#pooled-c3p0-cert">client certificate and key files</a> and a
+    <a href="../drivers/pgjdbc/#pooled-tomcat-trust">new server CA</a> at the same paths. A
+    <a href="../drivers/pgjdbc/#pooled-tomcat-static">password in the startup URL</a> failed after rotation. A
+    <a href="../drivers/pgjdbc/#pooled-dbcp-static-user">fixed username</a> kept the old role.
+  </p>
+  <p>
+    <strong>Environment settings available.</strong> I left the password out of the URL and set
+    <a href="../drivers/pgjdbc/#pooled-c3p0-pass"><code>PGPASSFILE</code></a
+    >. For username changes I used
+    <a href="../drivers/pgjdbc/#pooled-tomcat-service-user"
+      ><code>service=rotation</code> with <code>PGSERVICEFILE</code></a
+    >
+    and a matching password file entry. Both setups worked with all four pools and with
+    <a href="../drivers/pgjdbc/#direct-jdbc-service-user">direct pgJDBC connections</a>.
+  </p>
+  <h3>Do I need a Java callback?</h3>
+  <p>
+    For the file settings above, I didn’t need one. When I supplied credentials in code, the
+    callback’s return type mattered.
+  </p>
+  <p>
+    The
+    <a
+      href="https://jdbc.postgresql.org/documentation/publicapi/org/postgresql/plugin/AuthenticationPlugin.html"
+      >pgJDBC AuthenticationPlugin</a
+    >
+    returns a password. I registered it with <code>authenticationPluginClassName</code>. My
+    <a href="../drivers/pgjdbc/#direct-jdbc-plugin">direct test</a> and all four pools picked up the replacement
+    password. With a <a href="../drivers/pgjdbc/#pooled-hikari-plugin-user">fixed username</a>, the new password
+    from a dynamic login failed.
+  </p>
+  <p>
+    For a new username and password together, I tested
+    <a href="../drivers/pgjdbc/#pooled-hikari-provider-user">HikariCredentialsProvider</a> reading both fields on
+    demand and <a href="../drivers/pgjdbc/#pooled-hikari-update-user">setCredentials()</a> after a file change.
+    Both worked on the next physical connection. For
+    <a href="../drivers/pgjdbc/#direct-jdbc-login-user">DriverManager</a> I passed the current pair on each call.
+  </p>
+  <a class="matrix-link" href="../languages/java/">Compare Java pools →</a>
+</section>
+</main>
+ <footer class="wrap"><a href="../matrix/">Compatibility matrix</a><a href="../drivers/">Drivers</a><a href="../languages/">Languages</a><a href="../guide/">Client guide</a><a href="../testing/">How I test</a></footer></body></html>

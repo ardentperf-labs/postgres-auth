@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lua PostgreSQL clients and credential rotation | Postgres Auth</title>
+<meta name="description" content="Compare 14 credential rotation tests for Lua PostgreSQL clients including LuaSQL, pgmoon. Open a setup for code and results.">
+<link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/languages/lua/">
+<link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Postgres Auth">
+<meta property="og:title" content="Lua PostgreSQL clients and credential rotation">
+<meta property="og:description" content="Compare 14 credential rotation tests for Lua PostgreSQL clients including LuaSQL, pgmoon. Open a setup for code and results.">
+<meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/languages/lua/">
+<meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/mark.svg">
+<script>
+  try {
+    const root = document.documentElement;
+    const theme = localStorage.theme || "system";
+    root.dataset.theme = theme;
+    root.classList.toggle(
+      "dark",
+      theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme:dark)").matches),
+    );
+  } catch {}
+</script>
+
+<link rel="stylesheet" href="../../style.css?v=15">
+<noscript><style>.copy,.program,#appearance{display:none}</style></noscript>
+<script defer src="../../app.js?v=12"></script>
+</head><body data-route="languages"><a href="#content" class="skip">Skip to content</a>
+ <header>
+  <div class="wrap bar">
+    <a class="brand" href="../../"
+      ><img src="../../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
+    >
+    <nav aria-label="Primary">
+      <a href="../../matrix/"
+        ><span class="wide-nav">Compatibility matrix</span><span class="short-nav">Matrix</span></a
+      >
+      <a href="../../drivers/">Drivers</a>
+      <a href="../../guide/">Client guide</a>
+      <a href="../../testing/">How I test</a>
+    </nav>
+    <div class="actions">
+      <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
+        ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path
+            d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.23 1.84 1.23 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.3c0 .32.22.7.82.58A12 12 0 0 0 12 0Z"
+          /></svg
+        ><span>GitHub</span></a
+      >
+      <label id="appearance"
+        ><span id="theme-icon"></span
+        ><select id="theme" aria-label="Color theme">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select></label
+      >
+    </div>
+  </div>
+</header>
+<template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><section class="wrap directory"><a class="back" href="../../languages/">← All languages</a>
+ <h1>Lua <em>PostgreSQL clients</em></h1><p>I tested 14 configurations on PostgreSQL 19.0. <strong>9 worked</strong> and <strong>5 failed</strong> on the first login or after rotation. <a href="../../testing/">How I test</a></p>
+ <a class="see-matrix" href="../../matrix/?language=lua">Filter the matrix by Lua →</a>
+ <div class="table" tabindex="0" role="region" aria-label="Scrollable rotation results"><table aria-label="PostgreSQL rotation compatibility">
+ <thead><tr><th scope="col">Result</th><th scope="col">Rotating</th><th scope="col" aria-sort="ascending">Language</th><th scope="col">Client</th><th scope="col">Mode</th><th scope="col">Setup</th><th scope="col">Access</th></tr></thead>
+ <tbody><tr class="" data-group="direct-lua" data-language="lua" data-driver="luasql" data-mode="direct" data-kind="libpq" data-rotation="certificate" data-access="code" data-search="local require luasql.postgres postgres connection assert env:connect result connection:execute select pg_backend_pid print result:fetch io.flush result:close io.read ipairs c:close env:close  uses libpq  luasql 2.7.0 · lua 5.4 mtls tls ssl client certificate key pair rotation  direct-lua-cert works">
+ <td><a class="result" data-case="direct-lua-cert" href="../../drivers/luasql/#direct-lua-cert" aria-label="Works · Lua · LuaSQL · Direct · Certificate · Certificate and key paths via libpq environment">✅</a></td>
+ <td><span class="tag cert">Certificate</span></td>
+ <td><a class="language" href="../../languages/lua/"><img src="../../assets/lua.svg" alt="Lua" aria-hidden="true">Lua</a></td>
+ <td><a href="../../drivers/luasql/">LuaSQL</a><small class="dependency">Uses libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/luasql/#group-direct-lua">Direct</a></td>
+ <td class="setup"><a data-case="direct-lua-cert" href="../../drivers/luasql/#direct-lua-cert">Certificate and key paths via libpq environment</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="direct-lua" data-language="lua" data-driver="luasql" data-mode="direct" data-kind="libpq" data-rotation="password" data-access="code" data-search="local require luasql.postgres postgres connection assert env:connect result connection:execute select pg_backend_pid print result:fetch io.flush result:close io.read ipairs c:close env:close  uses libpq  luasql 2.7.0 · lua 5.4 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra direct-lua-token direct-lua-password works">
+ <td><a class="result" data-case="direct-lua-password" href="../../drivers/luasql/#direct-lua-password" aria-label="Works · Lua · LuaSQL · Direct · Password · Password file via libpq environment">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/lua/"><img src="../../assets/lua.svg" alt="Lua" aria-hidden="true">Lua</a></td>
+ <td><a href="../../drivers/luasql/">LuaSQL</a><small class="dependency">Uses libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/luasql/#group-direct-lua">Direct</a></td>
+ <td class="setup"><a data-case="direct-lua-password" href="../../drivers/luasql/#direct-lua-password">Password file via libpq environment</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="direct-lua" data-language="lua" data-driver="luasql" data-mode="direct" data-kind="libpq" data-rotation="password" data-access="code" data-search="local require luasql.postgres postgres connection assert env:connect result connection:execute select pg_backend_pid print result:fetch io.flush result:close io.read ipairs c:close env:close  uses libpq  luasql 2.7.0 · lua 5.4 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra direct-lua-service-jwt direct-lua-service works">
+ <td><a class="result" data-case="direct-lua-service" href="../../drivers/luasql/#direct-lua-service" aria-label="Works · Lua · LuaSQL · Direct · Password · Service file and PGPASSFILE">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/lua/"><img src="../../assets/lua.svg" alt="Lua" aria-hidden="true">Lua</a></td>
+ <td><a href="../../drivers/luasql/">LuaSQL</a><small class="dependency">Uses libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/luasql/#group-direct-lua">Direct</a></td>
+ <td class="setup"><a data-case="direct-lua-service" href="../../drivers/luasql/#direct-lua-service">Service file and PGPASSFILE</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="direct-lua" data-language="lua" data-driver="luasql" data-mode="direct" data-kind="libpq" data-rotation="server-ca" data-access="code" data-search="local require luasql.postgres postgres connection assert env:connect result connection:execute select pg_backend_pid print result:fetch io.flush result:close io.read ipairs c:close env:close  uses libpq  luasql 2.7.0 · lua 5.4 server trust root ca bundle tls sslrootcert certificate authority verification  direct-lua-trust works">
+ <td><a class="result" data-case="direct-lua-trust" href="../../drivers/luasql/#direct-lua-trust" aria-label="Works · Lua · LuaSQL · Direct · Server CA · Root CA path via libpq environment">✅</a></td>
+ <td><span class="tag trust">Server CA</span></td>
+ <td><a class="language" href="../../languages/lua/"><img src="../../assets/lua.svg" alt="Lua" aria-hidden="true">Lua</a></td>
+ <td><a href="../../drivers/luasql/">LuaSQL</a><small class="dependency">Uses libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/luasql/#group-direct-lua">Direct</a></td>
+ <td class="setup"><a data-case="direct-lua-trust" href="../../drivers/luasql/#direct-lua-trust">Root CA path via libpq environment</a></td>
+ <td>Code changes</td></tr>
+<tr class="unsupported" data-group="direct-lua" data-language="lua" data-driver="luasql" data-mode="direct" data-kind="libpq" data-rotation="username" data-access="code" data-search="local require luasql.postgres postgres connection assert env:connect result connection:execute select pg_backend_pid print result:fetch io.flush result:close io.read ipairs c:close env:close  uses libpq  luasql 2.7.0 · lua 5.4 username  direct-lua-password-user old username">
+ <td><a class="result" data-case="direct-lua-password-user" href="../../drivers/luasql/#direct-lua-password-user" aria-label="Does not work · Lua · LuaSQL · Direct · Username · Fixed user · Password file via libpq environment">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/lua/"><img src="../../assets/lua.svg" alt="Lua" aria-hidden="true">Lua</a></td>
+ <td><a href="../../drivers/luasql/">LuaSQL</a><small class="dependency">Uses libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/luasql/#group-direct-lua">Direct</a></td>
+ <td class="setup"><a data-case="direct-lua-password-user" href="../../drivers/luasql/#direct-lua-password-user">Fixed user · Password file via libpq environment</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="direct-lua" data-language="lua" data-driver="luasql" data-mode="direct" data-kind="libpq" data-rotation="username" data-access="code" data-search="local require luasql.postgres postgres connection assert env:connect result connection:execute select pg_backend_pid print result:fetch io.flush result:close io.read ipairs c:close env:close  uses libpq  luasql 2.7.0 · lua 5.4 vault hashicorp openbao dynamic roles username login pair lease  direct-lua-service-user works">
+ <td><a class="result" data-case="direct-lua-service-user" href="../../drivers/luasql/#direct-lua-service-user" aria-label="Works · Lua · LuaSQL · Direct · Username · Service file and PGPASSFILE">✅</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/lua/"><img src="../../assets/lua.svg" alt="Lua" aria-hidden="true">Lua</a></td>
+ <td><a href="../../drivers/luasql/">LuaSQL</a><small class="dependency">Uses libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/luasql/#group-direct-lua">Direct</a></td>
+ <td class="setup"><a data-case="direct-lua-service-user" href="../../drivers/luasql/#direct-lua-service-user">Service file and PGPASSFILE</a><small>Dynamic login tested</small></td>
+ <td>Code changes</td></tr>
+<tr class="group-start" data-group="direct-moon" data-language="lua" data-driver="pgmoon" data-mode="direct" data-kind="native" data-rotation="certificate" data-access="code" data-search="local options os.getenv test_port database postgres ssl_required ssl_verify ssl_version cafile root.crt socket_type luasocket max_pool_size method options.user reader input assert io.open secret options.password input:read input:close keypair options.cert options.key client.crt client.key direct require pgmoon.pool postgrespool pool:connect pool:reserve pgmoon postgres conn:connect conn:query select pg_backend_pid print io.flush io.read ipairs pool:release c:disconnect pool:disconnect  native dependencies · no libpq  pgmoon 1.18.0 · luasec mtls tls ssl client certificate key pair rotation  direct-moon-cert works">
+ <td><a class="result" data-case="direct-moon-cert" href="../../drivers/pgmoon/#direct-moon-cert" aria-label="Works · Lua · pgmoon · Direct · Certificate · Client certificate and key paths">✅</a></td>
+ <td><span class="tag cert">Certificate</span></td>
+ <td><a class="language" href="../../languages/lua/"><img src="../../assets/lua.svg" alt="Lua" aria-hidden="true">Lua</a></td>
+ <td><a href="../../drivers/pgmoon/">pgmoon</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/pgmoon/#group-direct-moon">Direct</a></td>
+ <td class="setup"><a data-case="direct-moon-cert" href="../../drivers/pgmoon/#direct-moon-cert">Client certificate and key paths</a></td>
+ <td>Code changes</td></tr>
+<tr class="unsupported" data-group="direct-moon" data-language="lua" data-driver="pgmoon" data-mode="direct" data-kind="native" data-rotation="password" data-access="code" data-search="local options os.getenv test_port database postgres ssl_required ssl_verify ssl_version cafile root.crt socket_type luasocket max_pool_size method options.user reader input assert io.open secret options.password input:read input:close keypair options.cert options.key client.crt client.key direct require pgmoon.pool postgrespool pool:connect pool:reserve pgmoon postgres conn:connect conn:query select pg_backend_pid print io.flush io.read ipairs pool:release c:disconnect pool:disconnect  native dependencies · no libpq  pgmoon 1.18.0 · luasec 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra direct-moon-startup-jwt direct-moon-startup auth failed">
+ <td><a class="result" data-case="direct-moon-startup" href="../../drivers/pgmoon/#direct-moon-startup" aria-label="Does not work · Lua · pgmoon · Direct · Password · Password read at startup">❌</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/lua/"><img src="../../assets/lua.svg" alt="Lua" aria-hidden="true">Lua</a></td>
+ <td><a href="../../drivers/pgmoon/">pgmoon</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/pgmoon/#group-direct-moon">Direct</a></td>
+ <td class="setup"><a data-case="direct-moon-startup" href="../../drivers/pgmoon/#direct-moon-startup">Password read at startup</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="direct-moon" data-language="lua" data-driver="pgmoon" data-mode="direct" data-kind="native" data-rotation="server-ca" data-access="code" data-search="local options os.getenv test_port database postgres ssl_required ssl_verify ssl_version cafile root.crt socket_type luasocket max_pool_size method options.user reader input assert io.open secret options.password input:read input:close keypair options.cert options.key client.crt client.key direct require pgmoon.pool postgrespool pool:connect pool:reserve pgmoon postgres conn:connect conn:query select pg_backend_pid print io.flush io.read ipairs pool:release c:disconnect pool:disconnect  native dependencies · no libpq  pgmoon 1.18.0 · luasec server trust root ca bundle tls sslrootcert certificate authority verification  direct-moon-trust works">
+ <td><a class="result" data-case="direct-moon-trust" href="../../drivers/pgmoon/#direct-moon-trust" aria-label="Works · Lua · pgmoon · Direct · Server CA · Root CA file">✅</a></td>
+ <td><span class="tag trust">Server CA</span></td>
+ <td><a class="language" href="../../languages/lua/"><img src="../../assets/lua.svg" alt="Lua" aria-hidden="true">Lua</a></td>
+ <td><a href="../../drivers/pgmoon/">pgmoon</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/pgmoon/#group-direct-moon">Direct</a></td>
+ <td class="setup"><a data-case="direct-moon-trust" href="../../drivers/pgmoon/#direct-moon-trust">Root CA file</a></td>
+ <td>Code changes</td></tr>
+<tr class="unsupported" data-group="direct-moon" data-language="lua" data-driver="pgmoon" data-mode="direct" data-kind="native" data-rotation="username" data-access="code" data-search="local options os.getenv test_port database postgres ssl_required ssl_verify ssl_version cafile root.crt socket_type luasocket max_pool_size method options.user reader input assert io.open secret options.password input:read input:close keypair options.cert options.key client.crt client.key direct require pgmoon.pool postgrespool pool:connect pool:reserve pgmoon postgres conn:connect conn:query select pg_backend_pid print io.flush io.read ipairs pool:release c:disconnect pool:disconnect  native dependencies · no libpq  pgmoon 1.18.0 · luasec username  direct-moon-startup-user old username">
+ <td><a class="result" data-case="direct-moon-startup-user" href="../../drivers/pgmoon/#direct-moon-startup-user" aria-label="Does not work · Lua · pgmoon · Direct · Username · Fixed username · Password read at startup">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/lua/"><img src="../../assets/lua.svg" alt="Lua" aria-hidden="true">Lua</a></td>
+ <td><a href="../../drivers/pgmoon/">pgmoon</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/pgmoon/#group-direct-moon">Direct</a></td>
+ <td class="setup"><a data-case="direct-moon-startup-user" href="../../drivers/pgmoon/#direct-moon-startup-user">Fixed username · Password read at startup</a></td>
+ <td>Code changes</td></tr>
+<tr class="group-start" data-group="pooled-moon" data-language="lua" data-driver="pgmoon" data-mode="pooled" data-kind="native" data-rotation="certificate" data-access="code" data-search="local options os.getenv test_port database postgres ssl_required ssl_verify ssl_version cafile root.crt socket_type luasocket max_pool_size method options.user reader input assert io.open secret options.password input:read input:close keypair options.cert options.key client.crt client.key direct require pgmoon.pool postgrespool pool:connect pool:reserve pgmoon postgres conn:connect conn:query select pg_backend_pid print io.flush io.read ipairs pool:release c:disconnect pool:disconnect  native dependencies · no libpq postgrespool pgmoon 1.18.0 · luasec mtls tls ssl client certificate key pair rotation  pooled-moon-cert works">
+ <td><a class="result" data-case="pooled-moon-cert" href="../../drivers/pgmoon/#pooled-moon-cert" aria-label="Works · Lua · pgmoon · PostgresPool · Certificate · Client certificate and key paths">✅</a></td>
+ <td><span class="tag cert">Certificate</span></td>
+ <td><a class="language" href="../../languages/lua/"><img src="../../assets/lua.svg" alt="Lua" aria-hidden="true">Lua</a></td>
+ <td><a href="../../drivers/pgmoon/">pgmoon</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="PostgresPool"><a class="mode" href="../../drivers/pgmoon/#group-pooled-moon">PostgresPool</a></td>
+ <td class="setup"><a data-case="pooled-moon-cert" href="../../drivers/pgmoon/#pooled-moon-cert">Client certificate and key paths</a></td>
+ <td>Code changes</td></tr>
+<tr class="unsupported" data-group="pooled-moon" data-language="lua" data-driver="pgmoon" data-mode="pooled" data-kind="native" data-rotation="password" data-access="code" data-search="local options os.getenv test_port database postgres ssl_required ssl_verify ssl_version cafile root.crt socket_type luasocket max_pool_size method options.user reader input assert io.open secret options.password input:read input:close keypair options.cert options.key client.crt client.key direct require pgmoon.pool postgrespool pool:connect pool:reserve pgmoon postgres conn:connect conn:query select pg_backend_pid print io.flush io.read ipairs pool:release c:disconnect pool:disconnect  native dependencies · no libpq postgrespool pgmoon 1.18.0 · luasec 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra pooled-moon-startup-jwt pooled-moon-startup auth failed">
+ <td><a class="result" data-case="pooled-moon-startup" href="../../drivers/pgmoon/#pooled-moon-startup" aria-label="Does not work · Lua · pgmoon · PostgresPool · Password · Password read at startup">❌</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/lua/"><img src="../../assets/lua.svg" alt="Lua" aria-hidden="true">Lua</a></td>
+ <td><a href="../../drivers/pgmoon/">pgmoon</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="PostgresPool"><a class="mode" href="../../drivers/pgmoon/#group-pooled-moon">PostgresPool</a></td>
+ <td class="setup"><a data-case="pooled-moon-startup" href="../../drivers/pgmoon/#pooled-moon-startup">Password read at startup</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="pooled-moon" data-language="lua" data-driver="pgmoon" data-mode="pooled" data-kind="native" data-rotation="server-ca" data-access="code" data-search="local options os.getenv test_port database postgres ssl_required ssl_verify ssl_version cafile root.crt socket_type luasocket max_pool_size method options.user reader input assert io.open secret options.password input:read input:close keypair options.cert options.key client.crt client.key direct require pgmoon.pool postgrespool pool:connect pool:reserve pgmoon postgres conn:connect conn:query select pg_backend_pid print io.flush io.read ipairs pool:release c:disconnect pool:disconnect  native dependencies · no libpq postgrespool pgmoon 1.18.0 · luasec server trust root ca bundle tls sslrootcert certificate authority verification  pooled-moon-trust works">
+ <td><a class="result" data-case="pooled-moon-trust" href="../../drivers/pgmoon/#pooled-moon-trust" aria-label="Works · Lua · pgmoon · PostgresPool · Server CA · Root CA file">✅</a></td>
+ <td><span class="tag trust">Server CA</span></td>
+ <td><a class="language" href="../../languages/lua/"><img src="../../assets/lua.svg" alt="Lua" aria-hidden="true">Lua</a></td>
+ <td><a href="../../drivers/pgmoon/">pgmoon</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="PostgresPool"><a class="mode" href="../../drivers/pgmoon/#group-pooled-moon">PostgresPool</a></td>
+ <td class="setup"><a data-case="pooled-moon-trust" href="../../drivers/pgmoon/#pooled-moon-trust">Root CA file</a></td>
+ <td>Code changes</td></tr>
+<tr class="unsupported" data-group="pooled-moon" data-language="lua" data-driver="pgmoon" data-mode="pooled" data-kind="native" data-rotation="username" data-access="code" data-search="local options os.getenv test_port database postgres ssl_required ssl_verify ssl_version cafile root.crt socket_type luasocket max_pool_size method options.user reader input assert io.open secret options.password input:read input:close keypair options.cert options.key client.crt client.key direct require pgmoon.pool postgrespool pool:connect pool:reserve pgmoon postgres conn:connect conn:query select pg_backend_pid print io.flush io.read ipairs pool:release c:disconnect pool:disconnect  native dependencies · no libpq postgrespool pgmoon 1.18.0 · luasec username  pooled-moon-startup-user old username">
+ <td><a class="result" data-case="pooled-moon-startup-user" href="../../drivers/pgmoon/#pooled-moon-startup-user" aria-label="Does not work · Lua · pgmoon · PostgresPool · Username · Fixed username · Password read at startup">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/lua/"><img src="../../assets/lua.svg" alt="Lua" aria-hidden="true">Lua</a></td>
+ <td><a href="../../drivers/pgmoon/">pgmoon</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="PostgresPool"><a class="mode" href="../../drivers/pgmoon/#group-pooled-moon">PostgresPool</a></td>
+ <td class="setup"><a data-case="pooled-moon-startup-user" href="../../drivers/pgmoon/#pooled-moon-startup-user">Fixed username · Password read at startup</a></td>
+ <td>Code changes</td></tr></tbody></table></div></section></main>
+ <footer class="wrap"><a href="../../matrix/">Compatibility matrix</a><a href="../../drivers/">Drivers</a><a href="../../languages/">Languages</a><a href="../../guide/">Client guide</a><a href="../../testing/">How I test</a></footer></body></html>

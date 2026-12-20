@@ -11,7 +11,11 @@ docker start -a "$container"
 status=$(docker inspect -f '{{.State.ExitCode}}' "$container")
 if (( status != 0 )); then exit "$status"; fi
 if (( $# == 0 )); then
-  for file in tests/{results,combined-results,handoff-results}.json docs/data.js; do
+  for file in tests/{results,combined-results,handoff-results}.json docs/index.html docs/sitemap.xml; do
     docker cp "$container:/home/ubuntu/postgres-auth/$file" "$file"
+  done
+  for dir in docs/{matrix,drivers,languages,guide,testing}; do
+    mkdir -p "$dir"
+    docker cp "$container:/home/ubuntu/postgres-auth/$dir/." "$dir"
   done
 fi

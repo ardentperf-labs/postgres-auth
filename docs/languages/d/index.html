@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D PostgreSQL clients and credential rotation | Postgres Auth</title>
+<meta name="description" content="Compare 18 credential rotation tests for D PostgreSQL clients including libpq bindings, postgresql-native. Open a setup for code and results.">
+<link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/languages/d/">
+<link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Postgres Auth">
+<meta property="og:title" content="D PostgreSQL clients and credential rotation">
+<meta property="og:description" content="Compare 18 credential rotation tests for D PostgreSQL clients including libpq bindings, postgresql-native. Open a setup for code and results.">
+<meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/languages/d/">
+<meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/mark.svg">
+<script>
+  try {
+    const root = document.documentElement;
+    const theme = localStorage.theme || "system";
+    root.dataset.theme = theme;
+    root.classList.toggle(
+      "dark",
+      theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme:dark)").matches),
+    );
+  } catch {}
+</script>
+
+<link rel="stylesheet" href="../../style.css?v=15">
+<noscript><style>.copy,.program,#appearance{display:none}</style></noscript>
+<script defer src="../../app.js?v=12"></script>
+</head><body data-route="languages"><a href="#content" class="skip">Skip to content</a>
+ <header>
+  <div class="wrap bar">
+    <a class="brand" href="../../"
+      ><img src="../../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
+    >
+    <nav aria-label="Primary">
+      <a href="../../matrix/"
+        ><span class="wide-nav">Compatibility matrix</span><span class="short-nav">Matrix</span></a
+      >
+      <a href="../../drivers/">Drivers</a>
+      <a href="../../guide/">Client guide</a>
+      <a href="../../testing/">How I test</a>
+    </nav>
+    <div class="actions">
+      <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
+        ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path
+            d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.23 1.84 1.23 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.3c0 .32.22.7.82.58A12 12 0 0 0 12 0Z"
+          /></svg
+        ><span>GitHub</span></a
+      >
+      <label id="appearance"
+        ><span id="theme-icon"></span
+        ><select id="theme" aria-label="Color theme">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select></label
+      >
+    </div>
+  </div>
+</header>
+<template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><section class="wrap directory"><a class="back" href="../../languages/">← All languages</a>
+ <h1>D <em>PostgreSQL clients</em></h1><p>I tested 18 configurations on PostgreSQL 19.0. <strong>10 worked</strong> and <strong>8 failed</strong> on the first login or after rotation. <a href="../../testing/">How I test</a></p>
+ <a class="see-matrix" href="../../matrix/?language=d">Filter the matrix by D →</a>
+ <div class="table" tabindex="0" role="region" aria-label="Scrollable rotation results"><table aria-label="PostgreSQL rotation compatibility">
+ <thead><tr><th scope="col">Result</th><th scope="col">Rotating</th><th scope="col" aria-sort="ascending">Language</th><th scope="col">Client</th><th scope="col">Mode</th><th scope="col">Setup</th><th scope="col">Access</th></tr></thead>
+ <tbody><tr class="" data-group="direct-d" data-language="d" data-driver="libpq-bindings" data-mode="direct" data-kind="libpq" data-rotation="certificate" data-access="code" data-search="import std.stdio std.process environment std.string tostringz extern pqconnectdb const pqbackendpid pqfinish foreach database_url writeln stdout.flush readln  uses libpq  libpq 18.7 mtls tls ssl client certificate key pair rotation  direct-d-cert works">
+ <td><a class="result" data-case="direct-d-cert" href="../../drivers/libpq-bindings/#direct-d-cert" aria-label="Works · D · libpq bindings · Direct · Certificate · Certificate and key paths">✅</a></td>
+ <td><span class="tag cert">Certificate</span></td>
+ <td><a class="language" href="../../languages/d/"><span class="monogram" aria-hidden="true">D</span>D</a></td>
+ <td><a href="../../drivers/libpq-bindings/">libpq bindings</a><small class="dependency">Uses libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/libpq-bindings/#group-direct-d">Direct</a></td>
+ <td class="setup"><a data-case="direct-d-cert" href="../../drivers/libpq-bindings/#direct-d-cert">Certificate and key paths</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="direct-d" data-language="d" data-driver="libpq-bindings" data-mode="direct" data-kind="libpq" data-rotation="password" data-access="code" data-search="import std.stdio std.process environment std.string tostringz extern pqconnectdb const pqbackendpid pqfinish foreach database_url writeln stdout.flush readln  uses libpq  libpq 18.7 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra direct-d-token direct-d-password works">
+ <td><a class="result" data-case="direct-d-password" href="../../drivers/libpq-bindings/#direct-d-password" aria-label="Works · D · libpq bindings · Direct · Password · Password file">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/d/"><span class="monogram" aria-hidden="true">D</span>D</a></td>
+ <td><a href="../../drivers/libpq-bindings/">libpq bindings</a><small class="dependency">Uses libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/libpq-bindings/#group-direct-d">Direct</a></td>
+ <td class="setup"><a data-case="direct-d-password" href="../../drivers/libpq-bindings/#direct-d-password">Password file</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="direct-d" data-language="d" data-driver="libpq-bindings" data-mode="direct" data-kind="libpq" data-rotation="password" data-access="code" data-search="import std.stdio std.process environment std.string tostringz extern pqconnectdb const pqbackendpid pqfinish foreach database_url writeln stdout.flush readln  uses libpq  libpq 18.7 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra direct-d-service-jwt direct-d-service works">
+ <td><a class="result" data-case="direct-d-service" href="../../drivers/libpq-bindings/#direct-d-service" aria-label="Works · D · libpq bindings · Direct · Password · Service file and PGPASSFILE">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/d/"><span class="monogram" aria-hidden="true">D</span>D</a></td>
+ <td><a href="../../drivers/libpq-bindings/">libpq bindings</a><small class="dependency">Uses libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/libpq-bindings/#group-direct-d">Direct</a></td>
+ <td class="setup"><a data-case="direct-d-service" href="../../drivers/libpq-bindings/#direct-d-service">Service file and PGPASSFILE</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="direct-d" data-language="d" data-driver="libpq-bindings" data-mode="direct" data-kind="libpq" data-rotation="server-ca" data-access="code" data-search="import std.stdio std.process environment std.string tostringz extern pqconnectdb const pqbackendpid pqfinish foreach database_url writeln stdout.flush readln  uses libpq  libpq 18.7 server trust root ca bundle tls sslrootcert certificate authority verification  direct-d-trust works">
+ <td><a class="result" data-case="direct-d-trust" href="../../drivers/libpq-bindings/#direct-d-trust" aria-label="Works · D · libpq bindings · Direct · Server CA · Root CA path">✅</a></td>
+ <td><span class="tag trust">Server CA</span></td>
+ <td><a class="language" href="../../languages/d/"><span class="monogram" aria-hidden="true">D</span>D</a></td>
+ <td><a href="../../drivers/libpq-bindings/">libpq bindings</a><small class="dependency">Uses libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/libpq-bindings/#group-direct-d">Direct</a></td>
+ <td class="setup"><a data-case="direct-d-trust" href="../../drivers/libpq-bindings/#direct-d-trust">Root CA path</a></td>
+ <td>Code changes</td></tr>
+<tr class="unsupported" data-group="direct-d" data-language="d" data-driver="libpq-bindings" data-mode="direct" data-kind="libpq" data-rotation="username" data-access="code" data-search="import std.stdio std.process environment std.string tostringz extern pqconnectdb const pqbackendpid pqfinish foreach database_url writeln stdout.flush readln  uses libpq  libpq 18.7 username  direct-d-password-user old username">
+ <td><a class="result" data-case="direct-d-password-user" href="../../drivers/libpq-bindings/#direct-d-password-user" aria-label="Does not work · D · libpq bindings · Direct · Username · Fixed user · Password file">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/d/"><span class="monogram" aria-hidden="true">D</span>D</a></td>
+ <td><a href="../../drivers/libpq-bindings/">libpq bindings</a><small class="dependency">Uses libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/libpq-bindings/#group-direct-d">Direct</a></td>
+ <td class="setup"><a data-case="direct-d-password-user" href="../../drivers/libpq-bindings/#direct-d-password-user">Fixed user · Password file</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="direct-d" data-language="d" data-driver="libpq-bindings" data-mode="direct" data-kind="libpq" data-rotation="username" data-access="code" data-search="import std.stdio std.process environment std.string tostringz extern pqconnectdb const pqbackendpid pqfinish foreach database_url writeln stdout.flush readln  uses libpq  libpq 18.7 vault hashicorp openbao dynamic roles username login pair lease  direct-d-service-user works">
+ <td><a class="result" data-case="direct-d-service-user" href="../../drivers/libpq-bindings/#direct-d-service-user" aria-label="Works · D · libpq bindings · Direct · Username · Service file and PGPASSFILE">✅</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/d/"><span class="monogram" aria-hidden="true">D</span>D</a></td>
+ <td><a href="../../drivers/libpq-bindings/">libpq bindings</a><small class="dependency">Uses libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/libpq-bindings/#group-direct-d">Direct</a></td>
+ <td class="setup"><a data-case="direct-d-service-user" href="../../drivers/libpq-bindings/#direct-d-service-user">Service file and PGPASSFILE</a><small>Dynamic login tested</small></td>
+ <td>Code changes</td></tr>
+<tr class="unsupported group-start" data-group="direct-pgd" data-language="d" data-driver="postgresql-native" data-mode="direct" data-kind="native" data-rotation="certificate" data-access="url" data-search="import postgresql std.process environment std.stdio report connection writeln c.queryvalue select pg_backend_pid stdout.flush readln database_url direct first scope first.close second second.close connectionpool pool.lockconnection  native dependencies · no libpq  postgresql-native 0.8.1 mtls tls ssl client certificate key pair rotation  direct-pgd-cert old certificate">
+ <td><a class="result" data-case="direct-pgd-cert" href="../../drivers/postgresql-native/#direct-pgd-cert" aria-label="Does not work · D · postgresql-native · Direct · Certificate · Client certificate and key paths">❌</a></td>
+ <td><span class="tag cert">Certificate</span></td>
+ <td><a class="language" href="../../languages/d/"><span class="monogram" aria-hidden="true">D</span>D</a></td>
+ <td><a href="../../drivers/postgresql-native/">postgresql-native</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/postgresql-native/#group-direct-pgd">Direct</a></td>
+ <td class="setup"><a data-case="direct-pgd-cert" href="../../drivers/postgresql-native/#direct-pgd-cert">Client certificate and key paths</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="direct-pgd" data-language="d" data-driver="postgresql-native" data-mode="direct" data-kind="native" data-rotation="password" data-access="url" data-search="import postgresql std.process environment std.stdio report connection writeln c.queryvalue select pg_backend_pid stdout.flush readln database_url direct first scope first.close second second.close connectionpool pool.lockconnection  native dependencies · no libpq  postgresql-native 0.8.1 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra direct-pgd-pass-jwt direct-pgd-pass works">
+ <td><a class="result" data-case="direct-pgd-pass" href="../../drivers/postgresql-native/#direct-pgd-pass" aria-label="Works · D · postgresql-native · Direct · Password · Password file">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/d/"><span class="monogram" aria-hidden="true">D</span>D</a></td>
+ <td><a href="../../drivers/postgresql-native/">postgresql-native</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/postgresql-native/#group-direct-pgd">Direct</a></td>
+ <td class="setup"><a data-case="direct-pgd-pass" href="../../drivers/postgresql-native/#direct-pgd-pass">Password file</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="direct-pgd" data-language="d" data-driver="postgresql-native" data-mode="direct" data-kind="native" data-rotation="password" data-access="url" data-search="import postgresql std.process environment std.stdio report connection writeln c.queryvalue select pg_backend_pid stdout.flush readln database_url direct first scope first.close second second.close connectionpool pool.lockconnection  native dependencies · no libpq  postgresql-native 0.8.1 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra direct-pgd-service-jwt direct-pgd-service works">
+ <td><a class="result" data-case="direct-pgd-service" href="../../drivers/postgresql-native/#direct-pgd-service" aria-label="Works · D · postgresql-native · Direct · Password · Service file and password file">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/d/"><span class="monogram" aria-hidden="true">D</span>D</a></td>
+ <td><a href="../../drivers/postgresql-native/">postgresql-native</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/postgresql-native/#group-direct-pgd">Direct</a></td>
+ <td class="setup"><a data-case="direct-pgd-service" href="../../drivers/postgresql-native/#direct-pgd-service">Service file and password file</a></td>
+ <td>URL only</td></tr>
+<tr class="unsupported" data-group="direct-pgd" data-language="d" data-driver="postgresql-native" data-mode="direct" data-kind="native" data-rotation="server-ca" data-access="url" data-search="import postgresql std.process environment std.stdio report connection writeln c.queryvalue select pg_backend_pid stdout.flush readln database_url direct first scope first.close second second.close connectionpool pool.lockconnection  native dependencies · no libpq  postgresql-native 0.8.1 server trust root ca bundle tls sslrootcert certificate authority verification  direct-pgd-trust trust failed">
+ <td><a class="result" data-case="direct-pgd-trust" href="../../drivers/postgresql-native/#direct-pgd-trust" aria-label="Does not work · D · postgresql-native · Direct · Server CA · Root CA file">❌</a></td>
+ <td><span class="tag trust">Server CA</span></td>
+ <td><a class="language" href="../../languages/d/"><span class="monogram" aria-hidden="true">D</span>D</a></td>
+ <td><a href="../../drivers/postgresql-native/">postgresql-native</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/postgresql-native/#group-direct-pgd">Direct</a></td>
+ <td class="setup"><a data-case="direct-pgd-trust" href="../../drivers/postgresql-native/#direct-pgd-trust">Root CA file</a></td>
+ <td>URL only</td></tr>
+<tr class="unsupported" data-group="direct-pgd" data-language="d" data-driver="postgresql-native" data-mode="direct" data-kind="native" data-rotation="username" data-access="url" data-search="import postgresql std.process environment std.stdio report connection writeln c.queryvalue select pg_backend_pid stdout.flush readln database_url direct first scope first.close second second.close connectionpool pool.lockconnection  native dependencies · no libpq  postgresql-native 0.8.1 username  direct-pgd-pass-user old username">
+ <td><a class="result" data-case="direct-pgd-pass-user" href="../../drivers/postgresql-native/#direct-pgd-pass-user" aria-label="Does not work · D · postgresql-native · Direct · Username · Fixed username · Password file">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/d/"><span class="monogram" aria-hidden="true">D</span>D</a></td>
+ <td><a href="../../drivers/postgresql-native/">postgresql-native</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/postgresql-native/#group-direct-pgd">Direct</a></td>
+ <td class="setup"><a data-case="direct-pgd-pass-user" href="../../drivers/postgresql-native/#direct-pgd-pass-user">Fixed username · Password file</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="direct-pgd" data-language="d" data-driver="postgresql-native" data-mode="direct" data-kind="native" data-rotation="username" data-access="url" data-search="import postgresql std.process environment std.stdio report connection writeln c.queryvalue select pg_backend_pid stdout.flush readln database_url direct first scope first.close second second.close connectionpool pool.lockconnection  native dependencies · no libpq  postgresql-native 0.8.1 vault hashicorp openbao dynamic roles username login pair lease  direct-pgd-service-user works">
+ <td><a class="result" data-case="direct-pgd-service-user" href="../../drivers/postgresql-native/#direct-pgd-service-user" aria-label="Works · D · postgresql-native · Direct · Username · Service file and password file">✅</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/d/"><span class="monogram" aria-hidden="true">D</span>D</a></td>
+ <td><a href="../../drivers/postgresql-native/">postgresql-native</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/postgresql-native/#group-direct-pgd">Direct</a></td>
+ <td class="setup"><a data-case="direct-pgd-service-user" href="../../drivers/postgresql-native/#direct-pgd-service-user">Service file and password file</a><small>Dynamic login tested</small></td>
+ <td>URL only</td></tr>
+<tr class="unsupported group-start" data-group="pooled-pgd" data-language="d" data-driver="postgresql-native" data-mode="pooled" data-kind="native" data-rotation="certificate" data-access="url" data-search="import postgresql std.process environment std.stdio report connection writeln c.queryvalue select pg_backend_pid stdout.flush readln database_url direct first scope first.close second second.close connectionpool pool.lockconnection  native dependencies · no libpq connectionpool postgresql-native 0.8.1 mtls tls ssl client certificate key pair rotation  pooled-pgd-cert old certificate">
+ <td><a class="result" data-case="pooled-pgd-cert" href="../../drivers/postgresql-native/#pooled-pgd-cert" aria-label="Does not work · D · postgresql-native · ConnectionPool · Certificate · Client certificate and key paths">❌</a></td>
+ <td><span class="tag cert">Certificate</span></td>
+ <td><a class="language" href="../../languages/d/"><span class="monogram" aria-hidden="true">D</span>D</a></td>
+ <td><a href="../../drivers/postgresql-native/">postgresql-native</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="ConnectionPool"><a class="mode" href="../../drivers/postgresql-native/#group-pooled-pgd">ConnectionPool</a></td>
+ <td class="setup"><a data-case="pooled-pgd-cert" href="../../drivers/postgresql-native/#pooled-pgd-cert">Client certificate and key paths</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="pooled-pgd" data-language="d" data-driver="postgresql-native" data-mode="pooled" data-kind="native" data-rotation="password" data-access="url" data-search="import postgresql std.process environment std.stdio report connection writeln c.queryvalue select pg_backend_pid stdout.flush readln database_url direct first scope first.close second second.close connectionpool pool.lockconnection  native dependencies · no libpq connectionpool postgresql-native 0.8.1 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra pooled-pgd-pass-jwt pooled-pgd-pass works">
+ <td><a class="result" data-case="pooled-pgd-pass" href="../../drivers/postgresql-native/#pooled-pgd-pass" aria-label="Works · D · postgresql-native · ConnectionPool · Password · Password file">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/d/"><span class="monogram" aria-hidden="true">D</span>D</a></td>
+ <td><a href="../../drivers/postgresql-native/">postgresql-native</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="ConnectionPool"><a class="mode" href="../../drivers/postgresql-native/#group-pooled-pgd">ConnectionPool</a></td>
+ <td class="setup"><a data-case="pooled-pgd-pass" href="../../drivers/postgresql-native/#pooled-pgd-pass">Password file</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="pooled-pgd" data-language="d" data-driver="postgresql-native" data-mode="pooled" data-kind="native" data-rotation="password" data-access="url" data-search="import postgresql std.process environment std.stdio report connection writeln c.queryvalue select pg_backend_pid stdout.flush readln database_url direct first scope first.close second second.close connectionpool pool.lockconnection  native dependencies · no libpq connectionpool postgresql-native 0.8.1 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra pooled-pgd-service-jwt pooled-pgd-service works">
+ <td><a class="result" data-case="pooled-pgd-service" href="../../drivers/postgresql-native/#pooled-pgd-service" aria-label="Works · D · postgresql-native · ConnectionPool · Password · Service file and password file">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/d/"><span class="monogram" aria-hidden="true">D</span>D</a></td>
+ <td><a href="../../drivers/postgresql-native/">postgresql-native</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="ConnectionPool"><a class="mode" href="../../drivers/postgresql-native/#group-pooled-pgd">ConnectionPool</a></td>
+ <td class="setup"><a data-case="pooled-pgd-service" href="../../drivers/postgresql-native/#pooled-pgd-service">Service file and password file</a></td>
+ <td>URL only</td></tr>
+<tr class="unsupported" data-group="pooled-pgd" data-language="d" data-driver="postgresql-native" data-mode="pooled" data-kind="native" data-rotation="server-ca" data-access="url" data-search="import postgresql std.process environment std.stdio report connection writeln c.queryvalue select pg_backend_pid stdout.flush readln database_url direct first scope first.close second second.close connectionpool pool.lockconnection  native dependencies · no libpq connectionpool postgresql-native 0.8.1 server trust root ca bundle tls sslrootcert certificate authority verification  pooled-pgd-trust trust failed">
+ <td><a class="result" data-case="pooled-pgd-trust" href="../../drivers/postgresql-native/#pooled-pgd-trust" aria-label="Does not work · D · postgresql-native · ConnectionPool · Server CA · Root CA file">❌</a></td>
+ <td><span class="tag trust">Server CA</span></td>
+ <td><a class="language" href="../../languages/d/"><span class="monogram" aria-hidden="true">D</span>D</a></td>
+ <td><a href="../../drivers/postgresql-native/">postgresql-native</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="ConnectionPool"><a class="mode" href="../../drivers/postgresql-native/#group-pooled-pgd">ConnectionPool</a></td>
+ <td class="setup"><a data-case="pooled-pgd-trust" href="../../drivers/postgresql-native/#pooled-pgd-trust">Root CA file</a></td>
+ <td>URL only</td></tr>
+<tr class="unsupported" data-group="pooled-pgd" data-language="d" data-driver="postgresql-native" data-mode="pooled" data-kind="native" data-rotation="username" data-access="url" data-search="import postgresql std.process environment std.stdio report connection writeln c.queryvalue select pg_backend_pid stdout.flush readln database_url direct first scope first.close second second.close connectionpool pool.lockconnection  native dependencies · no libpq connectionpool postgresql-native 0.8.1 username  pooled-pgd-pass-user old username">
+ <td><a class="result" data-case="pooled-pgd-pass-user" href="../../drivers/postgresql-native/#pooled-pgd-pass-user" aria-label="Does not work · D · postgresql-native · ConnectionPool · Username · Fixed username · Password file">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/d/"><span class="monogram" aria-hidden="true">D</span>D</a></td>
+ <td><a href="../../drivers/postgresql-native/">postgresql-native</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="ConnectionPool"><a class="mode" href="../../drivers/postgresql-native/#group-pooled-pgd">ConnectionPool</a></td>
+ <td class="setup"><a data-case="pooled-pgd-pass-user" href="../../drivers/postgresql-native/#pooled-pgd-pass-user">Fixed username · Password file</a></td>
+ <td>URL only</td></tr>
+<tr class="unsupported" data-group="pooled-pgd" data-language="d" data-driver="postgresql-native" data-mode="pooled" data-kind="native" data-rotation="username" data-access="url" data-search="import postgresql std.process environment std.stdio report connection writeln c.queryvalue select pg_backend_pid stdout.flush readln database_url direct first scope first.close second second.close connectionpool pool.lockconnection  native dependencies · no libpq connectionpool postgresql-native 0.8.1 vault hashicorp openbao dynamic roles username login pair lease  pooled-pgd-service-user old username">
+ <td><a class="result" data-case="pooled-pgd-service-user" href="../../drivers/postgresql-native/#pooled-pgd-service-user" aria-label="Does not work · D · postgresql-native · ConnectionPool · Username · Service file and password file">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/d/"><span class="monogram" aria-hidden="true">D</span>D</a></td>
+ <td><a href="../../drivers/postgresql-native/">postgresql-native</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="ConnectionPool"><a class="mode" href="../../drivers/postgresql-native/#group-pooled-pgd">ConnectionPool</a></td>
+ <td class="setup"><a data-case="pooled-pgd-service-user" href="../../drivers/postgresql-native/#pooled-pgd-service-user">Service file and password file</a><small>Dynamic login tested</small></td>
+ <td>URL only</td></tr></tbody></table></div></section></main>
+ <footer class="wrap"><a href="../../matrix/">Compatibility matrix</a><a href="../../drivers/">Drivers</a><a href="../../languages/">Languages</a><a href="../../guide/">Client guide</a><a href="../../testing/">How I test</a></footer></body></html>

@@ -1,0 +1,65 @@
+<div class="hero">
+  <div class="wrap">
+    <div class="intro">
+      <h1 id="heading">Compatibility <em>matrix</em></h1>
+      <p class="mission">
+        The empirical reference for PostgreSQL client credential rotation. I tested
+        <strong>{{count}} configurations across {{languages}} languages</strong> on a live server.
+      </p>
+      <p>
+        As security requirements tighten, I expect short-lived credentials to become standard for
+        database access. See what your client picks up on its next connection.
+      </p>
+      <a href="@/testing/" id="verified">{{verified}}</a>
+    </div>
+    <img
+      class="elephant"
+      src="@/assets/elephant-engraving.webp"
+      alt=""
+      width="1536"
+      height="1024"
+    />
+  </div>
+</div>
+<section class="wrap library" aria-labelledby="heading">
+  <div class="tools" hidden>
+    <label class="search"
+      ><span>{{search}}</span>
+      <input
+        id="search"
+        type="search"
+        aria-label="Search languages, pools and drivers"
+        placeholder="Search the matrix…"
+        aria-keyshortcuts="/"
+      /><kbd>/</kbd>
+    </label>
+    <div id="filters">{{filters}}</div>
+  </div>
+  <div class="result-bar" hidden>
+    <label class="sort-order"
+      >Sort by
+      <select id="sort">
+        <option value="language">Language</option>
+        <option value="client">Client</option>
+        <option value="mode">Mode</option>
+        <option value="rotation">Rotation</option>
+        <option value="access">Access</option>
+      </select>
+    </label>
+    <div id="outcomes" role="group" aria-label="Rotation result">
+      <button data-outcome="all" aria-pressed="true">All <span></span></button>
+      <button data-outcome="works" aria-pressed="false">Works <span></span></button>
+      <button data-outcome="fails" aria-pressed="false">Does not work <span></span></button>
+    </div>
+    <span id="count" role="status" class="sr-only"></span>
+    <button id="clear" class="reset">Clear filters</button>
+    <a id="packing" href="@/testing/#dependencies">Driver dependencies</a>
+    <button class="share" data-share aria-live="polite">Copy link</button>
+  </div>
+  <p id="scope" hidden></p>
+  <div id="offset-note">Scroll sideways to compare all columns →</div>
+  <div id="list">{{table}}</div>
+  <div id="empty" hidden>
+    No matching configurations. <button class="reset">Clear search and filters</button>
+  </div>
+</section>

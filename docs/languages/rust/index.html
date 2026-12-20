@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust PostgreSQL clients and credential rotation | Postgres Auth</title>
+<meta name="description" content="Compare 38 credential rotation tests for Rust PostgreSQL clients including Diesel · libpq, SQLx · rustls, tokio-postgres. Open a setup for code and results.">
+<link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/languages/rust/">
+<link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Postgres Auth">
+<meta property="og:title" content="Rust PostgreSQL clients and credential rotation">
+<meta property="og:description" content="Compare 38 credential rotation tests for Rust PostgreSQL clients including Diesel · libpq, SQLx · rustls, tokio-postgres. Open a setup for code and results.">
+<meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/languages/rust/">
+<meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/mark.svg">
+<script>
+  try {
+    const root = document.documentElement;
+    const theme = localStorage.theme || "system";
+    root.dataset.theme = theme;
+    root.classList.toggle(
+      "dark",
+      theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme:dark)").matches),
+    );
+  } catch {}
+</script>
+
+<link rel="stylesheet" href="../../style.css?v=15">
+<noscript><style>.copy,.program,#appearance{display:none}</style></noscript>
+<script defer src="../../app.js?v=12"></script>
+</head><body data-route="languages"><a href="#content" class="skip">Skip to content</a>
+ <header>
+  <div class="wrap bar">
+    <a class="brand" href="../../"
+      ><img src="../../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
+    >
+    <nav aria-label="Primary">
+      <a href="../../matrix/"
+        ><span class="wide-nav">Compatibility matrix</span><span class="short-nav">Matrix</span></a
+      >
+      <a href="../../drivers/">Drivers</a>
+      <a href="../../guide/">Client guide</a>
+      <a href="../../testing/">How I test</a>
+    </nav>
+    <div class="actions">
+      <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
+        ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path
+            d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.23 1.84 1.23 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.3c0 .32.22.7.82.58A12 12 0 0 0 12 0Z"
+          /></svg
+        ><span>GitHub</span></a
+      >
+      <label id="appearance"
+        ><span id="theme-icon"></span
+        ><select id="theme" aria-label="Color theme">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select></label
+      >
+    </div>
+  </div>
+</header>
+<template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><section class="wrap directory"><a class="back" href="../../languages/">← All languages</a>
+ <h1>Rust <em>PostgreSQL clients</em></h1><p>I tested 38 configurations on PostgreSQL 19.0. <strong>25 worked</strong> and <strong>13 failed</strong> on the first login or after rotation. <a href="../../testing/">How I test</a></p>
+ <a class="see-matrix" href="../../matrix/?language=rust">Filter the matrix by Rust →</a>
+ <div class="table" tabindex="0" role="region" aria-label="Scrollable rotation results"><table aria-label="PostgreSQL rotation compatibility">
+ <thead><tr><th scope="col">Result</th><th scope="col">Rotating</th><th scope="col" aria-sort="ascending">Language</th><th scope="col">Client</th><th scope="col">Mode</th><th scope="col">Setup</th><th scope="col">Access</th></tr></thead>
+ <tbody><tr class="" data-group="direct-diesel" data-language="rust" data-driver="diesel" data-mode="direct" data-kind="libpq" data-rotation="certificate" data-access="url" data-search="format postgresql: reader postgres sslmode verify sslrootcert root.crt sslcert client.crt sslkey client.key  uses libpq  diesel 2.4.1 · r2d2 0.8.10 · libpq 18.7 mtls tls ssl client certificate key pair rotation  direct-diesel-path works">
+ <td><a class="result" data-case="direct-diesel-path" href="../../drivers/diesel/#direct-diesel-path" aria-label="Works · Rust · Diesel · libpq · Direct · Certificate · libpq certificate paths">✅</a></td>
+ <td><span class="tag cert">Certificate</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/diesel/">Diesel · libpq</a><small class="dependency">Uses libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/diesel/#group-direct-diesel">Direct</a></td>
+ <td class="setup"><a data-case="direct-diesel-path" href="../../drivers/diesel/#direct-diesel-path">libpq certificate paths</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="direct-diesel" data-language="rust" data-driver="diesel" data-mode="direct" data-kind="libpq" data-rotation="password" data-access="url" data-search="format postgresql: postgres sslmode verify sslrootcert root.crt passfile pgpass  uses libpq  diesel 2.4.1 · r2d2 0.8.10 · libpq 18.7 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra direct-diesel-pass-jwt direct-diesel-pass works">
+ <td><a class="result" data-case="direct-diesel-pass" href="../../drivers/diesel/#direct-diesel-pass" aria-label="Works · Rust · Diesel · libpq · Direct · Password · libpq password file">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/diesel/">Diesel · libpq</a><small class="dependency">Uses libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/diesel/#group-direct-diesel">Direct</a></td>
+ <td class="setup"><a data-case="direct-diesel-pass" href="../../drivers/diesel/#direct-diesel-pass">libpq password file</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="direct-diesel" data-language="rust" data-driver="diesel" data-mode="direct" data-kind="libpq" data-rotation="password" data-access="config" data-search="format postgresql: postgres service rotation sslmode verify sslrootcert root.crt  uses libpq  diesel 2.4.1 · r2d2 0.8.10 · libpq 18.7 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra direct-diesel-service-jwt direct-diesel-service works">
+ <td><a class="result" data-case="direct-diesel-service" href="../../drivers/diesel/#direct-diesel-service" aria-label="Works · Rust · Diesel · libpq · Direct · Password · Service file and PGPASSFILE">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/diesel/">Diesel · libpq</a><small class="dependency">Uses libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/diesel/#group-direct-diesel">Direct</a></td>
+ <td class="setup"><a data-case="direct-diesel-service" href="../../drivers/diesel/#direct-diesel-service">Service file and PGPASSFILE</a></td>
+ <td>Configuration</td></tr>
+<tr class="" data-group="direct-diesel" data-language="rust" data-driver="diesel" data-mode="direct" data-kind="libpq" data-rotation="server-ca" data-access="url" data-search="format postgresql: reader postgres sslmode verify sslrootcert root.crt sslcert client.crt sslkey client.key  uses libpq  diesel 2.4.1 · r2d2 0.8.10 · libpq 18.7 server trust root ca bundle tls sslrootcert certificate authority verification  direct-diesel-path-trust works">
+ <td><a class="result" data-case="direct-diesel-path-trust" href="../../drivers/diesel/#direct-diesel-path-trust" aria-label="Works · Rust · Diesel · libpq · Direct · Server CA · libpq root CA path">✅</a></td>
+ <td><span class="tag trust">Server CA</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/diesel/">Diesel · libpq</a><small class="dependency">Uses libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/diesel/#group-direct-diesel">Direct</a></td>
+ <td class="setup"><a data-case="direct-diesel-path-trust" href="../../drivers/diesel/#direct-diesel-path-trust">libpq root CA path</a></td>
+ <td>URL only</td></tr>
+<tr class="unsupported" data-group="direct-diesel" data-language="rust" data-driver="diesel" data-mode="direct" data-kind="libpq" data-rotation="username" data-access="url" data-search="format postgresql: postgres sslmode verify sslrootcert root.crt passfile pgpass  uses libpq  diesel 2.4.1 · r2d2 0.8.10 · libpq 18.7 username  direct-diesel-pass-user old username">
+ <td><a class="result" data-case="direct-diesel-pass-user" href="../../drivers/diesel/#direct-diesel-pass-user" aria-label="Does not work · Rust · Diesel · libpq · Direct · Username · Fixed user · libpq password file">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/diesel/">Diesel · libpq</a><small class="dependency">Uses libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/diesel/#group-direct-diesel">Direct</a></td>
+ <td class="setup"><a data-case="direct-diesel-pass-user" href="../../drivers/diesel/#direct-diesel-pass-user">Fixed user · libpq password file</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="direct-diesel" data-language="rust" data-driver="diesel" data-mode="direct" data-kind="libpq" data-rotation="username" data-access="config" data-search="format postgresql: postgres service rotation sslmode verify sslrootcert root.crt  uses libpq  diesel 2.4.1 · r2d2 0.8.10 · libpq 18.7 vault hashicorp openbao dynamic roles username login pair lease  direct-diesel-service-user works">
+ <td><a class="result" data-case="direct-diesel-service-user" href="../../drivers/diesel/#direct-diesel-service-user" aria-label="Works · Rust · Diesel · libpq · Direct · Username · Service file and PGPASSFILE">✅</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/diesel/">Diesel · libpq</a><small class="dependency">Uses libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/diesel/#group-direct-diesel">Direct</a></td>
+ <td class="setup"><a data-case="direct-diesel-service-user" href="../../drivers/diesel/#direct-diesel-service-user">Service file and PGPASSFILE</a><small>Dynamic login tested</small></td>
+ <td>Configuration</td></tr>
+<tr class="group-start" data-group="pooled-diesel" data-language="rust" data-driver="diesel" data-mode="pooled" data-kind="libpq" data-rotation="certificate" data-access="url" data-search="format postgresql: reader postgres sslmode verify sslrootcert root.crt sslcert client.crt sslkey client.key  uses libpq diesel + r2d2 diesel 2.4.1 · r2d2 0.8.10 · libpq 18.7 mtls tls ssl client certificate key pair rotation  pooled-diesel-path works">
+ <td><a class="result" data-case="pooled-diesel-path" href="../../drivers/diesel/#pooled-diesel-path" aria-label="Works · Rust · Diesel · libpq · Diesel + r2d2 · Certificate · libpq certificate paths">✅</a></td>
+ <td><span class="tag cert">Certificate</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/diesel/">Diesel · libpq</a><small class="dependency">Uses libpq</small></td>
+ <td title="Diesel + r2d2"><a class="mode" href="../../drivers/diesel/#group-pooled-diesel">r2d2</a></td>
+ <td class="setup"><a data-case="pooled-diesel-path" href="../../drivers/diesel/#pooled-diesel-path">libpq certificate paths</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="pooled-diesel" data-language="rust" data-driver="diesel" data-mode="pooled" data-kind="libpq" data-rotation="password" data-access="url" data-search="format postgresql: postgres sslmode verify sslrootcert root.crt passfile pgpass  uses libpq diesel + r2d2 diesel 2.4.1 · r2d2 0.8.10 · libpq 18.7 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra pooled-diesel-pass-jwt pooled-diesel-pass works">
+ <td><a class="result" data-case="pooled-diesel-pass" href="../../drivers/diesel/#pooled-diesel-pass" aria-label="Works · Rust · Diesel · libpq · Diesel + r2d2 · Password · libpq password file">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/diesel/">Diesel · libpq</a><small class="dependency">Uses libpq</small></td>
+ <td title="Diesel + r2d2"><a class="mode" href="../../drivers/diesel/#group-pooled-diesel">r2d2</a></td>
+ <td class="setup"><a data-case="pooled-diesel-pass" href="../../drivers/diesel/#pooled-diesel-pass">libpq password file</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="pooled-diesel" data-language="rust" data-driver="diesel" data-mode="pooled" data-kind="libpq" data-rotation="password" data-access="config" data-search="format postgresql: postgres service rotation sslmode verify sslrootcert root.crt  uses libpq diesel + r2d2 diesel 2.4.1 · r2d2 0.8.10 · libpq 18.7 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra pooled-diesel-service-jwt pooled-diesel-service works">
+ <td><a class="result" data-case="pooled-diesel-service" href="../../drivers/diesel/#pooled-diesel-service" aria-label="Works · Rust · Diesel · libpq · Diesel + r2d2 · Password · Service file and PGPASSFILE">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/diesel/">Diesel · libpq</a><small class="dependency">Uses libpq</small></td>
+ <td title="Diesel + r2d2"><a class="mode" href="../../drivers/diesel/#group-pooled-diesel">r2d2</a></td>
+ <td class="setup"><a data-case="pooled-diesel-service" href="../../drivers/diesel/#pooled-diesel-service">Service file and PGPASSFILE</a></td>
+ <td>Configuration</td></tr>
+<tr class="" data-group="pooled-diesel" data-language="rust" data-driver="diesel" data-mode="pooled" data-kind="libpq" data-rotation="server-ca" data-access="url" data-search="format postgresql: reader postgres sslmode verify sslrootcert root.crt sslcert client.crt sslkey client.key  uses libpq diesel + r2d2 diesel 2.4.1 · r2d2 0.8.10 · libpq 18.7 server trust root ca bundle tls sslrootcert certificate authority verification  pooled-diesel-path-trust works">
+ <td><a class="result" data-case="pooled-diesel-path-trust" href="../../drivers/diesel/#pooled-diesel-path-trust" aria-label="Works · Rust · Diesel · libpq · Diesel + r2d2 · Server CA · libpq root CA path">✅</a></td>
+ <td><span class="tag trust">Server CA</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/diesel/">Diesel · libpq</a><small class="dependency">Uses libpq</small></td>
+ <td title="Diesel + r2d2"><a class="mode" href="../../drivers/diesel/#group-pooled-diesel">r2d2</a></td>
+ <td class="setup"><a data-case="pooled-diesel-path-trust" href="../../drivers/diesel/#pooled-diesel-path-trust">libpq root CA path</a></td>
+ <td>URL only</td></tr>
+<tr class="unsupported" data-group="pooled-diesel" data-language="rust" data-driver="diesel" data-mode="pooled" data-kind="libpq" data-rotation="username" data-access="url" data-search="format postgresql: postgres sslmode verify sslrootcert root.crt passfile pgpass  uses libpq diesel + r2d2 diesel 2.4.1 · r2d2 0.8.10 · libpq 18.7 username  pooled-diesel-pass-user old username">
+ <td><a class="result" data-case="pooled-diesel-pass-user" href="../../drivers/diesel/#pooled-diesel-pass-user" aria-label="Does not work · Rust · Diesel · libpq · Diesel + r2d2 · Username · Fixed user · libpq password file">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/diesel/">Diesel · libpq</a><small class="dependency">Uses libpq</small></td>
+ <td title="Diesel + r2d2"><a class="mode" href="../../drivers/diesel/#group-pooled-diesel">r2d2</a></td>
+ <td class="setup"><a data-case="pooled-diesel-pass-user" href="../../drivers/diesel/#pooled-diesel-pass-user">Fixed user · libpq password file</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="pooled-diesel" data-language="rust" data-driver="diesel" data-mode="pooled" data-kind="libpq" data-rotation="username" data-access="config" data-search="format postgresql: postgres service rotation sslmode verify sslrootcert root.crt  uses libpq diesel + r2d2 diesel 2.4.1 · r2d2 0.8.10 · libpq 18.7 vault hashicorp openbao dynamic roles username login pair lease  pooled-diesel-service-user works">
+ <td><a class="result" data-case="pooled-diesel-service-user" href="../../drivers/diesel/#pooled-diesel-service-user" aria-label="Works · Rust · Diesel · libpq · Diesel + r2d2 · Username · Service file and PGPASSFILE">✅</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/diesel/">Diesel · libpq</a><small class="dependency">Uses libpq</small></td>
+ <td title="Diesel + r2d2"><a class="mode" href="../../drivers/diesel/#group-pooled-diesel">r2d2</a></td>
+ <td class="setup"><a data-case="pooled-diesel-service-user" href="../../drivers/diesel/#pooled-diesel-service-user">Service file and PGPASSFILE</a><small>Dynamic login tested</small></td>
+ <td>Configuration</td></tr>
+<tr class="group-start" data-group="direct-sqlx" data-language="rust" data-driver="sqlx" data-mode="direct" data-kind="native" data-rotation="certificate" data-access="url" data-search="format postgresql: reader postgres sslmode verify sslrootcert root.crt sslcert client.crt sslkey client.key  native dependencies · no libpq  sqlx 0.8.6 · rustls mtls tls ssl client certificate key pair rotation  direct-sqlx-path works">
+ <td><a class="result" data-case="direct-sqlx-path" href="../../drivers/sqlx/#direct-sqlx-path" aria-label="Works · Rust · SQLx · rustls · Direct · Certificate · File paths in the URL">✅</a></td>
+ <td><span class="tag cert">Certificate</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/sqlx/">SQLx · rustls</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/sqlx/#group-direct-sqlx">Direct</a></td>
+ <td class="setup"><a data-case="direct-sqlx-path" href="../../drivers/sqlx/#direct-sqlx-path">File paths in the URL</a></td>
+ <td>URL only</td></tr>
+<tr class="unsupported" data-group="direct-sqlx" data-language="rust" data-driver="sqlx" data-mode="direct" data-kind="native" data-rotation="certificate" data-access="code" data-search="sqlx:: connection pgconnection fixed_login.is_some fixed_login fixed pgconnectoptions::new username reader database postgres ssl_mode pgsslmode::verifyfull ssl_root_cert root.crt ssl_client_cert_from_pem fs::read client.crt ssl_client_key_from_pem client.key format postgresql: sslmode verify sslrootcert with_pair config match pgconnection::connect_with await sqlx::error::database e.code as_deref println rejected io::stdin read_line string::new break result pgconnection::connect report sqlx::query_scalar fetch_one held.push  native dependencies · no libpq  sqlx 0.8.6 · rustls mtls tls ssl client certificate key pair rotation  direct-sqlx-fixed old certificate">
+ <td><a class="result" data-case="direct-sqlx-fixed" href="../../drivers/sqlx/#direct-sqlx-fixed" aria-label="Does not work · Rust · SQLx · rustls · Direct · Certificate · Preloaded PEM bytes">❌</a></td>
+ <td><span class="tag cert">Certificate</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/sqlx/">SQLx · rustls</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/sqlx/#group-direct-sqlx">Direct</a></td>
+ <td class="setup"><a data-case="direct-sqlx-fixed" href="../../drivers/sqlx/#direct-sqlx-fixed">Preloaded PEM bytes</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="direct-sqlx" data-language="rust" data-driver="sqlx" data-mode="direct" data-kind="native" data-rotation="password" data-access="config" data-search="format postgresql: postgres sslmode verify sslrootcert root.crt  native dependencies · no libpq  sqlx 0.8.6 · rustls 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra direct-sqlx-pass-jwt direct-sqlx-pass works">
+ <td><a class="result" data-case="direct-sqlx-pass" href="../../drivers/sqlx/#direct-sqlx-pass" aria-label="Works · Rust · SQLx · rustls · Direct · Password · PGPASSFILE on connect · literal password">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/sqlx/">SQLx · rustls</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/sqlx/#group-direct-sqlx">Direct</a></td>
+ <td class="setup"><a data-case="direct-sqlx-pass" href="../../drivers/sqlx/#direct-sqlx-pass">PGPASSFILE on connect · literal password</a></td>
+ <td>Configuration</td></tr>
+<tr class="unsupported" data-group="direct-sqlx" data-language="rust" data-driver="sqlx" data-mode="direct" data-kind="native" data-rotation="password" data-access="config" data-search="format postgresql: postgres sslmode verify sslrootcert root.crt  native dependencies · no libpq  sqlx 0.8.6 · rustls 4096 4,096 long password length special characters punctuation scram escaped colon backslash  direct-sqlx-pass-escaped first login failed">
+ <td><a class="result" data-case="direct-sqlx-pass-escaped" href="../../drivers/sqlx/#direct-sqlx-pass-escaped" aria-label="Does not work · Rust · SQLx · rustls · Direct · Password · Password file with libpq escapes">❌</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/sqlx/">SQLx · rustls</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/sqlx/#group-direct-sqlx">Direct</a></td>
+ <td class="setup"><a data-case="direct-sqlx-pass-escaped" href="../../drivers/sqlx/#direct-sqlx-pass-escaped">Password file with libpq escapes</a></td>
+ <td>Configuration</td></tr>
+<tr class="" data-group="direct-sqlx" data-language="rust" data-driver="sqlx" data-mode="direct" data-kind="native" data-rotation="server-ca" data-access="url" data-search="format postgresql: reader postgres sslmode verify sslrootcert root.crt sslcert client.crt sslkey client.key  native dependencies · no libpq  sqlx 0.8.6 · rustls server trust root ca bundle tls sslrootcert certificate authority verification  direct-sqlx-path-trust works">
+ <td><a class="result" data-case="direct-sqlx-path-trust" href="../../drivers/sqlx/#direct-sqlx-path-trust" aria-label="Works · Rust · SQLx · rustls · Direct · Server CA · Root CA path in the URL">✅</a></td>
+ <td><span class="tag trust">Server CA</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/sqlx/">SQLx · rustls</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/sqlx/#group-direct-sqlx">Direct</a></td>
+ <td class="setup"><a data-case="direct-sqlx-path-trust" href="../../drivers/sqlx/#direct-sqlx-path-trust">Root CA path in the URL</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="direct-sqlx" data-language="rust" data-driver="sqlx" data-mode="direct" data-kind="native" data-rotation="server-ca" data-access="code" data-search="sqlx:: connection pgconnection fixed_login.is_some fixed_login fixed pgconnectoptions::new username reader database postgres ssl_mode pgsslmode::verifyfull ssl_root_cert root.crt ssl_client_cert_from_pem fs::read client.crt ssl_client_key_from_pem client.key format postgresql: sslmode verify sslrootcert with_pair config match pgconnection::connect_with await sqlx::error::database e.code as_deref println rejected io::stdin read_line string::new break result pgconnection::connect report sqlx::query_scalar fetch_one held.push  native dependencies · no libpq  sqlx 0.8.6 · rustls server trust root ca bundle tls sslrootcert certificate authority verification  direct-sqlx-fixed-trust works">
+ <td><a class="result" data-case="direct-sqlx-fixed-trust" href="../../drivers/sqlx/#direct-sqlx-fixed-trust" aria-label="Works · Rust · SQLx · rustls · Direct · Server CA · Root CA path with preloaded client PEM">✅</a></td>
+ <td><span class="tag trust">Server CA</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/sqlx/">SQLx · rustls</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/sqlx/#group-direct-sqlx">Direct</a></td>
+ <td class="setup"><a data-case="direct-sqlx-fixed-trust" href="../../drivers/sqlx/#direct-sqlx-fixed-trust">Root CA path with preloaded client PEM</a></td>
+ <td>Code changes</td></tr>
+<tr class="unsupported" data-group="direct-sqlx" data-language="rust" data-driver="sqlx" data-mode="direct" data-kind="native" data-rotation="username" data-access="config" data-search="format postgresql: postgres sslmode verify sslrootcert root.crt  native dependencies · no libpq  sqlx 0.8.6 · rustls username  direct-sqlx-pass-user old username">
+ <td><a class="result" data-case="direct-sqlx-pass-user" href="../../drivers/sqlx/#direct-sqlx-pass-user" aria-label="Does not work · Rust · SQLx · rustls · Direct · Username · Fixed user · PGPASSFILE on connect · literal password">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/sqlx/">SQLx · rustls</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/sqlx/#group-direct-sqlx">Direct</a></td>
+ <td class="setup"><a data-case="direct-sqlx-pass-user" href="../../drivers/sqlx/#direct-sqlx-pass-user">Fixed user · PGPASSFILE on connect · literal password</a></td>
+ <td>Configuration</td></tr>
+<tr class="group-start" data-group="pooled-sqlx" data-language="rust" data-driver="sqlx" data-mode="pooled" data-kind="native" data-rotation="certificate" data-access="url" data-search="format postgresql: reader postgres sslmode verify sslrootcert root.crt sslcert client.crt sslkey client.key  native dependencies · no libpq sqlx pgpool sqlx 0.8.6 · rustls mtls tls ssl client certificate key pair rotation  pooled-sqlx-path works">
+ <td><a class="result" data-case="pooled-sqlx-path" href="../../drivers/sqlx/#pooled-sqlx-path" aria-label="Works · Rust · SQLx · rustls · SQLx PgPool · Certificate · File paths in the URL">✅</a></td>
+ <td><span class="tag cert">Certificate</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/sqlx/">SQLx · rustls</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="SQLx PgPool"><a class="mode" href="../../drivers/sqlx/#group-pooled-sqlx">SQLx PgPool</a></td>
+ <td class="setup"><a data-case="pooled-sqlx-path" href="../../drivers/sqlx/#pooled-sqlx-path">File paths in the URL</a></td>
+ <td>URL only</td></tr>
+<tr class="unsupported" data-group="pooled-sqlx" data-language="rust" data-driver="sqlx" data-mode="pooled" data-kind="native" data-rotation="certificate" data-access="code" data-search="options pgconnectoptions::new username reader database postgres ssl_mode pgsslmode::verifyfull ssl_root_cert root.crt ssl_client_cert_from_pem fs::read client.crt ssl_client_key_from_pem client.key pgpooloptions::new connect_with await  native dependencies · no libpq sqlx pgpool sqlx 0.8.6 · rustls mtls tls ssl client certificate key pair rotation  pooled-sqlx-fixed old certificate">
+ <td><a class="result" data-case="pooled-sqlx-fixed" href="../../drivers/sqlx/#pooled-sqlx-fixed" aria-label="Does not work · Rust · SQLx · rustls · SQLx PgPool · Certificate · Preloaded PEM bytes">❌</a></td>
+ <td><span class="tag cert">Certificate</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/sqlx/">SQLx · rustls</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="SQLx PgPool"><a class="mode" href="../../drivers/sqlx/#group-pooled-sqlx">SQLx PgPool</a></td>
+ <td class="setup"><a data-case="pooled-sqlx-fixed" href="../../drivers/sqlx/#pooled-sqlx-fixed">Preloaded PEM bytes</a></td>
+ <td>Code changes</td></tr>
+<tr class="unsupported" data-group="pooled-sqlx" data-language="rust" data-driver="sqlx" data-mode="pooled" data-kind="native" data-rotation="password" data-access="config" data-search="format postgresql: postgres sslmode verify sslrootcert root.crt  native dependencies · no libpq sqlx pgpool sqlx 0.8.6 · rustls 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra pooled-sqlx-pass-jwt pooled-sqlx-pass auth failed">
+ <td><a class="result" data-case="pooled-sqlx-pass" href="../../drivers/sqlx/#pooled-sqlx-pass" aria-label="Does not work · Rust · SQLx · rustls · SQLx PgPool · Password · PGPASSFILE at pool creation · literal password">❌</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/sqlx/">SQLx · rustls</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="SQLx PgPool"><a class="mode" href="../../drivers/sqlx/#group-pooled-sqlx">SQLx PgPool</a></td>
+ <td class="setup"><a data-case="pooled-sqlx-pass" href="../../drivers/sqlx/#pooled-sqlx-pass">PGPASSFILE at pool creation · literal password</a></td>
+ <td>Configuration</td></tr>
+<tr class="unsupported" data-group="pooled-sqlx" data-language="rust" data-driver="sqlx" data-mode="pooled" data-kind="native" data-rotation="password" data-access="config" data-search="format postgresql: postgres sslmode verify sslrootcert root.crt  native dependencies · no libpq sqlx pgpool sqlx 0.8.6 · rustls 4096 4,096 long password length special characters punctuation scram escaped colon backslash  pooled-sqlx-pass-escaped first login failed">
+ <td><a class="result" data-case="pooled-sqlx-pass-escaped" href="../../drivers/sqlx/#pooled-sqlx-pass-escaped" aria-label="Does not work · Rust · SQLx · rustls · SQLx PgPool · Password · Password file with libpq escapes">❌</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/sqlx/">SQLx · rustls</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="SQLx PgPool"><a class="mode" href="../../drivers/sqlx/#group-pooled-sqlx">SQLx PgPool</a></td>
+ <td class="setup"><a data-case="pooled-sqlx-pass-escaped" href="../../drivers/sqlx/#pooled-sqlx-pass-escaped">Password file with libpq escapes</a></td>
+ <td>Configuration</td></tr>
+<tr class="" data-group="pooled-sqlx" data-language="rust" data-driver="sqlx" data-mode="pooled" data-kind="native" data-rotation="server-ca" data-access="url" data-search="format postgresql: reader postgres sslmode verify sslrootcert root.crt sslcert client.crt sslkey client.key  native dependencies · no libpq sqlx pgpool sqlx 0.8.6 · rustls server trust root ca bundle tls sslrootcert certificate authority verification  pooled-sqlx-path-trust works">
+ <td><a class="result" data-case="pooled-sqlx-path-trust" href="../../drivers/sqlx/#pooled-sqlx-path-trust" aria-label="Works · Rust · SQLx · rustls · SQLx PgPool · Server CA · Root CA path in the URL">✅</a></td>
+ <td><span class="tag trust">Server CA</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/sqlx/">SQLx · rustls</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="SQLx PgPool"><a class="mode" href="../../drivers/sqlx/#group-pooled-sqlx">SQLx PgPool</a></td>
+ <td class="setup"><a data-case="pooled-sqlx-path-trust" href="../../drivers/sqlx/#pooled-sqlx-path-trust">Root CA path in the URL</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="pooled-sqlx" data-language="rust" data-driver="sqlx" data-mode="pooled" data-kind="native" data-rotation="server-ca" data-access="code" data-search="options pgconnectoptions::new username reader database postgres ssl_mode pgsslmode::verifyfull ssl_root_cert root.crt ssl_client_cert_from_pem fs::read client.crt ssl_client_key_from_pem client.key pgpooloptions::new connect_with await  native dependencies · no libpq sqlx pgpool sqlx 0.8.6 · rustls server trust root ca bundle tls sslrootcert certificate authority verification  pooled-sqlx-fixed-trust works">
+ <td><a class="result" data-case="pooled-sqlx-fixed-trust" href="../../drivers/sqlx/#pooled-sqlx-fixed-trust" aria-label="Works · Rust · SQLx · rustls · SQLx PgPool · Server CA · Root CA path with preloaded client PEM">✅</a></td>
+ <td><span class="tag trust">Server CA</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/sqlx/">SQLx · rustls</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="SQLx PgPool"><a class="mode" href="../../drivers/sqlx/#group-pooled-sqlx">SQLx PgPool</a></td>
+ <td class="setup"><a data-case="pooled-sqlx-fixed-trust" href="../../drivers/sqlx/#pooled-sqlx-fixed-trust">Root CA path with preloaded client PEM</a></td>
+ <td>Code changes</td></tr>
+<tr class="unsupported" data-group="pooled-sqlx" data-language="rust" data-driver="sqlx" data-mode="pooled" data-kind="native" data-rotation="username" data-access="config" data-search="format postgresql: postgres sslmode verify sslrootcert root.crt  native dependencies · no libpq sqlx pgpool sqlx 0.8.6 · rustls username  pooled-sqlx-pass-user old username">
+ <td><a class="result" data-case="pooled-sqlx-pass-user" href="../../drivers/sqlx/#pooled-sqlx-pass-user" aria-label="Does not work · Rust · SQLx · rustls · SQLx PgPool · Username · Fixed user · PGPASSFILE at pool creation · literal password">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/sqlx/">SQLx · rustls</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="SQLx PgPool"><a class="mode" href="../../drivers/sqlx/#group-pooled-sqlx">SQLx PgPool</a></td>
+ <td class="setup"><a data-case="pooled-sqlx-pass-user" href="../../drivers/sqlx/#pooled-sqlx-pass-user">Fixed user · PGPASSFILE at pool creation · literal password</a></td>
+ <td>Configuration</td></tr>
+<tr class="group-start" data-group="direct-dead" data-language="rust" data-driver="tokio-postgres" data-mode="direct" data-kind="native" data-rotation="certificate" data-access="code" data-search="result maketlsconnector error identity::from_pkcs8 fs::read client.crt client.key connector tlsconnector::builder identity add_root_certificate certificate::from_pem root.crt build maketlsconnector::new derive clone struct reload maketlsconnect socket stream tlsconnect postgres_native_tls::tlsconnector make_tls_connect domain: self::tlsconnect maketlsconnect:: domain map_err into::into fixed fresh client connection cfg.connect await tokio::spawn fixed.clone report c.query_one held.push  native dependencies · no libpq  deadpool-postgres 0.14.2 · tokio-postgres 0.7.19 mtls tls ssl client certificate key pair rotation  direct-dead-fresh works">
+ <td><a class="result" data-case="direct-dead-fresh" href="../../drivers/tokio-postgres/#direct-dead-fresh" aria-label="Works · Rust · tokio-postgres · Direct · Certificate · Reload the key pair per connection">✅</a></td>
+ <td><span class="tag cert">Certificate</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/tokio-postgres/">tokio-postgres</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/tokio-postgres/#group-direct-dead">Direct</a></td>
+ <td class="setup"><a data-case="direct-dead-fresh" href="../../drivers/tokio-postgres/#direct-dead-fresh">Reload the key pair per connection</a></td>
+ <td>Code changes</td></tr>
+<tr class="unsupported" data-group="direct-dead" data-language="rust" data-driver="tokio-postgres" data-mode="direct" data-kind="native" data-rotation="certificate" data-access="code" data-search="result maketlsconnector error identity::from_pkcs8 fs::read client.crt client.key connector tlsconnector::builder identity add_root_certificate certificate::from_pem root.crt build maketlsconnector::new fixed fresh client connection cfg.connect reload await tokio::spawn fixed.clone report c.query_one held.push  native dependencies · no libpq  deadpool-postgres 0.14.2 · tokio-postgres 0.7.19 mtls tls ssl client certificate key pair rotation  direct-dead-fixed old certificate">
+ <td><a class="result" data-case="direct-dead-fixed" href="../../drivers/tokio-postgres/#direct-dead-fixed" aria-label="Does not work · Rust · tokio-postgres · Direct · Certificate · Prebuilt TLS connector">❌</a></td>
+ <td><span class="tag cert">Certificate</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/tokio-postgres/">tokio-postgres</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/tokio-postgres/#group-direct-dead">Direct</a></td>
+ <td class="setup"><a data-case="direct-dead-fixed" href="../../drivers/tokio-postgres/#direct-dead-fixed">Prebuilt TLS connector</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="direct-dead" data-language="rust" data-driver="tokio-postgres" data-mode="direct" data-kind="native" data-rotation="password" data-access="code" data-search="result maketlsconnector error identity::from_pkcs8 fs::read client.crt client.key connector tlsconnector::builder identity add_root_certificate certificate::from_pem root.crt build maketlsconnector::new struct login option session tokio_postgres::client tokio::task::joinhandle connect connect template: tokio_postgres::config std::pin::pin future output tokio_postgres::error template.clone self.0.clone unwrap_or_else unwrap box::pin async login fs::read_to_string expect lines login.lines cfg.user lines.next password client connection cfg.connect await tokio::spawn connection.await.unwrap login.connect  native dependencies · no libpq  deadpool-postgres 0.14.2 · tokio-postgres 0.7.19 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra direct-dead-login-jwt direct-dead-login works">
+ <td><a class="result" data-case="direct-dead-login" href="../../drivers/tokio-postgres/#direct-dead-login" aria-label="Works · Rust · tokio-postgres · Direct · Password · Reload login on connect">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/tokio-postgres/">tokio-postgres</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/tokio-postgres/#group-direct-dead">Direct</a></td>
+ <td class="setup"><a data-case="direct-dead-login" href="../../drivers/tokio-postgres/#direct-dead-login">Reload login on connect</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="direct-dead" data-language="rust" data-driver="tokio-postgres" data-mode="direct" data-kind="native" data-rotation="server-ca" data-access="code" data-search="result maketlsconnector error identity::from_pkcs8 fs::read client.crt client.key connector tlsconnector::builder identity add_root_certificate certificate::from_pem root.crt build maketlsconnector::new derive clone struct reload maketlsconnect socket stream tlsconnect postgres_native_tls::tlsconnector make_tls_connect domain: self::tlsconnect maketlsconnect:: domain map_err into::into fixed fresh client connection cfg.connect await tokio::spawn fixed.clone report c.query_one held.push  native dependencies · no libpq  deadpool-postgres 0.14.2 · tokio-postgres 0.7.19 server trust root ca bundle tls sslrootcert certificate authority verification  direct-dead-fresh-trust works">
+ <td><a class="result" data-case="direct-dead-fresh-trust" href="../../drivers/tokio-postgres/#direct-dead-fresh-trust" aria-label="Works · Rust · tokio-postgres · Direct · Server CA · Rebuild the TLS connector per connection">✅</a></td>
+ <td><span class="tag trust">Server CA</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/tokio-postgres/">tokio-postgres</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/tokio-postgres/#group-direct-dead">Direct</a></td>
+ <td class="setup"><a data-case="direct-dead-fresh-trust" href="../../drivers/tokio-postgres/#direct-dead-fresh-trust">Rebuild the TLS connector per connection</a></td>
+ <td>Code changes</td></tr>
+<tr class="unsupported" data-group="direct-dead" data-language="rust" data-driver="tokio-postgres" data-mode="direct" data-kind="native" data-rotation="server-ca" data-access="code" data-search="result maketlsconnector error identity::from_pkcs8 fs::read client.crt client.key connector tlsconnector::builder identity add_root_certificate certificate::from_pem root.crt build maketlsconnector::new fixed fresh client connection cfg.connect reload await tokio::spawn fixed.clone report c.query_one held.push  native dependencies · no libpq  deadpool-postgres 0.14.2 · tokio-postgres 0.7.19 server trust root ca bundle tls sslrootcert certificate authority verification  direct-dead-fixed-trust trust failed">
+ <td><a class="result" data-case="direct-dead-fixed-trust" href="../../drivers/tokio-postgres/#direct-dead-fixed-trust" aria-label="Does not work · Rust · tokio-postgres · Direct · Server CA · Prebuilt TLS connector">❌</a></td>
+ <td><span class="tag trust">Server CA</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/tokio-postgres/">tokio-postgres</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/tokio-postgres/#group-direct-dead">Direct</a></td>
+ <td class="setup"><a data-case="direct-dead-fixed-trust" href="../../drivers/tokio-postgres/#direct-dead-fixed-trust">Prebuilt TLS connector</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="direct-dead" data-language="rust" data-driver="tokio-postgres" data-mode="direct" data-kind="native" data-rotation="username" data-access="code" data-search="result maketlsconnector error identity::from_pkcs8 fs::read client.crt client.key connector tlsconnector::builder identity add_root_certificate certificate::from_pem root.crt build maketlsconnector::new struct login option session tokio_postgres::client tokio::task::joinhandle connect connect template: tokio_postgres::config std::pin::pin future output tokio_postgres::error template.clone self.0.clone unwrap_or_else unwrap box::pin async login fs::read_to_string expect lines login.lines cfg.user lines.next password client connection cfg.connect await tokio::spawn connection.await.unwrap login.connect  native dependencies · no libpq  deadpool-postgres 0.14.2 · tokio-postgres 0.7.19 vault hashicorp openbao dynamic roles username login pair lease  direct-dead-login-user works">
+ <td><a class="result" data-case="direct-dead-login-user" href="../../drivers/tokio-postgres/#direct-dead-login-user" aria-label="Works · Rust · tokio-postgres · Direct · Username · Reload login on connect">✅</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/tokio-postgres/">tokio-postgres</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/tokio-postgres/#group-direct-dead">Direct</a></td>
+ <td class="setup"><a data-case="direct-dead-login-user" href="../../drivers/tokio-postgres/#direct-dead-login-user">Reload login on connect</a><small>Dynamic login tested</small></td>
+ <td>Code changes</td></tr>
+<tr class="group-start" data-group="pooled-dead" data-language="rust" data-driver="tokio-postgres" data-mode="pooled" data-kind="native" data-rotation="certificate" data-access="code" data-search="result maketlsconnector error identity::from_pkcs8 fs::read client.crt client.key connector tlsconnector::builder identity add_root_certificate certificate::from_pem root.crt build maketlsconnector::new derive clone struct reload maketlsconnect socket stream tlsconnect postgres_native_tls::tlsconnector make_tls_connect domain: self::tlsconnect maketlsconnect:: domain map_err into::into manager manager::new  native dependencies · no libpq deadpool-postgres deadpool-postgres 0.14.2 · tokio-postgres 0.7.19 mtls tls ssl client certificate key pair rotation  pooled-dead-fresh works">
+ <td><a class="result" data-case="pooled-dead-fresh" href="../../drivers/tokio-postgres/#pooled-dead-fresh" aria-label="Works · Rust · tokio-postgres · deadpool-postgres · Certificate · Reload the key pair per connection">✅</a></td>
+ <td><span class="tag cert">Certificate</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/tokio-postgres/">tokio-postgres</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="deadpool-postgres"><a class="mode" href="../../drivers/tokio-postgres/#group-pooled-dead">deadpool-postgres</a></td>
+ <td class="setup"><a data-case="pooled-dead-fresh" href="../../drivers/tokio-postgres/#pooled-dead-fresh">Reload the key pair per connection</a></td>
+ <td>Code changes</td></tr>
+<tr class="unsupported" data-group="pooled-dead" data-language="rust" data-driver="tokio-postgres" data-mode="pooled" data-kind="native" data-rotation="certificate" data-access="code" data-search="result maketlsconnector error identity::from_pkcs8 fs::read client.crt client.key connector tlsconnector::builder identity add_root_certificate certificate::from_pem root.crt build maketlsconnector::new manager manager::new  native dependencies · no libpq deadpool-postgres deadpool-postgres 0.14.2 · tokio-postgres 0.7.19 mtls tls ssl client certificate key pair rotation  pooled-dead-fixed old certificate">
+ <td><a class="result" data-case="pooled-dead-fixed" href="../../drivers/tokio-postgres/#pooled-dead-fixed" aria-label="Does not work · Rust · tokio-postgres · deadpool-postgres · Certificate · Prebuilt TLS connector">❌</a></td>
+ <td><span class="tag cert">Certificate</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/tokio-postgres/">tokio-postgres</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="deadpool-postgres"><a class="mode" href="../../drivers/tokio-postgres/#group-pooled-dead">deadpool-postgres</a></td>
+ <td class="setup"><a data-case="pooled-dead-fixed" href="../../drivers/tokio-postgres/#pooled-dead-fixed">Prebuilt TLS connector</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="pooled-dead" data-language="rust" data-driver="tokio-postgres" data-mode="pooled" data-kind="native" data-rotation="password" data-access="code" data-search="result maketlsconnector error identity::from_pkcs8 fs::read client.crt client.key connector tlsconnector::builder identity add_root_certificate certificate::from_pem root.crt build maketlsconnector::new struct login option session tokio_postgres::client tokio::task::joinhandle connect connect template: tokio_postgres::config std::pin::pin future output tokio_postgres::error template.clone self.0.clone unwrap_or_else unwrap box::pin async login fs::read_to_string expect lines login.lines cfg.user lines.next password client connection cfg.connect await tokio::spawn connection.await.unwrap manager manager::from_connect default::default  native dependencies · no libpq deadpool-postgres deadpool-postgres 0.14.2 · tokio-postgres 0.7.19 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra pooled-dead-login-jwt pooled-dead-login works">
+ <td><a class="result" data-case="pooled-dead-login" href="../../drivers/tokio-postgres/#pooled-dead-login" aria-label="Works · Rust · tokio-postgres · deadpool-postgres · Password · Manager::from_connect · Reload login">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/tokio-postgres/">tokio-postgres</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="deadpool-postgres"><a class="mode" href="../../drivers/tokio-postgres/#group-pooled-dead">deadpool-postgres</a></td>
+ <td class="setup"><a data-case="pooled-dead-login" href="../../drivers/tokio-postgres/#pooled-dead-login">Manager::from_connect · Reload login</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="pooled-dead" data-language="rust" data-driver="tokio-postgres" data-mode="pooled" data-kind="native" data-rotation="server-ca" data-access="code" data-search="result maketlsconnector error identity::from_pkcs8 fs::read client.crt client.key connector tlsconnector::builder identity add_root_certificate certificate::from_pem root.crt build maketlsconnector::new derive clone struct reload maketlsconnect socket stream tlsconnect postgres_native_tls::tlsconnector make_tls_connect domain: self::tlsconnect maketlsconnect:: domain map_err into::into manager manager::new  native dependencies · no libpq deadpool-postgres deadpool-postgres 0.14.2 · tokio-postgres 0.7.19 server trust root ca bundle tls sslrootcert certificate authority verification  pooled-dead-fresh-trust works">
+ <td><a class="result" data-case="pooled-dead-fresh-trust" href="../../drivers/tokio-postgres/#pooled-dead-fresh-trust" aria-label="Works · Rust · tokio-postgres · deadpool-postgres · Server CA · Rebuild the TLS connector per connection">✅</a></td>
+ <td><span class="tag trust">Server CA</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/tokio-postgres/">tokio-postgres</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="deadpool-postgres"><a class="mode" href="../../drivers/tokio-postgres/#group-pooled-dead">deadpool-postgres</a></td>
+ <td class="setup"><a data-case="pooled-dead-fresh-trust" href="../../drivers/tokio-postgres/#pooled-dead-fresh-trust">Rebuild the TLS connector per connection</a></td>
+ <td>Code changes</td></tr>
+<tr class="unsupported" data-group="pooled-dead" data-language="rust" data-driver="tokio-postgres" data-mode="pooled" data-kind="native" data-rotation="server-ca" data-access="code" data-search="result maketlsconnector error identity::from_pkcs8 fs::read client.crt client.key connector tlsconnector::builder identity add_root_certificate certificate::from_pem root.crt build maketlsconnector::new manager manager::new  native dependencies · no libpq deadpool-postgres deadpool-postgres 0.14.2 · tokio-postgres 0.7.19 server trust root ca bundle tls sslrootcert certificate authority verification  pooled-dead-fixed-trust trust failed">
+ <td><a class="result" data-case="pooled-dead-fixed-trust" href="../../drivers/tokio-postgres/#pooled-dead-fixed-trust" aria-label="Does not work · Rust · tokio-postgres · deadpool-postgres · Server CA · Prebuilt TLS connector">❌</a></td>
+ <td><span class="tag trust">Server CA</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/tokio-postgres/">tokio-postgres</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="deadpool-postgres"><a class="mode" href="../../drivers/tokio-postgres/#group-pooled-dead">deadpool-postgres</a></td>
+ <td class="setup"><a data-case="pooled-dead-fixed-trust" href="../../drivers/tokio-postgres/#pooled-dead-fixed-trust">Prebuilt TLS connector</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="pooled-dead" data-language="rust" data-driver="tokio-postgres" data-mode="pooled" data-kind="native" data-rotation="username" data-access="code" data-search="result maketlsconnector error identity::from_pkcs8 fs::read client.crt client.key connector tlsconnector::builder identity add_root_certificate certificate::from_pem root.crt build maketlsconnector::new struct login option session tokio_postgres::client tokio::task::joinhandle connect connect template: tokio_postgres::config std::pin::pin future output tokio_postgres::error template.clone self.0.clone unwrap_or_else unwrap box::pin async login fs::read_to_string expect lines login.lines cfg.user lines.next password client connection cfg.connect await tokio::spawn connection.await.unwrap manager manager::from_connect default::default  native dependencies · no libpq deadpool-postgres deadpool-postgres 0.14.2 · tokio-postgres 0.7.19 vault hashicorp openbao dynamic roles username login pair lease  pooled-dead-login-user works">
+ <td><a class="result" data-case="pooled-dead-login-user" href="../../drivers/tokio-postgres/#pooled-dead-login-user" aria-label="Works · Rust · tokio-postgres · deadpool-postgres · Username · Manager::from_connect · Reload login">✅</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/rust/"><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true">Rust</a></td>
+ <td><a href="../../drivers/tokio-postgres/">tokio-postgres</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="deadpool-postgres"><a class="mode" href="../../drivers/tokio-postgres/#group-pooled-dead">deadpool-postgres</a></td>
+ <td class="setup"><a data-case="pooled-dead-login-user" href="../../drivers/tokio-postgres/#pooled-dead-login-user">Manager::from_connect · Reload login</a><small>Dynamic login tested</small></td>
+ <td>Code changes</td></tr></tbody></table></div></section></main>
+ <footer class="wrap"><a href="../../matrix/">Compatibility matrix</a><a href="../../drivers/">Drivers</a><a href="../../languages/">Languages</a><a href="../../guide/">Client guide</a><a href="../../testing/">How I test</a></footer></body></html>

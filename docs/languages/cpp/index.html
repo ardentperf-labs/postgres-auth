@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C++ PostgreSQL clients and credential rotation | Postgres Auth</title>
+<meta name="description" content="Compare 18 credential rotation tests for C++ PostgreSQL clients including libpqxx, taoPQ. Open a setup for code and results.">
+<link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/languages/cpp/">
+<link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Postgres Auth">
+<meta property="og:title" content="C++ PostgreSQL clients and credential rotation">
+<meta property="og:description" content="Compare 18 credential rotation tests for C++ PostgreSQL clients including libpqxx, taoPQ. Open a setup for code and results.">
+<meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/languages/cpp/">
+<meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/mark.svg">
+<script>
+  try {
+    const root = document.documentElement;
+    const theme = localStorage.theme || "system";
+    root.dataset.theme = theme;
+    root.classList.toggle(
+      "dark",
+      theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme:dark)").matches),
+    );
+  } catch {}
+</script>
+
+<link rel="stylesheet" href="../../style.css?v=15">
+<noscript><style>.copy,.program,#appearance{display:none}</style></noscript>
+<script defer src="../../app.js?v=12"></script>
+</head><body data-route="languages"><a href="#content" class="skip">Skip to content</a>
+ <header>
+  <div class="wrap bar">
+    <a class="brand" href="../../"
+      ><img src="../../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
+    >
+    <nav aria-label="Primary">
+      <a href="../../matrix/"
+        ><span class="wide-nav">Compatibility matrix</span><span class="short-nav">Matrix</span></a
+      >
+      <a href="../../drivers/">Drivers</a>
+      <a href="../../guide/">Client guide</a>
+      <a href="../../testing/">How I test</a>
+    </nav>
+    <div class="actions">
+      <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
+        ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path
+            d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.23 1.84 1.23 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.3c0 .32.22.7.82.58A12 12 0 0 0 12 0Z"
+          /></svg
+        ><span>GitHub</span></a
+      >
+      <label id="appearance"
+        ><span id="theme-icon"></span
+        ><select id="theme" aria-label="Color theme">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select></label
+      >
+    </div>
+  </div>
+</header>
+<template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><section class="wrap directory"><a class="back" href="../../languages/">← All languages</a>
+ <h1>C++ <em>PostgreSQL clients</em></h1><p>I tested 18 configurations on PostgreSQL 19.0. <strong>15 worked</strong> and <strong>3 failed</strong> on the first login or after rotation. <a href="../../testing/">How I test</a></p>
+ <a class="see-matrix" href="../../matrix/?language=cpp">Filter the matrix by C++ →</a>
+ <div class="table" tabindex="0" role="region" aria-label="Scrollable rotation results"><table aria-label="PostgreSQL rotation compatibility">
+ <thead><tr><th scope="col">Result</th><th scope="col">Rotating</th><th scope="col" aria-sort="ascending">Language</th><th scope="col">Client</th><th scope="col">Mode</th><th scope="col">Setup</th><th scope="col">Access</th></tr></thead>
+ <tbody><tr class="" data-group="direct-cpp" data-language="cpp" data-driver="libpqxx" data-mode="direct" data-kind="libpq" data-rotation="certificate" data-access="code" data-search="include iostream report const pqxx::connection std::cout conn.backendpid std::endl std::string std::getline std::cin std::getenv database_url first second  uses libpq  libpqxx 7.10.0 mtls tls ssl client certificate key pair rotation  direct-cpp-cert works">
+ <td><a class="result" data-case="direct-cpp-cert" href="../../drivers/libpqxx/#direct-cpp-cert" aria-label="Works · C++ · libpqxx · Direct · Certificate · Certificate and key paths">✅</a></td>
+ <td><span class="tag cert">Certificate</span></td>
+ <td><a class="language" href="../../languages/cpp/"><img src="../../assets/cplusplus.svg" alt="C++" aria-hidden="true">C++</a></td>
+ <td><a href="../../drivers/libpqxx/">libpqxx</a><small class="dependency">Uses libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/libpqxx/#group-direct-cpp">Direct</a></td>
+ <td class="setup"><a data-case="direct-cpp-cert" href="../../drivers/libpqxx/#direct-cpp-cert">Certificate and key paths</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="direct-cpp" data-language="cpp" data-driver="libpqxx" data-mode="direct" data-kind="libpq" data-rotation="password" data-access="code" data-search="include iostream report const pqxx::connection std::cout conn.backendpid std::endl std::string std::getline std::cin std::getenv database_url first second  uses libpq  libpqxx 7.10.0 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra direct-cpp-token direct-cpp-password works">
+ <td><a class="result" data-case="direct-cpp-password" href="../../drivers/libpqxx/#direct-cpp-password" aria-label="Works · C++ · libpqxx · Direct · Password · Password file">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/cpp/"><img src="../../assets/cplusplus.svg" alt="C++" aria-hidden="true">C++</a></td>
+ <td><a href="../../drivers/libpqxx/">libpqxx</a><small class="dependency">Uses libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/libpqxx/#group-direct-cpp">Direct</a></td>
+ <td class="setup"><a data-case="direct-cpp-password" href="../../drivers/libpqxx/#direct-cpp-password">Password file</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="direct-cpp" data-language="cpp" data-driver="libpqxx" data-mode="direct" data-kind="libpq" data-rotation="password" data-access="code" data-search="include iostream report const pqxx::connection std::cout conn.backendpid std::endl std::string std::getline std::cin std::getenv database_url first second  uses libpq  libpqxx 7.10.0 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra direct-cpp-service-jwt direct-cpp-service works">
+ <td><a class="result" data-case="direct-cpp-service" href="../../drivers/libpqxx/#direct-cpp-service" aria-label="Works · C++ · libpqxx · Direct · Password · Service file and PGPASSFILE">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/cpp/"><img src="../../assets/cplusplus.svg" alt="C++" aria-hidden="true">C++</a></td>
+ <td><a href="../../drivers/libpqxx/">libpqxx</a><small class="dependency">Uses libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/libpqxx/#group-direct-cpp">Direct</a></td>
+ <td class="setup"><a data-case="direct-cpp-service" href="../../drivers/libpqxx/#direct-cpp-service">Service file and PGPASSFILE</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="direct-cpp" data-language="cpp" data-driver="libpqxx" data-mode="direct" data-kind="libpq" data-rotation="server-ca" data-access="code" data-search="include iostream report const pqxx::connection std::cout conn.backendpid std::endl std::string std::getline std::cin std::getenv database_url first second  uses libpq  libpqxx 7.10.0 server trust root ca bundle tls sslrootcert certificate authority verification  direct-cpp-trust works">
+ <td><a class="result" data-case="direct-cpp-trust" href="../../drivers/libpqxx/#direct-cpp-trust" aria-label="Works · C++ · libpqxx · Direct · Server CA · Root CA path">✅</a></td>
+ <td><span class="tag trust">Server CA</span></td>
+ <td><a class="language" href="../../languages/cpp/"><img src="../../assets/cplusplus.svg" alt="C++" aria-hidden="true">C++</a></td>
+ <td><a href="../../drivers/libpqxx/">libpqxx</a><small class="dependency">Uses libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/libpqxx/#group-direct-cpp">Direct</a></td>
+ <td class="setup"><a data-case="direct-cpp-trust" href="../../drivers/libpqxx/#direct-cpp-trust">Root CA path</a></td>
+ <td>Code changes</td></tr>
+<tr class="unsupported" data-group="direct-cpp" data-language="cpp" data-driver="libpqxx" data-mode="direct" data-kind="libpq" data-rotation="username" data-access="code" data-search="include iostream report const pqxx::connection std::cout conn.backendpid std::endl std::string std::getline std::cin std::getenv database_url first second  uses libpq  libpqxx 7.10.0 username  direct-cpp-password-user old username">
+ <td><a class="result" data-case="direct-cpp-password-user" href="../../drivers/libpqxx/#direct-cpp-password-user" aria-label="Does not work · C++ · libpqxx · Direct · Username · Fixed user · Password file">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/cpp/"><img src="../../assets/cplusplus.svg" alt="C++" aria-hidden="true">C++</a></td>
+ <td><a href="../../drivers/libpqxx/">libpqxx</a><small class="dependency">Uses libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/libpqxx/#group-direct-cpp">Direct</a></td>
+ <td class="setup"><a data-case="direct-cpp-password-user" href="../../drivers/libpqxx/#direct-cpp-password-user">Fixed user · Password file</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="direct-cpp" data-language="cpp" data-driver="libpqxx" data-mode="direct" data-kind="libpq" data-rotation="username" data-access="code" data-search="include iostream report const pqxx::connection std::cout conn.backendpid std::endl std::string std::getline std::cin std::getenv database_url first second  uses libpq  libpqxx 7.10.0 vault hashicorp openbao dynamic roles username login pair lease  direct-cpp-service-user works">
+ <td><a class="result" data-case="direct-cpp-service-user" href="../../drivers/libpqxx/#direct-cpp-service-user" aria-label="Works · C++ · libpqxx · Direct · Username · Service file and PGPASSFILE">✅</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/cpp/"><img src="../../assets/cplusplus.svg" alt="C++" aria-hidden="true">C++</a></td>
+ <td><a href="../../drivers/libpqxx/">libpqxx</a><small class="dependency">Uses libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/libpqxx/#group-direct-cpp">Direct</a></td>
+ <td class="setup"><a data-case="direct-cpp-service-user" href="../../drivers/libpqxx/#direct-cpp-service-user">Service file and PGPASSFILE</a><small>Dynamic login tested</small></td>
+ <td>Code changes</td></tr>
+<tr class="group-start" data-group="direct-tao" data-language="cpp" data-driver="taopq" data-mode="direct" data-kind="libpq" data-rotation="certificate" data-access="url" data-search="include pq.hpp iostream const std::getenv database_url direct std::string direct nullptr tao::pq::connection_pool::create std::shared_ptr tao::pq::connection connection tao::pq::connection::create std::cout execute select pg_backend_pid std::endl std::getline std::cin  uses libpq  taopq 55b1f9f mtls tls ssl client certificate key pair rotation  direct-tao-cert works">
+ <td><a class="result" data-case="direct-tao-cert" href="../../drivers/taopq/#direct-tao-cert" aria-label="Works · C++ · taoPQ · Direct · Certificate · Client certificate and key paths">✅</a></td>
+ <td><span class="tag cert">Certificate</span></td>
+ <td><a class="language" href="../../languages/cpp/"><img src="../../assets/cplusplus.svg" alt="C++" aria-hidden="true">C++</a></td>
+ <td><a href="../../drivers/taopq/">taoPQ</a><small class="dependency">Uses libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/taopq/#group-direct-tao">Direct</a></td>
+ <td class="setup"><a data-case="direct-tao-cert" href="../../drivers/taopq/#direct-tao-cert">Client certificate and key paths</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="direct-tao" data-language="cpp" data-driver="taopq" data-mode="direct" data-kind="libpq" data-rotation="password" data-access="url" data-search="include pq.hpp iostream const std::getenv database_url direct std::string direct nullptr tao::pq::connection_pool::create std::shared_ptr tao::pq::connection connection tao::pq::connection::create std::cout execute select pg_backend_pid std::endl std::getline std::cin  uses libpq  taopq 55b1f9f 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra direct-tao-pass-jwt direct-tao-pass works">
+ <td><a class="result" data-case="direct-tao-pass" href="../../drivers/taopq/#direct-tao-pass" aria-label="Works · C++ · taoPQ · Direct · Password · Password file">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/cpp/"><img src="../../assets/cplusplus.svg" alt="C++" aria-hidden="true">C++</a></td>
+ <td><a href="../../drivers/taopq/">taoPQ</a><small class="dependency">Uses libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/taopq/#group-direct-tao">Direct</a></td>
+ <td class="setup"><a data-case="direct-tao-pass" href="../../drivers/taopq/#direct-tao-pass">Password file</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="direct-tao" data-language="cpp" data-driver="taopq" data-mode="direct" data-kind="libpq" data-rotation="password" data-access="url" data-search="include pq.hpp iostream const std::getenv database_url direct std::string direct nullptr tao::pq::connection_pool::create std::shared_ptr tao::pq::connection connection tao::pq::connection::create std::cout execute select pg_backend_pid std::endl std::getline std::cin  uses libpq  taopq 55b1f9f 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra direct-tao-service-jwt direct-tao-service works">
+ <td><a class="result" data-case="direct-tao-service" href="../../drivers/taopq/#direct-tao-service" aria-label="Works · C++ · taoPQ · Direct · Password · Service file and password file">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/cpp/"><img src="../../assets/cplusplus.svg" alt="C++" aria-hidden="true">C++</a></td>
+ <td><a href="../../drivers/taopq/">taoPQ</a><small class="dependency">Uses libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/taopq/#group-direct-tao">Direct</a></td>
+ <td class="setup"><a data-case="direct-tao-service" href="../../drivers/taopq/#direct-tao-service">Service file and password file</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="direct-tao" data-language="cpp" data-driver="taopq" data-mode="direct" data-kind="libpq" data-rotation="server-ca" data-access="url" data-search="include pq.hpp iostream const std::getenv database_url direct std::string direct nullptr tao::pq::connection_pool::create std::shared_ptr tao::pq::connection connection tao::pq::connection::create std::cout execute select pg_backend_pid std::endl std::getline std::cin  uses libpq  taopq 55b1f9f server trust root ca bundle tls sslrootcert certificate authority verification  direct-tao-trust works">
+ <td><a class="result" data-case="direct-tao-trust" href="../../drivers/taopq/#direct-tao-trust" aria-label="Works · C++ · taoPQ · Direct · Server CA · Root CA file">✅</a></td>
+ <td><span class="tag trust">Server CA</span></td>
+ <td><a class="language" href="../../languages/cpp/"><img src="../../assets/cplusplus.svg" alt="C++" aria-hidden="true">C++</a></td>
+ <td><a href="../../drivers/taopq/">taoPQ</a><small class="dependency">Uses libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/taopq/#group-direct-tao">Direct</a></td>
+ <td class="setup"><a data-case="direct-tao-trust" href="../../drivers/taopq/#direct-tao-trust">Root CA file</a></td>
+ <td>URL only</td></tr>
+<tr class="unsupported" data-group="direct-tao" data-language="cpp" data-driver="taopq" data-mode="direct" data-kind="libpq" data-rotation="username" data-access="url" data-search="include pq.hpp iostream const std::getenv database_url direct std::string direct nullptr tao::pq::connection_pool::create std::shared_ptr tao::pq::connection connection tao::pq::connection::create std::cout execute select pg_backend_pid std::endl std::getline std::cin  uses libpq  taopq 55b1f9f username  direct-tao-pass-user old username">
+ <td><a class="result" data-case="direct-tao-pass-user" href="../../drivers/taopq/#direct-tao-pass-user" aria-label="Does not work · C++ · taoPQ · Direct · Username · Fixed username · Password file">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/cpp/"><img src="../../assets/cplusplus.svg" alt="C++" aria-hidden="true">C++</a></td>
+ <td><a href="../../drivers/taopq/">taoPQ</a><small class="dependency">Uses libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/taopq/#group-direct-tao">Direct</a></td>
+ <td class="setup"><a data-case="direct-tao-pass-user" href="../../drivers/taopq/#direct-tao-pass-user">Fixed username · Password file</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="direct-tao" data-language="cpp" data-driver="taopq" data-mode="direct" data-kind="libpq" data-rotation="username" data-access="url" data-search="include pq.hpp iostream const std::getenv database_url direct std::string direct nullptr tao::pq::connection_pool::create std::shared_ptr tao::pq::connection connection tao::pq::connection::create std::cout execute select pg_backend_pid std::endl std::getline std::cin  uses libpq  taopq 55b1f9f vault hashicorp openbao dynamic roles username login pair lease  direct-tao-service-user works">
+ <td><a class="result" data-case="direct-tao-service-user" href="../../drivers/taopq/#direct-tao-service-user" aria-label="Works · C++ · taoPQ · Direct · Username · Service file and password file">✅</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/cpp/"><img src="../../assets/cplusplus.svg" alt="C++" aria-hidden="true">C++</a></td>
+ <td><a href="../../drivers/taopq/">taoPQ</a><small class="dependency">Uses libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/taopq/#group-direct-tao">Direct</a></td>
+ <td class="setup"><a data-case="direct-tao-service-user" href="../../drivers/taopq/#direct-tao-service-user">Service file and password file</a><small>Dynamic login tested</small></td>
+ <td>URL only</td></tr>
+<tr class="group-start" data-group="pooled-tao" data-language="cpp" data-driver="taopq" data-mode="pooled" data-kind="libpq" data-rotation="certificate" data-access="url" data-search="include pq.hpp iostream const std::getenv database_url direct std::string direct nullptr tao::pq::connection_pool::create std::shared_ptr tao::pq::connection connection tao::pq::connection::create std::cout execute select pg_backend_pid std::endl std::getline std::cin  uses libpq taopq connection_pool taopq 55b1f9f mtls tls ssl client certificate key pair rotation  pooled-tao-cert works">
+ <td><a class="result" data-case="pooled-tao-cert" href="../../drivers/taopq/#pooled-tao-cert" aria-label="Works · C++ · taoPQ · taoPQ connection_pool · Certificate · Client certificate and key paths">✅</a></td>
+ <td><span class="tag cert">Certificate</span></td>
+ <td><a class="language" href="../../languages/cpp/"><img src="../../assets/cplusplus.svg" alt="C++" aria-hidden="true">C++</a></td>
+ <td><a href="../../drivers/taopq/">taoPQ</a><small class="dependency">Uses libpq</small></td>
+ <td title="taoPQ connection_pool"><a class="mode" href="../../drivers/taopq/#group-pooled-tao">connection_pool</a></td>
+ <td class="setup"><a data-case="pooled-tao-cert" href="../../drivers/taopq/#pooled-tao-cert">Client certificate and key paths</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="pooled-tao" data-language="cpp" data-driver="taopq" data-mode="pooled" data-kind="libpq" data-rotation="password" data-access="url" data-search="include pq.hpp iostream const std::getenv database_url direct std::string direct nullptr tao::pq::connection_pool::create std::shared_ptr tao::pq::connection connection tao::pq::connection::create std::cout execute select pg_backend_pid std::endl std::getline std::cin  uses libpq taopq connection_pool taopq 55b1f9f 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra pooled-tao-pass-jwt pooled-tao-pass works">
+ <td><a class="result" data-case="pooled-tao-pass" href="../../drivers/taopq/#pooled-tao-pass" aria-label="Works · C++ · taoPQ · taoPQ connection_pool · Password · Password file">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/cpp/"><img src="../../assets/cplusplus.svg" alt="C++" aria-hidden="true">C++</a></td>
+ <td><a href="../../drivers/taopq/">taoPQ</a><small class="dependency">Uses libpq</small></td>
+ <td title="taoPQ connection_pool"><a class="mode" href="../../drivers/taopq/#group-pooled-tao">connection_pool</a></td>
+ <td class="setup"><a data-case="pooled-tao-pass" href="../../drivers/taopq/#pooled-tao-pass">Password file</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="pooled-tao" data-language="cpp" data-driver="taopq" data-mode="pooled" data-kind="libpq" data-rotation="password" data-access="url" data-search="include pq.hpp iostream const std::getenv database_url direct std::string direct nullptr tao::pq::connection_pool::create std::shared_ptr tao::pq::connection connection tao::pq::connection::create std::cout execute select pg_backend_pid std::endl std::getline std::cin  uses libpq taopq connection_pool taopq 55b1f9f 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra pooled-tao-service-jwt pooled-tao-service works">
+ <td><a class="result" data-case="pooled-tao-service" href="../../drivers/taopq/#pooled-tao-service" aria-label="Works · C++ · taoPQ · taoPQ connection_pool · Password · Service file and password file">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/cpp/"><img src="../../assets/cplusplus.svg" alt="C++" aria-hidden="true">C++</a></td>
+ <td><a href="../../drivers/taopq/">taoPQ</a><small class="dependency">Uses libpq</small></td>
+ <td title="taoPQ connection_pool"><a class="mode" href="../../drivers/taopq/#group-pooled-tao">connection_pool</a></td>
+ <td class="setup"><a data-case="pooled-tao-service" href="../../drivers/taopq/#pooled-tao-service">Service file and password file</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="pooled-tao" data-language="cpp" data-driver="taopq" data-mode="pooled" data-kind="libpq" data-rotation="server-ca" data-access="url" data-search="include pq.hpp iostream const std::getenv database_url direct std::string direct nullptr tao::pq::connection_pool::create std::shared_ptr tao::pq::connection connection tao::pq::connection::create std::cout execute select pg_backend_pid std::endl std::getline std::cin  uses libpq taopq connection_pool taopq 55b1f9f server trust root ca bundle tls sslrootcert certificate authority verification  pooled-tao-trust works">
+ <td><a class="result" data-case="pooled-tao-trust" href="../../drivers/taopq/#pooled-tao-trust" aria-label="Works · C++ · taoPQ · taoPQ connection_pool · Server CA · Root CA file">✅</a></td>
+ <td><span class="tag trust">Server CA</span></td>
+ <td><a class="language" href="../../languages/cpp/"><img src="../../assets/cplusplus.svg" alt="C++" aria-hidden="true">C++</a></td>
+ <td><a href="../../drivers/taopq/">taoPQ</a><small class="dependency">Uses libpq</small></td>
+ <td title="taoPQ connection_pool"><a class="mode" href="../../drivers/taopq/#group-pooled-tao">connection_pool</a></td>
+ <td class="setup"><a data-case="pooled-tao-trust" href="../../drivers/taopq/#pooled-tao-trust">Root CA file</a></td>
+ <td>URL only</td></tr>
+<tr class="unsupported" data-group="pooled-tao" data-language="cpp" data-driver="taopq" data-mode="pooled" data-kind="libpq" data-rotation="username" data-access="url" data-search="include pq.hpp iostream const std::getenv database_url direct std::string direct nullptr tao::pq::connection_pool::create std::shared_ptr tao::pq::connection connection tao::pq::connection::create std::cout execute select pg_backend_pid std::endl std::getline std::cin  uses libpq taopq connection_pool taopq 55b1f9f username  pooled-tao-pass-user old username">
+ <td><a class="result" data-case="pooled-tao-pass-user" href="../../drivers/taopq/#pooled-tao-pass-user" aria-label="Does not work · C++ · taoPQ · taoPQ connection_pool · Username · Fixed username · Password file">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/cpp/"><img src="../../assets/cplusplus.svg" alt="C++" aria-hidden="true">C++</a></td>
+ <td><a href="../../drivers/taopq/">taoPQ</a><small class="dependency">Uses libpq</small></td>
+ <td title="taoPQ connection_pool"><a class="mode" href="../../drivers/taopq/#group-pooled-tao">connection_pool</a></td>
+ <td class="setup"><a data-case="pooled-tao-pass-user" href="../../drivers/taopq/#pooled-tao-pass-user">Fixed username · Password file</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="pooled-tao" data-language="cpp" data-driver="taopq" data-mode="pooled" data-kind="libpq" data-rotation="username" data-access="url" data-search="include pq.hpp iostream const std::getenv database_url direct std::string direct nullptr tao::pq::connection_pool::create std::shared_ptr tao::pq::connection connection tao::pq::connection::create std::cout execute select pg_backend_pid std::endl std::getline std::cin  uses libpq taopq connection_pool taopq 55b1f9f vault hashicorp openbao dynamic roles username login pair lease  pooled-tao-service-user works">
+ <td><a class="result" data-case="pooled-tao-service-user" href="../../drivers/taopq/#pooled-tao-service-user" aria-label="Works · C++ · taoPQ · taoPQ connection_pool · Username · Service file and password file">✅</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/cpp/"><img src="../../assets/cplusplus.svg" alt="C++" aria-hidden="true">C++</a></td>
+ <td><a href="../../drivers/taopq/">taoPQ</a><small class="dependency">Uses libpq</small></td>
+ <td title="taoPQ connection_pool"><a class="mode" href="../../drivers/taopq/#group-pooled-tao">connection_pool</a></td>
+ <td class="setup"><a data-case="pooled-tao-service-user" href="../../drivers/taopq/#pooled-tao-service-user">Service file and password file</a><small>Dynamic login tested</small></td>
+ <td>URL only</td></tr></tbody></table></div></section></main>
+ <footer class="wrap"><a href="../../matrix/">Compatibility matrix</a><a href="../../drivers/">Drivers</a><a href="../../languages/">Languages</a><a href="../../guide/">Client guide</a><a href="../../testing/">How I test</a></footer></body></html>

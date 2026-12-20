@@ -1,0 +1,116 @@
+<section class="wrap article" id="testing">
+  <h1>How I test</h1>
+  <p>
+    On {{date}} I tested {{count}} configurations on Linux with PostgreSQL {{postgres}} from PGDG.
+    Each row covers a single connection type and rotation. Open a row for the exact test definition,
+    source and Docker command.
+  </p>
+  <h2>Direct and pooled connections</h2>
+  <p>
+    I open a connection, record its backend PID and keep the session open. A separate process
+    replaces the files. I then open another connection through the same driver or borrow one from
+    the same running pool. For a successful login I check that the first session is still open and
+    the second backend started after rotation.
+  </p>
+  <p>
+    I use existing in-process pools. External poolers such as PgBouncer are outside the scope of
+    these tests. Fortran and Emacs Lisp have direct results only. A missing row means I don’t have a
+    measurement for that setup.
+  </p>
+  <p>
+    Parallel workers have separate temporary PostgreSQL servers and files. Each worker runs its
+    cases in sequence so a server CA change cannot affect another test. I test new connections,
+    leaving session retirement and changes during a file write out of scope.
+  </p>
+  <p>
+    “Works” means the new connection used the replacement credential or verified the new server
+    certificate. Failures distinguish a stale credential, a rejected login, a failed TLS check and a
+    failure on the first login.
+  </p>
+  <h2>Client credentials tested together</h2>
+  <p>
+    I also tested {{combinedCount}} combinations of a login and a client key pair, counting pgx
+    versions separately. I rotated one credential at a time. PostgreSQL observed the certificate
+    during TLS and authenticated the login with SCRAM. Open a
+    <a href="@/matrix/?rotation=password">password setup</a> and select “Compare certificate, password and
+    username” for the three results. I omitted setups where the first login failed or the client had
+    no key pair setting. <a href="{{repo}}combined-results.json">Read the measurements ↗</a>
+  </p>
+  <h2>Client certificates</h2>
+  <p>
+    Both certificates identify the same role by common name. I replace the certificate and private
+    key at the same paths and check the client serial in pg_stat_ssl. A change from 101 to 202
+    proves the new pair was used. Seeing 101 twice means the client kept the old certificate. The
+    server and its CA stay fixed during these tests.
+  </p>
+  <h2>Server CA rotation</h2>
+  <p>
+    I tested {{trust}} setups with client credentials held fixed. For pg.zig I used password
+    authentication because this version has no client key pair setting. I switched the server to a
+    certificate signed by a different CA. With only the old CA trusted, the client had to reject the
+    new certificate with a verification error or TLS alert. A generic connection failure could not
+    pass this check.
+  </p>
+  <p>
+    I repeated each test with the new CA file at the original path. A fresh control connection
+    verified the new chain. I then checked whether a new connection from the running pool or direct
+    client could verify it too. <a href="@/matrix/?rotation=server-ca">Compare Server CA results →</a>
+  </p>
+  <p id="psql">
+    In psql {{psql}} I ran <code>\connect -</code> in the same process. Keeping the old CA caused a
+    certificate error. Replacing the CA file let psql connect to a new backend.
+    <a href="{{trustSource}}">Read the psql test ↗</a>
+  </p>
+  <h2>Passwords</h2>
+  <p>
+    For each standard password setup, I rotated the password using HashiCorp Vault and OpenBao
+    separately. Each local server rotated a PostgreSQL static role. My test harness wrote the new
+    credential to disk. I also made control connections to verify that the old value failed and the
+    new one worked.
+  </p>
+  <p>
+    I also use 4,096-character passwords with URL delimiters, colons and backslashes. The
+    <a href="@/guide/#lengths">file escaping controls for asyncpg and SQLx</a> failed at the first login. I
+    checked each file independently with libpq.
+  </p>
+  <h2>Usernames</h2>
+  <p>
+    I gave two local roles the same password and changed just the username. I checked
+    pg_stat_activity.usename on both sessions or queried current_user directly. For
+    <a href="@/guide/#roles">dynamic roles</a> I requested two different logins from each issuer and checked
+    the role reported by each backend. I tested both a matched pair and the previous username with
+    the new password.
+  </p>
+  <h2>Tokens in the password field</h2>
+  <p>
+    For token cases I signed a short-lived JWT-SVID with a local test key and verified the
+    signature, SPIFFE identity and audience using go-spiffe. I set the token as the role’s SCRAM
+    password. PostgreSQL checked the password. I did not test SPIRE delivery, server-side JWT
+    verification, expiry enforcement or cloud IAM.
+  </p>
+  <h2 id="dependencies">Driver dependencies</h2>
+  <p>
+    I checked the running Linux clients for loaded libpq libraries. “Uses libpq” includes bundled
+    copies. “Self-contained” means I ran a statically linked executable. “Runtime only” means the
+    driver ran on its language runtime with its package dependencies and no separate native database
+    driver. “Native dependencies” covers compiled extensions or system libraries such as OpenSSL,
+    without libpq.
+  </p>
+  <p>
+    For AWS Lambda or a constrained container, filter by the packaging you can deploy. I tested
+    locally on Linux x86-64. I did not run these builds in Lambda.
+  </p>
+  <h2>What can you change?</h2>
+  <p>
+    URL only means the tested setup fits in one connection string. Configuration includes an
+    environment variable. Both appear under “No code changes”. Code changes include callbacks and
+    custom connection factories. Each result covers only the setup and version shown.
+  </p>
+  <p>
+    <a href="{{repo}}run.py">Read the test harness ↗</a> ·
+    <a
+      href="https://www.postgresql.org/message-id/flat/CAPGgoKq0t9p4O5eQfdwV1Jnv%3D0bpw4KsJ6_U98CAGbGr-Ero%2BQ%40mail.gmail.com"
+      >PostgreSQL discussion that inspired this project ↗</a
+    >
+  </p>
+</section>

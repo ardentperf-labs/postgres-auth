@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java PostgreSQL clients and credential rotation | Postgres Auth</title>
+<meta name="description" content="Compare 56 credential rotation tests for Java PostgreSQL clients including pgJDBC. Open a setup for code and results.">
+<link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/languages/java/">
+<link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Postgres Auth">
+<meta property="og:title" content="Java PostgreSQL clients and credential rotation">
+<meta property="og:description" content="Compare 56 credential rotation tests for Java PostgreSQL clients including pgJDBC. Open a setup for code and results.">
+<meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/languages/java/">
+<meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/mark.svg">
+<script>
+  try {
+    const root = document.documentElement;
+    const theme = localStorage.theme || "system";
+    root.dataset.theme = theme;
+    root.classList.toggle(
+      "dark",
+      theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme:dark)").matches),
+    );
+  } catch {}
+</script>
+
+<link rel="stylesheet" href="../../style.css?v=15">
+<noscript><style>.copy,.program,#appearance{display:none}</style></noscript>
+<script defer src="../../app.js?v=12"></script>
+</head><body data-route="languages"><a href="#content" class="skip">Skip to content</a>
+ <header>
+  <div class="wrap bar">
+    <a class="brand" href="../../"
+      ><img src="../../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
+    >
+    <nav aria-label="Primary">
+      <a href="../../matrix/"
+        ><span class="wide-nav">Compatibility matrix</span><span class="short-nav">Matrix</span></a
+      >
+      <a href="../../drivers/">Drivers</a>
+      <a href="../../guide/">Client guide</a>
+      <a href="../../testing/">How I test</a>
+    </nav>
+    <div class="actions">
+      <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
+        ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path
+            d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.23 1.84 1.23 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.3c0 .32.22.7.82.58A12 12 0 0 0 12 0Z"
+          /></svg
+        ><span>GitHub</span></a
+      >
+      <label id="appearance"
+        ><span id="theme-icon"></span
+        ><select id="theme" aria-label="Color theme">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select></label
+      >
+    </div>
+  </div>
+</header>
+<template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><section class="wrap directory"><a class="back" href="../../languages/">← All languages</a>
+ <h1>Java <em>PostgreSQL clients</em></h1><p>I tested 56 configurations on PostgreSQL 19.0. <strong>36 worked</strong> and <strong>20 failed</strong> on the first login or after rotation. <a href="../../testing/">How I test</a></p>
+ <a class="see-matrix" href="../../matrix/?language=java">Filter the matrix by Java →</a>
+ <div class="table" tabindex="0" role="region" aria-label="Scrollable rotation results"><table aria-label="PostgreSQL rotation compatibility">
+ <thead><tr><th scope="col">Result</th><th scope="col">Rotating</th><th scope="col" aria-sort="ascending">Language</th><th scope="col">Client</th><th scope="col">Mode</th><th scope="col">Setup</th><th scope="col">Access</th></tr></thead>
+ <tbody><tr class="" data-group="direct-jdbc" data-language="java" data-driver="pgjdbc" data-mode="direct" data-kind="runtime" data-rotation="certificate" data-access="url" data-search="jdbc:postgresql: postgres reader sslmode verify sslrootcert root.crt sslcert client.crt sslkey client.pk8  runtime only · no libpq  pgjdbc 42.7.15 mtls tls ssl client certificate key pair rotation  direct-jdbc-cert works">
+ <td><a class="result" data-case="direct-jdbc-cert" href="../../drivers/pgjdbc/#direct-jdbc-cert" aria-label="Works · Java · pgJDBC · Direct · Certificate · Client files in the JDBC URL">✅</a></td>
+ <td><span class="tag cert">Certificate</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/pgjdbc/#group-direct-jdbc">Direct</a></td>
+ <td class="setup"><a data-case="direct-jdbc-cert" href="../../drivers/pgjdbc/#direct-jdbc-cert">Client files in the JDBC URL</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="direct-jdbc" data-language="java" data-driver="pgjdbc" data-mode="direct" data-kind="runtime" data-rotation="password" data-access="config" data-search="jdbc:postgresql: postgres sslmode verify sslrootcert root.crt  runtime only · no libpq  pgjdbc 42.7.15 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra direct-jdbc-pass-jwt direct-jdbc-pass works">
+ <td><a class="result" data-case="direct-jdbc-pass" href="../../drivers/pgjdbc/#direct-jdbc-pass" aria-label="Works · Java · pgJDBC · Direct · Password · PGPASSFILE and a passwordless URL">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/pgjdbc/#group-direct-jdbc">Direct</a></td>
+ <td class="setup"><a data-case="direct-jdbc-pass" href="../../drivers/pgjdbc/#direct-jdbc-pass">PGPASSFILE and a passwordless URL</a></td>
+ <td>Configuration</td></tr>
+<tr class="unsupported" data-group="direct-jdbc" data-language="java" data-driver="pgjdbc" data-mode="direct" data-kind="runtime" data-rotation="password" data-access="url" data-search="jdbc:postgresql: postgres sslmode verify sslrootcert root.crt password java.net.urlencoder.encode java.nio.file.files.readstring java.nio.file.path.of secret strip java.nio.charset.standardcharsets.utf_8  runtime only · no libpq  pgjdbc 42.7.15 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra direct-jdbc-static-jwt direct-jdbc-static auth failed">
+ <td><a class="result" data-case="direct-jdbc-static" href="../../drivers/pgjdbc/#direct-jdbc-static" aria-label="Does not work · Java · pgJDBC · Direct · Password · Password embedded at startup">❌</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/pgjdbc/#group-direct-jdbc">Direct</a></td>
+ <td class="setup"><a data-case="direct-jdbc-static" href="../../drivers/pgjdbc/#direct-jdbc-static">Password embedded at startup</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="direct-jdbc" data-language="java" data-driver="pgjdbc" data-mode="direct" data-kind="runtime" data-rotation="password" data-access="config" data-search="jdbc:postgresql: postgres service rotation sslmode verify sslrootcert root.crt  runtime only · no libpq  pgjdbc 42.7.15 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra direct-jdbc-service-jwt direct-jdbc-service works">
+ <td><a class="result" data-case="direct-jdbc-service" href="../../drivers/pgjdbc/#direct-jdbc-service" aria-label="Works · Java · pgJDBC · Direct · Password · Service file and PGPASSFILE">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/pgjdbc/#group-direct-jdbc">Direct</a></td>
+ <td class="setup"><a data-case="direct-jdbc-service" href="../../drivers/pgjdbc/#direct-jdbc-service">Service file and PGPASSFILE</a></td>
+ <td>Configuration</td></tr>
+<tr class="" data-group="direct-jdbc" data-language="java" data-driver="pgjdbc" data-mode="direct" data-kind="runtime" data-rotation="password" data-access="code" data-search="public static class filepassword implements authenticationplugin getpassword authenticationrequesttype return files.readstring path.of secret striptrailing tochararray catch java.io.ioexception throw java.io.uncheckedioexception credentials login lines files.readalllines credentials.of lines.get string jdbc:postgresql: postgres sslmode verify sslrootcert root.crt getusername authenticationpluginclassname rotation  runtime only · no libpq  pgjdbc 42.7.15 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra direct-jdbc-plugin-jwt direct-jdbc-plugin works">
+ <td><a class="result" data-case="direct-jdbc-plugin" href="../../drivers/pgjdbc/#direct-jdbc-plugin" aria-label="Works · Java · pgJDBC · Direct · Password · pgJDBC AuthenticationPlugin · Password only">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/pgjdbc/#group-direct-jdbc">Direct</a></td>
+ <td class="setup"><a data-case="direct-jdbc-plugin" href="../../drivers/pgjdbc/#direct-jdbc-plugin">pgJDBC AuthenticationPlugin · Password only</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="direct-jdbc" data-language="java" data-driver="pgjdbc" data-mode="direct" data-kind="runtime" data-rotation="password" data-access="code" data-search="static credentials login lines files.readalllines path.of return credentials.of lines.get catch java.io.ioexception throw java.io.uncheckedioexception string jdbc:postgresql: postgres sslmode verify sslrootcert root.crt current drivermanager.getconnection current.getusername current.getpassword  runtime only · no libpq  pgjdbc 42.7.15 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra direct-jdbc-login-jwt direct-jdbc-login works">
+ <td><a class="result" data-case="direct-jdbc-login" href="../../drivers/pgjdbc/#direct-jdbc-login" aria-label="Works · Java · pgJDBC · Direct · Password · DriverManager · Read both fields">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/pgjdbc/#group-direct-jdbc">Direct</a></td>
+ <td class="setup"><a data-case="direct-jdbc-login" href="../../drivers/pgjdbc/#direct-jdbc-login">DriverManager · Read both fields</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="direct-jdbc" data-language="java" data-driver="pgjdbc" data-mode="direct" data-kind="runtime" data-rotation="server-ca" data-access="url" data-search="jdbc:postgresql: postgres reader sslmode verify sslrootcert root.crt sslcert client.crt sslkey client.pk8  runtime only · no libpq  pgjdbc 42.7.15 server trust root ca bundle tls sslrootcert certificate authority verification  direct-jdbc-trust works">
+ <td><a class="result" data-case="direct-jdbc-trust" href="../../drivers/pgjdbc/#direct-jdbc-trust" aria-label="Works · Java · pgJDBC · Direct · Server CA · Root CA path in the JDBC URL">✅</a></td>
+ <td><span class="tag trust">Server CA</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/pgjdbc/#group-direct-jdbc">Direct</a></td>
+ <td class="setup"><a data-case="direct-jdbc-trust" href="../../drivers/pgjdbc/#direct-jdbc-trust">Root CA path in the JDBC URL</a></td>
+ <td>URL only</td></tr>
+<tr class="unsupported" data-group="direct-jdbc" data-language="java" data-driver="pgjdbc" data-mode="direct" data-kind="runtime" data-rotation="username" data-access="config" data-search="jdbc:postgresql: postgres sslmode verify sslrootcert root.crt  runtime only · no libpq  pgjdbc 42.7.15 username  direct-jdbc-pass-user old username">
+ <td><a class="result" data-case="direct-jdbc-pass-user" href="../../drivers/pgjdbc/#direct-jdbc-pass-user" aria-label="Does not work · Java · pgJDBC · Direct · Username · Fixed user · PGPASSFILE and a passwordless URL">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/pgjdbc/#group-direct-jdbc">Direct</a></td>
+ <td class="setup"><a data-case="direct-jdbc-pass-user" href="../../drivers/pgjdbc/#direct-jdbc-pass-user">Fixed user · PGPASSFILE and a passwordless URL</a></td>
+ <td>Configuration</td></tr>
+<tr class="" data-group="direct-jdbc" data-language="java" data-driver="pgjdbc" data-mode="direct" data-kind="runtime" data-rotation="username" data-access="config" data-search="jdbc:postgresql: postgres service rotation sslmode verify sslrootcert root.crt  runtime only · no libpq  pgjdbc 42.7.15 vault hashicorp openbao dynamic roles username login pair lease  direct-jdbc-service-user works">
+ <td><a class="result" data-case="direct-jdbc-service-user" href="../../drivers/pgjdbc/#direct-jdbc-service-user" aria-label="Works · Java · pgJDBC · Direct · Username · Service file and PGPASSFILE">✅</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/pgjdbc/#group-direct-jdbc">Direct</a></td>
+ <td class="setup"><a data-case="direct-jdbc-service-user" href="../../drivers/pgjdbc/#direct-jdbc-service-user">Service file and PGPASSFILE</a><small>Dynamic login tested</small></td>
+ <td>Configuration</td></tr>
+<tr class="unsupported" data-group="direct-jdbc" data-language="java" data-driver="pgjdbc" data-mode="direct" data-kind="runtime" data-rotation="username" data-access="url" data-search="jdbc:postgresql: postgres sslmode verify sslrootcert root.crt password java.net.urlencoder.encode java.nio.file.files.readstring java.nio.file.path.of secret strip java.nio.charset.standardcharsets.utf_8  runtime only · no libpq  pgjdbc 42.7.15 username  direct-jdbc-static-user old username">
+ <td><a class="result" data-case="direct-jdbc-static-user" href="../../drivers/pgjdbc/#direct-jdbc-static-user" aria-label="Does not work · Java · pgJDBC · Direct · Username · Fixed user · Password embedded at startup">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/pgjdbc/#group-direct-jdbc">Direct</a></td>
+ <td class="setup"><a data-case="direct-jdbc-static-user" href="../../drivers/pgjdbc/#direct-jdbc-static-user">Fixed user · Password embedded at startup</a></td>
+ <td>URL only</td></tr>
+<tr class="unsupported" data-group="direct-jdbc" data-language="java" data-driver="pgjdbc" data-mode="direct" data-kind="runtime" data-rotation="username" data-access="code" data-search="public static class filepassword implements authenticationplugin getpassword authenticationrequesttype return files.readstring path.of secret striptrailing tochararray catch java.io.ioexception throw java.io.uncheckedioexception credentials login lines files.readalllines credentials.of lines.get string jdbc:postgresql: postgres sslmode verify sslrootcert root.crt getusername authenticationpluginclassname rotation  runtime only · no libpq  pgjdbc 42.7.15 vault hashicorp openbao dynamic roles username login pair lease  direct-jdbc-plugin-user old username">
+ <td><a class="result" data-case="direct-jdbc-plugin-user" href="../../drivers/pgjdbc/#direct-jdbc-plugin-user" aria-label="Does not work · Java · pgJDBC · Direct · Username · pgJDBC AuthenticationPlugin · Password only">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/pgjdbc/#group-direct-jdbc">Direct</a></td>
+ <td class="setup"><a data-case="direct-jdbc-plugin-user" href="../../drivers/pgjdbc/#direct-jdbc-plugin-user">pgJDBC AuthenticationPlugin · Password only</a><small>Dynamic login tested</small></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="direct-jdbc" data-language="java" data-driver="pgjdbc" data-mode="direct" data-kind="runtime" data-rotation="username" data-access="code" data-search="static credentials login lines files.readalllines path.of return credentials.of lines.get catch java.io.ioexception throw java.io.uncheckedioexception string jdbc:postgresql: postgres sslmode verify sslrootcert root.crt current drivermanager.getconnection current.getusername current.getpassword  runtime only · no libpq  pgjdbc 42.7.15 vault hashicorp openbao dynamic roles username login pair lease  direct-jdbc-login-user works">
+ <td><a class="result" data-case="direct-jdbc-login-user" href="../../drivers/pgjdbc/#direct-jdbc-login-user" aria-label="Works · Java · pgJDBC · Direct · Username · DriverManager · Read both fields">✅</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/pgjdbc/#group-direct-jdbc">Direct</a></td>
+ <td class="setup"><a data-case="direct-jdbc-login-user" href="../../drivers/pgjdbc/#direct-jdbc-login-user">DriverManager · Read both fields</a><small>Dynamic login tested</small></td>
+ <td>Code changes</td></tr>
+<tr class="group-start" data-group="pooled-c3p0" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="certificate" data-access="url" data-search="jdbc:postgresql: postgres reader sslmode verify sslrootcert root.crt sslcert client.crt sslkey client.pk8  runtime only · no libpq c3p0 c3p0 0.15.1 · pgjdbc 42.7.15 mtls tls ssl client certificate key pair rotation  pooled-c3p0-cert works">
+ <td><a class="result" data-case="pooled-c3p0-cert" href="../../drivers/pgjdbc/#pooled-c3p0-cert" aria-label="Works · Java · pgJDBC · c3p0 · Certificate · Client files in the JDBC URL">✅</a></td>
+ <td><span class="tag cert">Certificate</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="c3p0"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-c3p0">c3p0</a></td>
+ <td class="setup"><a data-case="pooled-c3p0-cert" href="../../drivers/pgjdbc/#pooled-c3p0-cert">Client files in the JDBC URL</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="pooled-c3p0" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="password" data-access="config" data-search="jdbc:postgresql: postgres sslmode verify sslrootcert root.crt  runtime only · no libpq c3p0 c3p0 0.15.1 · pgjdbc 42.7.15 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra pooled-c3p0-pass-jwt pooled-c3p0-pass works">
+ <td><a class="result" data-case="pooled-c3p0-pass" href="../../drivers/pgjdbc/#pooled-c3p0-pass" aria-label="Works · Java · pgJDBC · c3p0 · Password · PGPASSFILE and a passwordless URL">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="c3p0"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-c3p0">c3p0</a></td>
+ <td class="setup"><a data-case="pooled-c3p0-pass" href="../../drivers/pgjdbc/#pooled-c3p0-pass">PGPASSFILE and a passwordless URL</a></td>
+ <td>Configuration</td></tr>
+<tr class="unsupported" data-group="pooled-c3p0" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="password" data-access="url" data-search="jdbc:postgresql: postgres sslmode verify sslrootcert root.crt password java.net.urlencoder.encode java.nio.file.files.readstring java.nio.file.path.of secret strip java.nio.charset.standardcharsets.utf_8  runtime only · no libpq c3p0 c3p0 0.15.1 · pgjdbc 42.7.15 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra pooled-c3p0-static-jwt pooled-c3p0-static auth failed">
+ <td><a class="result" data-case="pooled-c3p0-static" href="../../drivers/pgjdbc/#pooled-c3p0-static" aria-label="Does not work · Java · pgJDBC · c3p0 · Password · Password embedded at startup">❌</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="c3p0"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-c3p0">c3p0</a></td>
+ <td class="setup"><a data-case="pooled-c3p0-static" href="../../drivers/pgjdbc/#pooled-c3p0-static">Password embedded at startup</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="pooled-c3p0" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="password" data-access="config" data-search="jdbc:postgresql: postgres service rotation sslmode verify sslrootcert root.crt  runtime only · no libpq c3p0 c3p0 0.15.1 · pgjdbc 42.7.15 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra pooled-c3p0-service-jwt pooled-c3p0-service works">
+ <td><a class="result" data-case="pooled-c3p0-service" href="../../drivers/pgjdbc/#pooled-c3p0-service" aria-label="Works · Java · pgJDBC · c3p0 · Password · Service file and PGPASSFILE">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="c3p0"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-c3p0">c3p0</a></td>
+ <td class="setup"><a data-case="pooled-c3p0-service" href="../../drivers/pgjdbc/#pooled-c3p0-service">Service file and PGPASSFILE</a></td>
+ <td>Configuration</td></tr>
+<tr class="" data-group="pooled-c3p0" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="password" data-access="code" data-search="public static class filepassword implements authenticationplugin getpassword authenticationrequesttype return files.readstring path.of secret striptrailing tochararray catch java.io.ioexception throw java.io.uncheckedioexception credentials login lines files.readalllines credentials.of lines.get string jdbc:postgresql: postgres sslmode verify sslrootcert root.crt getusername authenticationpluginclassname rotation  runtime only · no libpq c3p0 c3p0 0.15.1 · pgjdbc 42.7.15 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra pooled-c3p0-plugin-jwt pooled-c3p0-plugin works">
+ <td><a class="result" data-case="pooled-c3p0-plugin" href="../../drivers/pgjdbc/#pooled-c3p0-plugin" aria-label="Works · Java · pgJDBC · c3p0 · Password · pgJDBC AuthenticationPlugin · Password only">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="c3p0"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-c3p0">c3p0</a></td>
+ <td class="setup"><a data-case="pooled-c3p0-plugin" href="../../drivers/pgjdbc/#pooled-c3p0-plugin">pgJDBC AuthenticationPlugin · Password only</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="pooled-c3p0" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="server-ca" data-access="url" data-search="jdbc:postgresql: postgres reader sslmode verify sslrootcert root.crt sslcert client.crt sslkey client.pk8  runtime only · no libpq c3p0 c3p0 0.15.1 · pgjdbc 42.7.15 server trust root ca bundle tls sslrootcert certificate authority verification  pooled-c3p0-trust works">
+ <td><a class="result" data-case="pooled-c3p0-trust" href="../../drivers/pgjdbc/#pooled-c3p0-trust" aria-label="Works · Java · pgJDBC · c3p0 · Server CA · Root CA path in the JDBC URL">✅</a></td>
+ <td><span class="tag trust">Server CA</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="c3p0"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-c3p0">c3p0</a></td>
+ <td class="setup"><a data-case="pooled-c3p0-trust" href="../../drivers/pgjdbc/#pooled-c3p0-trust">Root CA path in the JDBC URL</a></td>
+ <td>URL only</td></tr>
+<tr class="unsupported" data-group="pooled-c3p0" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="username" data-access="config" data-search="jdbc:postgresql: postgres sslmode verify sslrootcert root.crt  runtime only · no libpq c3p0 c3p0 0.15.1 · pgjdbc 42.7.15 username  pooled-c3p0-pass-user old username">
+ <td><a class="result" data-case="pooled-c3p0-pass-user" href="../../drivers/pgjdbc/#pooled-c3p0-pass-user" aria-label="Does not work · Java · pgJDBC · c3p0 · Username · Fixed user · PGPASSFILE and a passwordless URL">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="c3p0"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-c3p0">c3p0</a></td>
+ <td class="setup"><a data-case="pooled-c3p0-pass-user" href="../../drivers/pgjdbc/#pooled-c3p0-pass-user">Fixed user · PGPASSFILE and a passwordless URL</a></td>
+ <td>Configuration</td></tr>
+<tr class="" data-group="pooled-c3p0" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="username" data-access="config" data-search="jdbc:postgresql: postgres service rotation sslmode verify sslrootcert root.crt  runtime only · no libpq c3p0 c3p0 0.15.1 · pgjdbc 42.7.15 vault hashicorp openbao dynamic roles username login pair lease  pooled-c3p0-service-user works">
+ <td><a class="result" data-case="pooled-c3p0-service-user" href="../../drivers/pgjdbc/#pooled-c3p0-service-user" aria-label="Works · Java · pgJDBC · c3p0 · Username · Service file and PGPASSFILE">✅</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="c3p0"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-c3p0">c3p0</a></td>
+ <td class="setup"><a data-case="pooled-c3p0-service-user" href="../../drivers/pgjdbc/#pooled-c3p0-service-user">Service file and PGPASSFILE</a><small>Dynamic login tested</small></td>
+ <td>Configuration</td></tr>
+<tr class="unsupported" data-group="pooled-c3p0" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="username" data-access="url" data-search="jdbc:postgresql: postgres sslmode verify sslrootcert root.crt password java.net.urlencoder.encode java.nio.file.files.readstring java.nio.file.path.of secret strip java.nio.charset.standardcharsets.utf_8  runtime only · no libpq c3p0 c3p0 0.15.1 · pgjdbc 42.7.15 username  pooled-c3p0-static-user old username">
+ <td><a class="result" data-case="pooled-c3p0-static-user" href="../../drivers/pgjdbc/#pooled-c3p0-static-user" aria-label="Does not work · Java · pgJDBC · c3p0 · Username · Fixed user · Password embedded at startup">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="c3p0"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-c3p0">c3p0</a></td>
+ <td class="setup"><a data-case="pooled-c3p0-static-user" href="../../drivers/pgjdbc/#pooled-c3p0-static-user">Fixed user · Password embedded at startup</a></td>
+ <td>URL only</td></tr>
+<tr class="unsupported" data-group="pooled-c3p0" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="username" data-access="code" data-search="public static class filepassword implements authenticationplugin getpassword authenticationrequesttype return files.readstring path.of secret striptrailing tochararray catch java.io.ioexception throw java.io.uncheckedioexception credentials login lines files.readalllines credentials.of lines.get string jdbc:postgresql: postgres sslmode verify sslrootcert root.crt getusername authenticationpluginclassname rotation  runtime only · no libpq c3p0 c3p0 0.15.1 · pgjdbc 42.7.15 vault hashicorp openbao dynamic roles username login pair lease  pooled-c3p0-plugin-user old username">
+ <td><a class="result" data-case="pooled-c3p0-plugin-user" href="../../drivers/pgjdbc/#pooled-c3p0-plugin-user" aria-label="Does not work · Java · pgJDBC · c3p0 · Username · pgJDBC AuthenticationPlugin · Password only">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="c3p0"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-c3p0">c3p0</a></td>
+ <td class="setup"><a data-case="pooled-c3p0-plugin-user" href="../../drivers/pgjdbc/#pooled-c3p0-plugin-user">pgJDBC AuthenticationPlugin · Password only</a><small>Dynamic login tested</small></td>
+ <td>Code changes</td></tr>
+<tr class="group-start" data-group="pooled-dbcp" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="certificate" data-access="url" data-search="jdbc:postgresql: postgres reader sslmode verify sslrootcert root.crt sslcert client.crt sslkey client.pk8  runtime only · no libpq commons dbcp 2 commons dbcp 2.14.0 · pgjdbc 42.7.15 mtls tls ssl client certificate key pair rotation  pooled-dbcp-cert works">
+ <td><a class="result" data-case="pooled-dbcp-cert" href="../../drivers/pgjdbc/#pooled-dbcp-cert" aria-label="Works · Java · pgJDBC · Commons DBCP 2 · Certificate · Client files in the JDBC URL">✅</a></td>
+ <td><span class="tag cert">Certificate</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Commons DBCP 2"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-dbcp">DBCP 2</a></td>
+ <td class="setup"><a data-case="pooled-dbcp-cert" href="../../drivers/pgjdbc/#pooled-dbcp-cert">Client files in the JDBC URL</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="pooled-dbcp" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="password" data-access="config" data-search="jdbc:postgresql: postgres sslmode verify sslrootcert root.crt  runtime only · no libpq commons dbcp 2 commons dbcp 2.14.0 · pgjdbc 42.7.15 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra pooled-dbcp-pass-jwt pooled-dbcp-pass works">
+ <td><a class="result" data-case="pooled-dbcp-pass" href="../../drivers/pgjdbc/#pooled-dbcp-pass" aria-label="Works · Java · pgJDBC · Commons DBCP 2 · Password · PGPASSFILE and a passwordless URL">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Commons DBCP 2"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-dbcp">DBCP 2</a></td>
+ <td class="setup"><a data-case="pooled-dbcp-pass" href="../../drivers/pgjdbc/#pooled-dbcp-pass">PGPASSFILE and a passwordless URL</a></td>
+ <td>Configuration</td></tr>
+<tr class="unsupported" data-group="pooled-dbcp" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="password" data-access="url" data-search="jdbc:postgresql: postgres sslmode verify sslrootcert root.crt password java.net.urlencoder.encode java.nio.file.files.readstring java.nio.file.path.of secret strip java.nio.charset.standardcharsets.utf_8  runtime only · no libpq commons dbcp 2 commons dbcp 2.14.0 · pgjdbc 42.7.15 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra pooled-dbcp-static-jwt pooled-dbcp-static auth failed">
+ <td><a class="result" data-case="pooled-dbcp-static" href="../../drivers/pgjdbc/#pooled-dbcp-static" aria-label="Does not work · Java · pgJDBC · Commons DBCP 2 · Password · Password embedded at startup">❌</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Commons DBCP 2"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-dbcp">DBCP 2</a></td>
+ <td class="setup"><a data-case="pooled-dbcp-static" href="../../drivers/pgjdbc/#pooled-dbcp-static">Password embedded at startup</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="pooled-dbcp" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="password" data-access="config" data-search="jdbc:postgresql: postgres service rotation sslmode verify sslrootcert root.crt  runtime only · no libpq commons dbcp 2 commons dbcp 2.14.0 · pgjdbc 42.7.15 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra pooled-dbcp-service-jwt pooled-dbcp-service works">
+ <td><a class="result" data-case="pooled-dbcp-service" href="../../drivers/pgjdbc/#pooled-dbcp-service" aria-label="Works · Java · pgJDBC · Commons DBCP 2 · Password · Service file and PGPASSFILE">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Commons DBCP 2"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-dbcp">DBCP 2</a></td>
+ <td class="setup"><a data-case="pooled-dbcp-service" href="../../drivers/pgjdbc/#pooled-dbcp-service">Service file and PGPASSFILE</a></td>
+ <td>Configuration</td></tr>
+<tr class="" data-group="pooled-dbcp" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="password" data-access="code" data-search="public static class filepassword implements authenticationplugin getpassword authenticationrequesttype return files.readstring path.of secret striptrailing tochararray catch java.io.ioexception throw java.io.uncheckedioexception credentials login lines files.readalllines credentials.of lines.get string jdbc:postgresql: postgres sslmode verify sslrootcert root.crt getusername authenticationpluginclassname rotation  runtime only · no libpq commons dbcp 2 commons dbcp 2.14.0 · pgjdbc 42.7.15 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra pooled-dbcp-plugin-jwt pooled-dbcp-plugin works">
+ <td><a class="result" data-case="pooled-dbcp-plugin" href="../../drivers/pgjdbc/#pooled-dbcp-plugin" aria-label="Works · Java · pgJDBC · Commons DBCP 2 · Password · pgJDBC AuthenticationPlugin · Password only">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Commons DBCP 2"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-dbcp">DBCP 2</a></td>
+ <td class="setup"><a data-case="pooled-dbcp-plugin" href="../../drivers/pgjdbc/#pooled-dbcp-plugin">pgJDBC AuthenticationPlugin · Password only</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="pooled-dbcp" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="server-ca" data-access="url" data-search="jdbc:postgresql: postgres reader sslmode verify sslrootcert root.crt sslcert client.crt sslkey client.pk8  runtime only · no libpq commons dbcp 2 commons dbcp 2.14.0 · pgjdbc 42.7.15 server trust root ca bundle tls sslrootcert certificate authority verification  pooled-dbcp-trust works">
+ <td><a class="result" data-case="pooled-dbcp-trust" href="../../drivers/pgjdbc/#pooled-dbcp-trust" aria-label="Works · Java · pgJDBC · Commons DBCP 2 · Server CA · Root CA path in the JDBC URL">✅</a></td>
+ <td><span class="tag trust">Server CA</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Commons DBCP 2"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-dbcp">DBCP 2</a></td>
+ <td class="setup"><a data-case="pooled-dbcp-trust" href="../../drivers/pgjdbc/#pooled-dbcp-trust">Root CA path in the JDBC URL</a></td>
+ <td>URL only</td></tr>
+<tr class="unsupported" data-group="pooled-dbcp" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="username" data-access="config" data-search="jdbc:postgresql: postgres sslmode verify sslrootcert root.crt  runtime only · no libpq commons dbcp 2 commons dbcp 2.14.0 · pgjdbc 42.7.15 username  pooled-dbcp-pass-user old username">
+ <td><a class="result" data-case="pooled-dbcp-pass-user" href="../../drivers/pgjdbc/#pooled-dbcp-pass-user" aria-label="Does not work · Java · pgJDBC · Commons DBCP 2 · Username · Fixed user · PGPASSFILE and a passwordless URL">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Commons DBCP 2"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-dbcp">DBCP 2</a></td>
+ <td class="setup"><a data-case="pooled-dbcp-pass-user" href="../../drivers/pgjdbc/#pooled-dbcp-pass-user">Fixed user · PGPASSFILE and a passwordless URL</a></td>
+ <td>Configuration</td></tr>
+<tr class="" data-group="pooled-dbcp" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="username" data-access="config" data-search="jdbc:postgresql: postgres service rotation sslmode verify sslrootcert root.crt  runtime only · no libpq commons dbcp 2 commons dbcp 2.14.0 · pgjdbc 42.7.15 vault hashicorp openbao dynamic roles username login pair lease  pooled-dbcp-service-user works">
+ <td><a class="result" data-case="pooled-dbcp-service-user" href="../../drivers/pgjdbc/#pooled-dbcp-service-user" aria-label="Works · Java · pgJDBC · Commons DBCP 2 · Username · Service file and PGPASSFILE">✅</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Commons DBCP 2"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-dbcp">DBCP 2</a></td>
+ <td class="setup"><a data-case="pooled-dbcp-service-user" href="../../drivers/pgjdbc/#pooled-dbcp-service-user">Service file and PGPASSFILE</a><small>Dynamic login tested</small></td>
+ <td>Configuration</td></tr>
+<tr class="unsupported" data-group="pooled-dbcp" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="username" data-access="url" data-search="jdbc:postgresql: postgres sslmode verify sslrootcert root.crt password java.net.urlencoder.encode java.nio.file.files.readstring java.nio.file.path.of secret strip java.nio.charset.standardcharsets.utf_8  runtime only · no libpq commons dbcp 2 commons dbcp 2.14.0 · pgjdbc 42.7.15 username  pooled-dbcp-static-user old username">
+ <td><a class="result" data-case="pooled-dbcp-static-user" href="../../drivers/pgjdbc/#pooled-dbcp-static-user" aria-label="Does not work · Java · pgJDBC · Commons DBCP 2 · Username · Fixed user · Password embedded at startup">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Commons DBCP 2"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-dbcp">DBCP 2</a></td>
+ <td class="setup"><a data-case="pooled-dbcp-static-user" href="../../drivers/pgjdbc/#pooled-dbcp-static-user">Fixed user · Password embedded at startup</a></td>
+ <td>URL only</td></tr>
+<tr class="unsupported" data-group="pooled-dbcp" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="username" data-access="code" data-search="public static class filepassword implements authenticationplugin getpassword authenticationrequesttype return files.readstring path.of secret striptrailing tochararray catch java.io.ioexception throw java.io.uncheckedioexception credentials login lines files.readalllines credentials.of lines.get string jdbc:postgresql: postgres sslmode verify sslrootcert root.crt getusername authenticationpluginclassname rotation  runtime only · no libpq commons dbcp 2 commons dbcp 2.14.0 · pgjdbc 42.7.15 vault hashicorp openbao dynamic roles username login pair lease  pooled-dbcp-plugin-user old username">
+ <td><a class="result" data-case="pooled-dbcp-plugin-user" href="../../drivers/pgjdbc/#pooled-dbcp-plugin-user" aria-label="Does not work · Java · pgJDBC · Commons DBCP 2 · Username · pgJDBC AuthenticationPlugin · Password only">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Commons DBCP 2"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-dbcp">DBCP 2</a></td>
+ <td class="setup"><a data-case="pooled-dbcp-plugin-user" href="../../drivers/pgjdbc/#pooled-dbcp-plugin-user">pgJDBC AuthenticationPlugin · Password only</a><small>Dynamic login tested</small></td>
+ <td>Code changes</td></tr>
+<tr class="group-start" data-group="pooled-hikari" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="certificate" data-access="url" data-search="jdbc:postgresql: postgres reader sslmode verify sslrootcert root.crt sslcert client.crt sslkey client.pk8  runtime only · no libpq hikaricp hikaricp 7.0.2 · pgjdbc 42.7.15 mtls tls ssl client certificate key pair rotation  pooled-hikari-cert works">
+ <td><a class="result" data-case="pooled-hikari-cert" href="../../drivers/pgjdbc/#pooled-hikari-cert" aria-label="Works · Java · pgJDBC · HikariCP · Certificate · Client files in the JDBC URL">✅</a></td>
+ <td><span class="tag cert">Certificate</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="HikariCP"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-hikari">HikariCP</a></td>
+ <td class="setup"><a data-case="pooled-hikari-cert" href="../../drivers/pgjdbc/#pooled-hikari-cert">Client files in the JDBC URL</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="pooled-hikari" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="password" data-access="config" data-search="jdbc:postgresql: postgres sslmode verify sslrootcert root.crt  runtime only · no libpq hikaricp hikaricp 7.0.2 · pgjdbc 42.7.15 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra pooled-hikari-pass-jwt pooled-hikari-pass works">
+ <td><a class="result" data-case="pooled-hikari-pass" href="../../drivers/pgjdbc/#pooled-hikari-pass" aria-label="Works · Java · pgJDBC · HikariCP · Password · PGPASSFILE and a passwordless URL">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="HikariCP"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-hikari">HikariCP</a></td>
+ <td class="setup"><a data-case="pooled-hikari-pass" href="../../drivers/pgjdbc/#pooled-hikari-pass">PGPASSFILE and a passwordless URL</a></td>
+ <td>Configuration</td></tr>
+<tr class="unsupported" data-group="pooled-hikari" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="password" data-access="url" data-search="jdbc:postgresql: postgres sslmode verify sslrootcert root.crt password java.net.urlencoder.encode java.nio.file.files.readstring java.nio.file.path.of secret strip java.nio.charset.standardcharsets.utf_8  runtime only · no libpq hikaricp hikaricp 7.0.2 · pgjdbc 42.7.15 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra pooled-hikari-static-jwt pooled-hikari-static auth failed">
+ <td><a class="result" data-case="pooled-hikari-static" href="../../drivers/pgjdbc/#pooled-hikari-static" aria-label="Does not work · Java · pgJDBC · HikariCP · Password · Password embedded at startup">❌</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="HikariCP"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-hikari">HikariCP</a></td>
+ <td class="setup"><a data-case="pooled-hikari-static" href="../../drivers/pgjdbc/#pooled-hikari-static">Password embedded at startup</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="pooled-hikari" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="password" data-access="config" data-search="jdbc:postgresql: postgres service rotation sslmode verify sslrootcert root.crt  runtime only · no libpq hikaricp hikaricp 7.0.2 · pgjdbc 42.7.15 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra pooled-hikari-service-jwt pooled-hikari-service works">
+ <td><a class="result" data-case="pooled-hikari-service" href="../../drivers/pgjdbc/#pooled-hikari-service" aria-label="Works · Java · pgJDBC · HikariCP · Password · Service file and PGPASSFILE">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="HikariCP"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-hikari">HikariCP</a></td>
+ <td class="setup"><a data-case="pooled-hikari-service" href="../../drivers/pgjdbc/#pooled-hikari-service">Service file and PGPASSFILE</a></td>
+ <td>Configuration</td></tr>
+<tr class="" data-group="pooled-hikari" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="password" data-access="code" data-search="public static class filepassword implements authenticationplugin getpassword authenticationrequesttype return files.readstring path.of secret striptrailing tochararray catch java.io.ioexception throw java.io.uncheckedioexception credentials login lines files.readalllines credentials.of lines.get string jdbc:postgresql: postgres sslmode verify sslrootcert root.crt getusername authenticationpluginclassname rotation  runtime only · no libpq hikaricp hikaricp 7.0.2 · pgjdbc 42.7.15 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra pooled-hikari-plugin-jwt pooled-hikari-plugin works">
+ <td><a class="result" data-case="pooled-hikari-plugin" href="../../drivers/pgjdbc/#pooled-hikari-plugin" aria-label="Works · Java · pgJDBC · HikariCP · Password · pgJDBC AuthenticationPlugin · Password only">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="HikariCP"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-hikari">HikariCP</a></td>
+ <td class="setup"><a data-case="pooled-hikari-plugin" href="../../drivers/pgjdbc/#pooled-hikari-plugin">pgJDBC AuthenticationPlugin · Password only</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="pooled-hikari" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="password" data-access="code" data-search="static credentials login lines files.readalllines path.of return credentials.of lines.get catch java.io.ioexception throw java.io.uncheckedioexception string jdbc:postgresql: postgres sslmode verify sslrootcert root.crt config hikariconfig config.setjdbcurl config.setminimumidle config.setcredentialsprovider rotation::login hikaridatasource  runtime only · no libpq hikaricp hikaricp 7.0.2 · pgjdbc 42.7.15 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra pooled-hikari-provider-jwt pooled-hikari-provider works">
+ <td><a class="result" data-case="pooled-hikari-provider" href="../../drivers/pgjdbc/#pooled-hikari-provider" aria-label="Works · Java · pgJDBC · HikariCP · Password · HikariCredentialsProvider · Read both fields">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="HikariCP"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-hikari">HikariCP</a></td>
+ <td class="setup"><a data-case="pooled-hikari-provider" href="../../drivers/pgjdbc/#pooled-hikari-provider">HikariCredentialsProvider · Read both fields</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="pooled-hikari" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="password" data-access="code" data-search="static credentials login lines files.readalllines path.of return credentials.of lines.get catch java.io.ioexception throw java.io.uncheckedioexception string jdbc:postgresql: postgres sslmode verify sslrootcert root.crt config hikariconfig config.setjdbcurl config.setminimumidle config.setcredentials hikaridatasource after replacement gethikariconfigmxbean setcredentials  runtime only · no libpq hikaricp hikaricp 7.0.2 · pgjdbc 42.7.15 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra pooled-hikari-update-jwt pooled-hikari-update works">
+ <td><a class="result" data-case="pooled-hikari-update" href="../../drivers/pgjdbc/#pooled-hikari-update" aria-label="Works · Java · pgJDBC · HikariCP · Password · setCredentials · Replace both fields">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="HikariCP"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-hikari">HikariCP</a></td>
+ <td class="setup"><a data-case="pooled-hikari-update" href="../../drivers/pgjdbc/#pooled-hikari-update">setCredentials · Replace both fields</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="pooled-hikari" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="server-ca" data-access="url" data-search="jdbc:postgresql: postgres reader sslmode verify sslrootcert root.crt sslcert client.crt sslkey client.pk8  runtime only · no libpq hikaricp hikaricp 7.0.2 · pgjdbc 42.7.15 server trust root ca bundle tls sslrootcert certificate authority verification  pooled-hikari-trust works">
+ <td><a class="result" data-case="pooled-hikari-trust" href="../../drivers/pgjdbc/#pooled-hikari-trust" aria-label="Works · Java · pgJDBC · HikariCP · Server CA · Root CA path in the JDBC URL">✅</a></td>
+ <td><span class="tag trust">Server CA</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="HikariCP"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-hikari">HikariCP</a></td>
+ <td class="setup"><a data-case="pooled-hikari-trust" href="../../drivers/pgjdbc/#pooled-hikari-trust">Root CA path in the JDBC URL</a></td>
+ <td>URL only</td></tr>
+<tr class="unsupported" data-group="pooled-hikari" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="username" data-access="config" data-search="jdbc:postgresql: postgres sslmode verify sslrootcert root.crt  runtime only · no libpq hikaricp hikaricp 7.0.2 · pgjdbc 42.7.15 username  pooled-hikari-pass-user old username">
+ <td><a class="result" data-case="pooled-hikari-pass-user" href="../../drivers/pgjdbc/#pooled-hikari-pass-user" aria-label="Does not work · Java · pgJDBC · HikariCP · Username · Fixed user · PGPASSFILE and a passwordless URL">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="HikariCP"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-hikari">HikariCP</a></td>
+ <td class="setup"><a data-case="pooled-hikari-pass-user" href="../../drivers/pgjdbc/#pooled-hikari-pass-user">Fixed user · PGPASSFILE and a passwordless URL</a></td>
+ <td>Configuration</td></tr>
+<tr class="" data-group="pooled-hikari" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="username" data-access="config" data-search="jdbc:postgresql: postgres service rotation sslmode verify sslrootcert root.crt  runtime only · no libpq hikaricp hikaricp 7.0.2 · pgjdbc 42.7.15 vault hashicorp openbao dynamic roles username login pair lease  pooled-hikari-service-user works">
+ <td><a class="result" data-case="pooled-hikari-service-user" href="../../drivers/pgjdbc/#pooled-hikari-service-user" aria-label="Works · Java · pgJDBC · HikariCP · Username · Service file and PGPASSFILE">✅</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="HikariCP"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-hikari">HikariCP</a></td>
+ <td class="setup"><a data-case="pooled-hikari-service-user" href="../../drivers/pgjdbc/#pooled-hikari-service-user">Service file and PGPASSFILE</a><small>Dynamic login tested</small></td>
+ <td>Configuration</td></tr>
+<tr class="unsupported" data-group="pooled-hikari" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="username" data-access="url" data-search="jdbc:postgresql: postgres sslmode verify sslrootcert root.crt password java.net.urlencoder.encode java.nio.file.files.readstring java.nio.file.path.of secret strip java.nio.charset.standardcharsets.utf_8  runtime only · no libpq hikaricp hikaricp 7.0.2 · pgjdbc 42.7.15 username  pooled-hikari-static-user old username">
+ <td><a class="result" data-case="pooled-hikari-static-user" href="../../drivers/pgjdbc/#pooled-hikari-static-user" aria-label="Does not work · Java · pgJDBC · HikariCP · Username · Fixed user · Password embedded at startup">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="HikariCP"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-hikari">HikariCP</a></td>
+ <td class="setup"><a data-case="pooled-hikari-static-user" href="../../drivers/pgjdbc/#pooled-hikari-static-user">Fixed user · Password embedded at startup</a></td>
+ <td>URL only</td></tr>
+<tr class="unsupported" data-group="pooled-hikari" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="username" data-access="code" data-search="public static class filepassword implements authenticationplugin getpassword authenticationrequesttype return files.readstring path.of secret striptrailing tochararray catch java.io.ioexception throw java.io.uncheckedioexception credentials login lines files.readalllines credentials.of lines.get string jdbc:postgresql: postgres sslmode verify sslrootcert root.crt getusername authenticationpluginclassname rotation  runtime only · no libpq hikaricp hikaricp 7.0.2 · pgjdbc 42.7.15 vault hashicorp openbao dynamic roles username login pair lease  pooled-hikari-plugin-user old username">
+ <td><a class="result" data-case="pooled-hikari-plugin-user" href="../../drivers/pgjdbc/#pooled-hikari-plugin-user" aria-label="Does not work · Java · pgJDBC · HikariCP · Username · pgJDBC AuthenticationPlugin · Password only">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="HikariCP"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-hikari">HikariCP</a></td>
+ <td class="setup"><a data-case="pooled-hikari-plugin-user" href="../../drivers/pgjdbc/#pooled-hikari-plugin-user">pgJDBC AuthenticationPlugin · Password only</a><small>Dynamic login tested</small></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="pooled-hikari" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="username" data-access="code" data-search="static credentials login lines files.readalllines path.of return credentials.of lines.get catch java.io.ioexception throw java.io.uncheckedioexception string jdbc:postgresql: postgres sslmode verify sslrootcert root.crt config hikariconfig config.setjdbcurl config.setminimumidle config.setcredentialsprovider rotation::login hikaridatasource  runtime only · no libpq hikaricp hikaricp 7.0.2 · pgjdbc 42.7.15 vault hashicorp openbao dynamic roles username login pair lease  pooled-hikari-provider-user works">
+ <td><a class="result" data-case="pooled-hikari-provider-user" href="../../drivers/pgjdbc/#pooled-hikari-provider-user" aria-label="Works · Java · pgJDBC · HikariCP · Username · HikariCredentialsProvider · Read both fields">✅</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="HikariCP"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-hikari">HikariCP</a></td>
+ <td class="setup"><a data-case="pooled-hikari-provider-user" href="../../drivers/pgjdbc/#pooled-hikari-provider-user">HikariCredentialsProvider · Read both fields</a><small>Dynamic login tested</small></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="pooled-hikari" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="username" data-access="code" data-search="static credentials login lines files.readalllines path.of return credentials.of lines.get catch java.io.ioexception throw java.io.uncheckedioexception string jdbc:postgresql: postgres sslmode verify sslrootcert root.crt config hikariconfig config.setjdbcurl config.setminimumidle config.setcredentials hikaridatasource after replacement gethikariconfigmxbean setcredentials  runtime only · no libpq hikaricp hikaricp 7.0.2 · pgjdbc 42.7.15 vault hashicorp openbao dynamic roles username login pair lease  pooled-hikari-update-user works">
+ <td><a class="result" data-case="pooled-hikari-update-user" href="../../drivers/pgjdbc/#pooled-hikari-update-user" aria-label="Works · Java · pgJDBC · HikariCP · Username · setCredentials · Replace both fields">✅</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="HikariCP"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-hikari">HikariCP</a></td>
+ <td class="setup"><a data-case="pooled-hikari-update-user" href="../../drivers/pgjdbc/#pooled-hikari-update-user">setCredentials · Replace both fields</a><small>Dynamic login tested</small></td>
+ <td>Code changes</td></tr>
+<tr class="group-start" data-group="pooled-tomcat" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="certificate" data-access="url" data-search="jdbc:postgresql: postgres reader sslmode verify sslrootcert root.crt sslcert client.crt sslkey client.pk8  runtime only · no libpq tomcat jdbc pool tomcat jdbc pool 11.0.30 · pgjdbc 42.7.15 mtls tls ssl client certificate key pair rotation  pooled-tomcat-cert works">
+ <td><a class="result" data-case="pooled-tomcat-cert" href="../../drivers/pgjdbc/#pooled-tomcat-cert" aria-label="Works · Java · pgJDBC · Tomcat JDBC Pool · Certificate · Client files in the JDBC URL">✅</a></td>
+ <td><span class="tag cert">Certificate</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Tomcat JDBC Pool"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-tomcat">Tomcat JDBC</a></td>
+ <td class="setup"><a data-case="pooled-tomcat-cert" href="../../drivers/pgjdbc/#pooled-tomcat-cert">Client files in the JDBC URL</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="pooled-tomcat" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="password" data-access="config" data-search="jdbc:postgresql: postgres sslmode verify sslrootcert root.crt  runtime only · no libpq tomcat jdbc pool tomcat jdbc pool 11.0.30 · pgjdbc 42.7.15 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra pooled-tomcat-pass-jwt pooled-tomcat-pass works">
+ <td><a class="result" data-case="pooled-tomcat-pass" href="../../drivers/pgjdbc/#pooled-tomcat-pass" aria-label="Works · Java · pgJDBC · Tomcat JDBC Pool · Password · PGPASSFILE and a passwordless URL">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Tomcat JDBC Pool"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-tomcat">Tomcat JDBC</a></td>
+ <td class="setup"><a data-case="pooled-tomcat-pass" href="../../drivers/pgjdbc/#pooled-tomcat-pass">PGPASSFILE and a passwordless URL</a></td>
+ <td>Configuration</td></tr>
+<tr class="unsupported" data-group="pooled-tomcat" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="password" data-access="url" data-search="jdbc:postgresql: postgres sslmode verify sslrootcert root.crt password java.net.urlencoder.encode java.nio.file.files.readstring java.nio.file.path.of secret strip java.nio.charset.standardcharsets.utf_8  runtime only · no libpq tomcat jdbc pool tomcat jdbc pool 11.0.30 · pgjdbc 42.7.15 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra pooled-tomcat-static-jwt pooled-tomcat-static auth failed">
+ <td><a class="result" data-case="pooled-tomcat-static" href="../../drivers/pgjdbc/#pooled-tomcat-static" aria-label="Does not work · Java · pgJDBC · Tomcat JDBC Pool · Password · Password embedded at startup">❌</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Tomcat JDBC Pool"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-tomcat">Tomcat JDBC</a></td>
+ <td class="setup"><a data-case="pooled-tomcat-static" href="../../drivers/pgjdbc/#pooled-tomcat-static">Password embedded at startup</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="pooled-tomcat" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="password" data-access="config" data-search="jdbc:postgresql: postgres service rotation sslmode verify sslrootcert root.crt  runtime only · no libpq tomcat jdbc pool tomcat jdbc pool 11.0.30 · pgjdbc 42.7.15 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra pooled-tomcat-service-jwt pooled-tomcat-service works">
+ <td><a class="result" data-case="pooled-tomcat-service" href="../../drivers/pgjdbc/#pooled-tomcat-service" aria-label="Works · Java · pgJDBC · Tomcat JDBC Pool · Password · Service file and PGPASSFILE">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Tomcat JDBC Pool"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-tomcat">Tomcat JDBC</a></td>
+ <td class="setup"><a data-case="pooled-tomcat-service" href="../../drivers/pgjdbc/#pooled-tomcat-service">Service file and PGPASSFILE</a></td>
+ <td>Configuration</td></tr>
+<tr class="" data-group="pooled-tomcat" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="password" data-access="code" data-search="public static class filepassword implements authenticationplugin getpassword authenticationrequesttype return files.readstring path.of secret striptrailing tochararray catch java.io.ioexception throw java.io.uncheckedioexception credentials login lines files.readalllines credentials.of lines.get string jdbc:postgresql: postgres sslmode verify sslrootcert root.crt getusername authenticationpluginclassname rotation  runtime only · no libpq tomcat jdbc pool tomcat jdbc pool 11.0.30 · pgjdbc 42.7.15 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra pooled-tomcat-plugin-jwt pooled-tomcat-plugin works">
+ <td><a class="result" data-case="pooled-tomcat-plugin" href="../../drivers/pgjdbc/#pooled-tomcat-plugin" aria-label="Works · Java · pgJDBC · Tomcat JDBC Pool · Password · pgJDBC AuthenticationPlugin · Password only">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Tomcat JDBC Pool"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-tomcat">Tomcat JDBC</a></td>
+ <td class="setup"><a data-case="pooled-tomcat-plugin" href="../../drivers/pgjdbc/#pooled-tomcat-plugin">pgJDBC AuthenticationPlugin · Password only</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="pooled-tomcat" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="server-ca" data-access="url" data-search="jdbc:postgresql: postgres reader sslmode verify sslrootcert root.crt sslcert client.crt sslkey client.pk8  runtime only · no libpq tomcat jdbc pool tomcat jdbc pool 11.0.30 · pgjdbc 42.7.15 server trust root ca bundle tls sslrootcert certificate authority verification  pooled-tomcat-trust works">
+ <td><a class="result" data-case="pooled-tomcat-trust" href="../../drivers/pgjdbc/#pooled-tomcat-trust" aria-label="Works · Java · pgJDBC · Tomcat JDBC Pool · Server CA · Root CA path in the JDBC URL">✅</a></td>
+ <td><span class="tag trust">Server CA</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Tomcat JDBC Pool"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-tomcat">Tomcat JDBC</a></td>
+ <td class="setup"><a data-case="pooled-tomcat-trust" href="../../drivers/pgjdbc/#pooled-tomcat-trust">Root CA path in the JDBC URL</a></td>
+ <td>URL only</td></tr>
+<tr class="unsupported" data-group="pooled-tomcat" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="username" data-access="config" data-search="jdbc:postgresql: postgres sslmode verify sslrootcert root.crt  runtime only · no libpq tomcat jdbc pool tomcat jdbc pool 11.0.30 · pgjdbc 42.7.15 username  pooled-tomcat-pass-user old username">
+ <td><a class="result" data-case="pooled-tomcat-pass-user" href="../../drivers/pgjdbc/#pooled-tomcat-pass-user" aria-label="Does not work · Java · pgJDBC · Tomcat JDBC Pool · Username · Fixed user · PGPASSFILE and a passwordless URL">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Tomcat JDBC Pool"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-tomcat">Tomcat JDBC</a></td>
+ <td class="setup"><a data-case="pooled-tomcat-pass-user" href="../../drivers/pgjdbc/#pooled-tomcat-pass-user">Fixed user · PGPASSFILE and a passwordless URL</a></td>
+ <td>Configuration</td></tr>
+<tr class="" data-group="pooled-tomcat" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="username" data-access="config" data-search="jdbc:postgresql: postgres service rotation sslmode verify sslrootcert root.crt  runtime only · no libpq tomcat jdbc pool tomcat jdbc pool 11.0.30 · pgjdbc 42.7.15 vault hashicorp openbao dynamic roles username login pair lease  pooled-tomcat-service-user works">
+ <td><a class="result" data-case="pooled-tomcat-service-user" href="../../drivers/pgjdbc/#pooled-tomcat-service-user" aria-label="Works · Java · pgJDBC · Tomcat JDBC Pool · Username · Service file and PGPASSFILE">✅</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Tomcat JDBC Pool"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-tomcat">Tomcat JDBC</a></td>
+ <td class="setup"><a data-case="pooled-tomcat-service-user" href="../../drivers/pgjdbc/#pooled-tomcat-service-user">Service file and PGPASSFILE</a><small>Dynamic login tested</small></td>
+ <td>Configuration</td></tr>
+<tr class="unsupported" data-group="pooled-tomcat" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="username" data-access="url" data-search="jdbc:postgresql: postgres sslmode verify sslrootcert root.crt password java.net.urlencoder.encode java.nio.file.files.readstring java.nio.file.path.of secret strip java.nio.charset.standardcharsets.utf_8  runtime only · no libpq tomcat jdbc pool tomcat jdbc pool 11.0.30 · pgjdbc 42.7.15 username  pooled-tomcat-static-user old username">
+ <td><a class="result" data-case="pooled-tomcat-static-user" href="../../drivers/pgjdbc/#pooled-tomcat-static-user" aria-label="Does not work · Java · pgJDBC · Tomcat JDBC Pool · Username · Fixed user · Password embedded at startup">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Tomcat JDBC Pool"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-tomcat">Tomcat JDBC</a></td>
+ <td class="setup"><a data-case="pooled-tomcat-static-user" href="../../drivers/pgjdbc/#pooled-tomcat-static-user">Fixed user · Password embedded at startup</a></td>
+ <td>URL only</td></tr>
+<tr class="unsupported" data-group="pooled-tomcat" data-language="java" data-driver="pgjdbc" data-mode="pooled" data-kind="runtime" data-rotation="username" data-access="code" data-search="public static class filepassword implements authenticationplugin getpassword authenticationrequesttype return files.readstring path.of secret striptrailing tochararray catch java.io.ioexception throw java.io.uncheckedioexception credentials login lines files.readalllines credentials.of lines.get string jdbc:postgresql: postgres sslmode verify sslrootcert root.crt getusername authenticationpluginclassname rotation  runtime only · no libpq tomcat jdbc pool tomcat jdbc pool 11.0.30 · pgjdbc 42.7.15 vault hashicorp openbao dynamic roles username login pair lease  pooled-tomcat-plugin-user old username">
+ <td><a class="result" data-case="pooled-tomcat-plugin-user" href="../../drivers/pgjdbc/#pooled-tomcat-plugin-user" aria-label="Does not work · Java · pgJDBC · Tomcat JDBC Pool · Username · pgJDBC AuthenticationPlugin · Password only">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/java/"><img src="../../assets/java.svg" alt="Java" aria-hidden="true">Java</a></td>
+ <td><a href="../../drivers/pgjdbc/">pgJDBC</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Tomcat JDBC Pool"><a class="mode" href="../../drivers/pgjdbc/#group-pooled-tomcat">Tomcat JDBC</a></td>
+ <td class="setup"><a data-case="pooled-tomcat-plugin-user" href="../../drivers/pgjdbc/#pooled-tomcat-plugin-user">pgJDBC AuthenticationPlugin · Password only</a><small>Dynamic login tested</small></td>
+ <td>Code changes</td></tr></tbody></table></div></section></main>
+ <footer class="wrap"><a href="../../matrix/">Compatibility matrix</a><a href="../../drivers/">Drivers</a><a href="../../languages/">Languages</a><a href="../../guide/">Client guide</a><a href="../../testing/">How I test</a></footer></body></html>

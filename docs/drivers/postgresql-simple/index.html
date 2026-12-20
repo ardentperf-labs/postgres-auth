@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>postgresql-simple credential rotation for PostgreSQL | Postgres Auth</title>
+<meta name="description" content="Explore 12 tested postgresql-simple configurations for Haskell. Check how the next PostgreSQL connection handles rotated credentials and reproduce each result.">
+<link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/drivers/postgresql-simple/">
+<link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Postgres Auth">
+<meta property="og:title" content="postgresql-simple credential rotation for PostgreSQL">
+<meta property="og:description" content="Explore 12 tested postgresql-simple configurations for Haskell. Check how the next PostgreSQL connection handles rotated credentials and reproduce each result.">
+<meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/drivers/postgresql-simple/">
+<meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/mark.svg">
+<script>
+  try {
+    const root = document.documentElement;
+    const theme = localStorage.theme || "system";
+    root.dataset.theme = theme;
+    root.classList.toggle(
+      "dark",
+      theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme:dark)").matches),
+    );
+  } catch {}
+</script>
+
+<link rel="stylesheet" href="../../style.css?v=15">
+<noscript><style>.copy,.program,#appearance{display:none}</style></noscript>
+<script defer src="../../app.js?v=12"></script>
+</head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
+ <header>
+  <div class="wrap bar">
+    <a class="brand" href="../../"
+      ><img src="../../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
+    >
+    <nav aria-label="Primary">
+      <a href="../../matrix/"
+        ><span class="wide-nav">Compatibility matrix</span><span class="short-nav">Matrix</span></a
+      >
+      <a aria-current="page" href="../../drivers/">Drivers</a>
+      <a href="../../guide/">Client guide</a>
+      <a href="../../testing/">How I test</a>
+    </nav>
+    <div class="actions">
+      <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
+        ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path
+            d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.23 1.84 1.23 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.3c0 .32.22.7.82.58A12 12 0 0 0 12 0Z"
+          /></svg
+        ><span>GitHub</span></a
+      >
+      <label id="appearance"
+        ><span id="theme-icon"></span
+        ><select id="theme" aria-label="Color theme">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select></label
+      >
+    </div>
+  </div>
+</header>
+<template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><article class="wrap article driver"><a class="back" href="../../drivers/">← All drivers</a><h1>postgresql-simple <em>credential rotation</em></h1>
+ <p>I tested 12 configurations on PostgreSQL 19.0. <strong>10 worked</strong> and <strong>2 failed</strong> on the first login or after rotation. <a href="../../testing/">How I test</a></p>
+ <a class="see-matrix" href="../../matrix/?driver=postgresql-simple">Filter the matrix by postgresql-simple →</a>
+ <div class="jump-list"><a href="#group-direct-haskell">Haskell · Direct</a><a href="#group-pooled-haskell">Haskell · resource-pool</a></div>
+ <section id="group-direct-haskell" class="client-group">
+ <div class="context"><h2><a href="../../languages/haskell/">Haskell</a> · Direct</h2>
+ <p>Direct · resource-pool 0.4.0.0 · postgresql-simple 0.7.0.1</p>
+ <p><b>Uses libpq</b></p></div>
+ <details id="direct-haskell-cert" class="case"><summary><strong>Certificate and key paths<small>Certificate · URL only</small></strong><span class="state fresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Works</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+ <div class="detail">
+ <div class="row"><span class="tag cert"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19H3V4h18v15h-2M7 8h10m-2 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m-5 3-1 5 3-2 3 2-1-5"/></svg>Certificate</span><a class="permalink" href="../../drivers/postgresql-simple/#direct-haskell-cert">Link to test</a></div>
+ <p>I opened a new physical connection directly through the driver.</p><p>PostgreSQL saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/postgresql-simple/#direct-haskell-trust">See the server CA test for this setup</a>.</p>
+ <div class="reproduce">
+      <div class="proof-links">
+      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1547-L1556">Test definition ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.hs">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
+      </div>
+      <div class="replay"><code>bash tests/docker.sh direct-haskell-cert</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+    </div>
+
+ <p>Also tested with a login · <a href="../../drivers/postgresql-simple/#direct-haskell-password">Password file</a> · <a href="../../drivers/postgresql-simple/#direct-haskell-service">Service file and PGPASSFILE</a></p>
+
+ <div class="row"><strong>Connection string</strong><button class="copy" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div><pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
+ <details class="program" data-source="program-extra-rotation-hs"><summary>Show test program</summary></details>
+ </div></details>
+<details id="direct-haskell-password" class="case"><summary><strong>Password file<small>Password · URL only</small></strong><span class="state fresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Works</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+ <div class="detail">
+ <div class="row"><span class="tag password"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 13a6 6 0 1 0-3-3L2 19v3h4v-3h3v-3h2zM17 7h.1"/></svg>Password</span><a class="permalink" href="../../drivers/postgresql-simple/#direct-haskell-password">Link to test</a></div>
+ <p>I opened a new physical connection directly through the driver.</p><p>The second backend authenticated with the replacement password. The role name stayed the same.</p><p>Use a password file with permissions 0600. The test line is 127.0.0.1:5432:postgres:app:VALUE with the new secret in place of VALUE. Match your actual host, port, database and role.</p><p>I tested this setup separately with HashiCorp Vault 1.21.4 and OpenBao 2.7.4. I got the same results with a 4,096-character password containing punctuation and a <a href='../../drivers/postgresql-simple/#direct-haskell-token'>signed JWT-SVID</a>.</p><p>For the long password, I escaped the colon and backslash in the password file. <a href='../../guide/#lengths'>Length and escaping results</a></p>
+ <div class="reproduce">
+      <div class="proof-links">
+      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1567-L1576">Test definition ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.hs">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
+      </div>
+      <div class="replay"><code>bash tests/docker.sh direct-haskell-password</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+    </div>
+ <div class="jwt-test" id="direct-haskell-token"><b>JWT-SVID as a password · Works</b><div class="reproduce">
+      <div class="proof-links">
+      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1587-L1596">Test definition ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.hs">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
+      </div>
+      <div class="replay"><code>bash tests/docker.sh direct-haskell-token</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+    </div></div>
+ <details class="mixed"><summary class="combined-toggle">Compare certificate, password and username</summary>
+    <div class="combined">
+    <p>I presented the client certificate during TLS and used SCRAM for login. I changed one credential per run and kept the server CA fixed.</p>
+
+    <table><caption><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1547-L1556">Certificate and key paths ↗</a></caption>
+    <thead><tr><th scope="col">Rotation</th><th scope="col">Result</th></tr></thead><tbody>
+    <tr><th scope="row">Certificate</th><td class="ok">Works</td></tr><tr><th scope="row">Password</th><td class="ok">Works</td></tr><tr><th scope="row">Username</th><td class="failed">Old username</td></tr></tbody></table>
+    <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1567-L1576">Login definition ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/run.py">Combined test ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/combined-results.json">Recorded results ↗</a></div>
+    <div class="replay"><code>bash tests/docker.sh --combined direct-haskell-password</code><button class="copy" aria-label="Copy combined test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+    </div></details>
+
+ <div class="row"><strong>Connection string</strong><button class="copy" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div><pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass</code></pre>
+ <details class="program" data-source="program-extra-rotation-hs"><summary>Show test program</summary></details>
+ </div></details>
+<details id="direct-haskell-service" class="case"><summary><strong>Service file and PGPASSFILE<small>Password · Configuration</small></strong><span class="state fresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Works</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+ <div class="detail">
+ <div class="row"><span class="tag password"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 13a6 6 0 1 0-3-3L2 19v3h4v-3h3v-3h2zM17 7h.1"/></svg>Password</span><a class="permalink" href="../../drivers/postgresql-simple/#direct-haskell-service">Link to test</a></div>
+ <p>I opened a new physical connection directly through the driver.</p><p>The second backend authenticated with the replacement password. The role name stayed the same.</p><p>I set PGSERVICEFILE and PGPASSFILE to absolute paths. The service file contains a [rotation] section with user=app on the next line. The password file supplies the matching secret.</p><p>Use a password file with permissions 0600. The test line is 127.0.0.1:5432:postgres:app:VALUE with the new secret in place of VALUE. Match your actual host, port, database and role.</p><p>I tested this setup separately with HashiCorp Vault 1.21.4 and OpenBao 2.7.4. I got the same results with a 4,096-character password containing punctuation and a <a href='../../drivers/postgresql-simple/#direct-haskell-service-jwt'>signed JWT-SVID</a>.</p><p>For the long password, I escaped the colon and backslash in the password file. <a href='../../guide/#lengths'>Length and escaping results</a></p>
+ <div class="reproduce">
+      <div class="proof-links">
+      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L5542-L5552">Test definition ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.hs">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
+      </div>
+      <div class="replay"><code>bash tests/docker.sh direct-haskell-service</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+    </div>
+ <div class="jwt-test" id="direct-haskell-service-jwt"><b>JWT-SVID as a password · Works</b><div class="reproduce">
+      <div class="proof-links">
+      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L5565-L5576">Test definition ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.hs">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
+      </div>
+      <div class="replay"><code>bash tests/docker.sh direct-haskell-service-jwt</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+    </div></div>
+ <details class="mixed"><summary class="combined-toggle">Compare certificate, password and username</summary>
+    <div class="combined">
+    <p>I presented the client certificate during TLS and used SCRAM for login. I changed one credential per run and kept the server CA fixed.</p>
+
+    <table><caption><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1547-L1556">Certificate and key paths ↗</a></caption>
+    <thead><tr><th scope="col">Rotation</th><th scope="col">Result</th></tr></thead><tbody>
+    <tr><th scope="row">Certificate</th><td class="ok">Works</td></tr><tr><th scope="row">Password</th><td class="ok">Works</td></tr><tr><th scope="row">Username</th><td class="ok">Works</td></tr></tbody></table>
+    <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L5542-L5552">Login definition ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/run.py">Combined test ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/combined-results.json">Recorded results ↗</a></div>
+    <div class="replay"><code>bash tests/docker.sh --combined direct-haskell-service</code><button class="copy" aria-label="Copy combined test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+    </div></details>
+
+ <div class="row"><strong>Connection string</strong><button class="copy" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div><pre><code>postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt</code></pre>
+ <details class="program" data-source="program-extra-rotation-hs"><summary>Show test program</summary></details>
+ </div></details>
+<details id="direct-haskell-trust" class="case"><summary><strong>Root CA path<small>Server CA · URL only</small></strong><span class="state fresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Works</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+ <div class="detail">
+ <div class="row"><span class="tag trust"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v7H3zM3 14h18v7H3zM7 6.5h1m-1 11h1"/></svg>Server CA</span><a class="permalink" href="../../drivers/postgresql-simple/#direct-haskell-trust">Link to test</a></div>
+ <p>I opened a new physical connection directly through the driver.</p><p>The new connection verified the server certificate with the replacement CA.</p><p>I kept server certificate verification enabled and left the client credentials unchanged. With the original CA file, this client rejected the new server certificate. I repeated the test after replacing root.crt at the same path.</p>
+ <div class="reproduce">
+      <div class="proof-links">
+      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L3197-L3207">Test definition ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.hs">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
+      </div>
+      <div class="replay"><code>bash tests/docker.sh direct-haskell-trust</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+    </div>
+
+
+
+ <div class="row"><strong>Connection string</strong><button class="copy" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div><pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
+ <details class="program" data-source="program-extra-rotation-hs"><summary>Show test program</summary></details>
+ </div></details>
+<details id="direct-haskell-password-user" class="case"><summary><strong>Fixed user · Password file<small>Username · URL only</small></strong><span class="state warn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>Does not work</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+ <div class="detail">
+ <div class="row"><span class="tag username"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0"/></svg>Username</span><a class="permalink" href="../../drivers/postgresql-simple/#direct-haskell-password-user">Link to test</a></div>
+ <p>I opened a new physical connection directly through the driver.</p><p> I published next_app in the login file and listed it first in the password file. I left the application’s configured username and the original password entry in place.</p><p>Both roles had the same 4,096-character password. I checked pg_stat_activity.usename on each backend. The second session still used app. This setup kept the original username. The first session stayed connected as app.</p>
+ <div class="reproduce">
+      <div class="proof-links">
+      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L5519-L5530">Test definition ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.hs">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
+      </div>
+      <div class="replay"><code>bash tests/docker.sh direct-haskell-password-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+    </div>
+
+ <details class="mixed"><summary class="combined-toggle">Compare certificate, password and username</summary>
+    <div class="combined">
+    <p>I presented the client certificate during TLS and used SCRAM for login. I changed one credential per run and kept the server CA fixed.</p>
+
+    <table><caption><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1547-L1556">Certificate and key paths ↗</a></caption>
+    <thead><tr><th scope="col">Rotation</th><th scope="col">Result</th></tr></thead><tbody>
+    <tr><th scope="row">Certificate</th><td class="ok">Works</td></tr><tr><th scope="row">Password</th><td class="ok">Works</td></tr><tr><th scope="row">Username</th><td class="failed">Old username</td></tr></tbody></table>
+    <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1567-L1576">Login definition ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/run.py">Combined test ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/combined-results.json">Recorded results ↗</a></div>
+    <div class="replay"><code>bash tests/docker.sh --combined direct-haskell-password</code><button class="copy" aria-label="Copy combined test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+    </div></details>
+
+ <div class="row"><strong>Connection string</strong><button class="copy" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div><pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass</code></pre>
+ <details class="program" data-source="program-extra-rotation-hs"><summary>Show test program</summary></details>
+ </div></details>
+<details id="direct-haskell-service-user" class="case"><summary><strong>Service file and PGPASSFILE<small>Username · Configuration</small></strong><span class="state fresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Works</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+ <div class="detail">
+ <div class="row"><span class="tag username"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0"/></svg>Username</span><a class="permalink" href="../../drivers/postgresql-simple/#direct-haskell-service-user">Link to test</a></div>
+ <p>I opened a new physical connection directly through the driver.</p><p>I set PGSERVICEFILE and PGPASSFILE to absolute paths. The service file contains a [rotation] section with user=app on the next line. The password file supplies the matching secret. I changed the service entry to user=next_app and added the matching password file entry.</p><p>Both roles had the same 4,096-character password. I checked pg_stat_activity.usename on each backend. The second session used next_app. The first session stayed connected as app.</p><div class="jwt-test"><b>Dynamic login · Works</b><p>I repeated the test with two different logins from each issuer, HashiCorp Vault and OpenBao. The next session used the newly issued username and password. <a href="../../guide/#roles">How I tested both fields</a></p></div>
+ <div class="reproduce">
+      <div class="proof-links">
+      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L5591-L5604">Test definition ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.hs">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
+      </div>
+      <div class="replay"><code>bash tests/docker.sh direct-haskell-service-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+    </div>
+
+ <details class="mixed"><summary class="combined-toggle">Compare certificate, password and username</summary>
+    <div class="combined">
+    <p>I presented the client certificate during TLS and used SCRAM for login. I changed one credential per run and kept the server CA fixed.</p>
+
+    <table><caption><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1547-L1556">Certificate and key paths ↗</a></caption>
+    <thead><tr><th scope="col">Rotation</th><th scope="col">Result</th></tr></thead><tbody>
+    <tr><th scope="row">Certificate</th><td class="ok">Works</td></tr><tr><th scope="row">Password</th><td class="ok">Works</td></tr><tr><th scope="row">Username</th><td class="ok">Works</td></tr></tbody></table>
+    <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L5542-L5552">Login definition ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/run.py">Combined test ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/combined-results.json">Recorded results ↗</a></div>
+    <div class="replay"><code>bash tests/docker.sh --combined direct-haskell-service</code><button class="copy" aria-label="Copy combined test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+    </div></details>
+
+ <div class="row"><strong>Connection string</strong><button class="copy" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div><pre><code>postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt</code></pre>
+ <details class="program" data-source="program-extra-rotation-hs"><summary>Show test program</summary></details>
+ </div></details></section>
+<section id="group-pooled-haskell" class="client-group">
+ <div class="context"><h2><a href="../../languages/haskell/">Haskell</a> · resource-pool</h2>
+ <p>Pooled · resource-pool 0.4.0.0 · postgresql-simple 0.7.0.1</p>
+ <p><b>Uses libpq</b> · The postgresql-libpq binding links the system libpq library.</p></div>
+ <details id="pooled-haskell-cert" class="case"><summary><strong>Certificate and key paths<small>Certificate · URL only</small></strong><span class="state fresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Works</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+ <div class="detail">
+ <div class="row"><span class="tag cert"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19H3V4h18v15h-2M7 8h10m-2 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m-5 3-1 5 3-2 3 2-1-5"/></svg>Certificate</span><a class="permalink" href="../../drivers/postgresql-simple/#pooled-haskell-cert">Link to test</a></div>
+ <p>PostgreSQL saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/postgresql-simple/#pooled-haskell-trust">See the server CA test for this setup</a>.</p>
+ <div class="reproduce">
+      <div class="proof-links">
+      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1537-L1546">Test definition ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.hs">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
+      </div>
+      <div class="replay"><code>bash tests/docker.sh pooled-haskell-cert</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+    </div>
+
+ <p>Also tested with a login · <a href="../../drivers/postgresql-simple/#pooled-haskell-password">Password file</a> · <a href="../../drivers/postgresql-simple/#pooled-haskell-service">Service file and PGPASSFILE</a></p>
+
+ <div class="row"><strong>Connection string</strong><button class="copy" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div><pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
+ <details class="program" data-source="program-extra-rotation-hs"><summary>Show test program</summary></details>
+ </div></details>
+<details id="pooled-haskell-password" class="case"><summary><strong>Password file<small>Password · URL only</small></strong><span class="state fresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Works</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+ <div class="detail">
+ <div class="row"><span class="tag password"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 13a6 6 0 1 0-3-3L2 19v3h4v-3h3v-3h2zM17 7h.1"/></svg>Password</span><a class="permalink" href="../../drivers/postgresql-simple/#pooled-haskell-password">Link to test</a></div>
+ <p>The second backend authenticated with the replacement password. The role name stayed the same.</p><p>Use a password file with permissions 0600. The test line is 127.0.0.1:5432:postgres:app:VALUE with the new secret in place of VALUE. Match your actual host, port, database and role.</p><p>I tested this setup separately with HashiCorp Vault 1.21.4 and OpenBao 2.7.4. I got the same results with a 4,096-character password containing punctuation and a <a href='../../drivers/postgresql-simple/#pooled-haskell-token'>signed JWT-SVID</a>.</p><p>For the long password, I escaped the colon and backslash in the password file. <a href='../../guide/#lengths'>Length and escaping results</a></p>
+ <div class="reproduce">
+      <div class="proof-links">
+      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1557-L1566">Test definition ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.hs">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
+      </div>
+      <div class="replay"><code>bash tests/docker.sh pooled-haskell-password</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+    </div>
+ <div class="jwt-test" id="pooled-haskell-token"><b>JWT-SVID as a password · Works</b><div class="reproduce">
+      <div class="proof-links">
+      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1577-L1586">Test definition ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.hs">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
+      </div>
+      <div class="replay"><code>bash tests/docker.sh pooled-haskell-token</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+    </div></div>
+ <details class="mixed"><summary class="combined-toggle">Compare certificate, password and username</summary>
+    <div class="combined">
+    <p>I presented the client certificate during TLS and used SCRAM for login. I changed one credential per run and kept the server CA fixed.</p>
+
+    <table><caption><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1537-L1546">Certificate and key paths ↗</a></caption>
+    <thead><tr><th scope="col">Rotation</th><th scope="col">Result</th></tr></thead><tbody>
+    <tr><th scope="row">Certificate</th><td class="ok">Works</td></tr><tr><th scope="row">Password</th><td class="ok">Works</td></tr><tr><th scope="row">Username</th><td class="failed">Old username</td></tr></tbody></table>
+    <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1557-L1566">Login definition ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/run.py">Combined test ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/combined-results.json">Recorded results ↗</a></div>
+    <div class="replay"><code>bash tests/docker.sh --combined pooled-haskell-password</code><button class="copy" aria-label="Copy combined test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+    </div></details>
+
+ <div class="row"><strong>Connection string</strong><button class="copy" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div><pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass</code></pre>
+ <details class="program" data-source="program-extra-rotation-hs"><summary>Show test program</summary></details>
+ </div></details>
+<details id="pooled-haskell-service" class="case"><summary><strong>Service file and PGPASSFILE<small>Password · Configuration</small></strong><span class="state fresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Works</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+ <div class="detail">
+ <div class="row"><span class="tag password"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 13a6 6 0 1 0-3-3L2 19v3h4v-3h3v-3h2zM17 7h.1"/></svg>Password</span><a class="permalink" href="../../drivers/postgresql-simple/#pooled-haskell-service">Link to test</a></div>
+ <p>The second backend authenticated with the replacement password. The role name stayed the same.</p><p>I set PGSERVICEFILE and PGPASSFILE to absolute paths. The service file contains a [rotation] section with user=app on the next line. The password file supplies the matching secret.</p><p>Use a password file with permissions 0600. The test line is 127.0.0.1:5432:postgres:app:VALUE with the new secret in place of VALUE. Match your actual host, port, database and role.</p><p>I tested this setup separately with HashiCorp Vault 1.21.4 and OpenBao 2.7.4. I got the same results with a 4,096-character password containing punctuation and a <a href='../../drivers/postgresql-simple/#pooled-haskell-service-jwt'>signed JWT-SVID</a>.</p><p>For the long password, I escaped the colon and backslash in the password file. <a href='../../guide/#lengths'>Length and escaping results</a></p>
+ <div class="reproduce">
+      <div class="proof-links">
+      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L5531-L5541">Test definition ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.hs">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
+      </div>
+      <div class="replay"><code>bash tests/docker.sh pooled-haskell-service</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+    </div>
+ <div class="jwt-test" id="pooled-haskell-service-jwt"><b>JWT-SVID as a password · Works</b><div class="reproduce">
+      <div class="proof-links">
+      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L5553-L5564">Test definition ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.hs">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
+      </div>
+      <div class="replay"><code>bash tests/docker.sh pooled-haskell-service-jwt</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+    </div></div>
+ <details class="mixed"><summary class="combined-toggle">Compare certificate, password and username</summary>
+    <div class="combined">
+    <p>I presented the client certificate during TLS and used SCRAM for login. I changed one credential per run and kept the server CA fixed.</p>
+
+    <table><caption><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1537-L1546">Certificate and key paths ↗</a></caption>
+    <thead><tr><th scope="col">Rotation</th><th scope="col">Result</th></tr></thead><tbody>
+    <tr><th scope="row">Certificate</th><td class="ok">Works</td></tr><tr><th scope="row">Password</th><td class="ok">Works</td></tr><tr><th scope="row">Username</th><td class="ok">Works</td></tr></tbody></table>
+    <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L5531-L5541">Login definition ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/run.py">Combined test ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/combined-results.json">Recorded results ↗</a></div>
+    <div class="replay"><code>bash tests/docker.sh --combined pooled-haskell-service</code><button class="copy" aria-label="Copy combined test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+    </div></details>
+
+ <div class="row"><strong>Connection string</strong><button class="copy" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div><pre><code>postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt</code></pre>
+ <details class="program" data-source="program-extra-rotation-hs"><summary>Show test program</summary></details>
+ </div></details>
+<details id="pooled-haskell-trust" class="case"><summary><strong>Root CA path<small>Server CA · URL only</small></strong><span class="state fresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Works</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+ <div class="detail">
+ <div class="row"><span class="tag trust"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v7H3zM3 14h18v7H3zM7 6.5h1m-1 11h1"/></svg>Server CA</span><a class="permalink" href="../../drivers/postgresql-simple/#pooled-haskell-trust">Link to test</a></div>
+ <p>The new connection verified the server certificate with the replacement CA.</p><p>I kept server certificate verification enabled and left the client credentials unchanged. With the original CA file, this client rejected the new server certificate. I repeated the test after replacing root.crt at the same path.</p>
+ <div class="reproduce">
+      <div class="proof-links">
+      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L3186-L3196">Test definition ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.hs">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
+      </div>
+      <div class="replay"><code>bash tests/docker.sh pooled-haskell-trust</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+    </div>
+
+
+
+ <div class="row"><strong>Connection string</strong><button class="copy" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div><pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
+ <details class="program" data-source="program-extra-rotation-hs"><summary>Show test program</summary></details>
+ </div></details>
+<details id="pooled-haskell-password-user" class="case"><summary><strong>Fixed user · Password file<small>Username · URL only</small></strong><span class="state warn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>Does not work</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+ <div class="detail">
+ <div class="row"><span class="tag username"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0"/></svg>Username</span><a class="permalink" href="../../drivers/postgresql-simple/#pooled-haskell-password-user">Link to test</a></div>
+ <p> I published next_app in the login file and listed it first in the password file. I left the application’s configured username and the original password entry in place.</p><p>Both roles had the same 4,096-character password. I checked pg_stat_activity.usename on each backend. The second session still used app. This setup kept the original username. The first session stayed connected as app.</p>
+ <div class="reproduce">
+      <div class="proof-links">
+      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L5507-L5518">Test definition ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.hs">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
+      </div>
+      <div class="replay"><code>bash tests/docker.sh pooled-haskell-password-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+    </div>
+
+ <details class="mixed"><summary class="combined-toggle">Compare certificate, password and username</summary>
+    <div class="combined">
+    <p>I presented the client certificate during TLS and used SCRAM for login. I changed one credential per run and kept the server CA fixed.</p>
+
+    <table><caption><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1537-L1546">Certificate and key paths ↗</a></caption>
+    <thead><tr><th scope="col">Rotation</th><th scope="col">Result</th></tr></thead><tbody>
+    <tr><th scope="row">Certificate</th><td class="ok">Works</td></tr><tr><th scope="row">Password</th><td class="ok">Works</td></tr><tr><th scope="row">Username</th><td class="failed">Old username</td></tr></tbody></table>
+    <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1557-L1566">Login definition ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/run.py">Combined test ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/combined-results.json">Recorded results ↗</a></div>
+    <div class="replay"><code>bash tests/docker.sh --combined pooled-haskell-password</code><button class="copy" aria-label="Copy combined test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+    </div></details>
+
+ <div class="row"><strong>Connection string</strong><button class="copy" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div><pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass</code></pre>
+ <details class="program" data-source="program-extra-rotation-hs"><summary>Show test program</summary></details>
+ </div></details>
+<details id="pooled-haskell-service-user" class="case"><summary><strong>Service file and PGPASSFILE<small>Username · Configuration</small></strong><span class="state fresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Works</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+ <div class="detail">
+ <div class="row"><span class="tag username"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0"/></svg>Username</span><a class="permalink" href="../../drivers/postgresql-simple/#pooled-haskell-service-user">Link to test</a></div>
+ <p>I set PGSERVICEFILE and PGPASSFILE to absolute paths. The service file contains a [rotation] section with user=app on the next line. The password file supplies the matching secret. I changed the service entry to user=next_app and added the matching password file entry.</p><p>Both roles had the same 4,096-character password. I checked pg_stat_activity.usename on each backend. The second session used next_app. The first session stayed connected as app.</p><div class="jwt-test"><b>Dynamic login · Works</b><p>I repeated the test with two different logins from each issuer, HashiCorp Vault and OpenBao. The next session used the newly issued username and password. <a href="../../guide/#roles">How I tested both fields</a></p></div>
+ <div class="reproduce">
+      <div class="proof-links">
+      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L5577-L5590">Test definition ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.hs">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
+      </div>
+      <div class="replay"><code>bash tests/docker.sh pooled-haskell-service-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+    </div>
+
+ <details class="mixed"><summary class="combined-toggle">Compare certificate, password and username</summary>
+    <div class="combined">
+    <p>I presented the client certificate during TLS and used SCRAM for login. I changed one credential per run and kept the server CA fixed.</p>
+
+    <table><caption><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1537-L1546">Certificate and key paths ↗</a></caption>
+    <thead><tr><th scope="col">Rotation</th><th scope="col">Result</th></tr></thead><tbody>
+    <tr><th scope="row">Certificate</th><td class="ok">Works</td></tr><tr><th scope="row">Password</th><td class="ok">Works</td></tr><tr><th scope="row">Username</th><td class="ok">Works</td></tr></tbody></table>
+    <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L5531-L5541">Login definition ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/run.py">Combined test ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/combined-results.json">Recorded results ↗</a></div>
+    <div class="replay"><code>bash tests/docker.sh --combined pooled-haskell-service</code><button class="copy" aria-label="Copy combined test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+    </div></details>
+
+ <div class="row"><strong>Connection string</strong><button class="copy" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div><pre><code>postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt</code></pre>
+ <details class="program" data-source="program-extra-rotation-hs"><summary>Show test program</summary></details>
+ </div></details></section><template id="program-extra-rotation-hs"><div class="row"><strong>Test program</strong><button class="copy" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div><pre><code>{-# LANGUAGE OverloadedStrings #-}
+import Control.Exception (bracket)
+import Data.Pool
+import Database.PostgreSQL.Simple
+import qualified Data.ByteString.Char8 as B
+import System.Environment
+import System.IO
+
+report :: Connection -&gt; IO ()
+report c = do
+  [Only pid] &lt;- query_ c &quot;select pg_backend_pid()&quot; :: IO [Only Int]
+  print pid
+  hFlush stdout
+  _ &lt;- getLine
+  pure ()
+
+main :: IO ()
+main = do
+  dsn &lt;- B.pack &lt;$&gt; getEnv &quot;DATABASE_URL&quot;
+  let config = defaultPoolConfig (connectPostgreSQL dsn) close 60 2
+  direct &lt;- getEnv &quot;DIRECT&quot;
+  let single = bracket (connectPostgreSQL dsn) close
+  if direct == &quot;yes&quot;
+    then single $ \first -&gt; report first &gt;&gt; single report
+    else bracket (newPool config) destroyAllResources $ \pool -&gt;
+      withResource pool $ \first -&gt; do
+        report first
+        withResource pool report</code></pre></template></article></main>
+ <footer class="wrap"><a href="../../matrix/">Compatibility matrix</a><a href="../../drivers/">Drivers</a><a href="../../languages/">Languages</a><a href="../../guide/">Client guide</a><a href="../../testing/">How I test</a></footer></body></html>

@@ -1,6 +1,6 @@
 # Postgres Auth
 
-[Compatibility matrix](https://ardentperf-labs.github.io/postgres-auth/#matrix) · [Client guide](https://ardentperf-labs.github.io/postgres-auth/#clients) · [Provider notes](PROVIDERS.md)
+[Compatibility matrix](https://ardentperf-labs.github.io/postgres-auth/matrix/) · [Client guide](https://ardentperf-labs.github.io/postgres-auth/guide/) · [Provider notes](PROVIDERS.md)
 
 Does the next physical PostgreSQL connection use a replacement credential? I test one change at a time while the first session stays open. Each matrix row identifies the language, driver, connection type, setup, code access, rotation and result. Pooled rows name the in-process library. A direct call and a pool checkout are independent experiments.
 
@@ -50,7 +50,11 @@ TEST_JOBS=4 bash tests/docker.sh
 
 The [Dockerfile](Dockerfile) builds the clients and extracts PostgreSQL 19 and psql from the signed PGDG Ubuntu repository. Application drivers retain their own client libraries. The [wrapper](tests/docker.sh) runs the built image as an unprivileged user with networking restricted to loopback and removes the container on exit. The [scheduler](tests/suite.py) starts four workers by default. Adjust `TEST_JOBS` to suit available CPU and memory. Each worker runs sequentially on its own temporary server with its own roles, port and credential files. The separate [boundary tests](tests/handoff.py) use a dedicated cluster with additional authentication rules.
 
-A full successful run writes [individual results](tests/results.json), [combined results](tests/combined-results.json), [boundary results](tests/handoff-results.json) and the generated [site data](docs/data.js). Single-case runs leave these files alone. [The builder](tests/build.py) checks the source fingerprints, expected outcomes, linked JWT tests and combined measurements before publishing the data. GitHub Pages serves [docs](docs/) directly.
+A full successful run writes [individual results](tests/results.json), [combined results](tests/combined-results.json), [boundary results](tests/handoff-results.json) and the [static pages](docs/). Single-case runs leave these files alone. [The builder](tests/build.py) checks the source fingerprints, expected outcomes, linked JWT tests and combined measurements before rendering the site. GitHub Pages serves [docs](docs/) directly.
+
+## Rebuild the site
+
+Edit the [templates and generator](site/), [stylesheet](docs/style.css) or [browser code](docs/app.js). With the Python test dependencies and Node.js installed, run `python tests/build.py` from the project root to regenerate the HTML and sitemap from recorded measurements. Commit the generated pages with the changes. The matrix, [driver directory](https://ardentperf-labs.github.io/postgres-auth/drivers/) and [language directory](https://ardentperf-labs.github.io/postgres-auth/languages/) work without JavaScript. The matrix saves interactive filters in its query string. Each test has a permanent link on its driver page.
 
 For native development on Ubuntu 26.04 x86-64, install the tools listed in the Dockerfile, use a Python virtual environment with [requirements.txt](tests/requirements.txt) and run `bash tests/check.sh` with the same arguments. The native script uses an installed PostgreSQL 19 or downloads the PGDG packages into the ignored test build directory.
 
@@ -81,4 +85,4 @@ The browser checks verify that every GitHub definition points to its matching ca
 
 Register a client in [languages.py](tests/languages.py) or [clients.py](tests/clients.py) and add an executable example. Define each connection path separately with its expected result. Use an established in-process library for pooled cases. Add dependencies to the native setup and Docker build, include the files in [the fingerprint](tests/evidence.py) and rerun the full suite and browser checks before updating the matrix.
 
-The hero illustration was generated for this project. The poster links to the matrix across its full area. Its lettering is stored as SVG outlines. To regenerate it, install `fonttools[woff]` and run [assets/lettering.py](assets/lettering.py) before building the site data. The site bundles DM Sans and Source Serif 4 via Fontsource and language icons from Devicon. Their license notices are in [docs/assets](docs/assets/).
+The hero illustration was generated for this project. The poster links to the matrix across its full area. Its lettering is stored as SVG outlines. To regenerate it, install `fonttools[woff]` and run [assets/lettering.py](assets/lettering.py) before generating the pages. [The result glyphs](assets/results.py) use the same Python dependencies and provide a fallback for devices without an emoji font. The site bundles DM Sans and Source Serif 4 via Fontsource and language icons from Devicon. Their license notices are in [docs/assets](docs/assets/).

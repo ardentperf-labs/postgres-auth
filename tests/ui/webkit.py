@@ -1,11 +1,7 @@
 """Check reading the rightmost columns as the mobile viewport changes height."""
 
-from pathlib import Path
-
+from local_site import INDEX, local_site
 from playwright.sync_api import sync_playwright
-
-INDEX = (Path(__file__).resolve().parents[2] / "docs/index.html").as_uri()
-
 
 with sync_playwright() as p:
     browser = p.webkit.launch()
@@ -13,7 +9,7 @@ with sync_playwright() as p:
         page = browser.new_page(
             is_mobile=True, has_touch=True, viewport={"width": width, "height": 700}
         )
-        page.set_default_timeout(4000)
+        local_site(page)
         page.goto(INDEX)
         page.wait_for_selector(".poster")
         assert page.evaluate(
@@ -22,7 +18,7 @@ with sync_playwright() as p:
         page.touchscreen.tap(width - 2, 698)
         page.wait_for_selector(".table table")
         page.evaluate("document.fonts.ready")
-        page.select_option("#sort", "driver")
+        page.select_option("#sort", "client")
         assert page.locator('.table th[aria-sort="ascending"]').inner_text() == "Client"
         page.select_option("#sort", "language")
         page.evaluate("""() => {
@@ -34,9 +30,9 @@ with sync_playwright() as p:
         assert offset > 300
         assert page.evaluate("""() => {
           const left = scroller.getBoundingClientRect().left;
-          return [...scroller.querySelectorAll('td:nth-child(6) .tag')].every(tag =>
+          return [...scroller.querySelectorAll('td:nth-child(7)')].every(tag =>
             tag.getBoundingClientRect().left >= left &&
-            tag.getBoundingClientRect().right <= tag.parentNode.getBoundingClientRect().right
+            tag.getBoundingClientRect().right <= scroller.getBoundingClientRect().right + 1
           );
         }""")
         for height in (800, 710, 750):
@@ -54,7 +50,7 @@ with sync_playwright() as p:
                 "Math.abs(document.querySelector('thead').getBoundingClientRect().top)<2"
             )
         link = page.evaluate("""() => {
-            const el=Array.from(document.querySelectorAll('.mobile-id a')).find(a=>{
+            const el=Array.from(document.querySelectorAll('.setup a')).find(a=>{
               const rect=a.getBoundingClientRect()
               return rect.top>100 && rect.bottom<innerHeight
             })

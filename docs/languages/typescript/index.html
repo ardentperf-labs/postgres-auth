@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TypeScript PostgreSQL clients and credential rotation | Postgres Auth</title>
+<meta name="description" content="Compare 20 credential rotation tests for TypeScript PostgreSQL clients including Node.js · pg. Open a setup for code and results.">
+<link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/languages/typescript/">
+<link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Postgres Auth">
+<meta property="og:title" content="TypeScript PostgreSQL clients and credential rotation">
+<meta property="og:description" content="Compare 20 credential rotation tests for TypeScript PostgreSQL clients including Node.js · pg. Open a setup for code and results.">
+<meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/languages/typescript/">
+<meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/mark.svg">
+<script>
+  try {
+    const root = document.documentElement;
+    const theme = localStorage.theme || "system";
+    root.dataset.theme = theme;
+    root.classList.toggle(
+      "dark",
+      theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme:dark)").matches),
+    );
+  } catch {}
+</script>
+
+<link rel="stylesheet" href="../../style.css?v=15">
+<noscript><style>.copy,.program,#appearance{display:none}</style></noscript>
+<script defer src="../../app.js?v=12"></script>
+</head><body data-route="languages"><a href="#content" class="skip">Skip to content</a>
+ <header>
+  <div class="wrap bar">
+    <a class="brand" href="../../"
+      ><img src="../../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
+    >
+    <nav aria-label="Primary">
+      <a href="../../matrix/"
+        ><span class="wide-nav">Compatibility matrix</span><span class="short-nav">Matrix</span></a
+      >
+      <a href="../../drivers/">Drivers</a>
+      <a href="../../guide/">Client guide</a>
+      <a href="../../testing/">How I test</a>
+    </nav>
+    <div class="actions">
+      <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
+        ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path
+            d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.23 1.84 1.23 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.3c0 .32.22.7.82.58A12 12 0 0 0 12 0Z"
+          /></svg
+        ><span>GitHub</span></a
+      >
+      <label id="appearance"
+        ><span id="theme-icon"></span
+        ><select id="theme" aria-label="Color theme">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select></label
+      >
+    </div>
+  </div>
+</header>
+<template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><section class="wrap directory"><a class="back" href="../../languages/">← All languages</a>
+ <h1>TypeScript <em>PostgreSQL clients</em></h1><p>I tested 20 configurations on PostgreSQL 19.0. <strong>12 worked</strong> and <strong>8 failed</strong> on the first login or after rotation. <a href="../../testing/">How I test</a></p>
+ <a class="see-matrix" href="../../matrix/?language=typescript">Filter the matrix by TypeScript →</a>
+ <div class="table" tabindex="0" role="region" aria-label="Scrollable rotation results"><table aria-label="PostgreSQL rotation compatibility">
+ <thead><tr><th scope="col">Result</th><th scope="col">Rotating</th><th scope="col" aria-sort="ascending">Language</th><th scope="col">Client</th><th scope="col">Mode</th><th scope="col">Setup</th><th scope="col">Access</th></tr></thead>
+ <tbody><tr class="" data-group="direct-ts" data-language="typescript" data-driver="node-postgres" data-mode="direct" data-kind="runtime" data-rotation="certificate" data-access="url" data-search="options connectionstring: postgresql: reader postgres sslmode verify sslrootcert root.crt sslcert client.crt sslkey client.key node.js nodejs runtime only · no libpq  pg 8.23.1 · typescript 5.9.3 mtls tls ssl client certificate key pair rotation  direct-ts-path works">
+ <td><a class="result" data-case="direct-ts-path" href="../../drivers/node-postgres/#direct-ts-path" aria-label="Works · TypeScript · Node.js · pg · Direct · Certificate · Paths in the connection string">✅</a></td>
+ <td><span class="tag cert">Certificate</span></td>
+ <td><a class="language" href="../../languages/typescript/"><img src="../../assets/typescript.svg" alt="TypeScript" aria-hidden="true">TypeScript</a></td>
+ <td><a href="../../drivers/node-postgres/">Node.js · pg</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/node-postgres/#group-direct-ts">Direct</a></td>
+ <td class="setup"><a data-case="direct-ts-path" href="../../drivers/node-postgres/#direct-ts-path">Paths in the connection string</a></td>
+ <td>URL only</td></tr>
+<tr class="unsupported" data-group="direct-ts" data-language="typescript" data-driver="node-postgres" data-mode="direct" data-kind="runtime" data-rotation="certificate" data-access="code" data-search="const options host: user: reader database: postgres readfilesync root.crt cert: client.crt client.key client client await client.connect node.js nodejs runtime only · no libpq  pg 8.23.1 · typescript 5.9.3 mtls tls ssl client certificate key pair rotation  direct-ts-fixed old certificate">
+ <td><a class="result" data-case="direct-ts-fixed" href="../../drivers/node-postgres/#direct-ts-fixed" aria-label="Does not work · TypeScript · Node.js · pg · Direct · Certificate · Preloaded certificate buffers">❌</a></td>
+ <td><span class="tag cert">Certificate</span></td>
+ <td><a class="language" href="../../languages/typescript/"><img src="../../assets/typescript.svg" alt="TypeScript" aria-hidden="true">TypeScript</a></td>
+ <td><a href="../../drivers/node-postgres/">Node.js · pg</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/node-postgres/#group-direct-ts">Direct</a></td>
+ <td class="setup"><a data-case="direct-ts-fixed" href="../../drivers/node-postgres/#direct-ts-fixed">Preloaded certificate buffers</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="direct-ts" data-language="typescript" data-driver="node-postgres" data-mode="direct" data-kind="runtime" data-rotation="password" data-access="config" data-search="options connectionstring: postgresql: postgres sslmode verify sslrootcert root.crt node.js nodejs runtime only · no libpq  pg 8.23.1 · typescript 5.9.3 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra direct-ts-pass-jwt direct-ts-pass works">
+ <td><a class="result" data-case="direct-ts-pass" href="../../drivers/node-postgres/#direct-ts-pass" aria-label="Works · TypeScript · Node.js · pg · Direct · Password · PGPASSFILE with no inline password">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/typescript/"><img src="../../assets/typescript.svg" alt="TypeScript" aria-hidden="true">TypeScript</a></td>
+ <td><a href="../../drivers/node-postgres/">Node.js · pg</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/node-postgres/#group-direct-ts">Direct</a></td>
+ <td class="setup"><a data-case="direct-ts-pass" href="../../drivers/node-postgres/#direct-ts-pass">PGPASSFILE with no inline password</a></td>
+ <td>Configuration</td></tr>
+<tr class="" data-group="direct-ts" data-language="typescript" data-driver="node-postgres" data-mode="direct" data-kind="runtime" data-rotation="password" data-access="code" data-search="const options host: user: database: postgres readfilesync root.crt password: secret trimend client client await client.connect node.js nodejs runtime only · no libpq  pg 8.23.1 · typescript 5.9.3 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra direct-ts-token direct-ts-password works">
+ <td><a class="result" data-case="direct-ts-password" href="../../drivers/node-postgres/#direct-ts-password" aria-label="Works · TypeScript · Node.js · pg · Direct · Password · Password function reading a file">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/typescript/"><img src="../../assets/typescript.svg" alt="TypeScript" aria-hidden="true">TypeScript</a></td>
+ <td><a href="../../drivers/node-postgres/">Node.js · pg</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/node-postgres/#group-direct-ts">Direct</a></td>
+ <td class="setup"><a data-case="direct-ts-password" href="../../drivers/node-postgres/#direct-ts-password">Password function reading a file</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="direct-ts" data-language="typescript" data-driver="node-postgres" data-mode="direct" data-kind="runtime" data-rotation="password" data-access="code" data-search="class loginclient extends client constructor const password readfilesync login split super host: database: postgres root.crt options client: client await client.connect node.js nodejs runtime only · no libpq  pg 8.23.1 · typescript 5.9.3 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra direct-ts-login-jwt direct-ts-login works">
+ <td><a class="result" data-case="direct-ts-login" href="../../drivers/node-postgres/#direct-ts-login" aria-label="Works · TypeScript · Node.js · pg · Direct · Password · Custom Client · Reload login">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/typescript/"><img src="../../assets/typescript.svg" alt="TypeScript" aria-hidden="true">TypeScript</a></td>
+ <td><a href="../../drivers/node-postgres/">Node.js · pg</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/node-postgres/#group-direct-ts">Direct</a></td>
+ <td class="setup"><a data-case="direct-ts-login" href="../../drivers/node-postgres/#direct-ts-login">Custom Client · Reload login</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="direct-ts" data-language="typescript" data-driver="node-postgres" data-mode="direct" data-kind="runtime" data-rotation="server-ca" data-access="url" data-search="options connectionstring: postgresql: reader postgres sslmode verify sslrootcert root.crt sslcert client.crt sslkey client.key node.js nodejs runtime only · no libpq  pg 8.23.1 · typescript 5.9.3 server trust root ca bundle tls sslrootcert certificate authority verification  direct-ts-path-trust works">
+ <td><a class="result" data-case="direct-ts-path-trust" href="../../drivers/node-postgres/#direct-ts-path-trust" aria-label="Works · TypeScript · Node.js · pg · Direct · Server CA · Root CA path in the connection string">✅</a></td>
+ <td><span class="tag trust">Server CA</span></td>
+ <td><a class="language" href="../../languages/typescript/"><img src="../../assets/typescript.svg" alt="TypeScript" aria-hidden="true">TypeScript</a></td>
+ <td><a href="../../drivers/node-postgres/">Node.js · pg</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/node-postgres/#group-direct-ts">Direct</a></td>
+ <td class="setup"><a data-case="direct-ts-path-trust" href="../../drivers/node-postgres/#direct-ts-path-trust">Root CA path in the connection string</a></td>
+ <td>URL only</td></tr>
+<tr class="unsupported" data-group="direct-ts" data-language="typescript" data-driver="node-postgres" data-mode="direct" data-kind="runtime" data-rotation="server-ca" data-access="code" data-search="const options host: user: reader database: postgres readfilesync root.crt cert: client.crt client.key client client await client.connect node.js nodejs runtime only · no libpq  pg 8.23.1 · typescript 5.9.3 server trust root ca bundle tls sslrootcert certificate authority verification  direct-ts-fixed-trust trust failed">
+ <td><a class="result" data-case="direct-ts-fixed-trust" href="../../drivers/node-postgres/#direct-ts-fixed-trust" aria-label="Does not work · TypeScript · Node.js · pg · Direct · Server CA · Preloaded CA buffer">❌</a></td>
+ <td><span class="tag trust">Server CA</span></td>
+ <td><a class="language" href="../../languages/typescript/"><img src="../../assets/typescript.svg" alt="TypeScript" aria-hidden="true">TypeScript</a></td>
+ <td><a href="../../drivers/node-postgres/">Node.js · pg</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/node-postgres/#group-direct-ts">Direct</a></td>
+ <td class="setup"><a data-case="direct-ts-fixed-trust" href="../../drivers/node-postgres/#direct-ts-fixed-trust">Preloaded CA buffer</a></td>
+ <td>Code changes</td></tr>
+<tr class="unsupported" data-group="direct-ts" data-language="typescript" data-driver="node-postgres" data-mode="direct" data-kind="runtime" data-rotation="username" data-access="config" data-search="options connectionstring: postgresql: postgres sslmode verify sslrootcert root.crt node.js nodejs runtime only · no libpq  pg 8.23.1 · typescript 5.9.3 username  direct-ts-pass-user old username">
+ <td><a class="result" data-case="direct-ts-pass-user" href="../../drivers/node-postgres/#direct-ts-pass-user" aria-label="Does not work · TypeScript · Node.js · pg · Direct · Username · Fixed user · PGPASSFILE with no inline password">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/typescript/"><img src="../../assets/typescript.svg" alt="TypeScript" aria-hidden="true">TypeScript</a></td>
+ <td><a href="../../drivers/node-postgres/">Node.js · pg</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/node-postgres/#group-direct-ts">Direct</a></td>
+ <td class="setup"><a data-case="direct-ts-pass-user" href="../../drivers/node-postgres/#direct-ts-pass-user">Fixed user · PGPASSFILE with no inline password</a></td>
+ <td>Configuration</td></tr>
+<tr class="unsupported" data-group="direct-ts" data-language="typescript" data-driver="node-postgres" data-mode="direct" data-kind="runtime" data-rotation="username" data-access="code" data-search="const options host: user: database: postgres readfilesync root.crt password: secret trimend client client await client.connect node.js nodejs runtime only · no libpq  pg 8.23.1 · typescript 5.9.3 username  direct-ts-password-user old username">
+ <td><a class="result" data-case="direct-ts-password-user" href="../../drivers/node-postgres/#direct-ts-password-user" aria-label="Does not work · TypeScript · Node.js · pg · Direct · Username · Fixed user · Password function reading a file">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/typescript/"><img src="../../assets/typescript.svg" alt="TypeScript" aria-hidden="true">TypeScript</a></td>
+ <td><a href="../../drivers/node-postgres/">Node.js · pg</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/node-postgres/#group-direct-ts">Direct</a></td>
+ <td class="setup"><a data-case="direct-ts-password-user" href="../../drivers/node-postgres/#direct-ts-password-user">Fixed user · Password function reading a file</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="direct-ts" data-language="typescript" data-driver="node-postgres" data-mode="direct" data-kind="runtime" data-rotation="username" data-access="code" data-search="class loginclient extends client constructor const password readfilesync login split super host: database: postgres root.crt options client: client await client.connect node.js nodejs runtime only · no libpq  pg 8.23.1 · typescript 5.9.3 vault hashicorp openbao dynamic roles username login pair lease  direct-ts-login-user works">
+ <td><a class="result" data-case="direct-ts-login-user" href="../../drivers/node-postgres/#direct-ts-login-user" aria-label="Works · TypeScript · Node.js · pg · Direct · Username · Custom Client · Reload login">✅</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/typescript/"><img src="../../assets/typescript.svg" alt="TypeScript" aria-hidden="true">TypeScript</a></td>
+ <td><a href="../../drivers/node-postgres/">Node.js · pg</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/node-postgres/#group-direct-ts">Direct</a></td>
+ <td class="setup"><a data-case="direct-ts-login-user" href="../../drivers/node-postgres/#direct-ts-login-user">Custom Client · Reload login</a><small>Dynamic login tested</small></td>
+ <td>Code changes</td></tr>
+<tr class="group-start" data-group="pooled-ts" data-language="typescript" data-driver="node-postgres" data-mode="pooled" data-kind="runtime" data-rotation="certificate" data-access="url" data-search="options connectionstring: postgresql: reader postgres sslmode verify sslrootcert root.crt sslcert client.crt sslkey client.key node.js nodejs runtime only · no libpq pg.pool pg 8.23.1 · typescript 5.9.3 mtls tls ssl client certificate key pair rotation  pooled-ts-path works">
+ <td><a class="result" data-case="pooled-ts-path" href="../../drivers/node-postgres/#pooled-ts-path" aria-label="Works · TypeScript · Node.js · pg · pg.Pool · Certificate · Paths in the connection string">✅</a></td>
+ <td><span class="tag cert">Certificate</span></td>
+ <td><a class="language" href="../../languages/typescript/"><img src="../../assets/typescript.svg" alt="TypeScript" aria-hidden="true">TypeScript</a></td>
+ <td><a href="../../drivers/node-postgres/">Node.js · pg</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="pg.Pool"><a class="mode" href="../../drivers/node-postgres/#group-pooled-ts">pg.Pool</a></td>
+ <td class="setup"><a data-case="pooled-ts-path" href="../../drivers/node-postgres/#pooled-ts-path">Paths in the connection string</a></td>
+ <td>URL only</td></tr>
+<tr class="unsupported" data-group="pooled-ts" data-language="typescript" data-driver="node-postgres" data-mode="pooled" data-kind="runtime" data-rotation="certificate" data-access="code" data-search="const options host: user: reader database: postgres readfilesync root.crt cert: client.crt client.key node.js nodejs runtime only · no libpq pg.pool pg 8.23.1 · typescript 5.9.3 mtls tls ssl client certificate key pair rotation  pooled-ts-fixed old certificate">
+ <td><a class="result" data-case="pooled-ts-fixed" href="../../drivers/node-postgres/#pooled-ts-fixed" aria-label="Does not work · TypeScript · Node.js · pg · pg.Pool · Certificate · Preloaded certificate buffers">❌</a></td>
+ <td><span class="tag cert">Certificate</span></td>
+ <td><a class="language" href="../../languages/typescript/"><img src="../../assets/typescript.svg" alt="TypeScript" aria-hidden="true">TypeScript</a></td>
+ <td><a href="../../drivers/node-postgres/">Node.js · pg</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="pg.Pool"><a class="mode" href="../../drivers/node-postgres/#group-pooled-ts">pg.Pool</a></td>
+ <td class="setup"><a data-case="pooled-ts-fixed" href="../../drivers/node-postgres/#pooled-ts-fixed">Preloaded certificate buffers</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="pooled-ts" data-language="typescript" data-driver="node-postgres" data-mode="pooled" data-kind="runtime" data-rotation="password" data-access="config" data-search="options connectionstring: postgresql: postgres sslmode verify sslrootcert root.crt node.js nodejs runtime only · no libpq pg.pool pg 8.23.1 · typescript 5.9.3 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra pooled-ts-pass-jwt pooled-ts-pass works">
+ <td><a class="result" data-case="pooled-ts-pass" href="../../drivers/node-postgres/#pooled-ts-pass" aria-label="Works · TypeScript · Node.js · pg · pg.Pool · Password · PGPASSFILE with no inline password">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/typescript/"><img src="../../assets/typescript.svg" alt="TypeScript" aria-hidden="true">TypeScript</a></td>
+ <td><a href="../../drivers/node-postgres/">Node.js · pg</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="pg.Pool"><a class="mode" href="../../drivers/node-postgres/#group-pooled-ts">pg.Pool</a></td>
+ <td class="setup"><a data-case="pooled-ts-pass" href="../../drivers/node-postgres/#pooled-ts-pass">PGPASSFILE with no inline password</a></td>
+ <td>Configuration</td></tr>
+<tr class="" data-group="pooled-ts" data-language="typescript" data-driver="node-postgres" data-mode="pooled" data-kind="runtime" data-rotation="password" data-access="code" data-search="const options host: user: database: postgres readfilesync root.crt password: secret trimend node.js nodejs runtime only · no libpq pg.pool pg 8.23.1 · typescript 5.9.3 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra pooled-ts-token pooled-ts-password works">
+ <td><a class="result" data-case="pooled-ts-password" href="../../drivers/node-postgres/#pooled-ts-password" aria-label="Works · TypeScript · Node.js · pg · pg.Pool · Password · Password function reading a file">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/typescript/"><img src="../../assets/typescript.svg" alt="TypeScript" aria-hidden="true">TypeScript</a></td>
+ <td><a href="../../drivers/node-postgres/">Node.js · pg</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="pg.Pool"><a class="mode" href="../../drivers/node-postgres/#group-pooled-ts">pg.Pool</a></td>
+ <td class="setup"><a data-case="pooled-ts-password" href="../../drivers/node-postgres/#pooled-ts-password">Password function reading a file</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="pooled-ts" data-language="typescript" data-driver="node-postgres" data-mode="pooled" data-kind="runtime" data-rotation="password" data-access="code" data-search="class loginclient extends client constructor const password readfilesync login split super host: database: postgres root.crt options client: node.js nodejs runtime only · no libpq pg.pool pg 8.23.1 · typescript 5.9.3 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra pooled-ts-login-jwt pooled-ts-login works">
+ <td><a class="result" data-case="pooled-ts-login" href="../../drivers/node-postgres/#pooled-ts-login" aria-label="Works · TypeScript · Node.js · pg · pg.Pool · Password · Custom Client · Reload login">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/typescript/"><img src="../../assets/typescript.svg" alt="TypeScript" aria-hidden="true">TypeScript</a></td>
+ <td><a href="../../drivers/node-postgres/">Node.js · pg</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="pg.Pool"><a class="mode" href="../../drivers/node-postgres/#group-pooled-ts">pg.Pool</a></td>
+ <td class="setup"><a data-case="pooled-ts-login" href="../../drivers/node-postgres/#pooled-ts-login">Custom Client · Reload login</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="pooled-ts" data-language="typescript" data-driver="node-postgres" data-mode="pooled" data-kind="runtime" data-rotation="server-ca" data-access="url" data-search="options connectionstring: postgresql: reader postgres sslmode verify sslrootcert root.crt sslcert client.crt sslkey client.key node.js nodejs runtime only · no libpq pg.pool pg 8.23.1 · typescript 5.9.3 server trust root ca bundle tls sslrootcert certificate authority verification  pooled-ts-path-trust works">
+ <td><a class="result" data-case="pooled-ts-path-trust" href="../../drivers/node-postgres/#pooled-ts-path-trust" aria-label="Works · TypeScript · Node.js · pg · pg.Pool · Server CA · Root CA path in the connection string">✅</a></td>
+ <td><span class="tag trust">Server CA</span></td>
+ <td><a class="language" href="../../languages/typescript/"><img src="../../assets/typescript.svg" alt="TypeScript" aria-hidden="true">TypeScript</a></td>
+ <td><a href="../../drivers/node-postgres/">Node.js · pg</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="pg.Pool"><a class="mode" href="../../drivers/node-postgres/#group-pooled-ts">pg.Pool</a></td>
+ <td class="setup"><a data-case="pooled-ts-path-trust" href="../../drivers/node-postgres/#pooled-ts-path-trust">Root CA path in the connection string</a></td>
+ <td>URL only</td></tr>
+<tr class="unsupported" data-group="pooled-ts" data-language="typescript" data-driver="node-postgres" data-mode="pooled" data-kind="runtime" data-rotation="server-ca" data-access="code" data-search="const options host: user: reader database: postgres readfilesync root.crt cert: client.crt client.key node.js nodejs runtime only · no libpq pg.pool pg 8.23.1 · typescript 5.9.3 server trust root ca bundle tls sslrootcert certificate authority verification  pooled-ts-fixed-trust trust failed">
+ <td><a class="result" data-case="pooled-ts-fixed-trust" href="../../drivers/node-postgres/#pooled-ts-fixed-trust" aria-label="Does not work · TypeScript · Node.js · pg · pg.Pool · Server CA · Preloaded CA buffer">❌</a></td>
+ <td><span class="tag trust">Server CA</span></td>
+ <td><a class="language" href="../../languages/typescript/"><img src="../../assets/typescript.svg" alt="TypeScript" aria-hidden="true">TypeScript</a></td>
+ <td><a href="../../drivers/node-postgres/">Node.js · pg</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="pg.Pool"><a class="mode" href="../../drivers/node-postgres/#group-pooled-ts">pg.Pool</a></td>
+ <td class="setup"><a data-case="pooled-ts-fixed-trust" href="../../drivers/node-postgres/#pooled-ts-fixed-trust">Preloaded CA buffer</a></td>
+ <td>Code changes</td></tr>
+<tr class="unsupported" data-group="pooled-ts" data-language="typescript" data-driver="node-postgres" data-mode="pooled" data-kind="runtime" data-rotation="username" data-access="config" data-search="options connectionstring: postgresql: postgres sslmode verify sslrootcert root.crt node.js nodejs runtime only · no libpq pg.pool pg 8.23.1 · typescript 5.9.3 username  pooled-ts-pass-user old username">
+ <td><a class="result" data-case="pooled-ts-pass-user" href="../../drivers/node-postgres/#pooled-ts-pass-user" aria-label="Does not work · TypeScript · Node.js · pg · pg.Pool · Username · Fixed user · PGPASSFILE with no inline password">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/typescript/"><img src="../../assets/typescript.svg" alt="TypeScript" aria-hidden="true">TypeScript</a></td>
+ <td><a href="../../drivers/node-postgres/">Node.js · pg</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="pg.Pool"><a class="mode" href="../../drivers/node-postgres/#group-pooled-ts">pg.Pool</a></td>
+ <td class="setup"><a data-case="pooled-ts-pass-user" href="../../drivers/node-postgres/#pooled-ts-pass-user">Fixed user · PGPASSFILE with no inline password</a></td>
+ <td>Configuration</td></tr>
+<tr class="unsupported" data-group="pooled-ts" data-language="typescript" data-driver="node-postgres" data-mode="pooled" data-kind="runtime" data-rotation="username" data-access="code" data-search="const options host: user: database: postgres readfilesync root.crt password: secret trimend node.js nodejs runtime only · no libpq pg.pool pg 8.23.1 · typescript 5.9.3 username  pooled-ts-password-user old username">
+ <td><a class="result" data-case="pooled-ts-password-user" href="../../drivers/node-postgres/#pooled-ts-password-user" aria-label="Does not work · TypeScript · Node.js · pg · pg.Pool · Username · Fixed user · Password function reading a file">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/typescript/"><img src="../../assets/typescript.svg" alt="TypeScript" aria-hidden="true">TypeScript</a></td>
+ <td><a href="../../drivers/node-postgres/">Node.js · pg</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="pg.Pool"><a class="mode" href="../../drivers/node-postgres/#group-pooled-ts">pg.Pool</a></td>
+ <td class="setup"><a data-case="pooled-ts-password-user" href="../../drivers/node-postgres/#pooled-ts-password-user">Fixed user · Password function reading a file</a></td>
+ <td>Code changes</td></tr>
+<tr class="" data-group="pooled-ts" data-language="typescript" data-driver="node-postgres" data-mode="pooled" data-kind="runtime" data-rotation="username" data-access="code" data-search="class loginclient extends client constructor const password readfilesync login split super host: database: postgres root.crt options client: node.js nodejs runtime only · no libpq pg.pool pg 8.23.1 · typescript 5.9.3 vault hashicorp openbao dynamic roles username login pair lease  pooled-ts-login-user works">
+ <td><a class="result" data-case="pooled-ts-login-user" href="../../drivers/node-postgres/#pooled-ts-login-user" aria-label="Works · TypeScript · Node.js · pg · pg.Pool · Username · Custom Client · Reload login">✅</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/typescript/"><img src="../../assets/typescript.svg" alt="TypeScript" aria-hidden="true">TypeScript</a></td>
+ <td><a href="../../drivers/node-postgres/">Node.js · pg</a><small class="dependency">Runtime only · No libpq</small></td>
+ <td title="pg.Pool"><a class="mode" href="../../drivers/node-postgres/#group-pooled-ts">pg.Pool</a></td>
+ <td class="setup"><a data-case="pooled-ts-login-user" href="../../drivers/node-postgres/#pooled-ts-login-user">Custom Client · Reload login</a><small>Dynamic login tested</small></td>
+ <td>Code changes</td></tr></tbody></table></div></section></main>
+ <footer class="wrap"><a href="../../matrix/">Compatibility matrix</a><a href="../../drivers/">Drivers</a><a href="../../languages/">Languages</a><a href="../../guide/">Client guide</a><a href="../../testing/">How I test</a></footer></body></html>

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crystal PostgreSQL clients and credential rotation | Postgres Auth</title>
+<meta name="description" content="Compare 12 credential rotation tests for Crystal PostgreSQL clients including crystal-pg. Open a setup for code and results.">
+<link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/languages/crystal/">
+<link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Postgres Auth">
+<meta property="og:title" content="Crystal PostgreSQL clients and credential rotation">
+<meta property="og:description" content="Compare 12 credential rotation tests for Crystal PostgreSQL clients including crystal-pg. Open a setup for code and results.">
+<meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/languages/crystal/">
+<meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/mark.svg">
+<script>
+  try {
+    const root = document.documentElement;
+    const theme = localStorage.theme || "system";
+    root.dataset.theme = theme;
+    root.classList.toggle(
+      "dark",
+      theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme:dark)").matches),
+    );
+  } catch {}
+</script>
+
+<link rel="stylesheet" href="../../style.css?v=15">
+<noscript><style>.copy,.program,#appearance{display:none}</style></noscript>
+<script defer src="../../app.js?v=12"></script>
+</head><body data-route="languages"><a href="#content" class="skip">Skip to content</a>
+ <header>
+  <div class="wrap bar">
+    <a class="brand" href="../../"
+      ><img src="../../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
+    >
+    <nav aria-label="Primary">
+      <a href="../../matrix/"
+        ><span class="wide-nav">Compatibility matrix</span><span class="short-nav">Matrix</span></a
+      >
+      <a href="../../drivers/">Drivers</a>
+      <a href="../../guide/">Client guide</a>
+      <a href="../../testing/">How I test</a>
+    </nav>
+    <div class="actions">
+      <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
+        ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path
+            d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.23 1.84 1.23 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.3c0 .32.22.7.82.58A12 12 0 0 0 12 0Z"
+          /></svg
+        ><span>GitHub</span></a
+      >
+      <label id="appearance"
+        ><span id="theme-icon"></span
+        ><select id="theme" aria-label="Color theme">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select></label
+      >
+    </div>
+  </div>
+</header>
+<template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><section class="wrap directory"><a class="back" href="../../languages/">← All languages</a>
+ <h1>Crystal <em>PostgreSQL clients</em></h1><p>I tested 12 configurations on PostgreSQL 19.0. <strong>8 worked</strong> and <strong>4 failed</strong> on the first login or after rotation. <a href="../../testing/">How I test</a></p>
+ <a class="see-matrix" href="../../matrix/?language=crystal">Filter the matrix by Crystal →</a>
+ <div class="table" tabindex="0" role="region" aria-label="Scrollable rotation results"><table aria-label="PostgreSQL rotation compatibility">
+ <thead><tr><th scope="col">Result</th><th scope="col">Rotating</th><th scope="col" aria-sort="ascending">Language</th><th scope="col">Client</th><th scope="col">Mode</th><th scope="col">Setup</th><th scope="col">Access</th></tr></thead>
+ <tbody><tr class="" data-group="direct-crystal" data-language="crystal" data-driver="crystal-pg" data-mode="direct" data-kind="native" data-rotation="certificate" data-access="url" data-search="require open_login db::connection password file.read_lines login params test_port dbname postgres sslmode verify sslrootcert root.crt keypair params.merge sslcert client.crt sslkey client.key pq::conninfo.new pg::connection.new db::connection::options.new method startup options db::pool::options.new initial_pool_size: max_pool_size: db::pool unless direct times client pool.checkout client.scalar select pg_backend_pid stdout.flush held.each pool.release c.close pool.try close db.connect database_url db.open db.checkout release  native dependencies · no libpq  crystal-pg 0.32.0 · crystal-db 0.15.0 mtls tls ssl client certificate key pair rotation  direct-crystal-cert works">
+ <td><a class="result" data-case="direct-crystal-cert" href="../../drivers/crystal-pg/#direct-crystal-cert" aria-label="Works · Crystal · crystal-pg · Direct · Certificate · Certificate and key paths">✅</a></td>
+ <td><span class="tag cert">Certificate</span></td>
+ <td><a class="language" href="../../languages/crystal/"><img src="../../assets/crystal.svg" alt="Crystal" aria-hidden="true">Crystal</a></td>
+ <td><a href="../../drivers/crystal-pg/">crystal-pg</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/crystal-pg/#group-direct-crystal">Direct</a></td>
+ <td class="setup"><a data-case="direct-crystal-cert" href="../../drivers/crystal-pg/#direct-crystal-cert">Certificate and key paths</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="direct-crystal" data-language="crystal" data-driver="crystal-pg" data-mode="direct" data-kind="native" data-rotation="password" data-access="code" data-search="require open_login db::connection password file.read_lines login params test_port dbname postgres sslmode verify sslrootcert root.crt keypair params.merge sslcert client.crt sslkey client.key pq::conninfo.new pg::connection.new db::connection::options.new method startup options db::pool::options.new initial_pool_size: max_pool_size: db::pool unless direct times client pool.checkout client.scalar select pg_backend_pid stdout.flush held.each pool.release c.close pool.try close db.connect database_url db.open db.checkout release  native dependencies · no libpq  crystal-pg 0.32.0 · crystal-db 0.15.0 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra direct-crystal-login-jwt direct-crystal-login works">
+ <td><a class="result" data-case="direct-crystal-login" href="../../drivers/crystal-pg/#direct-crystal-login" aria-label="Works · Crystal · crystal-pg · Direct · Password · Read login before connecting">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/crystal/"><img src="../../assets/crystal.svg" alt="Crystal" aria-hidden="true">Crystal</a></td>
+ <td><a href="../../drivers/crystal-pg/">crystal-pg</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/crystal-pg/#group-direct-crystal">Direct</a></td>
+ <td class="setup"><a data-case="direct-crystal-login" href="../../drivers/crystal-pg/#direct-crystal-login">Read login before connecting</a></td>
+ <td>Code changes</td></tr>
+<tr class="unsupported" data-group="direct-crystal" data-language="crystal" data-driver="crystal-pg" data-mode="direct" data-kind="native" data-rotation="password" data-access="config" data-search="require open_login db::connection password file.read_lines login params test_port dbname postgres sslmode verify sslrootcert root.crt keypair params.merge sslcert client.crt sslkey client.key pq::conninfo.new pg::connection.new db::connection::options.new method startup options db::pool::options.new initial_pool_size: max_pool_size: db::pool unless direct times client pool.checkout client.scalar select pg_backend_pid stdout.flush held.each pool.release c.close pool.try close db.connect database_url db.open db.checkout release  native dependencies · no libpq  crystal-pg 0.32.0 · crystal-db 0.15.0 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra direct-crystal-startup-jwt direct-crystal-startup auth failed">
+ <td><a class="result" data-case="direct-crystal-startup" href="../../drivers/crystal-pg/#direct-crystal-startup" aria-label="Does not work · Crystal · crystal-pg · Direct · Password · PGPASSWORD at startup">❌</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/crystal/"><img src="../../assets/crystal.svg" alt="Crystal" aria-hidden="true">Crystal</a></td>
+ <td><a href="../../drivers/crystal-pg/">crystal-pg</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/crystal-pg/#group-direct-crystal">Direct</a></td>
+ <td class="setup"><a data-case="direct-crystal-startup" href="../../drivers/crystal-pg/#direct-crystal-startup">PGPASSWORD at startup</a></td>
+ <td>Configuration</td></tr>
+<tr class="" data-group="direct-crystal" data-language="crystal" data-driver="crystal-pg" data-mode="direct" data-kind="native" data-rotation="server-ca" data-access="url" data-search="require open_login db::connection password file.read_lines login params test_port dbname postgres sslmode verify sslrootcert root.crt keypair params.merge sslcert client.crt sslkey client.key pq::conninfo.new pg::connection.new db::connection::options.new method startup options db::pool::options.new initial_pool_size: max_pool_size: db::pool unless direct times client pool.checkout client.scalar select pg_backend_pid stdout.flush held.each pool.release c.close pool.try close db.connect database_url db.open db.checkout release  native dependencies · no libpq  crystal-pg 0.32.0 · crystal-db 0.15.0 server trust root ca bundle tls sslrootcert certificate authority verification  direct-crystal-trust works">
+ <td><a class="result" data-case="direct-crystal-trust" href="../../drivers/crystal-pg/#direct-crystal-trust" aria-label="Works · Crystal · crystal-pg · Direct · Server CA · Root CA path">✅</a></td>
+ <td><span class="tag trust">Server CA</span></td>
+ <td><a class="language" href="../../languages/crystal/"><img src="../../assets/crystal.svg" alt="Crystal" aria-hidden="true">Crystal</a></td>
+ <td><a href="../../drivers/crystal-pg/">crystal-pg</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/crystal-pg/#group-direct-crystal">Direct</a></td>
+ <td class="setup"><a data-case="direct-crystal-trust" href="../../drivers/crystal-pg/#direct-crystal-trust">Root CA path</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="direct-crystal" data-language="crystal" data-driver="crystal-pg" data-mode="direct" data-kind="native" data-rotation="username" data-access="code" data-search="require open_login db::connection password file.read_lines login params test_port dbname postgres sslmode verify sslrootcert root.crt keypair params.merge sslcert client.crt sslkey client.key pq::conninfo.new pg::connection.new db::connection::options.new method startup options db::pool::options.new initial_pool_size: max_pool_size: db::pool unless direct times client pool.checkout client.scalar select pg_backend_pid stdout.flush held.each pool.release c.close pool.try close db.connect database_url db.open db.checkout release  native dependencies · no libpq  crystal-pg 0.32.0 · crystal-db 0.15.0 vault hashicorp openbao dynamic roles username login pair lease  direct-crystal-login-user works">
+ <td><a class="result" data-case="direct-crystal-login-user" href="../../drivers/crystal-pg/#direct-crystal-login-user" aria-label="Works · Crystal · crystal-pg · Direct · Username · Read login before connecting">✅</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/crystal/"><img src="../../assets/crystal.svg" alt="Crystal" aria-hidden="true">Crystal</a></td>
+ <td><a href="../../drivers/crystal-pg/">crystal-pg</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/crystal-pg/#group-direct-crystal">Direct</a></td>
+ <td class="setup"><a data-case="direct-crystal-login-user" href="../../drivers/crystal-pg/#direct-crystal-login-user">Read login before connecting</a><small>Dynamic login tested</small></td>
+ <td>Code changes</td></tr>
+<tr class="unsupported" data-group="direct-crystal" data-language="crystal" data-driver="crystal-pg" data-mode="direct" data-kind="native" data-rotation="username" data-access="config" data-search="require open_login db::connection password file.read_lines login params test_port dbname postgres sslmode verify sslrootcert root.crt keypair params.merge sslcert client.crt sslkey client.key pq::conninfo.new pg::connection.new db::connection::options.new method startup options db::pool::options.new initial_pool_size: max_pool_size: db::pool unless direct times client pool.checkout client.scalar select pg_backend_pid stdout.flush held.each pool.release c.close pool.try close db.connect database_url db.open db.checkout release  native dependencies · no libpq  crystal-pg 0.32.0 · crystal-db 0.15.0 username  direct-crystal-startup-user old username">
+ <td><a class="result" data-case="direct-crystal-startup-user" href="../../drivers/crystal-pg/#direct-crystal-startup-user" aria-label="Does not work · Crystal · crystal-pg · Direct · Username · Fixed user · PGPASSWORD at startup">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/crystal/"><img src="../../assets/crystal.svg" alt="Crystal" aria-hidden="true">Crystal</a></td>
+ <td><a href="../../drivers/crystal-pg/">crystal-pg</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="Direct"><a class="mode" href="../../drivers/crystal-pg/#group-direct-crystal">Direct</a></td>
+ <td class="setup"><a data-case="direct-crystal-startup-user" href="../../drivers/crystal-pg/#direct-crystal-startup-user">Fixed user · PGPASSWORD at startup</a></td>
+ <td>Configuration</td></tr>
+<tr class="group-start" data-group="pooled-crystal" data-language="crystal" data-driver="crystal-pg" data-mode="pooled" data-kind="native" data-rotation="certificate" data-access="url" data-search="require open_login db::connection password file.read_lines login params test_port dbname postgres sslmode verify sslrootcert root.crt keypair params.merge sslcert client.crt sslkey client.key pq::conninfo.new pg::connection.new db::connection::options.new method startup options db::pool::options.new initial_pool_size: max_pool_size: db::pool unless direct times client pool.checkout client.scalar select pg_backend_pid stdout.flush held.each pool.release c.close pool.try close db.connect database_url db.open db.checkout release  native dependencies · no libpq db::pool crystal-pg 0.32.0 · crystal-db 0.15.0 mtls tls ssl client certificate key pair rotation  pooled-crystal-cert works">
+ <td><a class="result" data-case="pooled-crystal-cert" href="../../drivers/crystal-pg/#pooled-crystal-cert" aria-label="Works · Crystal · crystal-pg · DB::Pool · Certificate · Certificate and key paths">✅</a></td>
+ <td><span class="tag cert">Certificate</span></td>
+ <td><a class="language" href="../../languages/crystal/"><img src="../../assets/crystal.svg" alt="Crystal" aria-hidden="true">Crystal</a></td>
+ <td><a href="../../drivers/crystal-pg/">crystal-pg</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="DB::Pool"><a class="mode" href="../../drivers/crystal-pg/#group-pooled-crystal">DB::Pool</a></td>
+ <td class="setup"><a data-case="pooled-crystal-cert" href="../../drivers/crystal-pg/#pooled-crystal-cert">Certificate and key paths</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="pooled-crystal" data-language="crystal" data-driver="crystal-pg" data-mode="pooled" data-kind="native" data-rotation="password" data-access="code" data-search="require open_login db::connection password file.read_lines login params test_port dbname postgres sslmode verify sslrootcert root.crt keypair params.merge sslcert client.crt sslkey client.key pq::conninfo.new pg::connection.new db::connection::options.new method startup options db::pool::options.new initial_pool_size: max_pool_size: db::pool unless direct times client pool.checkout client.scalar select pg_backend_pid stdout.flush held.each pool.release c.close pool.try close db.connect database_url db.open db.checkout release  native dependencies · no libpq db::pool crystal-pg 0.32.0 · crystal-db 0.15.0 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra pooled-crystal-login-jwt pooled-crystal-login works">
+ <td><a class="result" data-case="pooled-crystal-login" href="../../drivers/crystal-pg/#pooled-crystal-login" aria-label="Works · Crystal · crystal-pg · DB::Pool · Password · DB::Pool · Read login in the factory">✅</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/crystal/"><img src="../../assets/crystal.svg" alt="Crystal" aria-hidden="true">Crystal</a></td>
+ <td><a href="../../drivers/crystal-pg/">crystal-pg</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="DB::Pool"><a class="mode" href="../../drivers/crystal-pg/#group-pooled-crystal">DB::Pool</a></td>
+ <td class="setup"><a data-case="pooled-crystal-login" href="../../drivers/crystal-pg/#pooled-crystal-login">DB::Pool · Read login in the factory</a></td>
+ <td>Code changes</td></tr>
+<tr class="unsupported" data-group="pooled-crystal" data-language="crystal" data-driver="crystal-pg" data-mode="pooled" data-kind="native" data-rotation="password" data-access="config" data-search="require open_login db::connection password file.read_lines login params test_port dbname postgres sslmode verify sslrootcert root.crt keypair params.merge sslcert client.crt sslkey client.key pq::conninfo.new pg::connection.new db::connection::options.new method startup options db::pool::options.new initial_pool_size: max_pool_size: db::pool unless direct times client pool.checkout client.scalar select pg_backend_pid stdout.flush held.each pool.release c.close pool.try close db.connect database_url db.open db.checkout release  native dependencies · no libpq db::pool crystal-pg 0.32.0 · crystal-db 0.15.0 4096 4,096 long password length special characters punctuation scram vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra pooled-crystal-startup-jwt pooled-crystal-startup auth failed">
+ <td><a class="result" data-case="pooled-crystal-startup" href="../../drivers/crystal-pg/#pooled-crystal-startup" aria-label="Does not work · Crystal · crystal-pg · DB::Pool · Password · PGPASSWORD at startup">❌</a></td>
+ <td><span class="tag password">Password</span></td>
+ <td><a class="language" href="../../languages/crystal/"><img src="../../assets/crystal.svg" alt="Crystal" aria-hidden="true">Crystal</a></td>
+ <td><a href="../../drivers/crystal-pg/">crystal-pg</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="DB::Pool"><a class="mode" href="../../drivers/crystal-pg/#group-pooled-crystal">DB::Pool</a></td>
+ <td class="setup"><a data-case="pooled-crystal-startup" href="../../drivers/crystal-pg/#pooled-crystal-startup">PGPASSWORD at startup</a></td>
+ <td>Configuration</td></tr>
+<tr class="" data-group="pooled-crystal" data-language="crystal" data-driver="crystal-pg" data-mode="pooled" data-kind="native" data-rotation="server-ca" data-access="url" data-search="require open_login db::connection password file.read_lines login params test_port dbname postgres sslmode verify sslrootcert root.crt keypair params.merge sslcert client.crt sslkey client.key pq::conninfo.new pg::connection.new db::connection::options.new method startup options db::pool::options.new initial_pool_size: max_pool_size: db::pool unless direct times client pool.checkout client.scalar select pg_backend_pid stdout.flush held.each pool.release c.close pool.try close db.connect database_url db.open db.checkout release  native dependencies · no libpq db::pool crystal-pg 0.32.0 · crystal-db 0.15.0 server trust root ca bundle tls sslrootcert certificate authority verification  pooled-crystal-trust works">
+ <td><a class="result" data-case="pooled-crystal-trust" href="../../drivers/crystal-pg/#pooled-crystal-trust" aria-label="Works · Crystal · crystal-pg · DB::Pool · Server CA · Root CA path">✅</a></td>
+ <td><span class="tag trust">Server CA</span></td>
+ <td><a class="language" href="../../languages/crystal/"><img src="../../assets/crystal.svg" alt="Crystal" aria-hidden="true">Crystal</a></td>
+ <td><a href="../../drivers/crystal-pg/">crystal-pg</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="DB::Pool"><a class="mode" href="../../drivers/crystal-pg/#group-pooled-crystal">DB::Pool</a></td>
+ <td class="setup"><a data-case="pooled-crystal-trust" href="../../drivers/crystal-pg/#pooled-crystal-trust">Root CA path</a></td>
+ <td>URL only</td></tr>
+<tr class="" data-group="pooled-crystal" data-language="crystal" data-driver="crystal-pg" data-mode="pooled" data-kind="native" data-rotation="username" data-access="code" data-search="require open_login db::connection password file.read_lines login params test_port dbname postgres sslmode verify sslrootcert root.crt keypair params.merge sslcert client.crt sslkey client.key pq::conninfo.new pg::connection.new db::connection::options.new method startup options db::pool::options.new initial_pool_size: max_pool_size: db::pool unless direct times client pool.checkout client.scalar select pg_backend_pid stdout.flush held.each pool.release c.close pool.try close db.connect database_url db.open db.checkout release  native dependencies · no libpq db::pool crystal-pg 0.32.0 · crystal-db 0.15.0 vault hashicorp openbao dynamic roles username login pair lease  pooled-crystal-login-user works">
+ <td><a class="result" data-case="pooled-crystal-login-user" href="../../drivers/crystal-pg/#pooled-crystal-login-user" aria-label="Works · Crystal · crystal-pg · DB::Pool · Username · DB::Pool · Read login in the factory">✅</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/crystal/"><img src="../../assets/crystal.svg" alt="Crystal" aria-hidden="true">Crystal</a></td>
+ <td><a href="../../drivers/crystal-pg/">crystal-pg</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="DB::Pool"><a class="mode" href="../../drivers/crystal-pg/#group-pooled-crystal">DB::Pool</a></td>
+ <td class="setup"><a data-case="pooled-crystal-login-user" href="../../drivers/crystal-pg/#pooled-crystal-login-user">DB::Pool · Read login in the factory</a><small>Dynamic login tested</small></td>
+ <td>Code changes</td></tr>
+<tr class="unsupported" data-group="pooled-crystal" data-language="crystal" data-driver="crystal-pg" data-mode="pooled" data-kind="native" data-rotation="username" data-access="config" data-search="require open_login db::connection password file.read_lines login params test_port dbname postgres sslmode verify sslrootcert root.crt keypair params.merge sslcert client.crt sslkey client.key pq::conninfo.new pg::connection.new db::connection::options.new method startup options db::pool::options.new initial_pool_size: max_pool_size: db::pool unless direct times client pool.checkout client.scalar select pg_backend_pid stdout.flush held.each pool.release c.close pool.try close db.connect database_url db.open db.checkout release  native dependencies · no libpq db::pool crystal-pg 0.32.0 · crystal-db 0.15.0 username  pooled-crystal-startup-user old username">
+ <td><a class="result" data-case="pooled-crystal-startup-user" href="../../drivers/crystal-pg/#pooled-crystal-startup-user" aria-label="Does not work · Crystal · crystal-pg · DB::Pool · Username · Fixed user · PGPASSWORD at startup">❌</a></td>
+ <td><span class="tag username">Username</span></td>
+ <td><a class="language" href="../../languages/crystal/"><img src="../../assets/crystal.svg" alt="Crystal" aria-hidden="true">Crystal</a></td>
+ <td><a href="../../drivers/crystal-pg/">crystal-pg</a><small class="dependency">Native dependencies · No libpq</small></td>
+ <td title="DB::Pool"><a class="mode" href="../../drivers/crystal-pg/#group-pooled-crystal">DB::Pool</a></td>
+ <td class="setup"><a data-case="pooled-crystal-startup-user" href="../../drivers/crystal-pg/#pooled-crystal-startup-user">Fixed user · PGPASSWORD at startup</a></td>
+ <td>Configuration</td></tr></tbody></table></div></section></main>
+ <footer class="wrap"><a href="../../matrix/">Compatibility matrix</a><a href="../../drivers/">Drivers</a><a href="../../languages/">Languages</a><a href="../../guide/">Client guide</a><a href="../../testing/">How I test</a></footer></body></html>

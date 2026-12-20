@@ -20,3 +20,5 @@ tests/*results.json
 !docs/assets/
 !docs/assets/*.svg
 tests/reload/lib/
+!site/
+!site/**

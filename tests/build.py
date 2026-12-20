@@ -4,6 +4,7 @@ import inspect
 import json
 import re
 import shlex
+import subprocess
 import textwrap
 from pathlib import Path
 
@@ -525,10 +526,9 @@ for login in cases:
         del login["combined"]
 assert not measured
 
-out = base.parent / "docs/data.js"
-out.write_text(
-    "const data = "
-    + json.dumps(
+subprocess.run(
+    ["node", base.parent / "site/build.cjs"],
+    input=json.dumps(
         dict(
             **report,
             cases=cases,
@@ -545,8 +545,8 @@ out.write_text(
             },
             icons=sorted(p.stem for p in (base.parent / "docs/assets").glob("*.svg")),
         ),
-        indent=2,
         ensure_ascii=False,
-    )
-    + ";\n"
+    ),
+    text=True,
+    check=True,
 )
