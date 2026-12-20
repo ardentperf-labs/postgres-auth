@@ -331,7 +331,11 @@ commands = {
     "oldgo": [str(HERE / "go/bin/previous")],
 }
 if __name__ == "__main__":
-    cases = json.loads((HERE / "cases.json").read_text()) + languages.cases
+    cases = [
+        c
+        for c in json.loads((HERE / "cases.json").read_text())
+        if c["runner"] != "handoff"
+    ]
     with tempfile.TemporaryDirectory() as tmp:
         os.chdir(tmp)
         os.umask(0o077)

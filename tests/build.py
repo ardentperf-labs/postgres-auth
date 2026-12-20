@@ -1,11 +1,13 @@
 """Publish only examples backed by a full local integration run."""
 
+import inspect
 import json
 import re
 import shlex
 import textwrap
 from pathlib import Path
 
+import handoff
 import languages
 from clients import clients
 from evidence import fingerprint
@@ -102,10 +104,18 @@ files = {
     "oldgo": "go/main.go",
     "dotnet": "dotnet/Program.cs",
 }
-cases = json.loads((base / "cases.json").read_text())
+# The exact JSON block used to select and run this test is the GitHub link target.
+catalog = (base / "cases.json").read_text()
+definitions = json.loads(catalog)
+blocks = list(re.finditer(r"^  \{\n.*?^  \}", catalog, re.MULTILINE | re.DOTALL))
+for case, block in zip(definitions, blocks, strict=True):
+    assert json.loads(block[0]) == case
+    start = catalog.count("\n", 0, block.start()) + 1
+    end = start + len(block[0].splitlines()) - 1
+    case["definition"] = f"cases.json#L{start}-L{end}"
+cases = [c for c in definitions if c["runner"] != "handoff"]
 groups.update(languages.groups)
 files.update(languages.files)
-cases.extend(languages.cases)
 report = json.loads((base / "results.json").read_text())
 assert report.pop("fingerprint") == fingerprint(), (
     "Integration suite has changed. Rerun tests/check.sh."
@@ -182,6 +192,8 @@ for case in cases:
         continue
     key = case.pop("snippet")
     code = excerpt(source, key)
+    first = source[: source.index("snippet " + key + "\n")].count("\n") + 2
+    case["sourceLines"] = f"#L{first}-L{first + len(code.splitlines()) - 1}"
     if key == "jdbc-static":
         case["url"] = (
             connection_string(code.split(" + java.nio.file.Files")[0]) + "VALUE"
@@ -218,6 +230,48 @@ for case in cases:
     if case["group"] == "pg8000":
         code = code.replace("None if direct else ", "")
     case["code"] = code
+# These tests require a pair of short-lived database users instead of the
+# fixed role used for password rotation. Publish the same two result columns.
+extra = json.loads(handoff.REPORT.read_text())
+assert extra.pop("fingerprint") == handoff.digest(), "Rerun tests/handoff.py"
+assert extra["postgres"] == report["postgres"]
+assert set(extra["dynamic"]) == set(handoff.ISSUERS.values())
+assert set(extra["clients"]) == set(handoff.CASES)
+extra["sources"] = {}
+for label, first, last in [
+    ("psql", handoff.psql, handoff.sizes),
+    ("Expiry and escaping", handoff.new_logins, handoff.new_logins),
+    ("4,096 characters", handoff.long_passwords, handoff.long_passwords),
+]:
+    start = inspect.getsourcelines(first)[1]
+    lines, end = inspect.getsourcelines(last)
+    extra["sources"][label] = f"handoff.py#L{start}-L{end + len(lines) - 1}"
+for key, pair in extra["clients"].items():
+    assert pair == [report["results"][key], report["direct"][key]]
+for case in definitions:
+    if case.get("runner") != "handoff":
+        continue
+    key = case["id"]
+    expected = case.pop("expect")
+    name = case.pop("snippet")
+    case.pop("runner")
+    for index, (result, observations) in enumerate(
+        [("results", "observations"), ("direct", "directObservations")]
+    ):
+        measured = {
+            issuer: values[key][index] for issuer, values in extra["dynamic"].items()
+        }
+        assert set(measured.values()) == {expected}
+        report[observations][key] = measured
+        report[result][key] = next(iter(measured.values()))
+    source = (base / "handoff.py").read_text()
+    code = "\n\n".join(excerpt(source, part) for part in ["settings", name, "reload"])
+    lines, start = inspect.getsourcelines(handoff.dynamic)
+    case.update(
+        file="handoff.py", code=code, sourceLines=f"#L{start}-L{start + len(lines) - 1}"
+    )
+    cases.append(case)
+assert len(cases) == len(definitions) == len({c["id"] for c in cases})
 out = base.parent / "docs/data.js"
 out.write_text(
     "const data = "
@@ -225,11 +279,12 @@ out.write_text(
         dict(
             **report,
             cases=cases,
+            handoff=extra,
             groups=groups,
             clients=clients,
             programs={
                 file: (base / file).read_text().rstrip()
-                for file in sorted(set(files.values()))
+                for file in sorted({c["file"] for c in cases})
                 if any(
                     c["file"] == file and ("url" in c or "style" not in c)
                     for c in cases

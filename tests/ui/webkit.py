@@ -15,7 +15,12 @@ with sync_playwright() as p:
         )
         page.set_default_timeout(4000)
         page.goto(INDEX)
-        page.wait_for_selector("table")
+        page.wait_for_selector(".explore")
+        assert page.evaluate(
+            "document.querySelector('.explore').getBoundingClientRect().bottom<innerHeight"
+        )
+        page.locator(".explore").tap()
+        page.wait_for_selector(".table table")
         page.evaluate("document.fonts.ready")
         page.evaluate("""() => {
             window.scroller = document.querySelector('.table')

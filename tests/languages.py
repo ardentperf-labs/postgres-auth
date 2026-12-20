@@ -10,7 +10,6 @@ ROOT = HERE / "extra"
 BIN = ROOT / "bin"
 groups = {}
 commands = {}
-cases = []
 files = {}
 custom = "The test program supplies the idle connection list. It opens a physical connection when no idle handle is available."
 libpq = client("libpq", "libpq 18.7", custom)
@@ -24,45 +23,11 @@ def add(
     file,
     cmd,
     info=libpq,
-    style="url",
-    methods=("cert", "password", "token"),
 ):
     clients[key] = info
     groups[key] = [lang, name, version, info["note"]]
     commands[key] = [str(x) for x in cmd]
     files[key] = "extra/" + file
-    for method in methods:
-        cert = method == "cert"
-        access = (
-            "code"
-            if style in ("code", "env", "worker")
-            else ("config" if style == "jdbc" and not cert else "url")
-        )
-        setup = (
-            "Certificate and key paths"
-            if cert
-            else "Password file"
-            if method == "password"
-            else "JWT-SVID in the password file"
-        )
-        if style == "worker":
-            setup = "Fresh connection options per pool worker"
-        if style == "env":
-            setup += " via libpq environment"
-        if style == "jdbc" and not cert:
-            setup += " via PGPASSFILE"
-        cases.append(
-            {
-                "id": key + "-" + method,
-                "runner": key,
-                "group": key,
-                "method": method,
-                "expect": "fresh",
-                "name": setup,
-                "access": access,
-                "style": style,
-            }
-        )
 
 
 def connection(case, port):
@@ -138,7 +103,6 @@ add(
     "rotation.pl",
     ["perl", ROOT / "rotation.pl"],
     client("libpq", "DBD::Pg", "Mojo::Pg pools DBI handles. DBD::Pg links libpq."),
-    "env",
 )
 add(
     "php",
@@ -147,7 +111,6 @@ add(
     "PHP 8.5.4 · ext-pgsql",
     "rotation.php",
     ["php", ROOT / "rotation.php"],
-    style="code",
 )
 add(
     "lua",
@@ -156,7 +119,6 @@ add(
     "LuaSQL 2.7.0 · Lua 5.4",
     "rotation.lua",
     ["lua5.4", ROOT / "rotation.lua"],
-    style="env",
 )
 add(
     "r",
@@ -165,7 +127,6 @@ add(
     "RPostgreSQL 0.7-8",
     "rotation.R",
     ["Rscript", "--vanilla", ROOT / "rotation.R"],
-    style="env",
 )
 add(
     "tcl",
@@ -174,7 +135,6 @@ add(
     "Pgtcl 3.0.1",
     "rotation.tcl",
     ["tclsh", ROOT / "rotation.tcl"],
-    style="code",
 )
 add(
     "elisp",
@@ -183,7 +143,6 @@ add(
     "emacs-libpq a4f4083",
     "rotation.el",
     ["emacs", "--batch", "-Q", "-L", BIN / "emacs-libpq", "-l", ROOT / "rotation.el"],
-    style="code",
 )
 add(
     "lisp",
@@ -197,8 +156,6 @@ add(
         "cl-postgres",
         "I used CL+SSL with the local CA in SSL_CERT_FILE and full server identity verification.",
     ),
-    "env",
-    ("cert",),
 )
 add(
     "ocaml",
@@ -207,7 +164,6 @@ add(
     "postgresql 5.3.2",
     "rotation.ml",
     [BIN / "ocaml"],
-    style="code",
 )
 add(
     "haskell",
@@ -242,7 +198,6 @@ add(
     "libpqxx 7.10.0",
     "rotation.cpp",
     [BIN / "cpp"],
-    style="code",
 )
 add(
     "swift",
@@ -251,7 +206,6 @@ add(
     "Swift 6.1.3 · libpq 18.7",
     "rotation.swift",
     [BIN / "swift"],
-    style="code",
 )
 add(
     "nim",
@@ -260,7 +214,6 @@ add(
     "Nim 2.2.4 · libpq 18.7",
     "rotation.nim",
     [BIN / "nim"],
-    style="code",
 )
 for key, lang, filename, library, main in [
     ("kotlin", "Kotlin", "Rotation.kt", "kotlin-stdlib", ["RotationKt"]),
@@ -287,7 +240,6 @@ for key, lang, filename, library, main in [
             *main,
         ],
         jdbc,
-        "jdbc",
     )
 for key, lang, ext in [("fs", "F#", "fs"), ("vb", "Visual Basic", "vb")]:
     add(
@@ -298,7 +250,6 @@ for key, lang, ext in [("fs", "F#", "fs"), ("vb", "Visual Basic", "vb")]:
         "Rotation." + ext,
         ["dotnet", BIN / ext / "dist/App.dll"],
         npgsql,
-        "net",
     )
 add(
     "crystal",
@@ -310,8 +261,6 @@ add(
     client(
         "native", "crystal-pg", "The compiled driver uses the system OpenSSL library."
     ),
-    "url",
-    ("cert",),
 )
 for key, lang, driver, version, source, cmd in [
     (
@@ -341,20 +290,6 @@ for key, lang, driver, version, source, cmd in [
         client(
             "runtime", driver, "Poolboy starts workers on demand. TLS uses Erlang/OTP."
         ),
-        "worker",
-    )
-    original = cases[-3]
-    original.update(
-        name="OTP certfile and keyfile immediately after rotation", expect="stale"
-    )
-    cases.append(
-        dict(
-            original,
-            id=key + "-clear",
-            clear="yes",
-            name="Clear the OTP PEM cache before connecting",
-            expect="fresh",
-        )
     )
 for key, lang, ext in [
     ("d", "D", "d"),
@@ -369,7 +304,6 @@ for key, lang, ext in [
         "libpq 18.7",
         "rotation." + ext,
         [BIN / key],
-        style="code",
     )
 add(
     "julia",
@@ -378,7 +312,6 @@ add(
     "Julia 1.13.5 · libpq 18.7",
     "rotation.jl",
     [BIN / "julia-1.13.5/bin/julia", "--startup-file=no", ROOT / "rotation.jl"],
-    style="code",
 )
 add(
     "dart",
@@ -388,19 +321,6 @@ add(
     "rotation.dart",
     [BIN / "dart-pool"],
     client("runtime", "postgres", "The Dart postgres driver uses dart:io for TLS."),
-    "url",
-    ("cert",),
-)
-cases[-1].update(expect="stale", directExpect="fresh")
-cases.append(
-    dict(
-        cases[-1],
-        name="Rebuild SecurityContext on checkout",
-        id="dart-reload",
-        access="code",
-        style="code",
-        expect="fresh",
-    )
 )
 add(
     "psy2",

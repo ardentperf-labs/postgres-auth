@@ -1,0 +1,323 @@
+"""Local client boundary checks, separate from cloud IAM service validation."""
+
+import argparse
+import asyncio
+import datetime
+import hashlib
+import json
+import os
+import secrets
+import socket
+import ssl
+import subprocess as sp
+import tempfile
+from pathlib import Path
+from urllib.parse import quote
+
+import asyncpg
+import psycopg
+import run as r
+from evidence import fingerprint
+from issuers import ISSUERS, database_api
+from psycopg import sql
+
+HERE = Path(__file__).resolve().parent
+REPORT = HERE / "handoff-results.json"
+LENGTHS = (100, 101, 1024, 2048, 4096, 8192)
+CASES = (
+    "psy-password",
+    "async-password",
+    "hikari-pass",
+    "node-password",
+    "ts-password",
+    "pgx-password",
+    "sqlx-pass",
+    "diesel-pass",
+    "net-pass",
+)
+
+
+def digest():
+    return hashlib.sha256(
+        Path(__file__).read_bytes() + fingerprint().encode()
+    ).hexdigest()
+
+
+def password(value, user="wire"):
+    r.admin.execute(
+        sql.SQL("ALTER ROLE {} PASSWORD {}").format(
+            sql.Identifier(user), sql.Literal(value)
+        )
+    )
+    return value
+
+
+def psql(source, value):
+    # libpq sends the opaque password inside verified TLS. Use a real terminal
+    # for -W so the prompt, including its input buffer, is part of the test.
+    env = {k: v for k, v in os.environ.items() if not k.startswith("PG")}
+    env.update(
+        HOME=os.getcwd(),
+        LC_ALL="C",
+        PGHOST="127.0.0.1",
+        PGPORT=str(r.port),
+        PGUSER="wire",
+        PGDATABASE="postgres",
+        PGSSLMODE="verify-full",
+        PGSSLROOTCERT="root.crt",
+    )
+    args = [str(r.BIN / "psql"), "-XAt", "-c", "SELECT current_user"]
+    if source == "prompt":
+        import pexpect
+
+        with pexpect.spawn(
+            args[0], args[1:] + ["-W"], env=env, timeout=6, encoding="ascii"
+        ) as child:
+            child.expect_exact("Password: ")
+            child.sendline(value)
+            child.expect(pexpect.EOF)
+            output = child.before
+            child.close()
+            status = child.exitstatus
+    else:
+        if source == "environment":
+            env["PGPASSWORD"] = value
+        else:
+            escaped = value.replace("\\", "\\\\").replace(":", "\\:")
+            Path("wire.pass").write_text(
+                f"127.0.0.1:{r.port}:postgres:wire:{escaped}\n"
+            )
+            env["PGPASSFILE"] = str(Path("wire.pass").absolute())
+        proc = sp.run(
+            [*args, "-w"],
+            capture_output=True,
+            env=env,
+            text=True,
+            timeout=6,
+            check=False,
+        )
+        status, output = proc.returncode, proc.stdout + proc.stderr
+    if status == 0:
+        assert "wire" in output.splitlines()
+        return True
+    assert "password authentication failed" in output or "password packet" in output, (
+        source,
+        len(value),
+        status,
+    )
+    return False
+
+
+def sizes():
+    results = {}
+    for length in LENGTHS:
+        value = password(secrets.token_hex(length // 2) + ("z" if length % 2 else ""))
+        checks = {
+            source: psql(source, value)
+            for source in ("environment", "file", "prompt")
+            if source != "prompt" or length < 4096
+        }
+        print("psql", length, checks, flush=True)
+        assert all(checks.values())
+        if length == 2048:
+            assert not psql("environment", value[:1024])
+        results[str(length)] = checks
+    return results
+
+
+def new_logins():
+    value = password("A:@/?#&+%=\\end" + secrets.token_hex(12))
+    host = f"127.0.0.1:{r.port}"
+    url = f"postgresql://wire@{host}/postgres?sslmode=verify-full&sslrootcert=root.crt"
+    assert psql("file", value)
+    with psycopg.connect(url, password=value) as held:
+        with psycopg.connect(
+            url.replace("wire@", f"wire:{quote(value, safe='')}@")
+        ) as other:
+            assert other.info.backend_pid != held.info.backend_pid
+        r.admin.execute("ALTER ROLE wire VALID UNTIL 'yesterday'")
+        try:
+            with psycopg.connect(url, password=value):
+                raise AssertionError("expired credential was accepted")
+        except psycopg.OperationalError as exc:
+            assert "password authentication failed" in str(exc)
+        assert held.execute("SELECT current_user").fetchone() == ("wire",)
+    return {"uri": True, "file": True, "existingSession": True, "expiredLogin": False}
+
+
+def long_passwords():
+    cases = json.loads((HERE / "cases.json").read_text())
+
+    def issue():
+        return password(secrets.token_hex(2048), "app")
+
+    results = {}
+    for key in CASES:
+        case = next(c for c in cases if c["id"] == key)
+        pair = [r.check(case, issue=issue, direct=d) for d in (False, True)]
+        print(key, pair, flush=True)
+        assert pair == [case["expect"], case.get("directExpect", case["expect"])]
+        results[key] = pair
+    return results
+
+
+def configure_dynamic(api):
+    api(
+        "database/roles/app",
+        {
+            "db_name": "local",
+            "default_ttl": "5m",
+            "max_ttl": "15m",
+            "creation_statements": """CREATE ROLE "{{name}}" WITH LOGIN PASSWORD '{{password}}' VALID UNTIL '{{expiration}}';""",
+        },
+    )
+
+
+async def dynamic(api, direct, mismatch):
+    def issue():
+        secret = api("database/creds/app")
+        record = {"user": secret["username"], "password": secret["password"]}
+        Path("next.json").write_text(json.dumps(record))
+        os.replace("next.json", "login.json")
+        return record
+
+    port = r.port
+    # snippet settings
+    ctx = ssl.create_default_context(cafile="root.crt")
+
+    def settings():
+        return dict(
+            host="127.0.0.1",
+            port=port,
+            database="postgres",
+            ssl=ctx,
+            **json.loads(Path("login.json").read_text()),
+        )
+
+    # end
+    a = issue()
+    pool = (
+        None
+        if direct
+        else await asyncpg.create_pool(**settings(), min_size=0, max_size=2)
+    )
+    first = await asyncpg.connect(**settings()) if direct else await pool.acquire()
+    try:
+        assert await first.fetchval("select current_user") == a["user"]
+        b = issue()
+        assert a["user"] != b["user"] and a["password"] != b["password"]
+        if mismatch:
+            # snippet wrong
+            options = settings()
+            options["user"] = await first.fetchval("select current_user")
+            # end
+        else:
+            # snippet together
+            options = settings()
+            # end
+        try:
+            if direct:
+                second = await asyncpg.connect(**options)
+            else:
+                # snippet reload
+                pool.set_connect_args(**options)
+                second = await pool.acquire()
+                # end
+        except asyncpg.InvalidPasswordError as exc:
+            assert mismatch and exc.sqlstate == "28P01"
+            assert await first.fetchval("select current_user") == a["user"]
+            return "rejected"
+        try:
+            assert not mismatch
+            assert first.get_server_pid() != second.get_server_pid()
+            assert await second.fetchval("select current_user") == b["user"]
+            assert await first.fetchval("select current_user") == a["user"]
+            return "fresh"
+        finally:
+            if direct:
+                await second.close()
+            else:
+                await pool.release(second)
+    finally:
+        if direct:
+            await first.close()
+        else:
+            await pool.release(first)
+            await pool.close()
+
+
+def main():
+    definitions = json.loads((HERE / "cases.json").read_text())
+    dynamic_cases = {c["id"]: c for c in definitions if c["runner"] == "handoff"}
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "case", nargs="?", choices=["lengths", "login", "clients", *dynamic_cases]
+    )
+    selected = parser.parse_args().case
+    with tempfile.TemporaryDirectory() as tmp:
+        os.chdir(tmp)
+        os.umask(0o077)
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            r.port = s.getsockname()[1]
+        r.prepare()
+        r.server_files("server", "ca")
+        with Path("data/pg_hba.conf").open("a") as config:
+            config.write(
+                "hostssl postgres wire 127.0.0.1/32 password\nhostssl postgres all 127.0.0.1/32 scram-sha-256\n"
+            )
+        r.call(r.BIN / "pg_ctl", "-D", "data", "-l", "pg.log", "-w", "start")
+        try:
+            with psycopg.connect(
+                host=tmp, port=r.port, user="admin", dbname="postgres", autocommit=True
+            ) as db:
+                r.admin = db
+                for cmd in (
+                    "CREATE ROLE wire LOGIN",
+                    "CREATE ROLE app LOGIN",
+                    "CREATE ROLE manager LOGIN CREATEROLE",
+                ):
+                    db.execute(cmd)
+                results = {
+                    "date": str(datetime.date.today()),
+                    "postgres": db.execute("show server_version")
+                    .fetchone()[0]
+                    .split()[0],
+                    "fingerprint": digest(),
+                    "psql": sp.check_output(
+                        [r.BIN / "psql", "--version"], text=True
+                    ).split()[2],
+                }
+                for key, test in [
+                    ("lengths", sizes),
+                    ("login", new_logins),
+                    ("clients", long_passwords),
+                ]:
+                    if selected in (None, key):
+                        results[key] = test()
+                        print(key, "verified")
+                if selected is None or selected in dynamic_cases:
+                    results["dynamic"] = {}
+                    for binary, name in ISSUERS.items():
+                        with database_api(binary, db, r.port) as api:
+                            configure_dynamic(api)
+                            results["dynamic"][name] = {}
+                            for key, case in dynamic_cases.items():
+                                if selected and key != selected:
+                                    continue
+                                mismatch = case["snippet"] == "wrong"
+                                pair = [
+                                    asyncio.run(dynamic(api, direct, mismatch))
+                                    for direct in (False, True)
+                                ]
+                                print(key, name, "pooled", pair[0], "direct", pair[1])
+                                assert pair == [case["expect"]] * 2
+                                results["dynamic"][name][key] = pair
+                if not selected:
+                    REPORT.write_text(json.dumps(results, indent=2) + "\n")
+        finally:
+            r.call(r.BIN / "pg_ctl", "-D", "data", "-m", "fast", "-w", "stop")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,4 +1,4 @@
-"""Ephemeral development servers with a PostgreSQL static role on loopback."""
+"""Ephemeral development servers with a PostgreSQL connection on loopback."""
 
 import json
 import os
@@ -18,7 +18,7 @@ ISSUERS = {"vault": "HashiCorp Vault 1.21.4", "bao": "OpenBao 2.7.4"}
 
 
 @contextmanager
-def static_role(binary, admin, dbport):
+def database_api(binary, admin, dbport):
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         address = "127.0.0.1:" + str(s.getsockname()[1])
@@ -33,24 +33,6 @@ def static_role(binary, admin, dbport):
         )
         with client.open(req, timeout=8) as response:
             return json.loads(response.read() or b"{}").get("data")
-
-    def rotate():
-        # The dev issuer can return a transient 500. No driver attempt starts
-        # until the secret is fetched and the harness has checked its validity.
-        for attempt in range(3):
-            try:
-                api("database/rotate-role/app", {})
-                break
-            except HTTPError as error:
-                if error.code != 500 or attempt == 2:
-                    raise
-                print(
-                    f"{binary} returned HTTP 500 while rotating, retrying", flush=True
-                )
-                time.sleep(0.2 * (attempt + 1))
-        creds = api("database/static-creds/app")
-        assert creds["username"] == "app" and creds["password"]
-        return creds["password"]
 
     env = {
         "HOME": os.getcwd(),
@@ -96,11 +78,7 @@ def static_role(binary, admin, dbport):
                 + str(Path("ca.crt").absolute()),
             },
         )
-        api(
-            "database/static-roles/app",
-            {"db_name": "local", "username": "app", "rotation_period": "24h"},
-        )
-        yield rotate
+        yield api
     finally:
         proc.terminate()
         try:
@@ -108,3 +86,31 @@ def static_role(binary, admin, dbport):
         except sp.TimeoutExpired:
             proc.kill()
             proc.wait()
+
+
+@contextmanager
+def static_role(binary, admin, dbport):
+    def rotate():
+        # The dev issuer can return a transient 500. No driver attempt starts
+        # until the secret is fetched and the harness has checked its validity.
+        for attempt in range(3):
+            try:
+                api("database/rotate-role/app", {})
+                break
+            except HTTPError as error:
+                if error.code != 500 or attempt == 2:
+                    raise
+                print(
+                    f"{binary} returned HTTP 500 while rotating, retrying", flush=True
+                )
+                time.sleep(0.2 * (attempt + 1))
+        creds = api("database/static-creds/app")
+        assert creds["username"] == "app" and creds["password"]
+        return creds["password"]
+
+    with database_api(binary, admin, dbport) as api:
+        api(
+            "database/static-roles/app",
+            {"db_name": "local", "username": "app", "rotation_period": "24h"},
+        )
+        yield rotate

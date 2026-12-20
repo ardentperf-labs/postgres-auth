@@ -1,18 +1,70 @@
 #!/usr/bin/env bash
+# With a case ID, build its client and run that pooled/direct pair only.
 set -euo pipefail
 cd "$(dirname "$0")"
-bash java/deps.sh
-javac -cp 'java/lib/*' java/Rotation.java
-(cd node && npm ci --no-audit && node_modules/.bin/tsc --strict --target ES2022 --module node16 --outDir bin rotation.ts)
-(cd go && export CGO_ENABLED=0 && go build -p 3 -o bin/current . && go build -p 3 -modfile=previous.mod -o bin/previous .)
-(cd rust && cargo build --locked --features libpq -j 3 && cp target/debug/rotation target/debug/diesel-test && cargo build --locked -j 3)
-(cd dotnet && dotnet restore --locked-mode && dotnet build --no-restore)
-bash go/earlier.sh
-bash providers/setup.sh
-bash extra/deps.sh
-bash extra/build.sh
-bash extra/compiled.sh
-bash extra/runtimes.sh
-bash extra/sdks.sh
-python run.py
-python build.py
+runner=all
+method=all
+if (( $# )); then
+  if (( $# != 1 )); then echo "Usage: bash tests/check.sh [case-id]" >&2; exit 2; fi
+  read -r runner method < <(python - "$1" <<'PY'
+import json, sys
+from pathlib import Path
+for case in json.loads(Path("cases.json").read_text()):
+    if case["id"] == sys.argv[1]:
+        print(case["runner"],case["method"])
+        break
+else:
+    sys.exit(f"Unknown case: {sys.argv[1]}")
+PY
+  )
+fi
+
+case "$runner" in
+  all|java|kotlin|scala|groovy|clojure) bash java/deps.sh ;;
+esac
+case "$runner" in
+  all|java) javac -cp 'java/lib/*' java/Rotation.java ;;
+esac
+case "$runner" in
+  all|node|ts)
+    (cd node && npm ci --no-audit && node_modules/.bin/tsc --strict --target ES2022 --module node16 --outDir bin rotation.ts) ;;
+esac
+case "$runner" in
+  all|go|oldgo)
+    (cd go && export CGO_ENABLED=0 && go build -p 3 -o bin/current . && go build -p 3 -modfile=previous.mod -o bin/previous .)
+    if [[ $runner == all || $1 == pgx-old-cert ]]; then bash go/earlier.sh; fi ;;
+esac
+case "$runner" in
+  all|diesel)
+    (cd rust && cargo build --locked --features libpq -j 3 && cp target/debug/rotation target/debug/diesel-test) ;;
+esac
+case "$runner" in
+  all|rust) (cd rust && cargo build --locked -j 3) ;;
+esac
+case "$runner" in
+  all|dotnet) (cd dotnet && dotnet restore --locked-mode && dotnet build --no-restore) ;;
+esac
+case "$method" in
+  token) (cd providers && go build -p 3 -o bin/verify-svid .) ;;
+  all|password|dynamic) bash providers/setup.sh ;;
+esac
+case "$runner" in
+  all|elisp|crystal|erl|ex) bash extra/deps.sh "$runner" ;;
+esac
+case "$runner" in
+  all|c|cpp|ocaml|haskell|swift|nim|erl) bash extra/build.sh "$runner" ;;
+esac
+case "$runner" in
+  all|d|fortran|pascal|zig) bash extra/compiled.sh "$runner" ;;
+esac
+case "$runner" in
+  all|fs|vb|kotlin|scala|groovy|crystal) bash extra/runtimes.sh "$runner" ;;
+esac
+case "$runner" in
+  all|julia|dart) bash extra/sdks.sh ;;
+esac
+case "$runner" in
+  all) python run.py; python handoff.py; python build.py ;;
+  handoff) python handoff.py "$1" ;;
+  *) python run.py "$1" ;;
+esac

@@ -1,0 +1,102 @@
+{
+  "date": "2026-12-20",
+  "postgres": "18.7",
+  "fingerprint": "9be0de4d40b0c1b37e19871c30c9118bafa868f8cb0643c5a72681efe018d3ff",
+  "psql": "18.7",
+  "lengths": {
+    "100": {
+      "environment": true,
+      "file": true,
+      "prompt": true
+    },
+    "101": {
+      "environment": true,
+      "file": true,
+      "prompt": true
+    },
+    "1024": {
+      "environment": true,
+      "file": true,
+      "prompt": true
+    },
+    "2048": {
+      "environment": true,
+      "file": true,
+      "prompt": true
+    },
+    "4096": {
+      "environment": true,
+      "file": true
+    },
+    "8192": {
+      "environment": true,
+      "file": true
+    }
+  },
+  "login": {
+    "uri": true,
+    "file": true,
+    "existingSession": true,
+    "expiredLogin": false
+  },
+  "clients": {
+    "psy-password": [
+      "fresh",
+      "fresh"
+    ],
+    "async-password": [
+      "fresh",
+      "fresh"
+    ],
+    "hikari-pass": [
+      "fresh",
+      "fresh"
+    ],
+    "node-password": [
+      "fresh",
+      "fresh"
+    ],
+    "ts-password": [
+      "fresh",
+      "fresh"
+    ],
+    "pgx-password": [
+      "fresh",
+      "fresh"
+    ],
+    "sqlx-pass": [
+      "rejected",
+      "fresh"
+    ],
+    "diesel-pass": [
+      "fresh",
+      "fresh"
+    ],
+    "net-pass": [
+      "fresh",
+      "fresh"
+    ]
+  },
+  "dynamic": {
+    "HashiCorp Vault 1.21.4": {
+      "async-dynamic-together": [
+        "fresh",
+        "fresh"
+      ],
+      "async-dynamic-wrong": [
+        "rejected",
+        "rejected"
+      ]
+    },
+    "OpenBao 2.7.4": {
+      "async-dynamic-together": [
+        "fresh",
+        "fresh"
+      ],
+      "async-dynamic-wrong": [
+        "rejected",
+        "rejected"
+      ]
+    }
+  }
+}

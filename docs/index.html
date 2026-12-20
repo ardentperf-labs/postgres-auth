@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Postgres Auth — Compatibility matrix</title>
+    <title>Postgres Auth | Credential rotation for Postgres clients</title>
     <meta
       name="description"
       content="Find locally tested pooled and direct PostgreSQL connections for rotating passwords, client certificates and tokens across languages and drivers."
@@ -21,20 +21,25 @@
         );
       } catch {}
     </script>
-    <link rel="stylesheet" href="style.css" />
-    <script defer src="data.js"></script>
-    <script defer src="app.js"></script>
+    <link rel="stylesheet" href="style.css?v=3" />
+    <script defer src="data.js?v=3"></script>
+    <script defer src="app.js?v=3"></script>
   </head>
   <body>
     <a href="#content" class="skip">Skip to content</a>
     <header>
       <div class="wrap bar">
-        <a class="brand" href="#matrix"
+        <a class="brand" href="#home"
           ><img src="assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
         >
         <nav aria-label="Primary">
-          <a href="#matrix">Compatibility matrix</a><a href="#examples">Examples</a
-          ><a href="#testing">How I test</a>
+          <a href="#matrix"
+            ><span class="wide-nav">Compatibility matrix</span
+            ><span class="short-nav">Matrix</span></a
+          >
+          <a href="#clients">Client guide</a>
+          <a href="#examples">Examples</a>
+          <a href="#testing">How I test</a>
         </nav>
         <div class="actions">
           <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
@@ -56,20 +61,61 @@
       </div>
     </header>
     <main id="content" tabindex="-1">
-      <div class="hero">
+      <section id="home" aria-labelledby="welcome">
+        <div class="cover">
+          <div class="wrap spread">
+            <div class="pitch">
+              <a class="tested" href="#testing"></a>
+              <h1 id="welcome">Will your app<br /><em>reconnect?</em></h1>
+              <p>
+                Compare how Postgres clients and pools handle rotating passwords, tokens and
+                certificates.
+              </p>
+              <a class="explore" href="#matrix"
+                >Explore the matrix
+                <svg
+                  width="23"
+                  height="23"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3 12h17m-7-7 7 7-7 7" /></svg
+              ></a>
+            </div>
+            <img
+              class="cover-art"
+              src="assets/elephant.webp"
+              width="1536"
+              height="1024"
+              alt="An elephant holding a golden key"
+              fetchpriority="high"
+            />
+          </div>
+        </div>
+        <div class="wrap quick-start">
+          <h2>Browse by language</h2>
+          <div id="shortcuts"></div>
+        </div>
+      </section>
+      <div class="hero" hidden>
         <div class="wrap">
           <div class="intro">
             <h1 id="heading">Compatibility <em>matrix</em></h1>
             <p id="summary">
-              Does the next Postgres connection pick up a new certificate, password or token?
-              Compare pooled and direct connections.
+              Will your Postgres client pick up a new password, token or certificate? Compare pooled
+              and direct connections.
             </p>
             <div class="evidence"><a href="#testing" id="verified"></a></div>
           </div>
           <img class="elephant" src="assets/elephant.webp" alt="" width="1536" height="1024" />
         </div>
       </div>
-      <section class="wrap library" aria-labelledby="heading">
+      <section class="wrap library" aria-labelledby="heading" hidden>
         <div class="tools">
           <label class="search"
             ><span data-icon="search"></span>
@@ -102,14 +148,175 @@
           <button id="clear" class="reset" hidden>Clear filters</button>
           <a id="packing" href="#dependencies">Driver dependencies</a>
         </div>
-        <p id="scope" hidden><a href="#testing">How I tested the credential files</a></p>
+        <p id="scope" hidden></p>
         <div id="offset-note" hidden>Scroll sideways to compare all columns →</div>
         <div id="list"></div>
+      </section>
+      <section class="wrap article client-guide" id="clients" hidden>
+        <a class="back" href="#matrix">← Compatibility matrix</a>
+        <h1>Client <em>configuration</em></h1>
+        <p class="lead">
+          Start with what changes on disk. Then check where your driver reads it and what the next
+          physical connection sends.
+        </p>
+        <div class="jump-list">
+          <a href="#tokens">IAM tokens</a><a href="#lengths">Length &amp; escaping</a>
+          <a href="#roles">Vault &amp; OpenBao</a><a href="#certificates">Certificates</a>
+        </div>
+        <h2 id="tokens">Will the next login use a fresh token?</h2>
+        <p>
+          Borrowing an existing session can hide an expired credential. In a local test I expired a
+          PostgreSQL password with <code>VALID UNTIL</code>. The original session could still run a
+          query. A new login failed.
+        </p>
+        <p>
+          Check when your driver reads its password. A
+          <a href="#case/node-token">Node.js password callback</a> read the replacement token. A
+          <a href="#case/hikari-static-jwt">JDBC URL built at startup</a> kept the original. For an
+          application you can only configure, try the
+          <a href="#case/hikari-pass-jwt">pgJDBC password file setup</a>.
+        </p>
+        <aside class="provider-notes" aria-label="Cloud provider documentation">
+          <h3>Check your provider’s requirements</h3>
+          <p>
+            I tested the client with a locally signed JWT-SVID as a SCRAM password. I did not
+            authenticate to a cloud service. Use the provider docs to check how your app obtains and
+            renews the token.
+          </p>
+          <dl>
+            <dt>AWS</dt>
+            <dd>
+              Does the signed hostname match the endpoint? Are the signing credentials still valid?
+              Check token size and expiry for
+              <a
+                href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html"
+                >RDS</a
+              >
+              or
+              <a
+                href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/UsingWithRDS.IAMDBAuth.html"
+                >Aurora</a
+              >. Check
+              <a
+                href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy-connecting.html"
+                >RDS Proxy</a
+              >
+              separately.
+            </dd>
+            <dt>Google Cloud</dt>
+            <dd>
+              Who refreshes the token, your app or a connector? Check the service account username,
+              TLS and login limits for
+              <a href="https://docs.cloud.google.com/sql/docs/postgres/iam-authentication"
+                >Cloud SQL</a
+              >
+              and the
+              <a href="https://docs.cloud.google.com/alloydb/docs/connect-iam"
+                >AlloyDB login instructions</a
+              >.
+            </dd>
+            <dt>Azure</dt>
+            <dd>
+              Check the
+              <a
+                href="https://learn.microsoft.com/en-us/azure/postgresql/security/security-entra-configure"
+                >Entra resource and exact role name</a
+              >. Use the expiry returned for your
+              <a
+                href="https://learn.microsoft.com/en-us/azure/postgresql/security/security-entra-concepts"
+                >identity type</a
+              >
+              when planning a refresh.
+            </dd>
+          </dl>
+          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/PROVIDERS.md"
+            >Compare token lifetimes, limits and TLS guidance ↗</a
+          >
+        </aside>
+        <a class="matrix-link" href="#matrix/token">Compare token setups →</a>
+        <h2 id="lengths">Can the whole value reach Postgres?</h2>
+        <p>
+          Test each input path. A terminal prompt, a URL parser and a password file can handle the
+          same string differently. I sent synthetic ASCII passwords over verified TLS to
+          PostgreSQL’s password authentication method.
+        </p>
+        <div id="length-results"></div>
+        <p>
+          Sending only the first 1,024 characters of a 2,048-character password failed. These are
+          tested sizes on Linux, not maximum lengths. For the prompt I used a pseudo-terminal. I
+          skipped larger prompt inputs to avoid measuring the terminal’s line limit.
+        </p>
+        <p>
+          I also rotated <strong>4,096-character passwords</strong> with SCRAM in nine client
+          configurations. All nine accepted the first login. SQLx with
+          <code>PGPASSFILE</code> failed on the second pooled login. The direct connection worked,
+          as it did with the shorter password.
+        </p>
+        <a class="matrix-link" href="#matrix/long">See the nine long-password tests →</a>
+        <h3>Keep punctuation intact</h3>
+        <p>
+          I tested a password containing <code>:@/?#&amp;+%=</code> and a backslash. Passing the
+          value directly to psycopg worked, as did percent-encoding it once in the URI password
+          field. In a
+          <a href="https://www.postgresql.org/docs/current/libpq-pgpass.html"
+            >libpq password file</a
+          >
+          I escaped colons and backslashes with a backslash and used permissions <code>0600</code>.
+        </p>
+        <p>
+          For a CLI login, check the
+          <a href="https://docs.cloud.google.com/sql/docs/postgres/iam-logins"
+            >Cloud SQL prompt warning</a
+          >
+          and
+          <a href="https://www.postgresql.org/docs/current/libpq-envars.html"
+            >PostgreSQL’s warning about exposing secrets in the environment</a
+          >.
+        </p>
+        <div class="proof-links" id="boundary-tests"></div>
+        <h2 id="roles">Does the username change too?</h2>
+        <p>
+          With a static role, I rotated the password for the same user. With
+          <a href="https://developer.hashicorp.com/vault/docs/secrets/databases/postgresql"
+            >dynamic roles</a
+          >, I requested a second credential from each local issuer, HashiCorp Vault and OpenBao.
+          Both returned a new username and password.
+        </p>
+        <p>
+          Using the old username with the new password failed in asyncpg. I replaced a single JSON
+          file with both fields and passed the new settings to <code>pool.set_connect_args()</code>.
+          The next session reported the new role in <code>current_user</code>. The first session
+          kept its original role.
+        </p>
+        <p>
+          Distinguish
+          <a href="https://developer.hashicorp.com/vault/docs/concepts/lease">renewing a lease</a>
+          from requesting another credential. If an agent writes the file, check
+          <a href="https://developer.hashicorp.com/vault/docs/agent-and-proxy/agent/template"
+            >when it renews or fetches a replacement</a
+          >.
+        </p>
+        <a class="matrix-link" href="#matrix/dynamic">Compare both dynamic role tests →</a>
+        <h2 id="certificates">Which TLS files changed?</h2>
+        <p>
+          <strong>Client identity.</strong> A successful login can use the old certificate. I kept
+          both certificates valid and checked their serial numbers in <code>pg_stat_ssl</code>. With
+          <a href="#case/async-path">asyncpg file paths</a> the serial changed from 101 to 202. With
+          a <a href="#case/async-fixed">reused SSLContext</a> it stayed at 101.
+        </p>
+        <p>
+          <strong>Server trust.</strong> I changed the server certificate and its CA in a separate
+          test. <a href="#case/pgx-trust">pgx 5.13.0</a> reread the client key pair in the identity
+          test, but retained the old root bundle here.
+          <a href="#case/pgx-trust-refresh">Reparsing the configuration</a> before connecting
+          worked.
+        </p>
+        <a class="matrix-link" href="#matrix/cert">Compare certificate setups →</a>
       </section>
       <section id="testing" class="wrap article" hidden></section>
     </main>
     <footer class="wrap">
-      <a href="#testing">How I test</a
+      <a href="#clients">Client guide</a> <a href="#testing">How I test</a
       ><a href="https://github.com/ardentperf-labs">ardentperf-labs ↗</a>
     </footer>
     <dialog aria-labelledby="title"><div class="panel"></div></dialog>

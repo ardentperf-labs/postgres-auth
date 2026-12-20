@@ -1,5 +1,7 @@
 """Exercise the complete static guide in Chromium, including keyboard and clipboard."""
 
+import json
+import re
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -28,6 +30,8 @@ def check_mobile_scroll(browser):
     )
     page.goto(INDEX)
     page.evaluate("document.fonts.ready")
+    page.locator(".explore").tap()
+    page.wait_for_selector(".table table")
     page.evaluate(
         "window.matrixScroller=document.querySelector('.table'); matrixScroller.scrollIntoView()"
     )
@@ -92,11 +96,51 @@ def check(browser):
     page.goto(INDEX)
     page.evaluate("document.fonts.ready")
     page.add_script_tag(path=str(HERE / "node_modules/axe-core/axe.min.js"))
+    assert (
+        page.locator("#home").is_visible() and not page.locator(".library").is_visible()
+    )
+    audit(page)
+    for width in (
+        320,
+        360,
+        390,
+        430,
+        699,
+        701,
+        768,
+        850,
+        940,
+        1081,
+        1151,
+        1280,
+        1440,
+        1680,
+    ):
+        page.set_viewport_size({"width": width, "height": 740})
+        check_width(page)
+        assert page.evaluate("""() => {
+            const rect=s=>document.querySelector(s).getBoundingClientRect()
+            const h=rect('#welcome'),image=rect('.cover-art'),cta=rect('.explore')
+            return cta.bottom<innerHeight && (h.right<=image.left+1 || cta.bottom<=image.top)
+              && document.querySelector('#welcome').scrollWidth<=h.width+1
+        }"""), width
+    page.set_viewport_size({"width": 1280, "height": 850})
+    for lang in page.evaluate("priorities"):
+        page.locator(f'#shortcuts a[href="#language/{lang}"]').click()
+        page.wait_for_function(
+            "l=>document.querySelector('#language').value===l", arg=lang
+        )
+        rows = page.locator(".table .language").all_text_contents()
+        assert rows and all(row == lang for row in rows)
+        page.click("a.brand")
+        page.wait_for_selector("#home")
+    page.click(".explore")
+    page.wait_for_selector(".table table")
     cases = page.evaluate("data.cases")
     total = page.evaluate("Object.keys(data.groups).length")
-    assert page.locator("tbody tr").count() == len(cases)
+    assert page.locator(".table tbody tr").count() == len(cases)
     assert page.locator("nav [aria-current]").get_attribute("href") == "#matrix"
-    assert page.locator("th").all_text_contents() == [
+    assert page.locator(".table th").all_text_contents() == [
         "Language",
         "Pool / driver",
         "Method",
@@ -118,12 +162,12 @@ def check(browser):
     page.keyboard.press("/")
     page.keyboard.type("HikariCP")
     assert (
-        page.locator("tbody tr").count() > 1
-        and "HikariCP" in page.locator("tbody").inner_text()
+        page.locator(".table tbody tr").count() > 1
+        and "HikariCP" in page.locator(".table tbody").inner_text()
     )
     page.fill("#search", "unmatched search")
     page.click("#list .reset")
-    assert page.locator("tbody tr").count() == len(cases)
+    assert page.locator(".table tbody tr").count() == len(cases)
     for mode, col in [("results", 6), ("direct", 7)]:
         page.select_option("#connection", mode)
         for outcome, status in [("fails", "warn"), ("works", "fresh")]:
@@ -132,12 +176,12 @@ def check(browser):
                 "([mode,fresh])=>Object.values(data[mode]).filter(s=>(s==='fresh')===fresh).length",
                 [mode, status == "fresh"],
             )
-            assert page.locator("tbody tr").count() == expected > 0
+            assert page.locator(".table tbody tr").count() == expected > 0
             assert page.locator(f"td:nth-child({col}) .{status}").count() == expected
     page.click("#clear")
     page.check("#different")
     assert (
-        page.locator("tbody tr").count()
+        page.locator(".table tbody tr").count()
         == page.evaluate(
             "data.cases.filter(c=>data.results[c.id]!==data.direct[c.id]).length"
         )
@@ -147,7 +191,7 @@ def check(browser):
     for kind in ("libpq", "standalone", "native", "independent", "runtime"):
         page.select_option("#client", kind)
         assert (
-            page.locator("tbody tr").count()
+            page.locator(".table tbody tr").count()
             == page.evaluate(
                 """kind=>data.cases.filter(c=>{
             const k=data.clients[c.group].kind
@@ -160,46 +204,82 @@ def check(browser):
     page.click("#clear")
     page.fill("#search", "OpenBao")
     assert page.locator("#scope").is_visible()
+    for provider in ("AWS IAM", "Azure Entra", "Google Cloud SQL"):
+        page.fill("#search", provider)
+        assert page.locator("#scope a").get_attribute("href") == "#tokens"
+        assert page.locator(".table tbody tr").count() > 0
+    page.fill("#search", "Vault dynamic")
+    assert page.locator(".table tbody tr").count() == 2
     page.click("#clear")
     page.select_option("#language", "Java")
     page.select_option("#method", "password")
     page.select_option("#access", "url")
-    assert page.locator("tbody tr").count() == 2
-    assert page.locator("tbody .warn").count() == 4
+    assert page.locator(".table tbody tr").count() == 2
+    assert page.locator(".table tbody .warn").count() == 4
     page.select_option("#access", "nocode")
-    assert page.locator("tbody tr").count() == 4
+    assert page.locator(".table tbody tr").count() == 4
     page.click("#clear")
-    assert page.locator("tbody tr").count() == len(cases)
+    assert page.locator(".table tbody tr").count() == len(cases)
     audit(page)
     for width in (1440, 1200, 1051, 1024, 920, 768, 701, 390, 320):
         page.set_viewport_size({"width": width, "height": 850})
         page.wait_for_timeout(100)
         check_width(page)
     audit(page)
+    catalog = (HERE.parent / "cases.json").read_text().splitlines()
+    assert len(cases) == len(json.loads("\n".join(catalog)))
     for i, case in enumerate(cases):
         page.click(f'a[href="#case/{case["id"]}"]')
         page.wait_for_selector("dialog[open]")
+        link = page.locator("details[open] .definition").get_attribute("href")
+        match = re.fullmatch(
+            r"https://github.com/ardentperf-labs/postgres-auth/blob/[^/]+/tests/cases.json#L(\d+)-L(\d+)",
+            link,
+        )
+        assert match, link
+        start, end = map(int, match.groups())
+        definition = json.loads("\n".join(catalog[start - 1 : end]).rstrip(","))
+        assert definition["id"] == case["id"]
+        path = case["file"]
+        assert (HERE.parent / path).is_file()
+        assert (
+            page.locator("details[open] .proof-links a")
+            .nth(1)
+            .get_attribute("href")
+            .endswith("/tests/" + path + case.get("sourceLines", ""))
+        )
+        assert (
+            page.locator("details[open] .replay code").text_content()
+            == "bash tests/check.sh " + case["id"]
+        )
         expected = case.get("url", case["code"])
-        assert page.locator("details[open] code").last.text_content() == expected
+        assert page.locator("details[open] pre code").last.text_content() == expected
         assert page.locator("details[open] .pair .state").count() == 2
         if "env" in case:
             assert (
-                page.locator("details[open] code").first.text_content() == case["env"]
+                page.locator("details[open] pre code").first.text_content()
+                == case["env"]
             )
         check_width(page)
         page.locator("details[open] button.copy").last.click()
         page.wait_for_selector('button.copy:text("Copied!")')
         assert page.evaluate("navigator.clipboard.readText()") == expected
         if i == 0:
+            page.click("details[open] .replay button")
+            page.wait_for_selector('details[open] .replay button:text("Copied!")')
+            assert (
+                page.evaluate("navigator.clipboard.readText()")
+                == "bash tests/check.sh " + case["id"]
+            )
             page.click("details[open] .source-toggle")
-            source = page.locator("details[open] code").last
+            source = page.locator("details[open] pre code").last
             assert (
                 source.text_content()
                 == (HERE.parent / case["file"]).read_text().rstrip()
             )
             page.locator("details[open] button.copy").last.click()
             page.wait_for_function(
-                "() => document.querySelectorAll('details[open] .copy')[1].textContent.includes('Copied!')"
+                "() => document.querySelectorAll('details[open] .copy')[2].textContent.includes('Copied!')"
             )
             assert (
                 page.evaluate("navigator.clipboard.readText()") == source.text_content()
@@ -208,11 +288,36 @@ def check(browser):
         page.keyboard.press("Escape")
         page.wait_for_selector("dialog", state="hidden")
         assert page.evaluate("document.activeElement.hash") == "#case/" + case["id"]
+    page.click('nav a[href="#clients"]')
+    page.wait_for_selector("#clients h1")
+    check_width(page)
+    audit(page)
+    assert page.evaluate("""Array.from(document.querySelectorAll('#clients a[href^="#case/"]'))
+      .every(a=>data.cases.some(c=>a.hash==='#case/'+c.id))""")
+    for method, count in [("long", 9), ("dynamic", 2), ("cert", 55), ("token", 47)]:
+        page.click(f'.matrix-link[href="#matrix/{method}"]')
+        page.wait_for_function(
+            "v=>document.querySelector('#method').value===v", arg=method
+        )
+        assert page.locator(".table tbody tr").count() == count
+        page.click("#clear")
+        page.click('nav a[href="#clients"]')
+        page.wait_for_selector("#clients h1")
     page.click('nav a[href="#examples"]')
     page.wait_for_selector(".card")
     assert page.locator(".card").count() == total
     check_width(page)
     audit(page)
+    for width in (320, 375, 390, 700, 701, 740, 768, 900, 1081, 1151, 1440):
+        page.set_viewport_size({"width": width, "height": 800})
+        check_width(page)
+        assert page.evaluate("""[...document.querySelectorAll('.top')].every(top=>{
+          const title=top.querySelector('h2').getBoundingClientRect()
+          return top.firstElementChild.getBoundingClientRect().right<=title.left &&
+            title.right<=top.lastElementChild.getBoundingClientRect().left &&
+            top.lastElementChild.getBoundingClientRect().width>=18
+        })"""), width
+    page.set_viewport_size({"width": 320, "height": 800})
     page.click('nav a[href="#testing"]')
     page.wait_for_selector("#testing h1")
     check_width(page)
@@ -221,6 +326,7 @@ def check(browser):
     page.wait_for_selector("dialog[open]")
     assert page.locator("details[open] summary .warn").count() == 2
     assert "TLS verification failed" in page.locator("details[open]").inner_text()
+    assert not re.search(r"\bwe\b", page.locator("body").text_content(), re.IGNORECASE)
     assert not errors, errors
     print(
         f"Checked {total} guides, {len(cases)} cases, clipboard, filters, theme, mobile touch scrolling, responsive layout and axe."

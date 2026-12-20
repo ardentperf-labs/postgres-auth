@@ -1,6 +1,6 @@
 # Postgres Auth
 
-[Compatibility matrix](https://ardentperf-labs.github.io/postgres-auth/) · [Examples](https://ardentperf-labs.github.io/postgres-auth/#examples) · [How I test](https://ardentperf-labs.github.io/postgres-auth/#testing)
+[Postgres Auth](https://ardentperf-labs.github.io/postgres-auth/) · [Compatibility matrix](https://ardentperf-labs.github.io/postgres-auth/#matrix) · [Client guide](https://ardentperf-labs.github.io/postgres-auth/#clients) · [Provider notes](PROVIDERS.md) · [Examples](https://ardentperf-labs.github.io/postgres-auth/#examples) · [How I test](https://ardentperf-labs.github.io/postgres-auth/#testing)
 
 Does the next physical Postgres connection use a replacement credential? I compare an existing pool with direct client calls in a separate run. In each run the first session stays open while the credentials change on disk. The matrix lists both successes and failures. Select **Differences only** to see when pooling changes the outcome.
 
@@ -9,6 +9,27 @@ The first column identifies the language. The driver filter distinguishes client
 Every result applies to the listed client, version and settings. Several language bindings use a small application-managed pool in the test program. Those guides identify the idle list explicitly. The direct test bypasses that list or the named pool. Where a client has its own internal connection machinery, such as Postgrex, the guide describes what runs.
 
 [GitHub Pages](https://ardentperf-labs.github.io/postgres-auth/) serves the static files in `docs/` from `main`. Open `docs/index.html` directly for a local preview. The site uses local fonts and assets and needs no application server.
+
+## Reproduce one case
+
+Open a setup in the matrix. **Test definition** highlights the exact record in [cases.json](tests/cases.json). **Client source** opens the program. Copy the command below the links to build and run that case in both connection modes.
+
+Use a non-root Linux x86-64 account with Python 3.14, PostgreSQL 18 server and client tools, OpenSSL, and the runtime for your chosen client. Run from the repository root. For example, this reproduces the asyncpg test with a reused TLS context.
+
+```sh
+git clone https://github.com/ardentperf-labs/postgres-auth.git
+cd postgres-auth
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r tests/requirements.txt
+bash tests/check.sh async-fixed
+```
+
+Both runs should print `stale`. PostgreSQL accepted the second connection but saw serial 101 again. Compare with `bash tests/check.sh async-path`, which should print `fresh` for both. A mismatch fails the test. A single case leaves published results untouched.
+
+Each definition names the program, authentication method, setup and expected outcome. `directExpect` appears when the direct expectation differs or is explicitly specified. The driver programs send backend IDs to [the harness](tests/run.py) and wait while it replaces the credentials. [The dynamic role tests](tests/handoff.py) also check the identity of each session. The harness starts its own test services, so no production credentials are needed.
+
+Install the relevant language toolchain before running a case. Java uses the JDK, Node.js uses npm, Go uses the Go compiler, Rust uses Cargo and .NET uses the SDK. Most other bindings use [these Ubuntu packages](tests/extra/ubuntu-packages.txt). Allow network access for dependency downloads. Password and dynamic role tests also use Go, curl, tar and unzip to prepare local Vault and OpenBao. Token tests use Go for JWT-SVID validation.
 
 ## Reproduce the driver results
 
@@ -22,12 +43,15 @@ python -m pip install -r tests/requirements.txt
 bash tests/check.sh
 ```
 
-The suite downloads dependencies, builds the driver programs and runs the cases in [cases.json](tests/cases.json) and [languages.py](tests/languages.py). It also builds the earlier pgx releases listed in [earlier.txt](tests/go/earlier.txt). The build downloads Linux SDKs and local Vault and OpenBao binaries. Allow several GB for toolchains and build caches. It creates a disposable cluster on a random loopback port, temporary certificate authorities, key pairs, a token signing key and local roles. It never needs a database URL or provider credentials. The harness shuts down the cluster and the local credential issuers, then removes the temporary credentials. Downloaded dependencies and compiled programs are cached.
+The suite downloads dependencies, builds the driver programs and runs the cases in [cases.json](tests/cases.json). [languages.py](tests/languages.py) maps additional bindings to executable programs. It also builds the earlier pgx releases listed in [earlier.txt](tests/go/earlier.txt). The build downloads Linux SDKs and local Vault and OpenBao binaries. Allow several GB for toolchains and build caches. It creates a disposable cluster on a random loopback port, temporary certificate authorities, key pairs, a token signing key and local roles. It never needs a database URL or provider credentials. The harness shuts down the cluster and the local credential issuers, then removes the temporary credentials. Downloaded dependencies and compiled programs are cached.
 
 - In certificate cases both key pairs are valid. PostgreSQL reports serial 101 for the original certificate and 202 for its replacement. The separate server trust cases also change the server chain and include a control connection.
 - Password cases run against both HashiCorp Vault and OpenBao using their PostgreSQL static role rotation endpoints. The harness writes the issued secret to disk and verifies that the previous password fails and the replacement works.
+- Dynamic role tests obtain two distinct username and password pairs per run. One case reloads both fields. A negative control combines the initial username with the replacement password.
 - Token tests sign a short-lived SPIFFE JWT-SVID locally and validate it with go-spiffe. PostgreSQL receives the signed string as the role’s SCRAM password. SPIRE delivery, server-side JWT verification and expiry enforcement are outside these tests.
 - A rejected login must report SQLSTATE 28P01. A stale certificate must be observed on a new backend. A generic connection failure cannot pass either check.
+
+The [additional measurements](tests/handoff-results.json) include the interactive psql prompt, environment variables, password files, punctuation, password expiry, long-password rotation and dynamic roles. Run `python tests/handoff.py lengths` or `python tests/handoff.py login` independently. The nine-client sweep, `python tests/handoff.py clients`, needs the compiled clients. Cloud IAM guidance is [documented separately](PROVIDERS.md).
 
 After compiling, run a subset with `python tests/run.py go oldgo` or `python tests/run.py hikari-cert`. Only a complete run writes [results.json](tests/results.json). The `observations` and `directObservations` fields record the individual issuer and version checks behind each result. The generator checks that the inputs still match the recorded run, extracts the marked snippets and writes [data.js](docs/data.js). Displayed URLs use port 5432 in place of the randomly assigned test port. Run `python tests/build.py` to regenerate the site data from unchanged test inputs.
 
@@ -43,7 +67,7 @@ python tests/ui/check.py
 python tests/ui/webkit.py
 ```
 
-The browser checks exercise filters, deep links, keyboard navigation, clipboard contents, theme preferences, touch scrolling across mobile viewport height changes, small and large screens and automated accessibility checks with axe-core. Chromium uses simulated touch input. The WebKit check also verifies the horizontal offset after a vertical scroll, browser height change and round trip through a guide at three phone widths.
+The browser checks verify that every GitHub definition points to its matching case ID. They exercise the landing page, language shortcuts, filters, deep links, keyboard navigation, clipboard contents, theme preferences, touch scrolling across mobile viewport height changes, small and large screens and automated accessibility checks with axe-core. Chromium uses simulated touch input. The WebKit check also verifies the horizontal offset after a vertical scroll, browser height change and round trip through a guide at three phone widths.
 
 ## Contribute another example
 
