@@ -109,6 +109,10 @@ def check(browser):
     audit(page)
     page.emulate_media(color_scheme="light", reduced_motion="no-preference")
     assert page.locator("#home a").count() == 1
+    assert (
+        page.locator(".billing").get_attribute("alt")
+        == "Cloud IAM · Vault · OpenBao · SPIFFE"
+    )
     assert page.get_by_role(
         "link", name=re.compile("Open the compatibility matrix")
     ).is_visible()

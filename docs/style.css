@@ -1418,7 +1418,7 @@ body[data-route="home"] :is(header, footer, .skip) {
     drop-shadow(0 1px 0 #835427) drop-shadow(0 4px 6px #011523);
 }
 .billing {
-  width: min(76vw, 61dvh);
+  width: min(86vw, 78dvh);
   filter: invert(95%) sepia(38%) saturate(660%) hue-rotate(321deg) brightness(108%)
     drop-shadow(0 2px 4px #042126);
 }
@@ -1568,7 +1568,7 @@ body[data-route="home"] :is(header, footer, .skip) {
   .billing {
     position: absolute;
     bottom: 6dvh;
-    width: min(38vw, 65dvh);
+    width: min(52vw, 80dvh);
     left: 50%;
     transform: translateX(-50%);
   }
