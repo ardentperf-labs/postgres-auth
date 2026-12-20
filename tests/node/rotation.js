@@ -22,7 +22,7 @@ if (mode === 'node-path') {
     }
   })
   // end
-} else if (mode === 'node-pass') {
+} else if (mode === 'node-pass' || mode === 'node-pass-jwt') {
   // snippet node-pass
   pool = new Pool({
     connectionString: `postgresql://app@127.0.0.1:${port}/postgres`

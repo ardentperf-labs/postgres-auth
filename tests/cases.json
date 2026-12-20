@@ -188,5 +188,345 @@
     "name": "Password function reading a file",
     "expect": "fresh",
     "snippet": "node-secret"
+  },
+  {
+    "group": "pgx",
+    "runner": "go",
+    "id": "pgx-cert",
+    "method": "cert",
+    "access": "url",
+    "name": "pgx 5.13.0 \u00b7 File paths",
+    "expect": "fresh",
+    "snippet": "go-path"
+  },
+  {
+    "group": "pgx",
+    "runner": "oldgo",
+    "id": "pgx-old-cert",
+    "method": "cert",
+    "access": "url",
+    "name": "pgx 5.12.0 \u00b7 File paths",
+    "expect": "stale",
+    "snippet": "go-path"
+  },
+  {
+    "group": "pgx",
+    "runner": "oldgo",
+    "id": "pgx-old-refresh",
+    "method": "cert",
+    "access": "code",
+    "name": "pgx 5.12.0 \u00b7 Reparse before connecting",
+    "expect": "fresh",
+    "snippet": "pgx-refresh"
+  },
+  {
+    "group": "pgx",
+    "runner": "go",
+    "id": "pgx-trust",
+    "method": "trust",
+    "access": "url",
+    "name": "pgx 5.13.0 \u00b7 Replace sslrootcert",
+    "expect": "untrusted",
+    "snippet": "go-path"
+  },
+  {
+    "group": "pgx",
+    "runner": "go",
+    "id": "pgx-trust-refresh",
+    "method": "trust",
+    "access": "code",
+    "name": "pgx 5.13.0 \u00b7 Reparse before connecting",
+    "expect": "fresh",
+    "snippet": "pgx-refresh"
+  },
+  {
+    "group": "pgx",
+    "runner": "go",
+    "id": "pgx-pass",
+    "method": "password",
+    "access": "config",
+    "name": "pgx 5.13.0 \u00b7 PGPASSFILE",
+    "expect": "rejected",
+    "snippet": "go-pass"
+  },
+  {
+    "group": "pgx",
+    "runner": "go",
+    "id": "pgx-password",
+    "method": "password",
+    "access": "code",
+    "name": "pgx 5.13.0 \u00b7 BeforeConnect hook",
+    "expect": "fresh",
+    "snippet": "pgx-secret"
+  },
+  {
+    "group": "pgx",
+    "runner": "go",
+    "id": "pgx-token",
+    "method": "token",
+    "access": "code",
+    "name": "pgx 5.13.0 \u00b7 BeforeConnect hook",
+    "expect": "fresh",
+    "snippet": "pgx-secret"
+  },
+  {
+    "group": "pq",
+    "runner": "go",
+    "id": "pq-cert",
+    "method": "cert",
+    "access": "url",
+    "name": "Paths in the connection string",
+    "expect": "fresh",
+    "snippet": "go-path"
+  },
+  {
+    "group": "pq",
+    "runner": "go",
+    "id": "pq-pass",
+    "method": "password",
+    "access": "config",
+    "name": "PGPASSFILE with no inline password",
+    "expect": "fresh",
+    "snippet": "go-pass"
+  },
+  {
+    "group": "net",
+    "runner": "dotnet",
+    "id": "net-cert",
+    "method": "cert",
+    "access": "url",
+    "name": "SSL Certificate and SSL Key settings",
+    "expect": "fresh",
+    "snippet": "net-cert"
+  },
+  {
+    "group": "net",
+    "runner": "dotnet",
+    "id": "net-fixed",
+    "method": "cert",
+    "access": "code",
+    "name": "In-memory X509Certificate2",
+    "expect": "stale",
+    "snippet": "net-fixed"
+  },
+  {
+    "group": "net",
+    "runner": "dotnet",
+    "id": "net-pass",
+    "method": "password",
+    "access": "url",
+    "name": "Passfile in the connection string",
+    "expect": "fresh",
+    "snippet": "net-pass"
+  },
+  {
+    "group": "net",
+    "runner": "dotnet",
+    "id": "net-password",
+    "method": "password",
+    "access": "code",
+    "name": "UsePasswordProvider callback",
+    "expect": "fresh",
+    "snippet": "net-secret"
+  },
+  {
+    "group": "net",
+    "runner": "dotnet",
+    "id": "net-token",
+    "method": "token",
+    "access": "code",
+    "name": "UsePasswordProvider callback",
+    "expect": "fresh",
+    "snippet": "net-secret"
+  },
+  {
+    "group": "sqlx",
+    "runner": "rust",
+    "id": "sqlx-path",
+    "method": "cert",
+    "access": "url",
+    "name": "File paths in the URL",
+    "expect": "fresh",
+    "snippet": "rust-path"
+  },
+  {
+    "group": "sqlx",
+    "runner": "rust",
+    "id": "sqlx-fixed",
+    "method": "cert",
+    "access": "code",
+    "name": "Preloaded PEM bytes",
+    "expect": "stale",
+    "snippet": "sqlx-fixed"
+  },
+  {
+    "group": "diesel",
+    "runner": "rust",
+    "id": "diesel-path",
+    "method": "cert",
+    "access": "url",
+    "name": "libpq certificate paths",
+    "expect": "fresh",
+    "snippet": "rust-path"
+  },
+  {
+    "group": "diesel",
+    "runner": "rust",
+    "id": "diesel-pass",
+    "method": "password",
+    "access": "url",
+    "name": "libpq password file",
+    "expect": "fresh",
+    "snippet": "diesel-pass"
+  },
+  {
+    "group": "dead",
+    "runner": "rust",
+    "id": "dead-fresh",
+    "method": "cert",
+    "access": "code",
+    "name": "Reload the key pair per connection",
+    "expect": "fresh",
+    "snippet": "dead-fresh"
+  },
+  {
+    "group": "dead",
+    "runner": "rust",
+    "id": "dead-fixed",
+    "method": "cert",
+    "access": "code",
+    "name": "Prebuilt TLS connector",
+    "expect": "stale",
+    "snippet": "dead-fixed"
+  },
+  {
+    "group": "async",
+    "runner": "python",
+    "id": "async-passfile",
+    "method": "password",
+    "access": "url",
+    "name": "Password file in the DSN",
+    "expect": "fresh",
+    "snippet": "async-passfile"
+  },
+  {
+    "group": "pgx",
+    "runner": "go",
+    "id": "pgx-passfile",
+    "method": "password",
+    "access": "url",
+    "name": "pgx 5.13.0 \u00b7 passfile in the DSN",
+    "expect": "rejected",
+    "snippet": "pgx-passfile"
+  },
+  {
+    "group": "sqlx",
+    "runner": "rust",
+    "id": "sqlx-pass",
+    "method": "password",
+    "access": "config",
+    "name": "PGPASSFILE at pool creation",
+    "expect": "rejected",
+    "snippet": "sqlx-pass"
+  },
+  {
+    "group": "pg8000",
+    "runner": "python",
+    "id": "pg8000-password",
+    "method": "password",
+    "access": "code",
+    "name": "Read the secret in the connection factory",
+    "expect": "fresh",
+    "snippet": "pg8000-secret"
+  },
+  {
+    "group": "pg8000",
+    "runner": "python",
+    "id": "pg8000-token",
+    "method": "token",
+    "access": "code",
+    "name": "Read the secret in the connection factory",
+    "expect": "fresh",
+    "snippet": "pg8000-secret"
+  },
+  {
+    "group": "psy",
+    "runner": "python",
+    "id": "psy-password-jwt",
+    "method": "token",
+    "access": "url",
+    "name": "JWT in the password file",
+    "expect": "fresh",
+    "snippet": "psy-password"
+  },
+  {
+    "group": "hikari",
+    "runner": "java",
+    "id": "hikari-pass-jwt",
+    "method": "token",
+    "access": "config",
+    "name": "JWT in the password file",
+    "expect": "fresh",
+    "snippet": "jdbc-pass"
+  },
+  {
+    "group": "dbcp",
+    "runner": "java",
+    "id": "dbcp-pass-jwt",
+    "method": "token",
+    "access": "config",
+    "name": "JWT in the password file",
+    "expect": "fresh",
+    "snippet": "jdbc-pass"
+  },
+  {
+    "group": "node",
+    "runner": "node",
+    "id": "node-pass-jwt",
+    "method": "token",
+    "access": "config",
+    "name": "JWT in the password file",
+    "expect": "fresh",
+    "snippet": "node-pass"
+  },
+  {
+    "group": "pq",
+    "runner": "go",
+    "id": "pq-pass-jwt",
+    "method": "token",
+    "access": "config",
+    "name": "JWT in the password file",
+    "expect": "fresh",
+    "snippet": "go-pass"
+  },
+  {
+    "group": "net",
+    "runner": "dotnet",
+    "id": "net-pass-jwt",
+    "method": "token",
+    "access": "url",
+    "name": "JWT in the password file",
+    "expect": "fresh",
+    "snippet": "net-pass"
+  },
+  {
+    "group": "diesel",
+    "runner": "rust",
+    "id": "diesel-pass-jwt",
+    "method": "token",
+    "access": "url",
+    "name": "JWT in the password file",
+    "expect": "fresh",
+    "snippet": "diesel-pass"
+  },
+  {
+    "group": "async",
+    "runner": "python",
+    "id": "async-passfile-jwt",
+    "method": "token",
+    "access": "url",
+    "name": "JWT in the password file",
+    "expect": "fresh",
+    "snippet": "async-passfile"
   }
 ]

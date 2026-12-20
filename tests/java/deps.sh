@@ -6,3 +6,4 @@ for coord in org/postgresql/postgresql/42.7.15 com/zaxxer/HikariCP/7.0.2 org/apa
   file="$(basename "${coord%/*}")-${coord##*/}.jar"
   curl --retry 3 -fsSL "https://repo.maven.apache.org/maven2/$coord/$file" -o "lib/$file"
 done
+sha256sum -c sha256sums

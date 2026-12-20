@@ -1,8 +1,11 @@
-import sys, ssl, asyncio
+import asyncio
+import ssl
+import sys
 from pathlib import Path
-from psycopg_pool import ConnectionPool
+
 import asyncpg
 import pg8000.dbapi
+from psycopg_pool import ConnectionPool
 from sqlalchemy.pool import QueuePool
 
 case, port = sys.argv[1:]
@@ -17,7 +20,14 @@ async def test_async():
                "&sslcert=client.crt&sslkey=client.key")
         pool = await asyncpg.create_pool(dsn, min_size=0, max_size=2)
         # end
-    elif case == 'async-fixed':
+    elif case.startswith('async-passfile'):
+        # snippet async-passfile
+        dsn = (f"postgresql://app@127.0.0.1:{port}/postgres"
+               "?sslmode=verify-full&sslrootcert=root.crt"
+               "&passfile=pgpass")
+        pool = await asyncpg.create_pool(dsn, min_size=0, max_size=2)
+        # end
+    elif case == "async-fixed":
         # snippet async-fixed
         ctx = ssl.create_default_context(cafile="root.crt")
         ctx.load_cert_chain("client.crt", "client.key")
@@ -72,6 +82,16 @@ else:
             return pg8000.dbapi.connect(
                 user="reader", database="postgres", port=port,
                 host="127.0.0.1", ssl_context=ctx)
+
+        pool = QueuePool(connect, pool_size=2)
+        # end
+    elif case in ("pg8000-password", "pg8000-token"):
+        # snippet pg8000-secret
+        def connect():
+            return pg8000.dbapi.connect(
+                host="127.0.0.1", port=port, database="postgres", user="app",
+                ssl_context=ssl.create_default_context(cafile="root.crt"),
+                password=Path("secret").read_text().rstrip("\n"))
 
         pool = QueuePool(connect, pool_size=2)
         # end
