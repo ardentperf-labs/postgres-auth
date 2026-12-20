@@ -119,7 +119,6 @@ function initializeMatrix() {
   }
   function matchesFilter(row, id, value) {
     const d = row.dataset;
-    if (id === "access" && value === "nocode") return d.access !== "code";
     if (id === "driver") {
       if (value === "independent") return d.kind !== "libpq";
       if (value === "uses-libpq") return d.kind === "libpq";

@@ -541,7 +541,7 @@ const filters = [
     "client",
     `<optgroup label="Dependencies">${options({ independent: "No libpq", "uses-libpq": types.libpq, standalone: types.standalone, runtime: types.runtime, native: types.native })}</optgroup><optgroup label="Drivers">${named(drivers)}</optgroup>`,
   ],
-  ["access", "All code access levels", "access", options({ nocode: "No code changes", ...levels })],
+  ["access", "All code access levels", "access", options(levels)],
 ]
   .map(
     ([key, title, symbol, values]) =>

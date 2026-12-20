@@ -411,7 +411,17 @@ def check(browser):
             (results[c["id"]] == "fresh") == (status == "works") for c in cases
         )
     page.click("#clear")
-    for key, value in [("driver", "independent"), ("access", "nocode")]:
+    levels = {"url": "URL only", "config": "Configuration", "code": "Code changes"}
+    assert page.locator("#access option").all_text_contents() == [
+        "All code access levels",
+        *levels.values(),
+    ]
+    for value, label in levels.items():
+        page.select_option("#access", value)
+        assert rows.count() == sum(c["access"] == value for c in cases)
+        assert set(rows.locator("td:last-child").all_text_contents()) == {label}
+    page.click("#clear")
+    for key, value in [("driver", "independent"), ("access", "config")]:
         page.select_option("#" + key, value)
         assert 0 < rows.count() < len(cases)
     assert rows.locator(".dependency").evaluate_all(
@@ -452,7 +462,7 @@ def check(browser):
         "mode": "pooled",
         "rotation": "password",
         "driver": "pgjdbc",
-        "access": "nocode",
+        "access": "url",
         "sort": "driver",
     }.items():
         page.select_option("#" + key, value)
