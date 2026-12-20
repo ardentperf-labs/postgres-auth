@@ -184,7 +184,7 @@ def check(browser):
         page.wait_for_selector(".table table")
         page.click("a.brand")
         page.wait_for_selector("#home")
-    for lang in page.evaluate("priorities"):
+    for lang in ("Rust", "Go", "Java", "JavaScript", "TypeScript", "Python"):
         page.goto(INDEX + "#language/" + lang)
         page.wait_for_function(
             "l=>document.querySelector('#language').value===l", arg=lang
@@ -227,9 +227,9 @@ def check(browser):
     assert page.locator(".table th").all_text_contents() == [
         "Language",
         "Pool / driver",
-        "Rotating",
         "Setup",
         "Access",
+        "Rotating",
         "Pooled",
         "Direct",
     ]
@@ -252,25 +252,53 @@ def check(browser):
     page.fill("#search", "unmatched search")
     page.click("#list .reset")
     assert page.locator(".table tbody tr").count() == len(cases)
-    for mode, col in [("results", 6), ("direct", 7)]:
-        page.select_option("#connection", mode)
-        for outcome, status in [("fails", "warn"), ("works", "fresh")]:
-            page.click(f'button[data-outcome="{outcome}"]')
-            expected = page.evaluate(
-                "([mode,fresh])=>authCases.filter(c=>(data[mode][c.id]==='fresh')===fresh).length",
-                [mode, status == "fresh"],
-            )
-            assert page.locator(".table tbody tr").count() == expected > 0
-            assert page.locator(f"td:nth-child({col}) .{status}").count() == expected
-    page.click("#clear")
-    page.check("#different")
-    assert (
-        page.locator(".table tbody tr").count()
-        == page.evaluate(
-            "authCases.filter(c=>data.results[c.id]!==data.direct[c.id]).length"
+    assert page.locator("#connection, #different").count() == 0
+    assert page.locator("#sort").input_value() == "language"
+    for key, col in [("language", 1), ("pool", 2), ("method", 5), ("access", 4)]:
+        page.select_option("#sort", key)
+        assert (
+            page.locator(f".table th:nth-child({col})").get_attribute("aria-sort")
+            == "ascending"
         )
-        > 0
-    )
+        # Read the rendered cells independently of the sorting code.
+        assert page.evaluate(
+            """col => {
+          const rows = Array.from(document.querySelectorAll('.table tbody tr'), row => [
+            row.cells[0].innerText, row.cells[1].querySelector('a').textContent,
+            '', row.cells[3].innerText, row.cells[4].querySelector('.tag').textContent
+          ]);
+          const compare = new Intl.Collator('en', {sensitivity:'base',numeric:true}).compare;
+          return rows.every((row,i) => {
+            if (!i) return true;
+            for (const k of [col-1,0,1,4]) {
+              const order = compare(rows[i-1][k],row[k]);
+              if (order) return order < 0;
+            }
+            return true;
+          });
+        }""",
+            col,
+        )
+    page.select_option("#language", "Rust")
+    page.click("#clear")
+    assert page.locator("#sort").input_value() == "access"
+    page.select_option("#sort", "language")
+    assert page.locator(".table .group-start").count() == len(groups) - 1
+    for outcome, success in [("fails", False), ("works", True)]:
+        button = page.locator(f'button[data-outcome="{outcome}"]')
+        button.click()
+        expected = page.evaluate(
+            """success=>authCases.filter(c=>
+          (data.results[c.id]==='fresh' && data.direct[c.id]==='fresh')===success
+        ).map(c=>'#case/'+c.id)""",
+            success,
+        )
+        assert int(button.locator("span").inner_text()) == len(expected) > 0
+        actual = page.locator(".table tbody td:nth-child(2) a").evaluate_all(
+            "links=>links.map(a=>a.hash)"
+        )
+        assert sorted(actual) == sorted(expected)
+        assert ("#case/pgx-pass" in actual) != success
     page.click("#clear")
     for kind in ("libpq", "standalone", "native", "independent", "runtime"):
         page.select_option("#client", kind)
@@ -321,8 +349,10 @@ def check(browser):
             assert page.locator(".table tbody tr").count() == len(trust)
             assert page.locator(".table .trust").count() == len(trust)
             audit(page)
-            page.check("#different")
-            assert page.locator(".table tbody tr").count() == 1
+            assert page.locator('#sort option[value="method"]').is_hidden()
+            page.click('button[data-outcome="fails"]')
+            assert page.locator(".table tbody tr").count() == 11
+            assert page.locator(".table td:nth-child(7) .fresh").count() == 1
             page.click("#clear")
         page.click(f'a[href="#case/{case["id"]}"]')
         page.wait_for_selector("dialog[open]")

@@ -22,6 +22,12 @@ with sync_playwright() as p:
         page.touchscreen.tap(width - 2, 698)
         page.wait_for_selector(".table table")
         page.evaluate("document.fonts.ready")
+        page.select_option("#sort", "pool")
+        assert (
+            page.locator('.table th[aria-sort="ascending"]').inner_text()
+            == "Pool / driver"
+        )
+        page.select_option("#sort", "language")
         page.evaluate("""() => {
             window.scroller = document.querySelector('.table')
             scroller.scrollIntoView()
@@ -29,6 +35,13 @@ with sync_playwright() as p:
         }""")
         offset = page.evaluate("scroller.scrollLeft")
         assert offset > 300
+        assert page.evaluate("""() => {
+          const left = scroller.getBoundingClientRect().left;
+          return [...scroller.querySelectorAll('td:nth-child(5) .tag')].every(tag =>
+            tag.getBoundingClientRect().left >= left &&
+            tag.getBoundingClientRect().right <= tag.parentNode.getBoundingClientRect().right
+          );
+        }""")
         for height in (800, 710, 750):
             old = page.evaluate("scrollY")
             page.evaluate("scrollBy(0,300)")

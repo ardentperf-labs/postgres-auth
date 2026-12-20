@@ -21,9 +21,9 @@
         );
       } catch {}
     </script>
-    <link rel="stylesheet" href="style.css?v=8" />
+    <link rel="stylesheet" href="style.css?v=9" />
     <script defer src="data.js?v=6"></script>
-    <script defer src="app.js?v=6"></script>
+    <script defer src="app.js?v=7"></script>
   </head>
   <body data-route="home">
     <a href="#content" class="skip">Skip to content</a>
@@ -142,20 +142,20 @@
           <div id="filters"></div>
         </div>
         <div class="result-bar">
-          <label class="result-mode"
-            ><select id="connection" aria-label="Filter results by connection type">
-              <option value="results">Pooled results</option>
-              <option value="direct">Direct results</option>
-            </select></label
-          >
+          <label class="sort-order"
+            >Sort by
+            <select id="sort">
+              <option value="language">Language</option>
+              <option value="pool">Pool / driver</option>
+              <option value="method">Rotation</option>
+              <option value="access">Access</option>
+            </select>
+          </label>
           <div id="outcomes" role="group" aria-label="Rotation result">
             <button data-outcome="all" aria-pressed="true">All <span></span></button>
-            <button data-outcome="works" aria-pressed="false">Works <span></span></button>
-            <button data-outcome="fails" aria-pressed="false">Does not work <span></span></button>
+            <button data-outcome="works" aria-pressed="false">Both work <span></span></button>
+            <button data-outcome="fails" aria-pressed="false">Any failure <span></span></button>
           </div>
-          <label class="differences"
-            ><input type="checkbox" id="different" />Differences only</label
-          >
           <span id="count" role="status"></span>
           <button id="clear" class="reset" hidden>Clear filters</button>
           <a id="packing" href="#dependencies">Driver dependencies</a>

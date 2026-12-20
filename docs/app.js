@@ -146,33 +146,59 @@ function cardHeading(group, arrow = true) {
 }
 let matrix = true,
   outcomeFilter = "all";
-const priorities = ["Rust", "Go", "Java", "JavaScript", "TypeScript", "Python"];
-const order = [...new Set([...priorities, ...langs])];
-const methodOrder = Object.keys(methods);
+const sortOrder = $("#sort");
+const columns = {
+  language: "Language",
+  pool: "Pool / driver",
+  setup: "Setup",
+  access: "Access",
+  method: "Rotating",
+  results: "Pooled",
+  direct: "Direct",
+};
+const compareText = new Intl.Collator("en", { sensitivity: "base", numeric: true }).compare;
+const compareBy = {
+  language: (a, b) => compareText(data.groups[a.group][0], data.groups[b.group][0]),
+  pool: (a, b) => compareText(data.groups[a.group][1], data.groups[b.group][1]),
+  method: (a, b) => compareText(methods[a.method], methods[b.method]),
+  access: (a, b) => compareText(levels[a.access], levels[b.access]),
+};
+function bothWork(c) {
+  return data.results[c.id] === "fresh" && data.direct[c.id] === "fresh";
+}
 function resultCell(c, type) {
   const status = data[type][c.id];
   return `<td>${badge(c, type)}${status === "fresh" ? "" : `<small>${statuses[status]}</small>`}</td>`;
 }
 function table(rows) {
-  rows.sort(
-    (a, b) =>
-      methodOrder.indexOf(a.method) - methodOrder.indexOf(b.method) ||
-      order.indexOf(data.groups[a.group][0]) - order.indexOf(data.groups[b.group][0]) ||
-      data.groups[a.group][1].localeCompare(data.groups[b.group][1]),
-  );
+  const primary = sortOrder.value;
+  const keys = [...new Set([primary, "language", "pool", "method"])];
+  rows.sort((a, b) => {
+    for (const key of keys) {
+      const diff = compareBy[key](a, b);
+      if (diff) return diff;
+    }
+    return 0;
+  });
   return `<div class="table" tabindex="0" role="region" aria-label="Scrollable rotation results"><table aria-label="${trustPage ? "Server CA rotation" : "Credential rotation compatibility"}">
-    <thead><tr>${["Language", "Pool / driver", "Rotating", "Setup", "Access", "Pooled", "Direct"].map((label) => `<th scope="col">${label}</th>`).join("")}</tr></thead>
+    <thead><tr>${Object.entries(columns)
+      .map(
+        ([key, label]) =>
+          `<th scope="col"${key === primary ? ' aria-sort="ascending"' : ""}>${label}</th>`,
+      )
+      .join("")}</tr></thead>
     <tbody>${rows
-      .map((c) => {
+      .map((c, index) => {
         const [lang, name] = data.groups[c.group];
         const client = data.clients[c.group];
-        return `<tr>
+        const startsGroup = index > 0 && rows[index - 1].group !== c.group;
+        return `<tr${startsGroup ? ' class="group-start"' : ""}>
         <td><span class="language">${languageIcon(lang)}${lang}</span></td>
         <td><a href="#case/${c.id}" aria-label="${name} · ${methods[c.method]} · ${c.name}">${name}</a>
           <small>${client.driver}</small></td>
-        <td>${tag(c.method)}</td>
         <td>${c.name}<small class="dependency">${clientLabel(c)}</small></td>
-        <td>${levels[c.access]}<small class="mobile-id"><a href="#case/${c.id}" aria-label="${lang} · ${name} · ${methods[c.method]} · ${c.name}">${lang} · ${name}</a></small></td>
+        <td>${levels[c.access]}</td>
+        <td>${tag(c.method)}<small class="mobile-id"><a href="#case/${c.id}" aria-label="${lang} · ${name} · ${methods[c.method]} · ${c.name}">${lang} · ${name}</a></small></td>
         ${resultCell(c, "results")}${resultCell(c, "direct")}</tr>`;
       })
       .join("")}</tbody></table></div>`;
@@ -191,9 +217,7 @@ function positionHeader() {
 window.addEventListener("scroll", positionHeader, { passive: true });
 function render() {
   const previousOffset = $(".table")?.scrollLeft || 0;
-  const type = $("#connection").value;
-  const results = data[type];
-  const different = $("#different").checked;
+  sortOrder.parentNode.hidden = !matrix;
   const terms = search.value
     .toLowerCase()
     .trim()
@@ -234,13 +258,13 @@ function render() {
       c.id,
       methods[c.method],
       levels[c.access],
-      statuses[results[c.id]],
+      statuses[data.results[c.id]],
+      statuses[data.direct[c.id]],
     ]
       .join(" ")
       .toLowerCase();
     const access = $("#access").value;
     return (
-      (!different || data.results[c.id] !== data.direct[c.id]) &&
       (!client || (client === "independent" ? kind !== "libpq" : kind === client)) &&
       (!$("#language").value || $("#language").value === lang) &&
       (!$("#method").value || $("#method").value === c.method) &&
@@ -254,10 +278,10 @@ function render() {
       )
     );
   });
-  const works = candidates.filter((c) => results[c.id] === "fresh").length;
+  const works = candidates.filter(bothWork).length;
   const totals = { all: candidates.length, works, fails: candidates.length - works };
   const matches = candidates.filter(
-    (c) => outcomeFilter === "all" || (outcomeFilter === "works") === (results[c.id] === "fresh"),
+    (c) => outcomeFilter === "all" || (outcomeFilter === "works") === bothWork(c),
   );
   for (const button of document.querySelectorAll("#outcomes button")) {
     button.querySelector("span").textContent = totals[button.dataset.outcome];
@@ -283,11 +307,7 @@ function render() {
   $("#scope").hidden = !note;
   $("#scope").innerHTML = note;
   $("#clear").hidden =
-    type === "results" &&
-    !different &&
-    !search.value &&
-    !filters.some(([key]) => $("#" + key).value) &&
-    outcomeFilter === "all";
+    !search.value && !filters.some(([key]) => $("#" + key).value) && outcomeFilter === "all";
   $("#offset-note").hidden = !matrix || !matches.length;
   $("#list").innerHTML = !matches.length
     ? `<div>No matching configurations. <button class="reset">Clear search and filters</button></div>`
@@ -299,7 +319,7 @@ function render() {
             const tags = [...new Set(items.map((c) => c.method))];
             const filtered = !$("#clear").hidden;
             return `<a class="card" href="#guide/${filtered ? items[0].id : authCases.find((c) => c.group === g).id}">${cardHeading(g)}
-        <p>${data.groups[g][3]}</p><div class="tags">${tags.map(tag).join("")}${items.every((c) => results[c.id] !== "fresh") ? badge(items[0], type) : ""}</div></a>`;
+        <p>${data.groups[g][3]}</p><div class="tags">${tags.map(tag).join("")}${items.every((c) => data.results[c.id] !== "fresh" && data.direct[c.id] !== "fresh") ? badge(items[0]) : ""}</div></a>`;
           })
           .join("");
   if ($(".table")) {
@@ -315,11 +335,8 @@ $("#outcomes").onclick = (event) => {
     render();
   }
 };
-$("#different").onchange = render;
-$("#connection").onchange = render;
+sortOrder.onchange = render;
 function reset(method = "", language = "", query = "") {
-  $("#different").checked = false;
-  $("#connection").value = "results";
   outcomeFilter = "all";
   search.value = query;
   for (const s of document.querySelectorAll("#filters select")) s.value = "";
@@ -734,7 +751,7 @@ $("#testing").innerHTML = `<h1>How I test</h1>
 <p>On ${data.date} I ran ${authCases.length} credential tests and ${trustCases.length} server CA setups against a temporary PostgreSQL ${data.postgres} cluster on Linux. Each example starts with an application that already knows how to connect. A separate process replaces the files.</p>
 <h2>Pooled and direct connections</h2>
 <p>For the pooled test I borrow a connection, record its backend PID and keep it checked out. After replacing the files, I borrow a second connection from the same pool. For a successful login I check that the new PID differs and the backend started after rotation. I also confirm the first connection is still open.</p><p>I repeat the rotation in a separate run using the driver directly, with the first session still open. I identify tests that use an application-managed list of idle connections in the driver notes. A result for that list applies only to the application’s connection factory. These tests cover new connections only. I did not test when pools retire existing sessions or what happens midway through a file update.</p>
-<p>“Works” means I observed the replacement credential. “Does not work” includes a stale certificate or username, a rejected login or a failed TLS check. I label failures on the first login separately. Select Differences only to see where the two modes diverged.</p>
+<p>“Works” means I observed the replacement credential. “Does not work” includes a stale certificate or username, a rejected login or a failed TLS check. I label failures on the first login separately. “Both work” includes rows where both connections picked up the change. “Any failure” includes rows where either or both failed to pick it up.</p>
 <h2>All three rotations</h2><p>I tested each login setup that could connect with each client certificate setup for that driver. Across ${Object.keys(data.groups).length} client and pool combinations, that gave me ${data.combinedCount} configurations counting pgx versions separately. For each one I ran six tests. I rotated the certificate, the password and the username separately, in pooled and direct mode. PostgreSQL observed the client certificate during TLS and authenticated the login with SCRAM.</p>
 <p>In 38 of the 43 client groups, at least one setup passed all six checks. The tested <a href="#case/pq-pass-user">Go lib/pq</a>, <a href="#case/sqlx-pass-user">SQLx</a> and Npgsql setups in <a href="#case/net-pass-user">C#</a>, <a href="#case/fs-password-user">F#</a> and <a href="#case/vb-password-user">Visual Basic</a> kept the startup username. These results apply to the configurations shown.</p><p>Open a <a href="#matrix/password">password setup</a> and choose “Compare all three rotations” to see the results together. Two file escaping controls failed on the first login, so no second connection was possible. <a href="${repo}combined-results.json">Read the measurements ↗</a></p>
 <h2>Client certificates</h2><p>Both certificates identify the same role by common name. I replace the certificate and private key at the same paths and check the client serial in pg_stat_ssl. A change from 101 to 202 proves the new pair was used. Seeing 101 twice means the client kept the old certificate. The server and its CA stay fixed during these tests. </p><h2>Server CA rotation</h2><p>In <a href="#trust">separate tests</a> I keep the client identity fixed, switch the server to a certificate signed by another CA and replace the trusted root at the original path. A fresh control connection verifies the new chain. In another run, I require the same client to reject the new server with the original root. I check for an explicit certificate error or TLS alert. A generic connection failure cannot pass this test.</p>
@@ -781,6 +798,8 @@ function route() {
   matrix = trustPage || (page !== "examples" && page !== "guide");
   $("#method").parentNode.hidden = trustPage;
   $("#method").disabled = trustPage;
+  sortOrder.querySelector('[value="method"]').hidden = trustPage;
+  if (trustPage && sortOrder.value === "method") sortOrder.value = "language";
   $("#trust-link").href = trustPage ? "#matrix" : "#trust";
   $("#trust-link").textContent = trustPage ? "← Credential matrix" : "Server CA tests →";
   $("#heading").innerHTML = trustPage
