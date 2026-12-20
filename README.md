@@ -19,7 +19,7 @@ bash tests/docker.sh pooled-async-path
 
 The first command that runs a test should report `stale`. The reused SSL context presents certificate 101 again. The second test should report `fresh` because the DSN file paths lead to certificate 202. A measured incompatibility is a passing regression test when it matches the recorded expectation.
 
-Select a setup in the matrix to copy its command. **Test definition** links to the exact block in [cases.json](tests/cases.json). The ID prefix selects the connection type. **Test source** opens the program that makes the connections. For example, the Java client uses pgJDBC directly through DriverManager or through HikariCP, Commons DBCP 2, c3p0 or Tomcat JDBC Pool. The direct case runs once per setup.
+Select a setup in the matrix to copy its command. **Test definition** links to the setup in [cases.json](tests/cases.json). The fields above its `cases` list apply to every entry in that list. Each entry gives the exact case ID, rotation and expected result. The ID prefix selects the connection type. **Test source** opens the program that makes the connections. For example, the Java client uses pgJDBC directly through DriverManager or through HikariCP, Commons DBCP 2, c3p0 or Tomcat JDBC Pool. The direct case runs once per setup.
 
 To present a client certificate while logging in with SCRAM, use a password case with a matching certificate setup.
 
@@ -59,7 +59,9 @@ The last command checks replacement pools in [Spring](tests/reload/Refresh.java)
 TEST_JOBS=4 bash tests/docker.sh
 ```
 
-The [Dockerfile](Dockerfile) builds the clients and extracts Postgres 19 and psql from the signed PGDG Ubuntu repository. Application drivers retain their own client libraries. The [wrapper](tests/docker.sh) runs the built image as an unprivileged user with networking restricted to loopback and removes the container on exit. The [scheduler](tests/suite.py) starts four workers by default. Adjust `TEST_JOBS` to suit available CPU and memory. Each worker runs sequentially on its own temporary server with its own roles, port and credential files. The separate [boundary tests](tests/handoff.py) use a dedicated cluster with additional authentication rules.
+The [Dockerfile](Dockerfile) builds the clients and extracts Postgres 19 and psql from the signed PGDG Ubuntu repository. Application drivers retain their own client libraries. The [wrapper](tests/docker.sh) runs the built image as an unprivileged user with networking restricted to loopback and removes the container on exit.
+
+The [scheduler](tests/suite.py) distributes password lengths across four workers by default, then does the same for the rotation tests. Adjust `TEST_JOBS` to suit available CPU and memory. Each worker runs its cases sequentially on one [temporary Postgres server](tests/run.py) with its own roles, port and credential files. The scheduler checks for duplicate and missing results as it merges the workers’ reports in memory. The [boundary tests](tests/handoff.py) use a separate server with an additional authentication rule for psql.
 
 A full successful run writes [individual results](tests/results.json), [combined results](tests/combined-results.json), [boundary results](tests/handoff-results.json), [password lengths](tests/length-results.json) and the [static pages](docs/). Single-case runs leave these files alone. [The builder](tests/build.py) checks the source fingerprints, expected outcomes, password sizes and combined measurements before rendering the site. GitHub Pages serves [docs](docs/) directly.
 
@@ -67,7 +69,7 @@ A full successful run writes [individual results](tests/results.json), [combined
 
 Edit the [templates and generator](site/), [stylesheet](docs/style.css) or [browser code](docs/app.js). With the Python test dependencies and Node.js installed, run `python tests/build.py` from the project root to regenerate the HTML and sitemap from recorded measurements. Commit the generated pages with the changes. The matrix and individual test pages work without JavaScript. Language links open the matrix with a shareable filter such as [Java](https://ardentperf-labs.github.io/postgres-auth/matrix/?language=java). Interactive filtering requires JavaScript. Each row links to a standalone page such as [the pgxpool password test](https://ardentperf-labs.github.io/postgres-auth/c/pooled-pgx-pass/).
 
-For native development on Ubuntu 26.04 x86-64, install the tools listed in the Dockerfile, use a Python virtual environment with [requirements.txt](tests/requirements.txt) and run `bash tests/check.sh` for the rotation tests. Once the clients are compiled, run `python tests/lengths.py` for password lengths, optionally followed by password case IDs. The Docker command runs both suites before rebuilding the site. The native script uses an installed Postgres 19 or downloads the PGDG packages into the ignored test build directory.
+For native development on Ubuntu 26.04 x86-64, install the tools listed in the Dockerfile, use a Python virtual environment with [requirements.txt](tests/requirements.txt) and run `bash tests/check.sh` to build the clients and run the same full suite as Docker. Once the clients are compiled, use `bash tests/check.sh --lengths` for password lengths alone, optionally followed by password case IDs. The native script uses an installed Postgres 19 or downloads the PGDG packages into the ignored test build directory.
 
 ## What the checks establish
 
@@ -94,6 +96,6 @@ The browser checks verify that every GitHub definition points to its matching ca
 
 ## Contribute another example
 
-Register a client in [languages.py](tests/languages.py) or [clients.py](tests/clients.py) and add an executable example. Define each connection path separately with its expected result. Use an established in-process library for pooled cases. Add dependencies to the native setup and Docker build, include the files in [the fingerprint](tests/evidence.py) and rerun the full suite and browser checks before updating the matrix.
+Register a client in [languages.py](tests/languages.py) or [clients.py](tests/clients.py) and add an executable example. Put common settings in one setup and list each supported path explicitly. The [catalog loader](tests/catalog.py) rejects duplicate IDs and conflicting fields. It never creates a pooled case from a direct one. Use an established in-process library for pooled cases. Add dependencies to the native setup and Docker build, include the files in [the fingerprint](tests/evidence.py) and rerun the full suite and browser checks before updating the matrix.
 
 The hero illustration was generated for this project. The poster links to the matrix across its full area. Its lettering is stored as SVG outlines. To regenerate it, install `fonttools[woff]` and run [assets/lettering.py](assets/lettering.py) before generating the pages. [The result glyphs](assets/results.py) use the same Python dependencies and provide a fallback for devices without an emoji font. The site bundles DM Sans and Source Serif 4 via Fontsource and language icons from Devicon. Their license notices are in [docs/assets](docs/assets/).

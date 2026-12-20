@@ -62,4 +62,4 @@ COPY --chown=ubuntu:ubuntu docs/assets/*.svg docs/assets/
 COPY --chown=ubuntu:ubuntu tests/*.py tests/*.json tests/*.sh tests/
 COPY --chown=ubuntu:ubuntu site/ site/
 ENV PREBUILT=1 TEST_JOBS=4
-ENTRYPOINT ["bash","tests/entrypoint.sh"]
+ENTRYPOINT ["bash","tests/check.sh"]

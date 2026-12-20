@@ -1,7 +1,7 @@
 {
   "date": "2026-12-20",
   "postgres": "19.0",
-  "fingerprint": "65cee9a3cce174d68b5c21934c24dd726317eee9ed0ad2d8ed866b258657f79f",
+  "fingerprint": "5ff19a438e74320c9c94139b71ad5cc464c5da01d60ad2aefb35ea39b6ddf738",
   "psql": "19.0",
   "trust": {
     "originalRoot": "untrusted",
@@ -44,23 +44,23 @@
     "expiredLogin": false
   },
   "username": {
-    "pooled-async-user-update": "fresh",
-    "direct-async-user-update": "fresh",
+    "direct-async-user-fixed": "oldUser",
     "pooled-async-user-fixed": "oldUser",
-    "direct-async-user-fixed": "oldUser"
+    "direct-async-user-update": "fresh",
+    "pooled-async-user-update": "fresh"
   },
   "dynamic": {
     "HashiCorp Vault 1.21.4": {
-      "pooled-async-dynamic-together": "fresh",
       "direct-async-dynamic-together": "fresh",
-      "pooled-async-dynamic-wrong": "rejected",
-      "direct-async-dynamic-wrong": "rejected"
+      "pooled-async-dynamic-together": "fresh",
+      "direct-async-dynamic-wrong": "rejected",
+      "pooled-async-dynamic-wrong": "rejected"
     },
     "OpenBao 2.7.4": {
-      "pooled-async-dynamic-together": "fresh",
       "direct-async-dynamic-together": "fresh",
-      "pooled-async-dynamic-wrong": "rejected",
-      "direct-async-dynamic-wrong": "rejected"
+      "pooled-async-dynamic-together": "fresh",
+      "direct-async-dynamic-wrong": "rejected",
+      "pooled-async-dynamic-wrong": "rejected"
     }
   },
   "replacement": {

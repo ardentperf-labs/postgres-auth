@@ -1,11 +1,11 @@
 """Publish only examples backed by a full local integration run."""
 
-import inspect
 import json
 import re
 import shlex
 import subprocess
 import textwrap
+from inspect import getsource, getsourcefile, getsourcelines
 from pathlib import Path
 
 import handoff
@@ -124,20 +124,19 @@ files = {
 # The exact JSON block used to select and run this test is the GitHub link target.
 catalog = (base / "cases.json").read_text()
 definitions = load_cases()
-blocks = list(re.finditer(r"^  \{\n.*?^  \}", catalog, re.MULTILINE | re.DOTALL))
-for case, block in zip(definitions, blocks, strict=True):
-    assert json.loads(block[0]) == {
-        k: v for k, v in case.items() if k not in ("recipe", "connection")
-    }
+by_id = {case["id"]: case for case in definitions}
+for block in re.finditer(r"^  \{\n.*?^  \}", catalog, re.MULTILINE | re.DOTALL):
     start = catalog.count("\n", 0, block.start()) + 1
-    end = start + len(block[0].splitlines()) - 1
-    case["definition"] = f"cases.json#L{start}-L{end}"
+    end = start + block[0].count("\n")
+    for test in json.loads(block[0])["cases"]:
+        by_id.pop(test["id"])["definition"] = f"cases.json#L{start}-L{end}"
+assert not by_id
 cases = [c for c in definitions if c["runner"] != "handoff"]
 groups.update(languages.groups)
 files.update(languages.files)
 report = json.loads((base / "results.json").read_text())
 assert report.pop("fingerprint") == fingerprint(), (
-    "Integration suite has changed. Rerun tests/check.sh."
+    "Integration suite has changed. Rerun bash tests/docker.sh."
 )
 assert len(cases) == len(report["results"])
 
@@ -364,8 +363,17 @@ for case in cases:
         # The direct calls can sit outside the shared setup excerpt.
         case.pop("sourceLines")
     case["code"] = code
-# These tests require a pair of short-lived database users instead of the
-# fixed role used for password rotation.
+
+
+def source_link(first, last=None):
+    """Link to a function or a consecutive range of functions on GitHub."""
+    file = Path(getsourcefile(first)).name
+    start = getsourcelines(first)[1]
+    lines, end = getsourcelines(last or first)
+    return f"{file}#L{start}-L{end + len(lines) - 1}"
+
+
+# The handoff tests cover psql, pool replacement and asyncpg login changes.
 extra = json.loads(handoff.REPORT.read_text())
 assert extra.pop("fingerprint") == handoff.digest(), "Rerun tests/handoff.py"
 assert extra["postgres"] == report["postgres"]
@@ -384,23 +392,16 @@ for rebuilt in extra["replacement"].values():
         "tomcat",
     }
     assert set(rebuilt.values()) == {"fresh"}
-lines, start = inspect.getsourcelines(handoff.replace_pools)
-extra["replaceSource"] = f"handoff.py#L{start}-L{start + len(lines) - 1}"
 assert extra["trust"] == {"originalRoot": "untrusted", "replacementRoot": "fresh"}
-lines, start = inspect.getsourcelines(handoff.psql_trust)
-extra["trustSource"] = f"handoff.py#L{start}-L{start + len(lines) - 1}"
-extra["sources"] = {}
-for label, first, last in [
-    ("psql", handoff.psql, handoff.sizes),
-    ("Expiry and escaping", handoff.new_logins, handoff.new_logins),
-]:
-    start = inspect.getsourcelines(first)[1]
-    lines, end = inspect.getsourcelines(last)
-    extra["sources"][label] = f"handoff.py#L{start}-L{end + len(lines) - 1}"
-lines, start = inspect.getsourcelines(handoff.r.long_password)
-extra["sources"]["4,096 with punctuation"] = (
-    f"run.py#L{start}-L{start + len(lines) - 1}"
-)
+extra["replaceSource"] = source_link(handoff.replace_pools)
+extra["trustSource"] = source_link(handoff.psql_trust)
+extra["sources"] = {
+    "psql": source_link(handoff.psql, handoff.sizes),
+    "Expiry and escaping": source_link(handoff.new_logins),
+    "4,096 with punctuation": source_link(handoff.r.long_password),
+}
+source = getsource(handoff.dynamic)
+file, source_lines = source_link(handoff.dynamic).split("#")
 for case in definitions:
     if case.get("runner") != "handoff":
         continue
@@ -416,21 +417,14 @@ for case in definitions:
     assert set(measured.values()) == {expected}
     report["observations"][key] = measured
     report["results"][key] = next(iter(measured.values()))
-    source = (base / "handoff.py").read_text()
-    parts = (
-        ["settings", "startup", name, "reload"]
-        if name == "fixed"
-        else ["settings", name, "reload"]
-    )
-    if case["connection"] == "direct":
-        parts.pop()
+    parts = ["settings", "startup", name] if name == "fixed" else ["settings", name]
+    direct = case["connection"] == "direct"
+    if not direct:
+        parts.append("reload")
     code = "\n\n".join(excerpt(source, part) for part in parts)
-    if case["connection"] == "direct":
+    if direct:
         code += "\nsecond = await asyncpg.connect(**options)"
-    lines, start = inspect.getsourcelines(handoff.dynamic)
-    case.update(
-        file="handoff.py", code=code, sourceLines=f"#L{start}-L{start + len(lines) - 1}"
-    )
+    case.update(file=file, code=code, sourceLines="#" + source_lines)
     cases.append(case)
 assert len(cases) == len(definitions) == len({c["id"] for c in cases})
 

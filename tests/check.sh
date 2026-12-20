@@ -2,6 +2,10 @@
 # Build the selected client locally or use the prebuilt Docker image.
 set -euo pipefail
 cd "$(dirname "$0")"
+if [[ ${1:-} == --lengths ]]; then
+  shift
+  exec python lengths.py "$@"
+fi
 combined=false
 if [[ ${1:-} == --combined ]]; then combined=true; shift; fi
 runner=all
@@ -10,17 +14,7 @@ if [[ ${1:-} == --replace ]]; then
   runner=replace
 elif (( $# )); then
   if (( $# != 1 )); then echo "Usage: bash tests/check.sh [--combined case-id | --replace | case-id]" >&2; exit 2; fi
-  read -r runner method < <(python - "$1" <<'PY'
-import json, sys
-from pathlib import Path
-for case in json.loads(Path("cases.json").read_text()):
-    if case["id"] == sys.argv[1]:
-        print(case["runner"],case["method"])
-        break
-else:
-    sys.exit(f"Unknown case: {sys.argv[1]}")
-PY
-  )
+  read -r runner method < <(python catalog.py "$1")
 fi
 
 if [[ ${PREBUILT:-0} != 1 ]]; then
@@ -77,7 +71,7 @@ if $combined; then
   exit
 fi
 case "$runner" in
-  all) python suite.py; python handoff.py; python build.py ;;
+  all) python lengths.py; python run.py; python handoff.py; python build.py ;;
   replace) python handoff.py replace ;;
   handoff) python handoff.py "$1" ;;
   *) python run.py "$1" ;;

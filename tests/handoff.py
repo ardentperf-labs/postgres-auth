@@ -3,14 +3,11 @@
 import argparse
 import asyncio
 import datetime
-import hashlib
 import json
 import os
 import secrets
-import socket
 import ssl
 import subprocess as sp
-import tempfile
 from pathlib import Path
 from urllib.parse import quote
 
@@ -18,9 +15,9 @@ import asyncpg
 import catalog
 import psycopg
 import run as r
+import suite
 from evidence import fingerprint
 from issuers import ISSUERS, configure_dynamic, database_api
-from psycopg import sql
 
 HERE = Path(__file__).resolve().parent
 REPORT = HERE / "handoff-results.json"
@@ -28,18 +25,7 @@ LENGTHS = (100, 101, 1024, 2048, 4096, 8192)
 
 
 def digest():
-    return hashlib.sha256(
-        Path(__file__).read_bytes() + fingerprint().encode()
-    ).hexdigest()
-
-
-def password(value, user="wire"):
-    r.admin.execute(
-        sql.SQL("ALTER ROLE {} PASSWORD {}").format(
-            sql.Identifier(user), sql.Literal(value)
-        )
-    )
-    return value
+    return fingerprint("handoff.py")
 
 
 def psql(source, value):
@@ -136,7 +122,9 @@ def psql_trust():
 def sizes():
     results = {}
     for length in LENGTHS:
-        value = password(secrets.token_hex(length // 2) + ("z" if length % 2 else ""))
+        value = r.set_password(
+            secrets.token_hex(length // 2) + ("z" if length % 2 else ""), "wire"
+        )
         checks = {
             source: psql(source, value)
             for source in ("environment", "file", "prompt")
@@ -151,7 +139,7 @@ def sizes():
 
 
 def new_logins():
-    value = password("A:@/?#&+%=\\end" + secrets.token_hex(12))
+    value = r.set_password("A:@/?#&+%=\\end" + secrets.token_hex(12), "wire")
     host = f"127.0.0.1:{r.port}"
     url = f"postgresql://wire@{host}/postgres?sslmode=verify-full&sslrootcert=root.crt"
     assert psql("file", value)
@@ -176,7 +164,7 @@ async def dynamic(api, direct, mode):
         users = iter(["alpha", "beta"])
         shared = secrets.token_hex(32)
         for user in ("alpha", "beta"):
-            password(shared, user)
+            r.set_password(shared, user)
 
     def issue():
         secret = (
@@ -316,6 +304,18 @@ def replace_pools(api):
     return results
 
 
+def dynamic_results(cases, api=None):
+    results = {}
+    for case in cases:
+        result = asyncio.run(
+            dynamic(api, case["connection"] == "direct", case["snippet"])
+        )
+        print(case["id"], result, flush=True)
+        assert result == case["expect"], case["id"]
+        results[case["id"]] = result
+    return results
+
+
 def main():
     definitions = catalog.definitions()
     dynamic_cases = {c["id"]: c for c in definitions if c["runner"] == "handoff"}
@@ -326,92 +326,45 @@ def main():
         choices=["replace", "trust", "lengths", "login", *dynamic_cases],
     )
     selected = parser.parse_args().case
-    with tempfile.TemporaryDirectory() as tmp:
-        os.chdir(tmp)
-        os.umask(0o077)
-        with socket.socket() as s:
-            s.bind(("127.0.0.1", 0))
-            r.port = s.getsockname()[1]
-            r.prepare()
-        r.server_files("server", "ca")
-        with Path("data/pg_hba.conf").open("a") as config:
-            config.write(
-                "hostssl postgres wire 127.0.0.1/32 password\nhostssl postgres all 127.0.0.1/32 scram-sha-256\n"
-            )
-        r.call(r.BIN / "pg_ctl", "-D", "data", "-l", "pg.log", "-w", "start")
-        try:
-            with psycopg.connect(
-                host=tmp, port=r.port, user="admin", dbname="postgres", autocommit=True
-            ) as db:
-                r.admin = db
-                for cmd in (
-                    "CREATE ROLE alpha LOGIN",
-                    "CREATE ROLE beta LOGIN",
-                    "CREATE ROLE wire LOGIN",
-                    "CREATE ROLE app LOGIN",
-                    "CREATE ROLE manager LOGIN CREATEROLE",
-                ):
-                    db.execute(cmd)
-                results = {
-                    "date": str(datetime.date.today()),
-                    "postgres": db.execute("show server_version")
-                    .fetchone()[0]
-                    .split()[0],
-                    "fingerprint": digest(),
-                    "psql": sp.check_output(
-                        [r.BIN / "psql", "--version"],
-                        text=True,
-                        env={**os.environ, **r.psql_env()},
-                    ).split()[2],
-                }
-                for key, test in [
-                    ("trust", psql_trust),
-                    ("lengths", sizes),
-                    ("login", new_logins),
-                ]:
-                    if selected in (None, key):
-                        results[key] = test()
-                        print(key, "verified")
-                results["username"] = {}
-                for key, case in dynamic_cases.items():
-                    if not case.get("usernameOnly") or (selected and key != selected):
-                        continue
-                    result = asyncio.run(
-                        dynamic(None, case["connection"] == "direct", case["snippet"])
-                    )
-                    print(key, result, flush=True)
-                    assert result == case["expect"]
-                    results["username"][key] = result
-                if selected in (None, "replace") or (
-                    selected in dynamic_cases and selected not in results["username"]
-                ):
-                    results["dynamic"] = {}
-                    results["replacement"] = {}
-                    for binary, name in ISSUERS.items():
-                        with database_api(binary, db, r.port) as api:
-                            configure_dynamic(api)
-                            if selected in (None, "replace"):
-                                results["replacement"][name] = replace_pools(api)
-                            results["dynamic"][name] = {}
-                            for key, case in dynamic_cases.items():
-                                if case.get("usernameOnly") or (
-                                    selected and key != selected
-                                ):
-                                    continue
-                                result = asyncio.run(
-                                    dynamic(
-                                        api,
-                                        case["connection"] == "direct",
-                                        case["snippet"],
-                                    )
-                                )
-                                print(key, result, flush=True)
-                                assert result == case["expect"]
-                                results["dynamic"][name][key] = result
-                if not selected:
-                    REPORT.write_text(json.dumps(results, indent=2) + "\n")
-        finally:
-            r.call(r.BIN / "pg_ctl", "-D", "data", "-m", "fast", "-w", "stop")
+    with r.cluster(wire=True) as version:
+        r.admin.execute("CREATE ROLE alpha LOGIN")
+        r.admin.execute("CREATE ROLE beta LOGIN")
+        r.admin.execute("CREATE ROLE wire LOGIN")
+        r.admin.execute("CREATE ROLE manager LOGIN CREATEROLE")
+        results = {
+            "date": str(datetime.date.today()),
+            "postgres": version,
+            "fingerprint": digest(),
+            "psql": sp.check_output(
+                [r.BIN / "psql", "--version"],
+                text=True,
+                env={**os.environ, **r.psql_env()},
+            ).split()[2],
+        }
+        for key, test in [
+            ("trust", psql_trust),
+            ("lengths", sizes),
+            ("login", new_logins),
+        ]:
+            if selected in (None, key):
+                results[key] = test()
+                print(key, "verified")
+        chosen = [c for key, c in dynamic_cases.items() if selected in (None, key)]
+        results["username"] = dynamic_results(
+            c for c in chosen if c.get("usernameOnly")
+        )
+        pairs = [c for c in chosen if not c.get("usernameOnly")]
+        if pairs or selected in (None, "replace"):
+            results["dynamic"] = {}
+            results["replacement"] = {}
+            for binary, name in ISSUERS.items():
+                with database_api(binary, r.admin, r.port) as api:
+                    configure_dynamic(api)
+                    if selected in (None, "replace"):
+                        results["replacement"][name] = replace_pools(api)
+                    results["dynamic"][name] = dynamic_results(pairs, api)
+        if not selected:
+            suite.write(REPORT, results)
 
 
 if __name__ == "__main__":

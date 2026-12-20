@@ -1,25 +1,17 @@
 """Measure password size at first login independently of credential refresh."""
 
 import argparse
-import datetime
 import errno
-import hashlib
-import json
 import os
-import select
 import signal
-import socket
 import subprocess as sp
 import tempfile
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
-from urllib.parse import quote
 
-import handoff
-import languages
-import psycopg
 import run as r
+import suite
 from catalog import definitions
+from evidence import fingerprint
 
 HERE = Path(__file__).resolve().parent
 REPORT = HERE / "length-results.json"
@@ -29,40 +21,11 @@ TIMEOUTS = {"timeout", "checkout", "server-timeout"}
 
 
 def digest():
-    return hashlib.sha256(
-        handoff.digest().encode() + Path(__file__).read_bytes()
-    ).hexdigest()
-
-
-def command(case, password):
-    runner = case["runner"]
-    mode = case.get("mode", case["recipe"])
-    env = {
-        k: v for k, v in os.environ.items() if not k.startswith("PG") and k != "KEYPAIR"
-    }
-    env.update(
-        HOME=os.getcwd(), DIRECT="yes" if case["connection"] == "direct" else "no"
-    )
-    if case.get("service"):
-        env["PGSERVICEFILE"] = str(Path("pg_service.conf").resolve())
-    if case["access"] == "config" or case.get("service"):
-        env["PGPASSFILE"] = str(Path("pgpass").resolve())
-    cmd = r.commands[runner]
-    if runner in languages.commands:
-        env.update(languages.settings(case, r.port))
-    if case.get("startup"):
-        if case["group"] == "dart":
-            env["DATABASE_URL"] = env["DATABASE_URL"].replace(
-                "password=VALUE", "password=" + quote(password, safe="")
-            )
-        else:
-            env["PGPASSWORD"] = password
-            env.pop("PGPASSFILE", None)
-    return (cmd if runner in languages.commands else cmd + [mode, str(r.port)]), env
+    return fingerprint("lengths.py")
 
 
 def login(case, password):
-    cmd, env = command(case, password)
+    cmd, env = r.command(case)
     offset = Path("pg.log").stat().st_size
     with tempfile.TemporaryFile() as errors:
         try:
@@ -81,10 +44,10 @@ def login(case, password):
             raise
         try:
             # Let slower SCRAM implementations finish on large inputs.
-            if not select.select([p.stdout], [], [], 185)[0]:
-                return "timeout"
             try:
-                pid = r.read(p)
+                pid = r.read(p, timeout=185)
+            except TimeoutError:
+                return "timeout"
             except RuntimeError:
                 pid = ""
             if pid.isdigit() and int(pid) > 0:
@@ -115,41 +78,16 @@ def publish(size):
     # makes truncation visible to SCRAM.
     value = "X.-_" + "a" * (size - 5) + "Z"
     assert len(value) == size
-    r.rotate("a", "password", lambda: handoff.password(value, "app"))
+    r.rotate("a", "password", lambda: r.set_password(value))
     return value
 
 
 def worker(cases):
-    with tempfile.TemporaryDirectory() as directory:
-        os.chdir(directory)
-        os.umask(0o077)
-        with socket.socket() as sock:
-            sock.bind(("127.0.0.1", 0))
-            r.port = sock.getsockname()[1]
-            r.prepare()
-        with Path("data/postgresql.conf").open("a") as config:
-            config.write("authentication_timeout = '180s'\n")
-        r.server_files("server", "ca")
-        r.call(r.BIN / "pg_ctl", "-D", "data", "-l", "pg.log", "-w", "start")
-        try:
-            with psycopg.connect(
-                host=directory,
-                port=r.port,
-                user="admin",
-                dbname="postgres",
-                autocommit=True,
-            ) as admin:
-                r.admin = admin
-                return measure(cases)
-        finally:
-            r.call(r.BIN / "pg_ctl", "-D", "data", "-m", "fast", "-w", "stop")
+    with r.cluster(auth_timeout=180) as version:
+        return version, {"results": measure(cases)}
 
 
 def measure(cases):
-    db = r.admin
-    version = db.execute("show server_version").fetchone()[0].split()[0]
-    assert version.startswith("19.")
-    db.execute("CREATE ROLE app LOGIN")
     results = {c["id"]: {} for c in cases}
 
     def probe(case, value):
@@ -183,16 +121,14 @@ def measure(cases):
             assert low >= SIZES[1], case["id"]
             while high // 2 > low:
                 high //= 2
-                value = publish(high)
-                status = probe(case, value)
+                status = probe(case, publish(high))
                 if status == "accepted":
                     break
                 assert status in TIMEOUTS
             continue
         while high - low > 1:
             size = (low + high) // 2
-            value = publish(size)
-            status = probe(case, value)
+            status = probe(case, publish(size))
             assert status not in TIMEOUTS
             if status == "accepted":
                 low = size
@@ -206,17 +142,8 @@ def measure(cases):
             assert repeated == expected, (case["id"], size, repeated, expected)
             if repeated == "authentication":
                 # Rule out a server-side rejection of the same password.
-                with psycopg.connect(
-                    host="127.0.0.1",
-                    port=r.port,
-                    dbname="postgres",
-                    user="app",
-                    password=value,
-                    sslmode="verify-full",
-                    sslrootcert="root.crt",
-                ) as control:
-                    assert control.execute("select current_user").fetchone() == ("app",)
-    return version, results
+                r.control(password=value)
+    return results
 
 
 def validate(cases, results):
@@ -253,7 +180,6 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("ids", nargs="*")
     args = parser.parse_args()
-    before = digest()
     cases = [c for c in definitions() if c["method"] == "password"]
     if args.ids:
         cases = [c for c in cases if c["id"] in args.ids]
@@ -268,26 +194,10 @@ def main():
             c["id"],
         )
     )
-    count = min(len(cases), int(os.getenv("TEST_JOBS", "4")))
-    if count < 1:
-        parser.error("TEST_JOBS must be positive")
-    results = {}
-    versions = set()
-    with ProcessPoolExecutor(max_workers=count) as pool:
-        for version, batch in pool.map(worker, [cases[i::count] for i in range(count)]):
-            versions.add(version)
-            results.update(batch)
-    assert len(versions) == 1 and len(results) == len(cases)
-    assert before == digest()
-    report = {
-        "date": str(datetime.date.today()),
-        "postgres": versions.pop(),
-        "fingerprint": before,
-        "results": dict(sorted(results.items())),
-    }
-    validate(cases, results)
+    report = suite.parallel(worker, cases, digest)
+    validate(cases, report["results"])
     if not args.ids:
-        REPORT.write_text(json.dumps(report, indent=2) + "\n")
+        suite.write(REPORT, report)
 
 
 if __name__ == "__main__":

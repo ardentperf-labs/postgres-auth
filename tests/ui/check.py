@@ -18,7 +18,10 @@ def check_static_pages(browser):
         for f in DOCS.rglob("index.html")
     }
     defs = (HERE.parent / "cases.json").read_text()
-    cases = json.loads(defs)
+    cases = []
+    for setup in json.loads(defs):
+        variants = setup.pop("cases")
+        cases.extend(setup | case for case in variants)
     results = json.loads((HERE.parent / "results.json").read_text())["results"]
     lengths = json.loads((HERE.parent / "length-results.json").read_text())["results"]
     assert set(lengths) == {c["id"] for c in cases if c["method"] == "password"}
@@ -106,8 +109,10 @@ def check_static_pages(browser):
             start, end = map(
                 int, re.search(r"cases.json#L(\d+)-L(\d+)", definition).groups()
             )
-            case = json.loads("\n".join(defs.splitlines()[start - 1 : end]).rstrip(","))
-            assert case["id"] == key
+            setup = json.loads(
+                "\n".join(defs.splitlines()[start - 1 : end]).rstrip(",")
+            )
+            case = next(c for c in setup["cases"] if c["id"] == key)
             assert works == (results[key] == "fresh")
             assert dynamic == ("dynamicExpect" in case)
             assert (HERE.parent / source.split("/tests/")[1].split("#")[0]).is_file()

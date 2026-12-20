@@ -99,7 +99,7 @@ defer pool.Close()</code></pre>
   <p>Tested on <time datetime="2026-12-20">2026-12-20</time> · <a href="../../testing/">How I test</a></p>
   <div class="reproduce" data-test="pooled-pgx-login">
       <div class="proof-links">
-      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L3049-L3058">Test definition ↗</a>
+      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1886-L1900">Test definition ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L148-L155">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
@@ -115,14 +115,14 @@ defer pool.Close()</code></pre>
     <div class="combined">
     <p>I presented the client certificate during TLS and used SCRAM for login. I changed one credential per run and kept the server CA fixed.</p>
     <p>With pgx 5.13.0 I called pgx.Connect for each direct password file test. For the earlier releases I reused the parsed configuration in both modes, except in the 5.12.0 reparse test.</p>
-    <table><caption><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L312-L321">pgx 5.13.0 · File paths ↗</a></caption>
+    <table><caption><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1872-L1885">pgx 5.13.0 · File paths ↗</a></caption>
     <thead><tr><th scope="col">Rotation</th><th scope="col">Result</th></tr></thead><tbody>
-    <tr><th scope="row">Certificate</th><td class="ok">Works</td></tr><tr><th scope="row">Password</th><td class="ok">Works</td></tr><tr><th scope="row">Username</th><td class="ok">Works</td></tr></tbody></table><table><caption><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L332-L341">pgx 5.0.0–5.12.0 · Unchanged parsed config ↗</a></caption>
+    <tr><th scope="row">Certificate</th><td class="ok">Works</td></tr><tr><th scope="row">Password</th><td class="ok">Works</td></tr><tr><th scope="row">Username</th><td class="ok">Works</td></tr></tbody></table><table><caption><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1958-L1970">pgx 5.0.0–5.12.0 · Unchanged parsed config ↗</a></caption>
     <thead><tr><th scope="col">Rotation</th><th scope="col">Result</th></tr></thead><tbody>
-    <tr><th scope="row">Certificate</th><td class="failed">Old certificate</td></tr><tr><th scope="row">Password</th><td class="ok">Works</td></tr><tr><th scope="row">Username</th><td class="ok">Works</td></tr></tbody></table><table><caption><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L352-L361">pgx 5.12.0 · Reparse before connecting ↗</a></caption>
+    <tr><th scope="row">Certificate</th><td class="failed">Old certificate</td></tr><tr><th scope="row">Password</th><td class="ok">Works</td></tr><tr><th scope="row">Username</th><td class="ok">Works</td></tr></tbody></table><table><caption><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1971-L1983">pgx 5.12.0 · Reparse before connecting ↗</a></caption>
     <thead><tr><th scope="col">Rotation</th><th scope="col">Result</th></tr></thead><tbody>
     <tr><th scope="row">Certificate</th><td class="ok">Works</td></tr><tr><th scope="row">Password</th><td class="ok">Works</td></tr><tr><th scope="row">Username</th><td class="ok">Works</td></tr></tbody></table>
-    <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L3049-L3058">Login definition ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/run.py">Combined test ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/combined-results.json">Recorded results ↗</a></div>
+    <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1886-L1900">Login definition ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/run.py">Combined test ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/combined-results.json">Recorded results ↗</a></div>
     <div class="replay"><code>bash tests/docker.sh --combined pooled-pgx-login</code><button class="copy" aria-label="Copy combined test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
     </div></details> <details class="program"><summary>Show test program</summary><div class="row"><strong>Test program</strong><button class="copy" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div><pre><code>package main
 

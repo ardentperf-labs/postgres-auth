@@ -4,9 +4,10 @@ import hashlib
 from pathlib import Path
 
 
-def fingerprint():
+def fingerprint(*extra):
     folder = Path(__file__).resolve().parent
     paths = [
+        *extra,
         "cases.json",
         "catalog.py",
         "pgdg.sh",
