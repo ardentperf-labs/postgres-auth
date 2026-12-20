@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lowdb · Nim · Norm Pool · Username rotation · Fixed username · Password file | Postgres Auth</title>
+<meta name="description" content="Old username on Postgres 19.0. lowdb · Nim · Norm Pool · Username rotation · Fixed username · Password file. See the observed result, configuration and reproduction command.">
+<link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/cases/pooled-norm-pass-user/">
+<link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Postgres Auth">
+<meta property="og:title" content="lowdb · Nim · Norm Pool · Username rotation · Fixed username · Password file">
+<meta property="og:description" content="Old username on Postgres 19.0. lowdb · Nim · Norm Pool · Username rotation · Fixed username · Password file. See the observed result, configuration and reproduction command.">
+<meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/cases/pooled-norm-pass-user/">
+<meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/mark.svg">
+<script>
+  try {
+    const root = document.documentElement;
+    const theme = localStorage.theme || "system";
+    root.dataset.theme = theme;
+    root.classList.toggle(
+      "dark",
+      theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme:dark)").matches),
+    );
+  } catch {}
+</script>
+
+<link rel="stylesheet" href="../../style.css?v=17">
+<noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
+<script defer src="../../app.js?v=14"></script>
+</head><body data-route="cases"><a href="#content" class="skip">Skip to content</a>
+ <header>
+  <div class="wrap bar">
+    <a class="brand" href="../../"
+      ><img src="../../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
+    >
+    <nav aria-label="Primary">
+      <a href="../../matrix/"
+        ><span class="wide-nav">Compatibility matrix</span><span class="short-nav">Matrix</span></a
+      >
+      <a href="../../guide/">Setup guide</a>
+      <a href="../../testing/">How I test</a>
+    </nav>
+    <div class="actions">
+      <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
+        ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path
+            d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.23 1.84 1.23 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.3c0 .32.22.7.82.58A12 12 0 0 0 12 0Z"
+          /></svg
+        ><span>GitHub</span></a
+      >
+      <label id="appearance"
+        ><span id="theme-icon"></span
+        ><select id="theme" aria-label="Color theme">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select></label
+      >
+    </div>
+  </div>
+</header>
+<template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><article class="wrap article case">
+  <div class="row case-nav">
+    <a class="back" href="../../matrix/">← Compatibility matrix</a>
+    <button class="share" data-share aria-live="polite">Copy link</button>
+  </div>
+  <div class="case-tags"><span class="state warn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>Does not work</span><span class="tag username"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0"/></svg>Username</span><span>Code changes</span></div>
+  <h1>Fixed username · Password file</h1>
+  <div class="case-context">
+    <a class="language" href="../../matrix/?language=nim"><img src="../../assets/nim.svg" alt="Nim" aria-hidden="true">Nim</a>
+    <a href="../../matrix/?driver=lowdb">lowdb</a>
+    <span>Norm Pool</span>
+  </div>
+  <section class="observed" aria-labelledby="observed">
+    <h2 id="observed">What happened</h2>
+    <p> I published next_app in the login file and listed it first in the password file. I left the application’s configured username and the original password entry in place.</p><p>Both roles had the same 4,096-character password. I checked pg_stat_activity.usename on each backend. The second session still used app. This setup kept the original username. The first session stayed connected as app.</p>
+  </section>
+  <h2>Tested setup</h2>
+  <p>Norm 2.8.7 · lowdb 0.2.1 · Postgres 19.0</p>
+  <p><strong>Uses libpq</strong> · lowdb connects through libpq.</p>
+  <div class="row"><strong>Test environment</strong><button class="copy" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div><pre><code>export DIRECT=no
+export DATABASE_URL='postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass'</code></pre><div class="row"><strong>Test program</strong><button class="copy" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div><pre><code>import std/os
+import norm/[pool, postgres]
+import lowdb/postgres as driver
+
+proc connect(): driver.DbConn = driver.open(&quot;&quot;, &quot;&quot;, &quot;&quot;, getEnv(&quot;DATABASE_URL&quot;))
+let direct = getEnv(&quot;DIRECT&quot;) == &quot;yes&quot;
+var dbs = newPool[driver.DbConn](0, connect, pepExtend)
+var held: seq[driver.DbConn]
+for i in 1..2:
+  let db = if direct: connect() else: dbs.pop()
+  held.add db
+  echo db.getValue(sql&quot;select pg_backend_pid()&quot;)
+  flushFile(stdout)
+  discard stdin.readLine()
+for db in held:
+  if direct: db.close()
+  else: dbs.add(db)
+dbs.close()</code></pre>
+  <h2>Reproduce this test</h2>
+  <p>Tested on <time datetime="2026-12-20">2026-12-20</time> · <a href="../../testing/">How I test</a></p>
+  <div class="reproduce" data-test="pooled-norm-pass-user">
+      <div class="proof-links">
+      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L7584-L7595">Test definition ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/normtest.nim">Test source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
+      </div>
+      <div class="replay"><code>bash tests/docker.sh pooled-norm-pass-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+    </div>  <details class="mixed"><summary class="combined-toggle">Compare certificate, password and username</summary>
+    <div class="combined">
+    <p>I presented the client certificate during TLS and used SCRAM for login. I changed one credential per run and kept the server CA fixed.</p>
+
+    <table><caption><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L7542-L7551">Client certificate and key paths ↗</a></caption>
+    <thead><tr><th scope="col">Rotation</th><th scope="col">Result</th></tr></thead><tbody>
+    <tr><th scope="row">Certificate</th><td class="ok">Works</td></tr><tr><th scope="row">Password</th><td class="ok">Works</td></tr><tr><th scope="row">Username</th><td class="failed">Old username</td></tr></tbody></table>
+    <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L7563-L7572">Login definition ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/run.py">Combined test ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/combined-results.json">Recorded results ↗</a></div>
+    <div class="replay"><code>bash tests/docker.sh --combined pooled-norm-pass</code><button class="copy" aria-label="Copy combined test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+    </div></details>
+</article>
+</main>
+ <footer class="wrap"><a href="../../matrix/">Compatibility matrix</a><a href="../../guide/">Setup guide</a><a href="../../testing/">How I test</a></footer></body></html>

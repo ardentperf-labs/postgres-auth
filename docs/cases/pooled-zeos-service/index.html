@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZeosLib · Pascal · ZeosLib pool · Password rotation · Service file and password file | Postgres Auth</title>
+<meta name="description" content="Works on Postgres 19.0. ZeosLib · Pascal · ZeosLib pool · Password rotation · Service file and password file. See the observed result, configuration and reproduction command.">
+<link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/cases/pooled-zeos-service/">
+<link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Postgres Auth">
+<meta property="og:title" content="ZeosLib · Pascal · ZeosLib pool · Password rotation · Service file and password file">
+<meta property="og:description" content="Works on Postgres 19.0. ZeosLib · Pascal · ZeosLib pool · Password rotation · Service file and password file. See the observed result, configuration and reproduction command.">
+<meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/cases/pooled-zeos-service/">
+<meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/mark.svg">
+<script>
+  try {
+    const root = document.documentElement;
+    const theme = localStorage.theme || "system";
+    root.dataset.theme = theme;
+    root.classList.toggle(
+      "dark",
+      theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme:dark)").matches),
+    );
+  } catch {}
+</script>
+
+<link rel="stylesheet" href="../../style.css?v=17">
+<noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
+<script defer src="../../app.js?v=14"></script>
+</head><body data-route="cases"><a href="#content" class="skip">Skip to content</a>
+ <header>
+  <div class="wrap bar">
+    <a class="brand" href="../../"
+      ><img src="../../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
+    >
+    <nav aria-label="Primary">
+      <a href="../../matrix/"
+        ><span class="wide-nav">Compatibility matrix</span><span class="short-nav">Matrix</span></a
+      >
+      <a href="../../guide/">Setup guide</a>
+      <a href="../../testing/">How I test</a>
+    </nav>
+    <div class="actions">
+      <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
+        ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path
+            d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.23 1.84 1.23 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.3c0 .32.22.7.82.58A12 12 0 0 0 12 0Z"
+          /></svg
+        ><span>GitHub</span></a
+      >
+      <label id="appearance"
+        ><span id="theme-icon"></span
+        ><select id="theme" aria-label="Color theme">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select></label
+      >
+    </div>
+  </div>
+</header>
+<template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><article class="wrap article case">
+  <div class="row case-nav">
+    <a class="back" href="../../matrix/">← Compatibility matrix</a>
+    <button class="share" data-share aria-live="polite">Copy link</button>
+  </div>
+  <div class="case-tags"><span class="state fresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Works</span><span class="tag password"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 13a6 6 0 1 0-3-3L2 19v3h4v-3h3v-3h2zM17 7h.1"/></svg>Password</span><span>Configuration</span></div>
+  <h1>Service file and password file</h1>
+  <div class="case-context">
+    <a class="language" href="../../matrix/?language=pascal"><span class="monogram" aria-hidden="true">Pa</span>Pascal</a>
+    <a href="../../matrix/?driver=zeoslib">ZeosLib</a>
+    <span>ZeosLib pool</span>
+  </div>
+  <section class="observed" aria-labelledby="observed">
+    <h2 id="observed">What happened</h2>
+    <p>The second backend authenticated with the replacement password. The role name stayed the same.</p><p>I set PGSERVICEFILE and PGPASSFILE to absolute paths. The service file contains a [rotation] section with user=app on the next line. The password file supplies the matching secret. I also set PGSERVICE=rotation.</p><p>Use a password file with permissions 0600. The test line is 127.0.0.1:5432:postgres:app:VALUE with the new secret in place of VALUE. Match your actual host, port, database and role.</p><p>I tested this setup separately with HashiCorp Vault 1.21.4 and OpenBao 2.7.4. I got the same results with a 4,096-character password containing punctuation and a <a href='../../cases/pooled-zeos-service/#jwt'>signed JWT-SVID</a>.</p><p>For the long password, I escaped the colon and backslash in the password file. <a href='../../guide/#lengths'>Length and escaping results</a></p>
+  </section>
+  <h2>Tested setup</h2>
+  <p>ZeosLib 8.0.0 · Postgres 19.0</p>
+  <p><strong>Uses libpq</strong> · Zeos loads libpq at runtime.</p>
+  <div class="row"><strong>Connection string</strong><button class="copy" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div><pre><code>postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt</code></pre>
+  <h2>Reproduce this test</h2>
+  <p>Tested on <time datetime="2026-12-20">2026-12-20</time> · <a href="../../testing/">How I test</a></p>
+  <div class="reproduce" data-test="pooled-zeos-service">
+      <div class="proof-links">
+      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L8051-L8061">Test definition ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zeos.pas">Test source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
+      </div>
+      <div class="replay"><code>bash tests/docker.sh pooled-zeos-service</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+    </div> <section class="jwt-test" id="jwt"><h3>JWT-SVID as a password · Works</h3><div class="reproduce" data-test="pooled-zeos-service-jwt">
+      <div class="proof-links">
+      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L8062-L8073">Test definition ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zeos.pas">Test source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
+      </div>
+      <div class="replay"><code>bash tests/docker.sh pooled-zeos-service-jwt</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+    </div></section> <details class="mixed"><summary class="combined-toggle">Compare certificate, password and username</summary>
+    <div class="combined">
+    <p>I presented the client certificate during TLS and used SCRAM for login. I changed one credential per run and kept the server CA fixed.</p>
+
+    <table><caption><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L7997-L8006">Client certificate and key paths ↗</a></caption>
+    <thead><tr><th scope="col">Rotation</th><th scope="col">Result</th></tr></thead><tbody>
+    <tr><th scope="row">Certificate</th><td class="ok">Works</td></tr><tr><th scope="row">Password</th><td class="ok">Works</td></tr><tr><th scope="row">Username</th><td class="ok">Works</td></tr></tbody></table>
+    <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L8051-L8061">Login definition ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/run.py">Combined test ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/combined-results.json">Recorded results ↗</a></div>
+    <div class="replay"><code>bash tests/docker.sh --combined pooled-zeos-service</code><button class="copy" aria-label="Copy combined test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+    </div></details> <details class="program"><summary>Show test program</summary><div class="row"><strong>Test program</strong><button class="copy" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div><pre><code>program ZeosProbe;
+{$mode objfpc}{$H+}
+uses cthreads, SysUtils, ZDbcIntfs, ZDbcPostgreSql, ZDbcPooled;
+
+var held: array[1..2] of IZConnection;
+    rows: IZResultSet;
+    url, protocol: string;
+    i: Integer;
+begin
+  protocol := 'postgresql';
+  if GetEnvironmentVariable('DIRECT') = 'no' then protocol := 'pooled.' + protocol;
+  url := 'zdbc:' + protocol + '://127.0.0.1:' + GetEnvironmentVariable('PGPORT') + '/postgres';
+  for i := 1 to 2 do begin
+    held[i] := DriverManager.GetConnection(url);
+    rows := held[i].CreateStatement.ExecuteQuery('select pg_backend_pid() as pid');
+    rows.Next;
+    WriteLn(rows.GetIntByName('pid'));
+    rows.Close;
+    Flush(Output);
+    ReadLn;
+  end;
+  for i := 1 to 2 do held[i].Close;
+end.</code></pre></details>
+</article>
+</main>
+ <footer class="wrap"><a href="../../matrix/">Compatibility matrix</a><a href="../../guide/">Setup guide</a><a href="../../testing/">How I test</a></footer></body></html>

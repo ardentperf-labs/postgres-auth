@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>asyncpg · Python · Direct · Username rotation · Reload the username and password together | Postgres Auth</title>
+<meta name="description" content="Works on Postgres 19.0. asyncpg · Python · Direct · Username rotation · Reload the username and password together. See the observed result, configuration and reproduction command.">
+<link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/cases/direct-async-dynamic-together/">
+<link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Postgres Auth">
+<meta property="og:title" content="asyncpg · Python · Direct · Username rotation · Reload the username and password together">
+<meta property="og:description" content="Works on Postgres 19.0. asyncpg · Python · Direct · Username rotation · Reload the username and password together. See the observed result, configuration and reproduction command.">
+<meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/cases/direct-async-dynamic-together/">
+<meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/mark.svg">
+<script>
+  try {
+    const root = document.documentElement;
+    const theme = localStorage.theme || "system";
+    root.dataset.theme = theme;
+    root.classList.toggle(
+      "dark",
+      theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme:dark)").matches),
+    );
+  } catch {}
+</script>
+
+<link rel="stylesheet" href="../../style.css?v=17">
+<noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
+<script defer src="../../app.js?v=14"></script>
+</head><body data-route="cases"><a href="#content" class="skip">Skip to content</a>
+ <header>
+  <div class="wrap bar">
+    <a class="brand" href="../../"
+      ><img src="../../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
+    >
+    <nav aria-label="Primary">
+      <a href="../../matrix/"
+        ><span class="wide-nav">Compatibility matrix</span><span class="short-nav">Matrix</span></a
+      >
+      <a href="../../guide/">Setup guide</a>
+      <a href="../../testing/">How I test</a>
+    </nav>
+    <div class="actions">
+      <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
+        ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path
+            d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.23 1.84 1.23 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.3c0 .32.22.7.82.58A12 12 0 0 0 12 0Z"
+          /></svg
+        ><span>GitHub</span></a
+      >
+      <label id="appearance"
+        ><span id="theme-icon"></span
+        ><select id="theme" aria-label="Color theme">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select></label
+      >
+    </div>
+  </div>
+</header>
+<template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><article class="wrap article case">
+  <div class="row case-nav">
+    <a class="back" href="../../matrix/">← Compatibility matrix</a>
+    <button class="share" data-share aria-live="polite">Copy link</button>
+  </div>
+  <div class="case-tags"><span class="state fresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Works</span><span class="tag username"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0"/></svg>Username</span><span>Code changes</span></div>
+  <h1>Reload the username and password together</h1>
+  <div class="case-context">
+    <a class="language" href="../../matrix/?language=python"><img src="../../assets/python.svg" alt="Python" aria-hidden="true">Python</a>
+    <a href="../../matrix/?driver=asyncpg">asyncpg</a>
+    <span>Direct</span>
+  </div>
+  <section class="observed" aria-labelledby="observed">
+    <h2 id="observed">What happened</h2>
+    <p>I used asyncpg.connect for each connection.</p><p>I requested two logins from each issuer, HashiCorp Vault 1.21.4 and OpenBao 2.7.4. The username and password changed together in login.json. I supplied the new settings to asyncpg.connect(). The next backend reported the new role. The first session kept its identity.</p>
+  </section>
+  <h2>Tested setup</h2>
+  <p>asyncpg 0.32.0 · Postgres 19.0</p>
+  <p><strong>Native dependencies · No libpq</strong></p>
+  <div class="row"><strong>Test excerpt</strong><button class="copy" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div><pre><code>ctx = ssl.create_default_context(cafile=&quot;root.crt&quot;)
+
+def settings():
+    return dict(
+        host=&quot;127.0.0.1&quot;,
+        port=port,
+        database=&quot;postgres&quot;,
+        ssl=ctx,
+        **json.loads(Path(&quot;login.json&quot;).read_text()),
+    )
+
+
+options = settings()
+second = await asyncpg.connect(**options)</code></pre>
+  <h2>Reproduce this test</h2>
+  <p>Tested on <time datetime="2026-12-20">2026-12-20</time> · <a href="../../testing/">How I test</a></p>
+  <div class="reproduce" data-test="direct-async-dynamic-together">
+      <div class="proof-links">
+      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2551-L2560">Test definition ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/handoff.py#L204-L298">Test source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
+      </div>
+      <div class="replay"><code>bash tests/docker.sh direct-async-dynamic-together</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+    </div>   <details class="program"><summary>Show test program</summary><div class="row"><strong>Test program</strong><button class="copy" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div><pre><code>&quot;&quot;&quot;Local client boundary checks, separate from cloud IAM service validation.&quot;&quot;&quot;
+
+import argparse
+import asyncio
+import datetime
+import hashlib
+import json
+import os
+import secrets
+import socket
+import ssl
+import subprocess as sp
+import tempfile
+from pathlib import Path
+from urllib.parse import quote
+
+import asyncpg
+import catalog
+import psycopg
+import run as r
+from evidence import fingerprint
+from issuers import ISSUERS, configure_dynamic, database_api
+from psycopg import sql
+
+HERE = Path(__file__).resolve().parent
+REPORT = HERE / &quot;handoff-results.json&quot;
+LENGTHS = (100, 101, 1024, 2048, 4096, 8192)
+CASES = tuple(
+    kind + &quot;-&quot; + (&quot;jdbc-pass&quot; if kind == &quot;direct&quot; and key == &quot;hikari-pass&quot; else key)
+    for key in (
+        &quot;psy-password&quot;,
+        &quot;async-password&quot;,
+        &quot;hikari-pass&quot;,
+        &quot;node-password&quot;,
+        &quot;ts-password&quot;,
+        &quot;pgx-password&quot;,
+        &quot;sqlx-pass&quot;,
+        &quot;diesel-pass&quot;,
+        &quot;net-pass&quot;,
+    )
+    for kind in (&quot;direct&quot;, &quot;pooled&quot;)
+)
+
+
+def digest():
+    return hashlib.sha256(
+        Path(__file__).read_bytes() + fingerprint().encode()
+    ).hexdigest()
+
+
+def password(value, user=&quot;wire&quot;):
+    r.admin.execute(
+        sql.SQL(&quot;ALTER ROLE {} PASSWORD {}&quot;).format(
+            sql.Identifier(user), sql.Literal(value)
+        )
+    )
+    return value
+
+
+def psql(source, value):
+    # libpq sends the opaque password inside verified TLS. Use a real terminal
+    # for -W so the prompt, including its input buffer, is part of the test.
+    env = {k: v for k, v in os.environ.items() if not k.startswith(&quot;PG&quot;)}
+    env.update(r.psql_env())
+    env.update(
+        HOME=os.getcwd(),
+        LC_ALL=&quot;C&quot;,
+        PGHOST=&quot;127.0.0.1&quot;,
+        PGPORT=str(r.port),
+        PGUSER=&quot;wire&quot;,
+        PGDATABASE=&quot;postgres&quot;,
+        PGSSLMODE=&quot;verify-full&quot;,
+        PGSSLROOTCERT=&quot;root.crt&quot;,
+    )
+    args = [str(r.BIN / &quot;psql&quot;), &quot;-XAt&quot;, &quot;-c&quot;, &quot;SELECT current_user&quot;]
+    if source == &quot;prompt&quot;:
+        import pexpect
+
+        with pexpect.spawn(
+            args[0], args[1:] + [&quot;-W&quot;], env=env, timeout=6, encoding=&quot;ascii&quot;
+        ) as child:
+            child.expect_exact(&quot;Password: &quot;)
+            child.sendline(value)
+            child.expect(pexpect.EOF)
+            output = child.before
+            child.close()
+            status = child.exitstatus
+    else:
+        if source == &quot;environment&quot;:
+            env[&quot;PGPASSWORD&quot;] = value
+        else:
+            escaped = value.replace(&quot;\\&quot;, &quot;\\\\&quot;).replace(&quot;:&quot;, &quot;\\:&quot;)
+            Path(&quot;wire.pass&quot;).write_text(
+                f&quot;127.0.0.1:{r.port}:postgres:wire:{escaped}\n&quot;
+            )
+            env[&quot;PGPASSFILE&quot;] = str(Path(&quot;wire.pass&quot;).absolute())
+        proc = sp.run(
+            [*args, &quot;-w&quot;],
+            capture_output=True,
+            env=env,
+            text=True,
+            timeout=6,
+            check=False,
+        )
+        status, output = proc.returncode, proc.stdout + proc.stderr
+    if status == 0:
+        assert &quot;wire&quot; in output.splitlines()
+        return True
+    assert &quot;password authentication failed&quot; in output or &quot;password packet&quot; in output, (
+        source,
+        len(value),
+        status,
+    )
+    return False
+
+
+def psql_trust():
+    &quot;&quot;&quot;Reconnect inside one psql process with and without the replacement CA.&quot;&quot;&quot;
+    r.admin.execute(&quot;CREATE ROLE reader LOGIN&quot;)
+    r.rotate(&quot;a&quot;, &quot;trust&quot;, None)
+    dsn = (
+        f&quot;postgresql://reader@127.0.0.1:{r.port}/postgres?sslmode=verify-full&quot;
+        &quot;&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key&quot;
+    )
+    for keep_root in (True, False):
+        with sp.Popen(
+            [r.BIN / &quot;psql&quot;, &quot;-XAtqw&quot;, &quot;-d&quot;, dsn],
+            env={**os.environ, **r.psql_env()},
+            text=True,
+            stdin=sp.PIPE,
+            stdout=sp.PIPE,
+            stderr=sp.PIPE,
+        ) as p:
+            p.stdin.write(&quot;select pg_backend_pid();\n&quot;)
+            p.stdin.flush()
+            first = r.read(p)
+            assert r.observe(first) == 101
+            r.reload_server(&quot;alternate&quot;, &quot;other&quot;, keep_root)
+            output, error = p.communicate(
+                &quot;\\connect -\nselect pg_backend_pid();\n&quot;, timeout=10
+            )
+            if keep_root:
+                assert p.returncode and &quot;certificate verify failed&quot; in error, error
+            else:
+                assert p.returncode == 0 and output.strip().isdigit(), error
+                assert output.strip() != first
+            r.reload_server(&quot;server&quot;, &quot;ca&quot;)
+    return {&quot;originalRoot&quot;: &quot;untrusted&quot;, &quot;replacementRoot&quot;: &quot;fresh&quot;}
+
+
+def sizes():
+    results = {}
+    for length in LENGTHS:
+        value = password(secrets.token_hex(length // 2) + (&quot;z&quot; if length % 2 else &quot;&quot;))
+        checks = {
+            source: psql(source, value)
+            for source in (&quot;environment&quot;, &quot;file&quot;, &quot;prompt&quot;)
+            if source != &quot;prompt&quot; or length &lt; 4096
+        }
+        print(&quot;psql&quot;, length, checks, flush=True)
+        assert all(checks.values())
+        if length == 2048:
+            assert not psql(&quot;environment&quot;, value[:1024])
+        results[str(length)] = checks
+    return results
+
+
+def new_logins():
+    value = password(&quot;A:@/?#&amp;+%=\\end&quot; + secrets.token_hex(12))
+    host = f&quot;127.0.0.1:{r.port}&quot;
+    url = f&quot;postgresql://wire@{host}/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&quot;
+    assert psql(&quot;file&quot;, value)
+    with psycopg.connect(url, password=value) as held:
+        with psycopg.connect(
+            url.replace(&quot;wire@&quot;, f&quot;wire:{quote(value, safe='')}@&quot;)
+        ) as other:
+            assert other.info.backend_pid != held.info.backend_pid
+        r.admin.execute(&quot;ALTER ROLE wire VALID UNTIL 'yesterday'&quot;)
+        try:
+            with psycopg.connect(url, password=value):
+                raise AssertionError(&quot;expired credential was accepted&quot;)
+        except psycopg.OperationalError as exc:
+            assert &quot;password authentication failed&quot; in str(exc)
+        assert held.execute(&quot;SELECT current_user&quot;).fetchone() == (&quot;wire&quot;,)
+    return {&quot;uri&quot;: True, &quot;file&quot;: True, &quot;existingSession&quot;: True, &quot;expiredLogin&quot;: False}
+
+
+def long_passwords():
+    cases = catalog.definitions()
+
+    def issue():
+        return password(secrets.token_hex(2048), &quot;app&quot;)
+
+    results = {}
+    for key in CASES:
+        case = next(c for c in cases if c[&quot;id&quot;] == key)
+        result = r.check(case, issue=issue)
+        print(key, result, flush=True)
+        assert result == case[&quot;expect&quot;]
+        results[key] = result
+    return results
+
+
+async def dynamic(api, direct, mode):
+    # Isolate username rotation by giving two local roles the same password.
+    if api is None:
+        users = iter([&quot;alpha&quot;, &quot;beta&quot;])
+        shared = secrets.token_hex(32)
+        for user in (&quot;alpha&quot;, &quot;beta&quot;):
+            password(shared, user)
+
+    def issue():
+        secret = (
+            api(&quot;database/creds/app&quot;)
+            if api
+            else {&quot;username&quot;: next(users), &quot;password&quot;: shared}
+        )
+        record = {&quot;user&quot;: secret[&quot;username&quot;], &quot;password&quot;: secret[&quot;password&quot;]}
+        Path(&quot;next.json&quot;).write_text(json.dumps(record))
+        os.replace(&quot;next.json&quot;, &quot;login.json&quot;)
+        return record
+
+    port = r.port
+    # snippet settings
+    ctx = ssl.create_default_context(cafile=&quot;root.crt&quot;)
+
+    def settings():
+        return dict(
+            host=&quot;127.0.0.1&quot;,
+            port=port,
+            database=&quot;postgres&quot;,
+            ssl=ctx,
+            **json.loads(Path(&quot;login.json&quot;).read_text()),
+        )
+
+    # end
+    a = issue()
+    pool = (
+        None
+        if direct
+        else await asyncpg.create_pool(**settings(), min_size=0, max_size=2)
+    )
+    # snippet startup
+    startup = settings()
+    # end
+    first = await asyncpg.connect(**startup) if direct else await pool.acquire()
+    try:
+        assert await first.fetchval(&quot;select current_user&quot;) == a[&quot;user&quot;]
+        b = issue()
+        assert a[&quot;user&quot;] != b[&quot;user&quot;]
+        assert (a[&quot;password&quot;] == b[&quot;password&quot;]) == (api is None)
+        if mode == &quot;fixed&quot;:
+            # snippet fixed
+            options = startup
+            # end
+        elif mode == &quot;update&quot;:
+            # snippet update
+            options = settings()
+            # end
+        elif mode == &quot;wrong&quot;:
+            # snippet wrong
+            options = settings()
+            options[&quot;user&quot;] = await first.fetchval(&quot;select current_user&quot;)
+            # end
+        else:
+            # snippet together
+            options = settings()
+            # end
+        try:
+            if direct:
+                second = await asyncpg.connect(**options)
+            else:
+                # snippet reload
+                pool.set_connect_args(**options)
+                second = await pool.acquire()
+                # end
+        except asyncpg.InvalidPasswordError as exc:
+            assert mode == &quot;wrong&quot; and exc.sqlstate == &quot;28P01&quot;
+            assert await first.fetchval(&quot;select current_user&quot;) == a[&quot;user&quot;]
+            return &quot;rejected&quot;
+        try:
+            assert mode != &quot;wrong&quot;
+            assert first.get_server_pid() != second.get_server_pid()
+            actual = await second.fetchval(&quot;select current_user&quot;)
+            assert actual in (a[&quot;user&quot;], b[&quot;user&quot;])
+            assert await first.fetchval(&quot;select current_user&quot;) == a[&quot;user&quot;]
+            return &quot;fresh&quot; if actual == b[&quot;user&quot;] else &quot;oldUser&quot;
+        finally:
+            if direct:
+                await second.close()
+            else:
+                await pool.release(second)
+    finally:
+        if direct:
+            await first.close()
+        else:
+            await pool.release(first)
+            await pool.close()
+
+
+def replace_pools(api):
+    &quot;&quot;&quot;Observe separate pool lifetimes. The file update stands in for a lease event.&quot;&quot;&quot;
+    java = [&quot;java&quot;, &quot;-cp&quot;, f&quot;{HERE}/reload:{HERE}/reload/lib/*:{HERE}/java/lib/*&quot;]
+    port = str(r.port)
+    base_url = f&quot;Host=127.0.0.1;Port={port};Database=postgres;SSL Mode=VerifyFull;Root Certificate=root.crt&quot;
+    commands = {
+        **{
+            lang: [&quot;dotnet&quot;, HERE / f&quot;reload/bin/{ext}/dist/App.dll&quot;, base_url]
+            for lang, ext in [(&quot;C#&quot;, &quot;cs&quot;), (&quot;F#&quot;, &quot;fs&quot;), (&quot;Visual Basic&quot;, &quot;vb&quot;)]
+        },
+        &quot;Spring RefreshScope&quot;: [*java, &quot;Refresh&quot;, port],
+        &quot;Go database/sql&quot;: [HERE / &quot;go/bin/replace&quot;, port],
+        **{
+            kind: [*java, &quot;Replace&quot;, port, kind]
+            for kind in (&quot;hikari&quot;, &quot;dbcp&quot;, &quot;tomcat&quot;)
+        },
+    }
+    results = {}
+    for label, command in commands.items():
+        first, second = [api(&quot;database/creds/app&quot;) for _ in range(2)]
+        assert (
+            first[&quot;username&quot;] != second[&quot;username&quot;]
+            and first[&quot;password&quot;] != second[&quot;password&quot;]
+        )
+
+        def publish(login):
+            r.publish(&quot;login&quot;, login[&quot;username&quot;] + &quot;\n&quot; + login[&quot;password&quot;] + &quot;\n&quot;)
+
+        publish(first)
+        with sp.Popen(command, text=True, stdin=sp.PIPE, stdout=sp.PIPE) as client:
+            try:
+                pid = r.read(client)
+                assert r.identity(pid) == first[&quot;username&quot;]
+                publish(second)
+                client.stdin.write(&quot;replace\n&quot;)
+                client.stdin.flush()
+                new = r.read(client)
+                assert new != pid and r.identity(new) == second[&quot;username&quot;]
+                client.stdin.write(&quot;done\n&quot;)
+                client.stdin.flush()
+                assert client.wait(timeout=10) == 0
+            finally:
+                if client.poll() is None:
+                    client.kill()
+        print(label, &quot;replacement pool verified&quot;, flush=True)
+        results[label] = &quot;fresh&quot;
+    return results
+
+
+def main():
+    definitions = catalog.definitions()
+    dynamic_cases = {c[&quot;id&quot;]: c for c in definitions if c[&quot;runner&quot;] == &quot;handoff&quot;}
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        &quot;case&quot;,
+        nargs=&quot;?&quot;,
+        choices=[&quot;replace&quot;, &quot;trust&quot;, &quot;lengths&quot;, &quot;login&quot;, &quot;clients&quot;, *dynamic_cases],
+    )
+    selected = parser.parse_args().case
+    with tempfile.TemporaryDirectory() as tmp:
+        os.chdir(tmp)
+        os.umask(0o077)
+        with socket.socket() as s:
+            s.bind((&quot;127.0.0.1&quot;, 0))
+            r.port = s.getsockname()[1]
+            r.prepare()
+        r.server_files(&quot;server&quot;, &quot;ca&quot;)
+        with Path(&quot;data/pg_hba.conf&quot;).open(&quot;a&quot;) as config:
+            config.write(
+                &quot;hostssl postgres wire 127.0.0.1/32 password\nhostssl postgres all 127.0.0.1/32 scram-sha-256\n&quot;
+            )
+        r.call(r.BIN / &quot;pg_ctl&quot;, &quot;-D&quot;, &quot;data&quot;, &quot;-l&quot;, &quot;pg.log&quot;, &quot;-w&quot;, &quot;start&quot;)
+        try:
+            with psycopg.connect(
+                host=tmp, port=r.port, user=&quot;admin&quot;, dbname=&quot;postgres&quot;, autocommit=True
+            ) as db:
+                r.admin = db
+                for cmd in (
+                    &quot;CREATE ROLE alpha LOGIN&quot;,
+                    &quot;CREATE ROLE beta LOGIN&quot;,
+                    &quot;CREATE ROLE wire LOGIN&quot;,
+                    &quot;CREATE ROLE app LOGIN&quot;,
+                    &quot;CREATE ROLE manager LOGIN CREATEROLE&quot;,
+                ):
+                    db.execute(cmd)
+                results = {
+                    &quot;date&quot;: str(datetime.date.today()),
+                    &quot;postgres&quot;: db.execute(&quot;show server_version&quot;)
+                    .fetchone()[0]
+                    .split()[0],
+                    &quot;fingerprint&quot;: digest(),
+                    &quot;psql&quot;: sp.check_output(
+                        [r.BIN / &quot;psql&quot;, &quot;--version&quot;],
+                        text=True,
+                        env={**os.environ, **r.psql_env()},
+                    ).split()[2],
+                }
+                for key, test in [
+                    (&quot;trust&quot;, psql_trust),
+                    (&quot;lengths&quot;, sizes),
+                    (&quot;login&quot;, new_logins),
+                    (&quot;clients&quot;, long_passwords),
+                ]:
+                    if selected in (None, key):
+                        results[key] = test()
+                        print(key, &quot;verified&quot;)
+                results[&quot;username&quot;] = {}
+                for key, case in dynamic_cases.items():
+                    if not case.get(&quot;usernameOnly&quot;) or (selected and key != selected):
+                        continue
+                    result = asyncio.run(
+                        dynamic(None, case[&quot;connection&quot;] == &quot;direct&quot;, case[&quot;snippet&quot;])
+                    )
+                    print(key, result, flush=True)
+                    assert result == case[&quot;expect&quot;]
+                    results[&quot;username&quot;][key] = result
+                if selected in (None, &quot;replace&quot;) or (
+                    selected in dynamic_cases and selected not in results[&quot;username&quot;]
+                ):
+                    results[&quot;dynamic&quot;] = {}
+                    results[&quot;replacement&quot;] = {}
+                    for binary, name in ISSUERS.items():
+                        with database_api(binary, db, r.port) as api:
+                            configure_dynamic(api)
+                            if selected in (None, &quot;replace&quot;):
+                                results[&quot;replacement&quot;][name] = replace_pools(api)
+                            results[&quot;dynamic&quot;][name] = {}
+                            for key, case in dynamic_cases.items():
+                                if case.get(&quot;usernameOnly&quot;) or (
+                                    selected and key != selected
+                                ):
+                                    continue
+                                result = asyncio.run(
+                                    dynamic(
+                                        api,
+                                        case[&quot;connection&quot;] == &quot;direct&quot;,
+                                        case[&quot;snippet&quot;],
+                                    )
+                                )
+                                print(key, result, flush=True)
+                                assert result == case[&quot;expect&quot;]
+                                results[&quot;dynamic&quot;][name][key] = result
+                if not selected:
+                    REPORT.write_text(json.dumps(results, indent=2) + &quot;\n&quot;)
+        finally:
+            r.call(r.BIN / &quot;pg_ctl&quot;, &quot;-D&quot;, &quot;data&quot;, &quot;-m&quot;, &quot;fast&quot;, &quot;-w&quot;, &quot;stop&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()</code></pre></details>
+</article>
+</main>
+ <footer class="wrap"><a href="../../matrix/">Compatibility matrix</a><a href="../../guide/">Setup guide</a><a href="../../testing/">How I test</a></footer></body></html>

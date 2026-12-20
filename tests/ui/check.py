@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 
 
 def check_static_pages(browser):
-    """Crawl local HTML with page scripts disabled, including collapsed test cards."""
+    """Crawl local HTML with page scripts disabled, including every case page."""
     page = browser.new_page(java_script_enabled=False)
     local_site(page)
     urls = [loc.text for loc in ET.parse(DOCS / "sitemap.xml").iterfind(".//{*}loc")]
@@ -27,7 +27,7 @@ def check_static_pages(browser):
     ids = {}
     titles = set()
     links = []
-    assert not any("/languages/" in url for url in urls)
+    assert not any("/languages/" in url or "/drivers/" in url for url in urls)
     for url in urls:
         page.goto(url)
         assert page.locator("link[rel=canonical]").get_attribute("href") == url
@@ -39,26 +39,16 @@ def check_static_pages(browser):
             return [document.title,document.querySelector('meta[name="description"]').content,body.textContent].join(" ")
         }""")
         assert not re.search(r"\bPostgreSQL\b(?!-)", prose), url
-        if url == INDEX + "drivers/":
-            directory = page.locator(".driver-list").evaluate_all("""sections=>sections.map(section=>[
-                section.querySelector("h2 a").href,
-                Array.from(section.querySelectorAll("li a"),a=>a.pathname).sort()
-            ])""")
         assert page.title() not in titles
         titles.add(page.title())
         ids[url] = page.locator("[id]").evaluate_all("els=>els.map(el=>el.id)")
         assert len(ids[url]) == len(set(ids[url])), url
         links.extend(page.locator("a").evaluate_all("els=>els.map(el=>el.href)"))
         if url == INDEX + "matrix/":
-            by_language = page.locator(".table tbody tr").evaluate_all("""rows=>{
-                const map=new Map()
-                for(const row of rows){
-                    const lang=row.cells[2].querySelector('a').href
-                    if(!map.has(lang))map.set(lang,new Set())
-                    map.get(lang).add(row.cells[3].querySelector('a').pathname)
-                }
-                return [...map].map(([lang,paths])=>[lang,[...paths].sort()])
-            }""")
+            assert not page.locator("dialog").count()
+            targets = page.locator(".setup a").evaluate_all("els=>els.map(a=>a.href)")
+            assert len(targets) == len(set(targets))
+            assert set(targets) == {url for url in urls if "/cases/" in url}
             assert page.locator(".table tbody tr").count() == sum(
                 c["method"] != "token" for c in cases
             )
@@ -69,15 +59,17 @@ def check_static_pages(browser):
             assert "handoff.py#L" in page.locator("#replacement-source").get_attribute(
                 "href"
             )
-        if "/drivers/" not in url:
+        if "/cases/" not in url:
             continue
         cards = page.locator(".reproduce").evaluate_all("""els=>els.map(el=>{
           const card=el.closest('.case')
-          return [el.closest('[id]').id,el.querySelector('.replay code').textContent,
+          return [el.dataset.test,el.querySelector('.replay code').textContent,
             el.querySelector('.definition').href,el.querySelector('.proof-links a:nth-child(2)').href,
             card.querySelector('.state').classList.contains('fresh'),
-            card.querySelector('.detail').textContent.includes('Dynamic login · ')]
+            card.querySelector('.observed').textContent.includes('Dynamic login · ')]
         })""")
+        assert cards and url == INDEX + "cases/" + cards[0][0] + "/"
+        assert page.locator(".case pre code").count() > 0
         for key, command, definition, source, works, dynamic in cards:
             assert command == "bash tests/docker.sh " + key
             assert key not in found and key in results
@@ -90,7 +82,6 @@ def check_static_pages(browser):
             assert works == (results[key] == "fresh")
             assert dynamic == ("dynamicExpect" in case)
             assert (HERE.parent / source.split("/tests/")[1].split("#")[0]).is_file()
-    assert sorted(directory) == sorted(by_language)
     assert found == set(results) == {c["id"] for c in cases}
     for link in links:
         if link.startswith(INDEX):
@@ -114,7 +105,7 @@ def check_width(page):
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (
         page.viewport_size
     )
-    assert page.evaluate("""[...document.querySelectorAll('dialog[open],dialog[open] .panel, details[open],pre')]
+    assert page.evaluate("""[...document.querySelectorAll('article.case, details[open],pre')]
             .every(e=>!e.clientWidth || e.scrollWidth<=e.clientWidth+1)"""), page.url
 
 
@@ -229,10 +220,17 @@ def check_mobile_scroll(browser):
             const r=el.getClientRects()[0]
             return [r.x+r.width/2,r.y+r.height/2]
         }""")
+    top = page.evaluate("scrollY")
     page.touchscreen.tap(*link)
-    page.wait_for_selector("dialog[open]")
-    page.locator(".close").tap()
-    assert page.evaluate("matrixScroller.scrollLeft") == offset
+    page.wait_for_selector("article.case")
+    assert "/cases/" in page.url
+    page.go_back()
+    page.wait_for_selector(".table")
+    page.evaluate("document.fonts.ready")
+    page.wait_for_function(
+        "pos => document.querySelector('.table').scrollLeft===pos[0] && Math.abs(scrollY-pos[1])<3",
+        arg=[offset, top],
+    )
     page.close()
 
 
@@ -314,28 +312,15 @@ def check(browser):
         page.wait_for_selector(".table table")
         page.click("a.brand")
         page.wait_for_selector("#home")
-    page.goto(INDEX + "drivers/")
-    for width in (320, 390, 768, 1280):
-        page.set_viewport_size({"width": width, "height": 800})
-        check_width(page)
-    page.fill("#find-driver", "HikariCP")
-    assert (
-        page.locator("#java").is_visible() and not page.locator("#python").is_visible()
-    )
-    page.fill("#find-driver", "unknown pool")
-    assert page.locator("#no-drivers").is_visible()
-    page.fill("#find-driver", "")
-    page.click("#java li a")
-    assert page.url.startswith(INDEX + "drivers/pgjdbc/#group-")
-    assert page.locator(":target h2").inner_text().startswith("Java ·")
     for lang in ("Rust", "Go", "Java", "JavaScript", "TypeScript", "Python"):
-        page.goto(INDEX + "drivers/")
-        page.click("#" + lang.lower() + " h2 a")
-        assert page.url == INDEX + "matrix/?language=" + lang.lower()
-        rows = page.locator(".table tr:not([hidden]) .language").all_text_contents()
-        assert rows and all(row == lang for row in rows)
-        page.click("a.brand")
-        page.wait_for_selector("#home")
+        page.goto(INDEX + "matrix/")
+        page.locator(f'tr[data-language="{lang.lower()}"] .language').first.click()
+        page.wait_for_url(INDEX + "matrix/?language=" + lang.lower())
+        languages = page.locator(
+            ".table tbody tr:not([hidden]) .language"
+        ).all_text_contents()
+        assert languages and all(item == lang for item in languages)
+    page.goto(INDEX)
     page.keyboard.press("Tab")
     assert page.evaluate("document.activeElement.matches('a.poster')")
     page.keyboard.press("Enter")
@@ -358,7 +343,8 @@ def check(browser):
         return row.cells[0].textContent===(pass?'✅':'❌') &&
             row.classList.contains('unsupported')===!pass &&
             ['Certificate','Password','Username','Server CA'].includes(row.cells[1].textContent) &&
-            row.cells[3].querySelector('a').pathname.includes('/drivers/') &&
+            row.querySelector('.result').href===row.querySelector('.setup a').href &&
+            row.querySelector('.result').pathname.endsWith('/cases/'+row.querySelector('.result').dataset.case+'/') &&
             row.cells[2].querySelector('a').search === '?language='+row.dataset.language &&
             (row.dataset.mode==='direct')===(row.cells[4].textContent==='Direct')
     })""",
@@ -480,19 +466,23 @@ def check(browser):
     page.goto(filtered)
     assert rows.all_text_contents() == expected
     assert page.input_value("#sort") == "driver"
+    target = rows.first.locator(".setup a").evaluate("a=>a.href")
     rows.first.locator(".result").click()
-    page.wait_for_selector("dialog[open]")
-    assert "case=" in page.url
-    page.click("dialog [data-share]")
-    assert page.evaluate("navigator.clipboard.readText()") == page.url
+    page.wait_for_url(target)
+    assert page.locator("article.case").is_visible() and "?" not in target
+    assert page.locator(".case .back").evaluate("a=>a.href") == filtered
+    page.click(".case [data-share]")
+    assert page.evaluate("navigator.clipboard.readText()") == target
     page.go_back()
-    page.wait_for_selector("dialog", state="hidden")
     assert page.url == filtered and rows.all_text_contents() == expected
     page.go_forward()
-    page.wait_for_selector("dialog[open]")
     page.reload()
-    page.wait_for_selector("dialog[open]")
-    page.keyboard.press("Escape")
+    assert page.url == target and page.locator(".state.warn").is_visible()
+    page.go_back()
+    assert page.url == filtered and rows.all_text_contents() == expected
+    rows.first.locator("td:nth-child(4)").click()
+    page.wait_for_url(target)
+    page.click(".case .back")
     page.wait_for_url(filtered)
     assert rows.all_text_contents() == expected
     for key in [
@@ -506,9 +496,8 @@ def check(browser):
         "pooled-hikari-provider-user",
         "direct-jdbc-plugin-user",
     ]:
-        page.goto(INDEX + "matrix/?case=" + key)
-        page.wait_for_selector("dialog[open]")
-        selected = page.locator(".case[open]")
+        page.goto(INDEX + "cases/" + key + "/")
+        selected = page.locator("article.case")
         check_width(page)
         replay = selected.locator(".replay").first
         replay.locator(".copy").click()
@@ -528,8 +517,6 @@ def check(browser):
         block = selected.locator("pre code").first
         selected.locator(".row .copy").first.click()
         assert page.evaluate("navigator.clipboard.readText()") == block.text_content()
-        page.keyboard.press("Escape")
-        page.wait_for_selector("dialog", state="hidden")
     for path in ["testing", "setup", "psql", "lengths", "roles", "jdbc"]:
         route = "testing/" if path in ("testing", "psql") else "guide/"
         page.goto(INDEX + route + "#" + path)
@@ -539,15 +526,16 @@ def check(browser):
             audit(page)
     assert not re.search(r"\bwe\b", page.locator("body").text_content(), re.IGNORECASE)
     for path in [
-        "drivers/",
-        "drivers/pgx/#pooled-pgx-trust",
-        "drivers/node-postgres/#pooled-node-token",
-        "drivers/pgjdbc/#pooled-hikari-pass-jwt",
+        "cases/pooled-pgx-trust/",
+        "cases/pooled-node-password/#jwt",
+        "cases/pooled-hikari-pass/#jwt",
     ]:
         page.goto(INDEX + path)
         if "#" in path:
-            page.wait_for_selector("details.case[open]")
-        check_width(page)
+            assert page.locator(".jwt-test:target").is_visible()
+        for width in (320, 390, 768, 1280):
+            page.set_viewport_size({"width": width, "height": 800})
+            check_width(page)
         audit(page)
     assert not errors, errors
     print(

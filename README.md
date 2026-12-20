@@ -54,7 +54,7 @@ A full successful run writes [individual results](tests/results.json), [combined
 
 ## Rebuild the site
 
-Edit the [templates and generator](site/), [stylesheet](docs/style.css) or [browser code](docs/app.js). With the Python test dependencies and Node.js installed, run `python tests/build.py` from the project root to regenerate the HTML and sitemap from recorded measurements. Commit the generated pages with the changes. The matrix and [drivers by language](https://ardentperf-labs.github.io/postgres-auth/drivers/) work without JavaScript. Language links open the matrix with a shareable filter such as [Java](https://ardentperf-labs.github.io/postgres-auth/matrix/?language=java). Interactive filtering requires JavaScript. Each test has a permanent link on its driver page.
+Edit the [templates and generator](site/), [stylesheet](docs/style.css) or [browser code](docs/app.js). With the Python test dependencies and Node.js installed, run `python tests/build.py` from the project root to regenerate the HTML and sitemap from recorded measurements. Commit the generated pages with the changes. The matrix and individual test pages work without JavaScript. Language links open the matrix with a shareable filter such as [Java](https://ardentperf-labs.github.io/postgres-auth/matrix/?language=java). Interactive filtering requires JavaScript. Each row links to a standalone page such as [the pgxpool password test](https://ardentperf-labs.github.io/postgres-auth/cases/pooled-pgx-pass/). The companion JWT measurement has a direct link to the corresponding page’s `#jwt` section.
 
 For native development on Ubuntu 26.04 x86-64, install the tools listed in the Dockerfile, use a Python virtual environment with [requirements.txt](tests/requirements.txt) and run `bash tests/check.sh` with the same arguments. The native script uses an installed Postgres 19 or downloads the PGDG packages into the ignored test build directory.
 
@@ -79,7 +79,7 @@ python tests/ui/check.py
 python tests/ui/webkit.py
 ```
 
-The browser checks verify that every GitHub definition points to its matching case ID. They exercise the full-screen poster, keyboard and touch entry, filters, deep links, keyboard navigation, clipboard contents, theme preferences, touch scrolling across mobile viewport height changes, small and large screens and automated accessibility checks with axe-core. Chromium uses simulated touch input. The WebKit check also verifies the horizontal offset after a vertical scroll, browser height change and round trip through a guide at three phone widths.
+The browser checks verify that every GitHub definition points to its matching case ID. They exercise the full-screen poster, keyboard and touch entry, filters, deep links, keyboard navigation, clipboard contents, theme preferences, touch scrolling across mobile viewport height changes, small and large screens and automated accessibility checks with axe-core. Chromium uses simulated touch input. The WebKit check also verifies the horizontal offset after a vertical scroll, browser height change and round trip through a test page at three phone widths.
 
 ## Contribute another example
 

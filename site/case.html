@@ -1,0 +1,24 @@
+<article class="wrap article case">
+  <div class="row case-nav">
+    <a class="back" href="@/matrix/">← Compatibility matrix</a>
+    <button class="share" data-share aria-live="polite">Copy link</button>
+  </div>
+  <div class="case-tags">{{badge}}{{rotation}}<span>{{access}}</span></div>
+  <h1>{{name}}</h1>
+  <div class="case-context">
+    <a class="language" href="{{languageUrl}}">{{language}}</a>
+    <a href="{{driverUrl}}">{{driver}}</a>
+    <span>{{mode}}</span>
+  </div>
+  <section class="observed" aria-labelledby="observed">
+    <h2 id="observed">What happened</h2>
+    {{explanation}}
+  </section>
+  <h2>Tested setup</h2>
+  <p>{{versions}} · Postgres {{postgres}}</p>
+  <p><strong>{{dependencies}}</strong>{{note}}</p>
+  {{example}}
+  <h2>Reproduce this test</h2>
+  <p>Tested on <time datetime="{{date}}">{{date}}</time> · <a href="@/testing/">How I test</a></p>
+  {{reproduction}} {{jwt}} {{combined}} {{program}}
+</article>

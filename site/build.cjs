@@ -12,7 +12,6 @@ const symbols = {
     "M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0",
   dark: "M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10",
   search: "M17 17l4 4M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0",
-  down: "m6 9 6 6 6-6",
   close: "M5 5l14 14M5 19 19 5",
   language: "m7 7-5 5 5 5m10 0 5-5-5-5M14 4l-4 16",
   client: "m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10",
@@ -380,7 +379,7 @@ function block(title, content) {
   return `<div class="row"><strong>${title}</strong><button class="copy" aria-live="polite">${icon("copy")}Copy</button></div><pre><code>${esc(content)}</code></pre>`;
 }
 function reproduction(item) {
-  return `<div class="reproduce">
+  return `<div class="reproduce" data-test="${item.id}">
       <div class="proof-links">
       <a class="definition" href="${repo + item.definition}">Test definition ↗</a>
       <a href="${repo + item.file + (item.sourceLines || "")}">Test source ↗</a>
@@ -510,8 +509,13 @@ const driver = (c) => data.clients[c.group].driver;
 const language = (c) => data.groups[c.group][0];
 const drivers = [...new Set(matrixCases.map(driver))].sort(compare);
 const languageUrl = (lang) => "@/matrix/?language=" + slug(lang);
-const driverUrl = (c) => "@/drivers/" + slug(driver(c)) + "/";
-const caseUrl = (id) => driverUrl(byId.get(id)) + "#" + id;
+const driverUrl = (c) => "@/matrix/?driver=" + slug(driver(c));
+// Each JWT measurement shares the setup and observed outcome of a password row.
+const jwtParents = new Map(matrixCases.filter((c) => c.jwt).map((c) => [c.jwt, c.id]));
+function caseUrl(id) {
+  if (!byId.has(id)) throw Error("Unknown test " + id);
+  return jwtParents.has(id) ? `@/cases/${jwtParents.get(id)}/#jwt` : `@/cases/${id}/`;
+}
 const rotation = (c) => slug(rotations[c.method]);
 const groupId = (c) => c.connection + "-" + c.group;
 matrixCases.sort(
@@ -573,29 +577,14 @@ function table(rows) {
  <td><a class="result" data-case="${c.id}" href="${caseUrl(c.id)}" aria-label="${works ? "Works" : "Does not work"} · ${label}">${works ? "✅" : "❌"}</a></td>
  <td><span class="tag ${c.method}">${methods[c.method]}</span></td>
  <td><a class="language" href="${languageUrl(lang)}">${languageIcon(lang)}${lang}</a></td>
- <td><a href="${driverUrl(c)}">${esc(client)}</a><small class="dependency">${dependencyLabel(c)}</small></td>
- <td title="${esc(title)}"><a class="mode" href="${driverUrl(c)}#group-${groupId(c)}">${esc(mode)}</a></td>
+ <td><strong>${esc(client)}</strong><small class="dependency">${dependencyLabel(c)}</small></td>
+ <td title="${esc(title)}">${esc(mode)}</td>
  <td class="setup"><a data-case="${c.id}" href="${caseUrl(c.id)}">${esc(c.name)}</a>${c.dynamic ? "<small>Dynamic login tested</small>" : ""}</td>
  <td>${levels[c.access]}</td></tr>`;
    })
    .join("\n")}</tbody></table></div>`;
 }
 
-function testCard(c, programs) {
-  const source = !c.env && data.programs[c.file];
-  if (source) programs.add(c.file);
-  return `<details id="${c.id}" class="case"><summary><strong>${esc(c.name)}<small>${methods[c.method]} · ${levels[c.access]}</small></strong>${badge(c)}${icon("down")}</summary>
- <div class="detail">
- <div class="row">${tag(c.method)}<a class="permalink" href="${caseUrl(c.id)}">Link to test</a></div>
- ${c.connection === "direct" ? `<p>${directTest(c)}</p>` : ""}${explain(c)}
- ${reproduction(c)}
- ${c.jwt ? `<div class="jwt-test" id="${c.jwt}"><b>JWT-SVID as a password · ${statuses[data.results[c.jwt]]}</b>${reproduction(byId.get(c.jwt))}</div>` : ""}
- ${combinedTests(c)}
- ${c.env ? block("Test environment", c.env) : ""}
- ${block(c.url ? "Connection string" : c.style ? "Test program" : "Test excerpt", c.url || c.code)}
- ${source ? `<details class="program" data-source="program-${slug(c.file)}"><summary>Show test program</summary></details>` : ""}
- </div></details>`;
-}
 const read = (file) => fs.readFileSync(path.join(__dirname, file + ".html"), "utf8");
 const template = (file, values) =>
   read(file).replace(/{{([\w-]+)}}/g, (_, name) => {
@@ -620,7 +609,7 @@ function writePage(route, title, description, content) {
   const body = route
     ? `<a href="#content" class="skip">Skip to content</a>
  ${header}${themeIcons}${name === "matrix" ? read("ink") : ""}<main id="content">${content}</main>
- <footer class="wrap"><a href="@/matrix/">Compatibility matrix</a><a href="@/drivers/">Drivers</a><a href="@/guide/">Setup guide</a><a href="@/testing/">How I test</a></footer>`
+ <footer class="wrap"><a href="@/matrix/">Compatibility matrix</a><a href="@/guide/">Setup guide</a><a href="@/testing/">How I test</a></footer>`
     : read("ink") + `<main>${content}</main>`;
   const html = `<!doctype html>
 <html lang="en"><head>
@@ -639,9 +628,9 @@ function writePage(route, title, description, content) {
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="@/assets/mark.svg">
 ${read("theme")}
-<link rel="stylesheet" href="@/style.css?v=16">
-<noscript><style>.copy,.program,#appearance{display:none}</style></noscript>
-<script defer src="@/app.js?v=13"></script>
+<link rel="stylesheet" href="@/style.css?v=17">
+<noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
+<script defer src="@/app.js?v=14"></script>
 </head><body data-route="${name}">${body}</body></html>\n`
     .replaceAll("href='@/", "href='" + prefix)
     .replaceAll('href="@/', 'href="' + prefix)
@@ -671,8 +660,7 @@ writePage(
     filters,
     search: icon("search"),
     table: table(matrixCases),
-  }) +
-    `<dialog aria-labelledby="title"><div class="panel"><div class="row"><button class="share" data-share aria-live="polite">Copy link</button><button class="close" aria-label="Close example">${icon("close", 24)}</button></div><div id="example"></div></div></dialog>`,
+  }),
 );
 writePage(
   "guide/",
@@ -703,81 +691,51 @@ writePage(
   }),
 );
 
-function languageSection(lang) {
-  const rows = matrixCases.filter((c) => language(c) === lang);
-  const names = [...new Set(rows.map(driver))];
-  const links = names
-    .map((name) => {
-      const tests = rows.filter((c) => driver(c) === name);
-      const first = tests[0];
-      // Shared drivers such as pgJDBC have a section for each language.
-      const shared = matrixCases.some((c) => driver(c) === name && language(c) !== lang);
-      const href = driverUrl(first) + (shared ? "#group-" + groupId(first) : "");
-      const modes = new Set(
-        tests.map((c) => {
-          const pool = data.groups[c.group][1];
-          return c.connection === "direct" ? "Direct" : pool === name ? "Pooled" : pool;
-        }),
-      );
-      return `<li><a href="${href}"><strong>${esc(name)}</strong><small>${esc([...modes].join(" · "))}</small></a></li>`;
-    })
-    .join("");
-  return `<section id="${slug(lang)}" class="driver-list">
-    <h2><a href="${languageUrl(lang)}"><span class="language">${languageIcon(lang)}${lang}</span><span>${rows.length} tests →</span></a></h2>
-    <ul>${links}</ul>
-  </section>`;
-}
-writePage(
-  "drivers/",
-  "Postgres drivers by language",
-  `Find Postgres drivers and connection pools across ${langs.length} languages. See the tested versions, credential rotation results and setup examples.`,
-  `<section class="wrap directory"><h1>Postgres drivers <em>by language</em></h1>
-  <p>A driver is the library an application uses to connect to Postgres. Choose a driver for setup details or a language to see its results in the matrix.</p>
-  <label class="search" hidden><span>${icon("search")}</span><input type="search" id="find-driver" aria-label="Find a language, driver or pool" placeholder="Find a language, driver or pool"></label>
-  <div class="directory-list">${langs.map(languageSection).join("\n")}</div>
-  <p id="no-drivers" role="status" hidden>No matching languages, drivers or pools.</p></section>`,
-);
-function overview(rows, name) {
-  const works = rows.filter((c) => data.results[c.id] === "fresh").length;
-  return `<p>I tested ${rows.length} configurations on Postgres ${postgres}. <strong>${works} worked</strong> and <strong>${rows.length - works} failed</strong> on the first login or after rotation. <a href="@/testing/">How I test</a></p>
- <a class="see-matrix" href="@/matrix/?driver=${slug(name)}">Filter the matrix by ${esc(name)} →</a>`;
-}
-for (const name of drivers) {
-  const rows = matrixCases.filter((c) => driver(c) === name);
-  const programs = new Set();
-  const groups = [...new Set(rows.map(groupId))].map((key) => {
-    const cases = rows.filter((c) => groupId(c) === key);
-    const first = cases[0];
-    const [lang, pool, versions] = data.groups[first.group];
-    const mode = first.connection === "direct" ? "Direct" : pool === name ? "Pooled" : pool;
-    const title = lang + " · " + mode;
-    const id = "group-" + key;
-    return {
-      id,
-      title,
-      section: `<section id="${id}" class="client-group">
- <div class="context"><h2><a href="${languageUrl(lang)}">${lang}</a> · ${esc(mode)}</h2>
- <p>${connections[first.connection]} · ${esc(versions)}</p>
- <p><b>${dependencyLabel(first)}</b>${first.connection === "pooled" ? " · " + esc(data.clients[first.group].note.replace(/\bPostgreSQL\b(?!-)/g, "Postgres")) : ""}</p></div>
- ${cases.map((c) => testCard(c, programs)).join("\n")}</section>`,
-    };
-  });
-  const links = groups.map((g) => `<a href="#${g.id}">${esc(g.title)}</a>`).join("");
-  const sources = [...programs]
-    .map(
-      (file) =>
-        `<template id="program-${slug(file)}">${block("Test program", data.programs[file])}</template>`,
-    )
-    .join("");
-  const list = [...new Set(rows.map(language))].join(", ");
+for (const c of matrixCases) {
+  const [lang, pool, versions] = data.groups[c.group];
+  const client = data.clients[c.group];
+  const mode = c.connection === "direct" ? "Direct" : pool === client.driver ? "Pooled" : pool;
+  const source = !c.env && data.programs[c.file];
+  const title = `${client.driver} · ${lang} · ${mode} · ${methods[c.method]} rotation · ${c.name}`;
+  const description = `${statuses[data.results[c.id]]} on Postgres ${postgres}. ${title}. See the observed result, configuration and reproduction command.`;
   writePage(
-    `drivers/${slug(name)}/`,
-    `${name} credential rotation for Postgres`,
-    `Explore ${rows.length} tested ${name} configurations for ${list}. Check how the next Postgres connection handles rotated credentials and reproduce each result.`,
-    `<article class="wrap article driver"><a class="back" href="@/drivers/">← All drivers</a><h1>${esc(name)} <em>credential rotation</em></h1>
- ${overview(rows, name)}
- ${groups.length > 1 ? `<div class="jump-list">${links}</div>` : ""}
- ${groups.map((g) => g.section).join("\n")}${sources}</article>`,
+    `cases/${c.id}/`,
+    title,
+    description,
+    template("case", {
+      badge: badge(c),
+      rotation: tag(c.method),
+      access: levels[c.access],
+      name: esc(c.name),
+      languageUrl: languageUrl(lang),
+      language: languageIcon(lang) + esc(lang),
+      driverUrl: driverUrl(c),
+      driver: esc(client.driver),
+      mode: esc(mode),
+      explanation: (c.connection === "direct" ? `<p>${directTest(c)}</p>` : "") + explain(c),
+      versions: esc(versions),
+      postgres,
+      dependencies: dependencyLabel(c),
+      note:
+        c.connection === "pooled"
+          ? " · " + esc(client.note.replace(/\bPostgreSQL\b(?!-)/g, "Postgres"))
+          : "",
+      example:
+        (c.env ? block("Test environment", c.env) : "") +
+        block(
+          c.url ? "Connection string" : c.style ? "Test program" : "Test excerpt",
+          c.url || c.code,
+        ),
+      date,
+      reproduction: reproduction(c),
+      jwt: c.jwt
+        ? `<section class="jwt-test" id="jwt"><h3>JWT-SVID as a password · ${statuses[data.results[c.jwt]]}</h3>${reproduction(byId.get(c.jwt))}</section>`
+        : "",
+      combined: combinedTests(c),
+      program: source
+        ? `<details class="program"><summary>Show test program</summary>${block("Test program", source)}</details>`
+        : "",
+    }),
   );
 }
 fs.writeFileSync(

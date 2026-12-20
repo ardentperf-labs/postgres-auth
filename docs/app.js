@@ -23,40 +23,12 @@ if (theme) {
 preference.onchange = applyTheme;
 applyTheme();
 
-const findDriver = $("#find-driver");
-if (findDriver) {
-  const sections = [...document.querySelectorAll(".driver-list")];
-  findDriver.parentElement.hidden = false;
-  findDriver.oninput = () => {
-    const terms = findDriver.value.toLowerCase().trim().split(/\s+/);
-    for (const section of sections) {
-      const text = section.textContent.toLowerCase();
-      section.hidden = !terms.every((term) => text.includes(term));
-    }
-    $("#no-drivers").hidden = sections.some((section) => !section.hidden);
-  };
-  findDriver.oninput();
+// Keep the canonical test URL independent of the visitor's matrix filters.
+const back = $(".case .back");
+if (back && document.referrer) {
+  const from = new URL(document.referrer);
+  if (from.origin === location.origin && from.pathname === back.pathname) back.href = from.href;
 }
-
-function openTest() {
-  const target = document.getElementById(location.hash.slice(1));
-  const card = target?.closest(".case");
-  if (!card) return;
-  card.open = true;
-  target.scrollIntoView();
-}
-window.addEventListener("hashchange", openTest);
-openTest();
-
-document.addEventListener(
-  "toggle",
-  (e) => {
-    const details = e.target;
-    if (!details.matches(".program[open]") || details.querySelector("pre")) return;
-    details.append(document.getElementById(details.dataset.source).content.cloneNode(true));
-  },
-  true,
-);
 
 document.addEventListener("click", async (event) => {
   const button = event.target.closest("button.copy,button[data-share]");
@@ -99,7 +71,6 @@ if ($("#filters")) initializeMatrix();
 
 function initializeMatrix() {
   const search = $("#search");
-  const dialog = $("dialog");
   const filters = [...document.querySelectorAll("#filters select")];
   const controls = [...filters, $("#sort")];
   const outcomes = [...document.querySelectorAll("#outcomes button")];
@@ -116,12 +87,6 @@ function initializeMatrix() {
       .join(" ")
       .toLowerCase(),
   }));
-  const links = new Map(
-    rows.map(({ row }) => {
-      const link = row.querySelector(".result");
-      return [link.dataset.case, link];
-    }),
-  );
   let result = "all";
   let sort = "language";
   const columns = { rotation: 1, language: 2, driver: 3, mode: 4, access: 6 };
@@ -242,13 +207,7 @@ function initializeMatrix() {
       change();
     };
   document.addEventListener("keydown", (event) => {
-    if (
-      event.key === "/" &&
-      !dialog.open &&
-      !event.metaKey &&
-      !event.ctrlKey &&
-      event.target !== search
-    ) {
+    if (event.key === "/" && !event.metaKey && !event.ctrlKey && event.target !== search) {
       event.preventDefault();
       search.focus();
     }
@@ -256,69 +215,25 @@ function initializeMatrix() {
   window.addEventListener("resize", sizeFilters);
   document.fonts.ready.then(sizeFilters);
 
-  // The driver's static card is also the dialog content. Normal links still work
-  // without scripting, with a modifier key or when the page cannot be fetched.
-  let request;
-  async function show(link) {
-    request?.abort();
-    request = new AbortController();
-    const { signal } = request;
-    try {
-      const response = await fetch(link.href, { signal });
-      if (!response.ok) throw Error(response.status);
-      const doc = new DOMParser().parseFromString(await response.text(), "text/html");
-      if (signal.aborted) return;
-      const card = doc.getElementById(link.dataset.case);
-      const context = card.closest(".client-group").querySelector(".context");
-      const title = context.querySelector("h2");
-      const client = link.closest("tr").cells[3].querySelector("a");
-      title.id = "title";
-      title.textContent = client.textContent + " · " + title.textContent;
-      const source = card.querySelector(".program");
-      const example = $("#example");
-      example.replaceChildren(context, card);
-      if (source) example.append(doc.getElementById(source.dataset.source));
-      for (const a of example.querySelectorAll("a"))
-        a.href = new URL(a.getAttribute("href"), link.href);
-      const guide = client.cloneNode();
-      guide.textContent = "All " + client.textContent + " tests →";
-      example.append(guide);
-      card.open = true;
-      dialog.showModal();
-      dialog.scrollTop = 0;
-    } catch (error) {
-      if (!signal.aborted) location.assign(link.href);
-    }
-  }
-  function close() {
-    request?.abort();
-    dialog.close();
-    if (history.state?.openedHere) history.back();
-    else {
-      const url = new URL(location.href);
-      url.searchParams.delete("case");
-      history.replaceState(null, "", url);
-    }
-  }
-  dialog.addEventListener("cancel", (e) => {
-    e.preventDefault();
-    close();
+  const scroller = $(".table");
+  body.addEventListener("click", (event) => {
+    if (event.button || event.metaKey || event.shiftKey || event.ctrlKey || event.altKey) return;
+    const link = event.target.closest("a");
+    if (!link && !getSelection().isCollapsed) return;
+    const target = link || event.target.closest("tr")?.querySelector(".result");
+    if (!target) return;
+    history.replaceState({ left: scroller.scrollLeft, top: scrollY }, "");
+    if (!link) location.assign(target.href);
   });
-  dialog.onclick = (e) => {
-    if (e.target === dialog || e.target.closest(".close")) close();
-  };
-  body.onclick = (e) => {
-    if (e.button || e.metaKey || e.shiftKey || e.ctrlKey || e.altKey) return;
-    const link = e.target.closest("a") || e.target.closest("tr")?.querySelector(".result");
-    if (!link?.dataset.case || !getSelection().isCollapsed) return;
-    e.preventDefault();
-    const url = new URL(location.href);
-    url.searchParams.set("case", link.dataset.case);
-    history.pushState({ openedHere: true }, "", url);
-    show(link);
-  };
+  // Browsers may restore the window but lose the table's own horizontal offset.
+  window.addEventListener("pageshow", () => {
+    const saved = history.state;
+    if (!saved || saved.left == null) return;
+    scroller.scrollLeft = saved.left;
+    window.scrollTo(0, saved.top);
+    positionHeader();
+  });
   function restore() {
-    request?.abort();
     const params = new URLSearchParams(location.search);
     search.value = params.get("q") || "";
     for (const control of controls) {
@@ -327,9 +242,6 @@ function initializeMatrix() {
     }
     result = ["works", "fails"].includes(params.get("result")) ? params.get("result") : "all";
     render();
-    const selected = links.get(params.get("case"));
-    if (selected) show(selected);
-    else dialog.close();
   }
   window.addEventListener("popstate", restore);
   restore();

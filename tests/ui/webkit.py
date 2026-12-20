@@ -57,10 +57,17 @@ with sync_playwright() as p:
             const r=el.getClientRects()[0]
             return [r.x+r.width/2,r.y+r.height/2]
         }""")
+        top = page.evaluate("scrollY")
         page.touchscreen.tap(*link)
-        page.wait_for_selector("dialog[open]")
-        page.locator(".close").tap()
-        assert page.evaluate("scroller.scrollLeft") == offset
+        page.wait_for_selector("article.case")
+        assert "/cases/" in page.url
+        page.go_back()
+        page.wait_for_selector(".table")
+        page.evaluate("document.fonts.ready")
+        page.wait_for_function(
+            "pos => document.querySelector('.table').scrollLeft===pos[0] && Math.abs(scrollY-pos[1])<3",
+            arg=[offset, top],
+        )
         print(
             f"WebKit {browser.version}, {width}px, horizontal offset {offset}px preserved"
         )

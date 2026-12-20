@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>asyncpg · Python · Direct · Server CA rotation · Root CA path in the DSN | Postgres Auth</title>
+<meta name="description" content="Works on Postgres 19.0. asyncpg · Python · Direct · Server CA rotation · Root CA path in the DSN. See the observed result, configuration and reproduction command.">
+<link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/cases/direct-async-path-trust/">
+<link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Postgres Auth">
+<meta property="og:title" content="asyncpg · Python · Direct · Server CA rotation · Root CA path in the DSN">
+<meta property="og:description" content="Works on Postgres 19.0. asyncpg · Python · Direct · Server CA rotation · Root CA path in the DSN. See the observed result, configuration and reproduction command.">
+<meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/cases/direct-async-path-trust/">
+<meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/mark.svg">
+<script>
+  try {
+    const root = document.documentElement;
+    const theme = localStorage.theme || "system";
+    root.dataset.theme = theme;
+    root.classList.toggle(
+      "dark",
+      theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme:dark)").matches),
+    );
+  } catch {}
+</script>
+
+<link rel="stylesheet" href="../../style.css?v=17">
+<noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
+<script defer src="../../app.js?v=14"></script>
+</head><body data-route="cases"><a href="#content" class="skip">Skip to content</a>
+ <header>
+  <div class="wrap bar">
+    <a class="brand" href="../../"
+      ><img src="../../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
+    >
+    <nav aria-label="Primary">
+      <a href="../../matrix/"
+        ><span class="wide-nav">Compatibility matrix</span><span class="short-nav">Matrix</span></a
+      >
+      <a href="../../guide/">Setup guide</a>
+      <a href="../../testing/">How I test</a>
+    </nav>
+    <div class="actions">
+      <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
+        ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path
+            d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.23 1.84 1.23 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.3c0 .32.22.7.82.58A12 12 0 0 0 12 0Z"
+          /></svg
+        ><span>GitHub</span></a
+      >
+      <label id="appearance"
+        ><span id="theme-icon"></span
+        ><select id="theme" aria-label="Color theme">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select></label
+      >
+    </div>
+  </div>
+</header>
+<template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><article class="wrap article case">
+  <div class="row case-nav">
+    <a class="back" href="../../matrix/">← Compatibility matrix</a>
+    <button class="share" data-share aria-live="polite">Copy link</button>
+  </div>
+  <div class="case-tags"><span class="state fresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Works</span><span class="tag trust"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v7H3zM3 14h18v7H3zM7 6.5h1m-1 11h1"/></svg>Server CA</span><span>URL only</span></div>
+  <h1>Root CA path in the DSN</h1>
+  <div class="case-context">
+    <a class="language" href="../../matrix/?language=python"><img src="../../assets/python.svg" alt="Python" aria-hidden="true">Python</a>
+    <a href="../../matrix/?driver=asyncpg">asyncpg</a>
+    <span>Direct</span>
+  </div>
+  <section class="observed" aria-labelledby="observed">
+    <h2 id="observed">What happened</h2>
+    <p>I used asyncpg.connect for each connection.</p><p>The new connection verified the server certificate with the replacement CA.</p><p>I kept server certificate verification enabled and left the client credentials unchanged. With the original CA file, this client rejected the new server certificate. I repeated the test after replacing root.crt at the same path.</p>
+  </section>
+  <h2>Tested setup</h2>
+  <p>asyncpg 0.32.0 · Postgres 19.0</p>
+  <p><strong>Native dependencies · No libpq</strong></p>
+  <div class="row"><strong>Connection string</strong><button class="copy" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div><pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
+  <h2>Reproduce this test</h2>
+  <p>Tested on <time datetime="2026-12-20">2026-12-20</time> · <a href="../../testing/">How I test</a></p>
+  <div class="reproduce" data-test="direct-async-path-trust">
+      <div class="proof-links">
+      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2647-L2657">Test definition ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/python_pool.py">Test source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
+      </div>
+      <div class="replay"><code>bash tests/docker.sh direct-async-path-trust</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+    </div>   <details class="program"><summary>Show test program</summary><div class="row"><strong>Test program</strong><button class="copy" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div><pre><code>import asyncio
+import json
+import os
+import ssl
+import sys
+from pathlib import Path
+
+import asyncpg
+import pg8000.dbapi
+from sqlalchemy.pool import QueuePool
+
+case, port = sys.argv[1:]
+port = int(port)
+query = &quot;select pg_backend_pid()&quot;
+
+direct = os.environ[&quot;DIRECT&quot;] == &quot;yes&quot;
+
+
+keypair = os.getenv(&quot;KEYPAIR&quot;)
+paths = &quot;&amp;sslcert=client.crt&amp;sslkey=client.key&quot; if keypair else &quot;&quot;
+shared = ssl.create_default_context(cafile=&quot;root.crt&quot;)
+if keypair and keypair.endswith(&quot;-fixed&quot;):
+    shared.load_cert_chain(&quot;client.crt&quot;, &quot;client.key&quot;)
+
+
+def login_context():
+    if keypair != &quot;pg8000-fresh&quot;:
+        return shared
+    ctx = ssl.create_default_context(cafile=&quot;root.crt&quot;)
+    ctx.load_cert_chain(&quot;client.crt&quot;, &quot;client.key&quot;)
+    return ctx
+
+
+async def test_async():
+    if case in (&quot;async-login&quot;, &quot;async-startup&quot;, &quot;async-reuse&quot;):
+        # snippet async-settings
+        def settings():
+            return dict(
+                host=&quot;127.0.0.1&quot;,
+                port=port,
+                database=&quot;postgres&quot;,
+                ssl=shared,
+                **json.loads(Path(&quot;login.json&quot;).read_text()),
+            )
+
+        startup = settings()
+        # end
+        if keypair == &quot;async-path&quot;:
+
+            def settings():
+                return dict(
+                    dsn=f&quot;postgresql://127.0.0.1:{port}/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&quot;
+                    + paths,
+                    **json.loads(Path(&quot;login.json&quot;).read_text()),
+                )
+
+            startup = settings()
+        # snippet async-reload
+        pool = (
+            None
+            if direct
+            else await asyncpg.create_pool(**startup, min_size=0, max_size=2)
+        )
+        first = await asyncpg.connect(**startup) if direct else await pool.acquire()
+        print(await first.fetchval(query), flush=True)
+        input()
+        options = startup if case == &quot;async-startup&quot; else settings()
+        if case == &quot;async-reuse&quot;:
+            options[&quot;user&quot;] = startup[&quot;user&quot;]
+        if pool:
+            pool.set_connect_args(**options)
+        # end
+        try:
+            second = (
+                await asyncpg.connect(**options) if direct else await pool.acquire()
+            )
+        except asyncpg.InvalidPasswordError as exc:
+            assert exc.sqlstate == &quot;28P01&quot;
+            print(&quot;rejected&quot;, flush=True)
+            input()
+        else:
+            print(await second.fetchval(query), flush=True)
+            input()
+            if pool:
+                await pool.release(second)
+            else:
+                await second.close()
+        if pool:
+            await pool.release(first)
+            await pool.close()
+        else:
+            await first.close()
+        return
+    if keypair:
+        # Keep the password source unchanged as the TLS configuration varies.
+        opts = {
+            &quot;host&quot;: &quot;127.0.0.1&quot;,
+            &quot;port&quot;: port,
+            &quot;user&quot;: &quot;app&quot;,
+            &quot;database&quot;: &quot;postgres&quot;,
+        }
+        if keypair == &quot;async-fixed&quot;:
+            opts[&quot;ssl&quot;] = shared
+        else:
+            opts = {
+                &quot;dsn&quot;: f&quot;postgresql://app@127.0.0.1:{port}/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&quot;
+                + paths
+            }
+        if case == &quot;async-passfile&quot;:
+            opts[&quot;passfile&quot;] = &quot;pgpass&quot;
+        else:
+            opts[&quot;password&quot;] = lambda: Path(&quot;secret&quot;).read_text().rstrip(&quot;\n&quot;)
+        pool = (
+            None
+            if direct
+            else await asyncpg.create_pool(**opts, min_size=0, max_size=2)
+        )
+        held = []
+        for _ in range(2):
+            c = await asyncpg.connect(**opts) if direct else await pool.acquire()
+            held.append(c)
+            print(await c.fetchval(query), flush=True)
+            input()
+        for c in held:
+            if pool:
+                await pool.release(c)
+            else:
+                await c.close()
+        if pool:
+            await pool.close()
+        return
+
+    if direct:
+        ctx = ssl.create_default_context(cafile=&quot;root.crt&quot;)
+        if case == &quot;async-fixed&quot;:
+            ctx.load_cert_chain(&quot;client.crt&quot;, &quot;client.key&quot;)
+        held = []
+        for _ in range(2):
+            if case == &quot;async-path&quot; or case.startswith(&quot;async-passfile&quot;):
+                url = f&quot;postgresql://{'reader' if case == 'async-path' else 'app'}@127.0.0.1:{port}/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;&quot;
+                c = await asyncpg.connect(
+                    url
+                    + (
+                        &quot;sslcert=client.crt&amp;sslkey=client.key&quot;
+                        if case == &quot;async-path&quot;
+                        else &quot;passfile=pgpass&quot;
+                    )
+                )
+            else:
+                fixed = case == &quot;async-fixed&quot;
+                c = await asyncpg.connect(
+                    host=&quot;127.0.0.1&quot;,
+                    port=port,
+                    database=&quot;postgres&quot;,
+                    user=&quot;reader&quot; if fixed else &quot;app&quot;,
+                    ssl=ctx,
+                    password=None
+                    if fixed
+                    else lambda: Path(&quot;secret&quot;).read_text().rstrip(&quot;\n&quot;),
+                )
+            held.append(c)
+            print(await c.fetchval(query), flush=True)
+            input()
+        for c in held:
+            await c.close()
+        return
+    if case == &quot;async-path&quot;:
+        # snippet async-path
+        dsn = (
+            f&quot;postgresql://reader@127.0.0.1:{port}/postgres&quot;
+            &quot;?sslmode=verify-full&amp;sslrootcert=root.crt&quot;
+            &quot;&amp;sslcert=client.crt&amp;sslkey=client.key&quot;
+        )
+        pool = await asyncpg.create_pool(dsn, min_size=0, max_size=2)
+        # end
+    elif case.startswith(&quot;async-passfile&quot;):
+        # snippet async-passfile
+        dsn = (
+            f&quot;postgresql://app@127.0.0.1:{port}/postgres&quot;
+            &quot;?sslmode=verify-full&amp;sslrootcert=root.crt&quot;
+            &quot;&amp;passfile=pgpass&quot;
+        )
+        pool = await asyncpg.create_pool(dsn, min_size=0, max_size=2)
+        # end
+    elif case == &quot;async-fixed&quot;:
+        # snippet async-fixed
+        ctx = ssl.create_default_context(cafile=&quot;root.crt&quot;)
+        ctx.load_cert_chain(&quot;client.crt&quot;, &quot;client.key&quot;)
+        pool = await asyncpg.create_pool(
+            host=&quot;127.0.0.1&quot;,
+            port=port,
+            database=&quot;postgres&quot;,
+            user=&quot;reader&quot;,
+            ssl=ctx,
+            min_size=0,
+            max_size=2,
+        )
+        # end
+    else:
+        # snippet async-secret
+        pool = await asyncpg.create_pool(
+            host=&quot;127.0.0.1&quot;,
+            port=port,
+            database=&quot;postgres&quot;,
+            user=&quot;app&quot;,
+            ssl=ssl.create_default_context(cafile=&quot;root.crt&quot;),
+            password=lambda: Path(&quot;secret&quot;).read_text().rstrip(&quot;\n&quot;),
+            min_size=0,
+            max_size=2,
+        )
+        # end
+    async with pool.acquire() as first:
+        print(await first.fetchval(query), flush=True)
+        input()
+        async with pool.acquire() as second:
+            print(await second.fetchval(query), flush=True)
+            input()
+    await pool.close()
+
+
+if case.startswith(&quot;async&quot;):
+    asyncio.run(test_async())
+elif case.startswith(&quot;psy&quot;):
+    from psycopg_pool import ConnectionPool
+
+    if case == &quot;psy-cert&quot;:
+        # snippet psy-cert
+        dsn = (
+            f&quot;postgresql://reader@127.0.0.1:{port}/postgres&quot;
+            &quot;?sslmode=verify-full&amp;sslrootcert=root.crt&quot;
+            &quot;&amp;sslcert=client.crt&amp;sslkey=client.key&quot;
+        )
+        # end
+    elif case == &quot;psy-service&quot;:
+        # snippet psy-service
+        dsn = (
+            f&quot;postgresql://127.0.0.1:{port}/postgres&quot;
+            &quot;?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt&quot;
+        )
+        # end
+    else:
+        # snippet psy-password
+        dsn = (
+            f&quot;postgresql://app@127.0.0.1:{port}/postgres&quot;
+            &quot;?sslmode=verify-full&amp;sslrootcert=root.crt&quot;
+            &quot;&amp;passfile=pgpass&quot;
+        )
+        # end
+    dsn += paths
+    if direct:
+        import psycopg
+
+        with psycopg.connect(dsn) as first:
+            print(first.execute(query).fetchone()[0], flush=True)
+            input()
+            with psycopg.connect(dsn) as second:
+                print(second.execute(query).fetchone()[0], flush=True)
+                input()
+        sys.exit(0)
+    with (
+        ConnectionPool(dsn, min_size=0, max_size=2) as pool,
+        pool.connection() as first,
+    ):
+        print(first.execute(query).fetchone()[0], flush=True)
+        input()
+        with pool.connection() as second:
+            print(second.execute(query).fetchone()[0], flush=True)
+            input()
+else:
+    if case == &quot;pg8000-fresh&quot;:
+        # snippet pg8000-fresh
+        def connect():
+            ctx = ssl.create_default_context(cafile=&quot;root.crt&quot;)
+            ctx.load_cert_chain(&quot;client.crt&quot;, &quot;client.key&quot;)
+            return pg8000.dbapi.connect(
+                user=&quot;reader&quot;,
+                database=&quot;postgres&quot;,
+                port=port,
+                host=&quot;127.0.0.1&quot;,
+                ssl_context=ctx,
+            )
+
+        pool = None if direct else QueuePool(connect, pool_size=2)
+        # end
+    elif case == &quot;pg8000-login&quot;:
+        # snippet pg8000-login
+        def connect():
+            user, password = Path(&quot;login&quot;).read_text().splitlines()
+            return pg8000.dbapi.connect(
+                host=&quot;127.0.0.1&quot;,
+                port=port,
+                database=&quot;postgres&quot;,
+                user=user,
+                password=password,
+                ssl_context=login_context(),
+            )
+
+        pool = None if direct else QueuePool(connect, pool_size=2)
+        # end
+    elif case in (&quot;pg8000-password&quot;, &quot;pg8000-token&quot;):
+        # snippet pg8000-secret
+        def connect():
+            return pg8000.dbapi.connect(
+                host=&quot;127.0.0.1&quot;,
+                port=port,
+                database=&quot;postgres&quot;,
+                user=&quot;app&quot;,
+                ssl_context=login_context(),
+                password=Path(&quot;secret&quot;).read_text().rstrip(&quot;\n&quot;),
+            )
+
+        pool = None if direct else QueuePool(connect, pool_size=2)
+        # end
+    else:
+        # snippet pg8000-fixed
+        ctx = ssl.create_default_context(cafile=&quot;root.crt&quot;)
+        ctx.load_cert_chain(&quot;client.crt&quot;, &quot;client.key&quot;)
+
+        def connect():
+            return pg8000.dbapi.connect(
+                user=&quot;reader&quot;,
+                database=&quot;postgres&quot;,
+                port=port,
+                host=&quot;127.0.0.1&quot;,
+                ssl_context=ctx,
+            )
+
+        pool = None if direct else QueuePool(connect, pool_size=2)
+        # end
+    first = connect() if direct else pool.connect()
+    cur = first.cursor()
+    cur.execute(query)
+    print(cur.fetchone()[0], flush=True)
+    input()
+    second = connect() if direct else pool.connect()
+    cur = second.cursor()
+    cur.execute(query)
+    print(cur.fetchone()[0], flush=True)
+    input()
+    first.close()
+    second.close()
+    if pool:
+        pool.dispose()</code></pre></details>
+</article>
+</main>
+ <footer class="wrap"><a href="../../matrix/">Compatibility matrix</a><a href="../../guide/">Setup guide</a><a href="../../testing/">How I test</a></footer></body></html>
