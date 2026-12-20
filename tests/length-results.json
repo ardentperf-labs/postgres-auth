@@ -1,0 +1,1186 @@
+{
+  "date": "2026-12-20",
+  "postgres": "19.0",
+  "fingerprint": "47dc58e7e7ff6c80dbd7560e1feebc7260835629b0b41b6d16bbd171f4590515",
+  "results": {
+    "direct-amp-pass": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-amp-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-async-login": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-async-passfile": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-async-passfile-escaped": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-async-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-async-reuse": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-async-startup": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-c-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-c-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-clojure-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-clojure-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-cpp-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-cpp-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-crystal-login": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-crystal-startup": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "environment",
+      "557056": "environment",
+      "311296": "environment",
+      "188416": "environment",
+      "126976": "accepted",
+      "157696": "environment",
+      "142336": "environment",
+      "134656": "environment",
+      "130816": "accepted",
+      "132736": "environment",
+      "131776": "environment",
+      "131296": "environment",
+      "131056": "accepted",
+      "131176": "environment",
+      "131116": "environment",
+      "131086": "environment",
+      "131071": "environment",
+      "131063": "environment",
+      "131059": "accepted",
+      "131061": "environment",
+      "131060": "accepted"
+    },
+    "direct-d-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-d-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-dart-login": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-dart-startup": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "environment",
+      "557056": "environment",
+      "311296": "environment",
+      "188416": "environment",
+      "126976": "accepted",
+      "157696": "environment",
+      "142336": "environment",
+      "134656": "environment",
+      "130816": "accepted",
+      "132736": "environment",
+      "131776": "environment",
+      "131296": "environment",
+      "131056": "environment",
+      "130936": "accepted",
+      "130996": "environment",
+      "130966": "accepted",
+      "130981": "environment",
+      "130973": "environment",
+      "130969": "environment",
+      "130967": "environment"
+    },
+    "direct-dead-login": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "timeout",
+      "524288": "accepted"
+    },
+    "direct-diesel-pass": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-diesel-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-elisp-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-elisp-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-erl-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-ex-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-fortran-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-fortran-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-fs-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-groovy-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-groovy-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-haskell-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-haskell-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-jdbc-login": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-jdbc-pass": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-jdbc-plugin": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-jdbc-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-jdbc-static": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-julia-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-julia-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-kotlin-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-kotlin-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-lisp-login": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-lua-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-lua-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-moon-startup": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-net-pass": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-net-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-nim-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-nim-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-nio-startup": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-node-login": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-node-pass": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-node-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-norm-pass": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-norm-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-ocaml-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-ocaml-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-pascal-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-pascal-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-perl-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-perl-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-pg8000-login": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-pg8000-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-pgd-pass": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-pgd-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-pgjl-login": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-pgx-login": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-pgx-pass": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "36864": "accepted",
+      "51200": "accepted",
+      "58368": "accepted",
+      "61952": "accepted",
+      "63744": "accepted",
+      "64640": "accepted",
+      "65088": "accepted",
+      "65312": "accepted",
+      "65424": "accepted",
+      "65480": "accepted",
+      "65508": "authentication",
+      "65494": "accepted",
+      "65501": "accepted",
+      "65504": "accepted",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "direct-pgx-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "36864": "accepted",
+      "51200": "accepted",
+      "58368": "accepted",
+      "61952": "accepted",
+      "63744": "accepted",
+      "64640": "accepted",
+      "65088": "accepted",
+      "65312": "accepted",
+      "65424": "accepted",
+      "65480": "accepted",
+      "65508": "authentication",
+      "65494": "accepted",
+      "65501": "accepted",
+      "65504": "accepted",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "direct-pgx-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-pgzig-startup": {
+      "8192": "accepted",
+      "65536": "file",
+      "36864": "file",
+      "22528": "file",
+      "15360": "accepted",
+      "18944": "file",
+      "17152": "file",
+      "16256": "accepted",
+      "16704": "file",
+      "16480": "file",
+      "16368": "accepted",
+      "16424": "file",
+      "16396": "file",
+      "16382": "accepted",
+      "16389": "file",
+      "16385": "file",
+      "16383": "accepted",
+      "16384": "file"
+    },
+    "direct-php-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-php-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-pq-pass": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "36864": "accepted",
+      "51200": "accepted",
+      "58368": "accepted",
+      "61952": "accepted",
+      "63744": "accepted",
+      "64640": "accepted",
+      "65088": "accepted",
+      "65312": "accepted",
+      "65424": "accepted",
+      "65480": "accepted",
+      "65508": "authentication",
+      "65494": "accepted",
+      "65501": "accepted",
+      "65504": "accepted",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "direct-psy-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-psy-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-psy2-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-psy2-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-r-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-r-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-ruby-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-ruby-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-scala-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-scala-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-sqlx-pass": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-sqlx-pass-escaped": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-swift-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-swift-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-tao-pass": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-tao-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-tcl-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-tcl-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-ts-login": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-ts-pass": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-ts-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-vb-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-zeos-pass": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-zeos-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-zig-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "direct-zig-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-amp-pass": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-amp-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-async-login": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-async-passfile": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-async-passfile-escaped": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-async-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-async-reuse": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-async-startup": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-c-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-c-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-c3p0-pass": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-c3p0-plugin": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-c3p0-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-c3p0-static": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-clojure-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-clojure-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-crystal-login": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-crystal-startup": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "environment",
+      "557056": "environment",
+      "311296": "environment",
+      "188416": "environment",
+      "126976": "accepted",
+      "157696": "environment",
+      "142336": "environment",
+      "134656": "environment",
+      "130816": "accepted",
+      "132736": "environment",
+      "131776": "environment",
+      "131296": "environment",
+      "131056": "accepted",
+      "131176": "environment",
+      "131116": "environment",
+      "131086": "environment",
+      "131071": "environment",
+      "131063": "environment",
+      "131059": "accepted",
+      "131061": "environment",
+      "131060": "accepted"
+    },
+    "pooled-dart-login": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-dart-startup": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "environment",
+      "557056": "environment",
+      "311296": "environment",
+      "188416": "environment",
+      "126976": "accepted",
+      "157696": "environment",
+      "142336": "environment",
+      "134656": "environment",
+      "130816": "accepted",
+      "132736": "environment",
+      "131776": "environment",
+      "131296": "environment",
+      "131056": "environment",
+      "130936": "accepted",
+      "130996": "environment",
+      "130966": "environment",
+      "130951": "environment",
+      "130943": "accepted",
+      "130947": "environment",
+      "130945": "environment",
+      "130944": "environment"
+    },
+    "pooled-dbcp-pass": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-dbcp-plugin": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-dbcp-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-dbcp-static": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-dead-login": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "timeout",
+      "524288": "accepted"
+    },
+    "pooled-diesel-pass": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-diesel-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-erl-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "checkout",
+      "524288": "checkout",
+      "262144": "checkout",
+      "131072": "checkout"
+    },
+    "pooled-ex-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-fs-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-groovy-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-groovy-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-haskell-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-haskell-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-hikari-pass": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-hikari-plugin": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-hikari-provider": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-hikari-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-hikari-static": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-hikari-update": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-kotlin-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-kotlin-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-lisp-login": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-lwt-pass": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-lwt-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-moon-startup": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-nav-pass": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-nav-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-net-pass": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-net-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-nio-startup": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-node-login": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-node-pass": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-node-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-norm-pass": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-norm-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-perl-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-perl-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-pg8000-login": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-pg8000-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-pgd-pass": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-pgd-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-pgjl-login": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-pgx-login": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-pgx-pass": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "36864": "accepted",
+      "51200": "accepted",
+      "58368": "accepted",
+      "61952": "accepted",
+      "63744": "accepted",
+      "64640": "accepted",
+      "65088": "accepted",
+      "65312": "accepted",
+      "65424": "accepted",
+      "65480": "accepted",
+      "65508": "authentication",
+      "65494": "accepted",
+      "65501": "accepted",
+      "65504": "accepted",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "pooled-pgx-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "36864": "accepted",
+      "51200": "accepted",
+      "58368": "accepted",
+      "61952": "accepted",
+      "63744": "accepted",
+      "64640": "accepted",
+      "65088": "accepted",
+      "65312": "accepted",
+      "65424": "accepted",
+      "65480": "accepted",
+      "65508": "authentication",
+      "65494": "accepted",
+      "65501": "accepted",
+      "65504": "accepted",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "pooled-pgx-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-pgzig-startup": {
+      "8192": "accepted",
+      "65536": "file",
+      "36864": "file",
+      "22528": "file",
+      "15360": "accepted",
+      "18944": "file",
+      "17152": "file",
+      "16256": "accepted",
+      "16704": "file",
+      "16480": "file",
+      "16368": "accepted",
+      "16424": "file",
+      "16396": "file",
+      "16382": "accepted",
+      "16389": "file",
+      "16385": "file",
+      "16383": "accepted",
+      "16384": "file"
+    },
+    "pooled-pq-pass": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "36864": "accepted",
+      "51200": "accepted",
+      "58368": "accepted",
+      "61952": "accepted",
+      "63744": "accepted",
+      "64640": "accepted",
+      "65088": "accepted",
+      "65312": "accepted",
+      "65424": "accepted",
+      "65480": "accepted",
+      "65508": "authentication",
+      "65494": "accepted",
+      "65501": "accepted",
+      "65504": "accepted",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "pooled-psy-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-psy-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-psy2-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-psy2-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-rpool-pass": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-rpool-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-ruby-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-ruby-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-scala-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-scala-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-sqlx-pass": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-sqlx-pass-escaped": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-tao-pass": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-tao-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-tomcat-pass": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-tomcat-plugin": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-tomcat-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-tomcat-static": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-ts-login": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-ts-pass": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-ts-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-vb-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-zeos-pass": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pooled-zeos-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    }
+  }
+}

@@ -53,8 +53,13 @@ COPY --chown=ubuntu:ubuntu tests/java/ tests/java/
 RUN javac -cp 'tests/java/lib/*' tests/java/Rotation.java
 COPY --chown=ubuntu:ubuntu tests/reload/ tests/reload/
 RUN bash tests/reload/setup.sh
+
+# Compile shared Postmodern dependencies once before concurrent client starts.
+RUN --network=none XDG_CACHE_HOME="$PWD/tests/extra/bin/cache" sbcl --non-interactive \
+    --eval '(require :asdf)' --eval '(asdf:load-system :cl+ssl)' --eval '(asdf:load-system :postmodern)' \
+    >/tmp/load.log 2>&1 && rm /tmp/load.log || { tail -100 /tmp/load.log; exit 1; }
 COPY --chown=ubuntu:ubuntu docs/assets/*.svg docs/assets/
 COPY --chown=ubuntu:ubuntu tests/*.py tests/*.json tests/*.sh tests/
 COPY --chown=ubuntu:ubuntu site/ site/
 ENV PREBUILT=1 TEST_JOBS=4
-ENTRYPOINT ["bash","tests/check.sh"]
+ENTRYPOINT ["bash","tests/entrypoint.sh"]

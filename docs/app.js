@@ -176,7 +176,7 @@ function initializeMatrix() {
               )
             ? "I tested a local <a href='../guide/#spiffe'>JWT-SVID</a> as a password. See <a href='../guide/#tokens'>cloud IAM requirements</a> separately."
             : $("#rotation").value === "password" || /4,?096|long password/.test(q)
-              ? "I used 4,096-character passwords with punctuation. See <a href='../guide/#lengths'>length and escaping tests</a> and <a href='../guide/#spiffe'>JWT-SVID results</a>."
+              ? "Sizes show the first login. ≥ means “at least.” I tested rotation separately with 4,096-character passwords containing punctuation. See <a href='../guide/#lengths'>length and escaping tests</a> and <a href='../guide/#spiffe'>JWT-SVID results</a>."
               : "";
     $("#scope").hidden = !note;
     $("#scope").innerHTML = note;

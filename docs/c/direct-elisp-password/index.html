@@ -3,13 +3,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>emacs-libpq · Emacs Lisp · Direct · Password rotation · Password file | Postgres Auth</title>
-<meta name="description" content="Works on Postgres 19.0. emacs-libpq · Emacs Lisp · Direct · Password rotation · Password file. See the observed result, configuration and reproduction command.">
+<meta name="description" content="Works on Postgres 19.0. emacs-libpq · Emacs Lisp · Direct · Password rotation · Password file. Password length at first login · ≥ 1,048,576 bytes.">
 <link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/c/direct-elisp-password/">
 <link rel="sitemap" type="application/xml" href="../../sitemap.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Postgres Auth">
 <meta property="og:title" content="emacs-libpq · Emacs Lisp · Direct · Password rotation · Password file">
-<meta property="og:description" content="Works on Postgres 19.0. emacs-libpq · Emacs Lisp · Direct · Password rotation · Password file. See the observed result, configuration and reproduction command.">
+<meta property="og:description" content="Works on Postgres 19.0. emacs-libpq · Emacs Lisp · Direct · Password rotation · Password file. Password length at first login · ≥ 1,048,576 bytes.">
 <meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/c/direct-elisp-password/">
 <meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -75,7 +75,7 @@
   </div>
   <section class="observed" aria-labelledby="observed">
     <h2 id="observed">What happened</h2>
-    <p>I opened a new physical connection directly through the driver.</p><p>The second backend authenticated with the replacement password. The role name stayed the same.</p><p>Use a password file with permissions 0600. The test line is 127.0.0.1:5432:postgres:app:VALUE with the new secret in place of VALUE. Match your actual host, port, database and role.</p><p>I tested this setup separately with HashiCorp Vault 1.21.4 and OpenBao 2.7.4. I got the same results with a 4,096-character password containing punctuation and a <a href='../../c/direct-elisp-password/#jwt'>signed JWT-SVID</a>.</p><p>For the long password, I escaped the colon and backslash in the password file. <a href='../../guide/#lengths'>Length and escaping results</a></p>
+    <p>I opened a new physical connection directly through the driver.</p><p>The second backend authenticated with the replacement password. The role name stayed the same.</p><p>Use a password file with permissions 0600. The test line is 127.0.0.1:5432:postgres:app:VALUE with the new secret in place of VALUE. Match your actual host, port, database and role.</p><p>I tested this setup separately with HashiCorp Vault 1.21.4 and OpenBao 2.7.4. I got the same results with a 4,096-character password containing punctuation and a <a href='../../c/direct-elisp-password/#jwt'>signed JWT-SVID</a>.</p><p>For the long password, I escaped the colon and backslash in the password file. <a href='../../guide/#lengths'>Length and escaping results</a></p><p><a href="#length">Password length at first login · ≥ 1,048,576 bytes</a></p>
   </section>
   <h2>Tested setup</h2>
   <p>emacs-libpq a4f4083 · Postgres 19.0</p>
@@ -105,7 +105,14 @@ export DATABASE_URL='postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-ful
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-elisp-token</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
-    </div></section> <details class="mixed"><summary class="combined-toggle">Compare certificate, password and username</summary>
+    </div></section>
+  <section id="length">
+    <h2>Password length at first login</h2>
+    <p><strong>1,048,576 bytes accepted.</strong> I stopped at the test ceiling of 1 MiB. The maximum is unknown.</p>
+    <p>I tested an ASCII password separately from rotation and file escaping. Token issuers can impose other limits. <a href="../../testing/#lengths">How I measured length</a></p>
+    <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/lengths.py">Length test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Measurements · 2026-12-20 ↗</a></div>
+    <div class="replay"><code>bash tests/docker.sh --lengths direct-elisp-password</code><button class="copy" aria-label="Copy length test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+  </section> <details class="mixed"><summary class="combined-toggle">Compare certificate, password and username</summary>
     <div class="combined">
     <p>I presented the client certificate during TLS and used SCRAM for login. I changed one credential per run and kept the server CA fixed.</p>
 

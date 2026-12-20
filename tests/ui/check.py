@@ -20,6 +20,19 @@ def check_static_pages(browser):
     defs = (HERE.parent / "cases.json").read_text()
     cases = json.loads(defs)
     results = json.loads((HERE.parent / "results.json").read_text())["results"]
+    lengths = json.loads((HERE.parent / "length-results.json").read_text())["results"]
+    assert set(lengths) == {c["id"] for c in cases if c["method"] == "password"}
+    labels = {}
+    boundaries = {}
+    for key, obs in lengths.items():
+        largest = max(int(n) for n, result in obs.items() if result == "accepted")
+        failures = [int(n) for n, result in obs.items() if result != "accepted"]
+        boundaries[key] = [largest] + ([min(failures)] if failures else [])
+        labels[key] = (
+            f"{largest:,} bytes max"
+            if str(largest + 1) in obs
+            else f"≥ {largest:,} bytes"
+        )
     extra = json.loads((HERE.parent / "handoff-results.json").read_text())
     results.update(extra["username"])
     results.update(next(iter(extra["dynamic"].values())))
@@ -47,6 +60,10 @@ def check_static_pages(browser):
         if url == INDEX + "matrix/":
             assert not page.locator("dialog").count()
             targets = page.locator(".setup a").evaluate_all("els=>els.map(a=>a.href)")
+            shown = page.locator(".setup .login-size").evaluate_all(
+                "els=>els.map(e=>[e.parentNode.querySelector('a').dataset.case,e.textContent])"
+            )
+            assert dict(shown) == {k: "First login · " + v for k, v in labels.items()}
             assert len(targets) == len(set(targets))
             assert set(targets) == {url for url in urls if "/c/" in url}
             assert page.locator(".table tbody tr").count() == sum(
@@ -69,6 +86,20 @@ def check_static_pages(browser):
             card.querySelector('.observed').textContent.includes('Dynamic login · ')]
         })""")
         assert cards and url == INDEX + "c/" + cards[0][0] + "/"
+        key = cards[0][0]
+        section = page.locator("#length")
+        assert section.count() == int(key in lengths)
+        if key in lengths:
+            assert (
+                section.locator("code").text_content()
+                == "bash tests/docker.sh --lengths " + key
+            )
+            assert (
+                labels[key]
+                in page.locator('.observed a[href="#length"]').text_content()
+            )
+            for n in boundaries[key]:
+                assert f"{n:,} bytes" in section.text_content()
         assert page.locator(".case pre code").count() > 0
         for key, command, definition, source, works, dynamic in cards:
             assert command == "bash tests/docker.sh " + key
@@ -438,9 +469,18 @@ def check(browser):
         "no libpq",
         "libpq",
         "pgxpool",
+        "1048576",
     ):
         page.fill("#search", term)
         assert 0 < rows.count() < len(cases), term
+    expected = page.locator(".table .login-size").evaluate_all(
+        "els=>els.filter(e=>e.textContent.endsWith(' bytes max')).map(e=>e.previousElementSibling.dataset.case)"
+    )
+    page.goto(INDEX + "guide/#lengths")
+    page.locator('a[href*="q=measured+maximum"]').click()
+    rows.locator(".login-size").first.wait_for()
+    shown = rows.locator(".setup a").evaluate_all("els=>els.map(a=>a.dataset.case)")
+    assert expected and sorted(shown) == sorted(expected)
     page.fill("#search", "pgxpool")
     page.select_option("#rotation", "server-ca")
     audit(page)
@@ -516,6 +556,11 @@ def check(browser):
             == "bash tests/docker.sh " + key
         )
         if key == "pooled-pgx-pass":
+            selected.locator("#length .copy").click()
+            assert (
+                page.evaluate("navigator.clipboard.readText()")
+                == "bash tests/docker.sh --lengths " + key
+            )
             selected.locator(".combined-toggle").click()
             assert selected.locator(".combined").is_visible()
             assert (

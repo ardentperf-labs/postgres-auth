@@ -10,6 +10,7 @@ from pathlib import Path
 
 import handoff
 import languages
+import lengths
 from catalog import certificates
 from catalog import definitions as load_cases
 from clients import clients
@@ -525,6 +526,26 @@ for login in cases:
         assert login["group"] == "pgzig"
         del login["combined"]
 assert not measured
+
+# Size tests use an independent first login, even if a rotation failed.
+sizes = json.loads(lengths.REPORT.read_text())
+assert sizes["fingerprint"] == lengths.digest(), "Rerun bash tests/docker.sh --lengths"
+assert sizes["postgres"] == report["postgres"]
+password_cases = [c for c in cases if c["method"] == "password"]
+lengths.validate(password_cases, sizes["results"])
+report["lengthDate"] = sizes["date"]
+report["lengthCap"] = lengths.CAP
+for case in password_cases:
+    checks = sizes["results"][case["id"]]
+    accepted = max(int(n) for n, result in checks.items() if result == "accepted")
+    upper = min((int(n) for n in checks if int(n) > accepted), default=None)
+    status = checks.get(str(upper), "cap")
+    case["length"] = {
+        "accepted": accepted,
+        "upper": upper,
+        "status": status,
+        "exact": status != "cap" and status not in lengths.TIMEOUTS,
+    }
 
 subprocess.run(
     ["node", base.parent / "site/build.cjs"],

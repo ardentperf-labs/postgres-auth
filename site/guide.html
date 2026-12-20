@@ -87,16 +87,26 @@
     source.
   </p>
   <a class="matrix-link" href="@/matrix/?rotation=password">Compare password setups →</a>
-  <h2 id="lengths">Can the whole value reach Postgres?</h2>
+  <h2 id="lengths">How long can a password be?</h2>
+  <p>
+    I tested the first physical login for each direct and pooled password setup. A client can accept
+    a long password at startup and still fail to pick up a replacement.
+    <a href="@/testing/#lengths">How I measured length</a>
+  </p>
+  {{passwordLengths}}
+  <a class="matrix-link" href="@/matrix/?q=measured+maximum&amp;rotation=password"
+    >Compare setups with a measured maximum →</a
+  >
+  <h3>psql prompt, environment and file</h3>
   <p>
     Test each input path. A terminal prompt, a URL parser and a password file can handle the same
     string differently. I sent synthetic ASCII passwords to Postgres over verified TLS.
   </p>
   <div id="length-results">{{lengths}}</div>
   <p>
-    Sending only the first 1,024 characters of a 2,048-character password failed. These are tested
-    sizes on Linux, not maximum lengths. For the prompt I used a pseudo-terminal. I skipped larger
-    prompt inputs to avoid measuring the terminal’s line limit.
+    Sending only the first 1,024 characters of a 2,048-character password failed. These separate
+    psql checks sampled specific sizes on Linux. For the prompt I used a pseudo-terminal. I skipped
+    larger prompt inputs to avoid measuring the terminal’s line limit.
   </p>
   <p>
     I tested <strong>4,096-character passwords</strong> with SCRAM in every password setup. The

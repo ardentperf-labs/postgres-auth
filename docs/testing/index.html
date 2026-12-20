@@ -138,6 +138,28 @@
     <a href="../guide/#lengths">file escaping controls for asyncpg and SQLx</a> failed at the first
     login. I checked each file independently with libpq.
   </p>
+  <h2 id="lengths">Password length at first login</h2>
+  <p>
+    I start a fresh client or pool for each size. I use the same driver and settings as the rotation
+    test and confirm the role and TLS session on the server. I use ASCII so each character occupies
+    one byte. The password ends in a distinct character and contains no characters that need
+    escaping in a URL or password file.
+  </p>
+  <p>
+    I try 8,192 bytes, 65,536 bytes and 1 MiB (1,048,576 bytes), stopping at the first failure. I
+    narrow a rejection to adjacent byte counts, then retest both sizes. If Postgres rejects the
+    login, I also verify the same password through a separate control connection. A maximum applies
+    to the complete setup, including file readers and environment variables.
+  </p>
+  <p>
+    The server allows 180 seconds for authentication. If a deadline expires, I halve the size until
+    a login succeeds. A timeout or success at 1 MiB establishes only a lower bound. I report that
+    bound with ≥. These tests use synthetic SCRAM passwords. They do not measure a cloud service’s
+    token limit.
+    <a href="../guide/#lengths">Compare results</a> ·
+    <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/lengths.py">Test source ↗</a> ·
+    <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Measurements ↗</a>
+  </p>
   <h2>Usernames</h2>
   <p>
     I gave two local roles the same password and changed just the username. I checked
@@ -169,8 +191,8 @@
   <p>
     <strong>URL only</strong> means the setup fits in one connection string.
     <strong>Configuration</strong> requires additional settings, such as an environment variable.
-    <strong>Code changes</strong> include callbacks and custom connection factories.
-    Each result covers only the setup and version shown.
+    <strong>Code changes</strong> include callbacks and custom connection factories. Each result
+    covers only the setup and version shown.
   </p>
   <p>
     <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/run.py">Read the test harness ↗</a> ·

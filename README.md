@@ -29,6 +29,17 @@ bash tests/docker.sh --combined pooled-pgx-pass
 
 This pairs the login with each tested certificate configuration for that driver and connection type. Each run changes only one of certificate, password or username. For pgx the program also exercises the historical versions in [earlier.txt](tests/go/earlier.txt).
 
+## Password length at first login
+
+```sh
+bash tests/docker.sh --lengths pooled-pgx-pass
+TEST_JOBS=4 bash tests/docker.sh --lengths
+```
+
+The first command checks a single password setup. The second runs every direct and pooled password row and updates [the measurements](tests/length-results.json). Run `python tests/build.py` to regenerate the site after a length-only run.
+
+[The length test](tests/lengths.py) starts a fresh client for each size. It uses the same input path as the rotation test, with unreserved ASCII characters to separate size from escaping. I check the authenticated role and TLS session on the server. A pass at 1 MiB is a lower bound. On a rejection I narrow the interval to adjacent sizes, repeat both and check a rejected SCRAM password with a control connection. On a timeout I try smaller inputs and report only the largest success. File metadata, URL encoding, process limits and deadlines can change the result. A first login with a large password does not establish that the client can reload one.
+
 ## Dynamic logins and replacement pools
 
 ```sh
@@ -50,13 +61,13 @@ TEST_JOBS=4 bash tests/docker.sh
 
 The [Dockerfile](Dockerfile) builds the clients and extracts Postgres 19 and psql from the signed PGDG Ubuntu repository. Application drivers retain their own client libraries. The [wrapper](tests/docker.sh) runs the built image as an unprivileged user with networking restricted to loopback and removes the container on exit. The [scheduler](tests/suite.py) starts four workers by default. Adjust `TEST_JOBS` to suit available CPU and memory. Each worker runs sequentially on its own temporary server with its own roles, port and credential files. The separate [boundary tests](tests/handoff.py) use a dedicated cluster with additional authentication rules.
 
-A full successful run writes [individual results](tests/results.json), [combined results](tests/combined-results.json), [boundary results](tests/handoff-results.json) and the [static pages](docs/). Single-case runs leave these files alone. [The builder](tests/build.py) checks the source fingerprints, expected outcomes, linked JWT tests and combined measurements before rendering the site. GitHub Pages serves [docs](docs/) directly.
+A full successful run writes [individual results](tests/results.json), [combined results](tests/combined-results.json), [boundary results](tests/handoff-results.json), [password lengths](tests/length-results.json) and the [static pages](docs/). Single-case runs leave these files alone. [The builder](tests/build.py) checks the source fingerprints, expected outcomes, linked JWT tests and combined measurements before rendering the site. GitHub Pages serves [docs](docs/) directly.
 
 ## Rebuild the site
 
 Edit the [templates and generator](site/), [stylesheet](docs/style.css) or [browser code](docs/app.js). With the Python test dependencies and Node.js installed, run `python tests/build.py` from the project root to regenerate the HTML and sitemap from recorded measurements. Commit the generated pages with the changes. The matrix and individual test pages work without JavaScript. Language links open the matrix with a shareable filter such as [Java](https://ardentperf-labs.github.io/postgres-auth/matrix/?language=java). Interactive filtering requires JavaScript. Each row links to a standalone page such as [the pgxpool password test](https://ardentperf-labs.github.io/postgres-auth/c/pooled-pgx-pass/). The companion JWT measurement has a direct link to the corresponding page’s `#jwt` section.
 
-For native development on Ubuntu 26.04 x86-64, install the tools listed in the Dockerfile, use a Python virtual environment with [requirements.txt](tests/requirements.txt) and run `bash tests/check.sh` with the same arguments. The native script uses an installed Postgres 19 or downloads the PGDG packages into the ignored test build directory.
+For native development on Ubuntu 26.04 x86-64, install the tools listed in the Dockerfile, use a Python virtual environment with [requirements.txt](tests/requirements.txt) and run `bash tests/check.sh` for the rotation tests. Once the clients are compiled, run `python tests/lengths.py` for password lengths, optionally followed by password case IDs. The Docker command runs both suites before rebuilding the site. The native script uses an installed Postgres 19 or downloads the PGDG packages into the ignored test build directory.
 
 ## What the checks establish
 

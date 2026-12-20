@@ -3,13 +3,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SQLx · rustls · Rust · SQLx PgPool · Password rotation · Password file with libpq escapes | Postgres Auth</title>
-<meta name="description" content="First login failed on Postgres 19.0. SQLx · rustls · Rust · SQLx PgPool · Password rotation · Password file with libpq escapes. See the observed result, configuration and reproduction command.">
+<meta name="description" content="First login failed on Postgres 19.0. SQLx · rustls · Rust · SQLx PgPool · Password rotation · Password file with libpq escapes. Password length at first login · ≥ 1,048,576 bytes.">
 <link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/c/pooled-sqlx-pass-escaped/">
 <link rel="sitemap" type="application/xml" href="../../sitemap.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Postgres Auth">
 <meta property="og:title" content="SQLx · rustls · Rust · SQLx PgPool · Password rotation · Password file with libpq escapes">
-<meta property="og:description" content="First login failed on Postgres 19.0. SQLx · rustls · Rust · SQLx PgPool · Password rotation · Password file with libpq escapes. See the observed result, configuration and reproduction command.">
+<meta property="og:description" content="First login failed on Postgres 19.0. SQLx · rustls · Rust · SQLx PgPool · Password rotation · Password file with libpq escapes. Password length at first login · ≥ 1,048,576 bytes.">
 <meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/c/pooled-sqlx-pass-escaped/">
 <meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -75,7 +75,7 @@
   </div>
   <section class="observed" aria-labelledby="observed">
     <h2 id="observed">What happened</h2>
-    <p>The first login failed with libpq-style escapes, before rotation could begin. I tested 4,096 characters with a colon, a backslash and then both. The same files worked with libpq.</p><p>For this version, putting the literal characters in the last field allowed the first login. <a href="../../c/pooled-sqlx-pass/">See the rotation result with literal characters</a>.</p>
+    <p>The first login failed with libpq-style escapes, before rotation could begin. I tested 4,096 characters with a colon, a backslash and then both. The same files worked with libpq.</p><p>For this version, putting the literal characters in the last field allowed the first login. <a href="../../c/pooled-sqlx-pass/">See the rotation result with literal characters</a>.</p><p><a href="#length">Password length at first login · ≥ 1,048,576 bytes</a></p>
   </section>
   <h2>Tested setup</h2>
   <p>SQLx 0.8.6 · rustls · Postgres 19.0</p>
@@ -90,7 +90,14 @@
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-sqlx-pass-escaped</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
-    </div>   <details class="program"><summary>Show test program</summary><div class="row"><strong>Test program</strong><button class="copy" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div><pre><code>use deadpool_postgres::{Connect, Manager, Pool};
+    </div>
+  <section id="length">
+    <h2>Password length at first login</h2>
+    <p><strong>1,048,576 bytes accepted.</strong> I stopped at the test ceiling of 1 MiB. The maximum is unknown.</p>
+    <p>I tested an ASCII password separately from rotation and file escaping. Token issuers can impose other limits. <a href="../../testing/#lengths">How I measured length</a></p>
+    <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/lengths.py">Length test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Measurements · 2026-12-20 ↗</a></div>
+    <div class="replay"><code>bash tests/docker.sh --lengths pooled-sqlx-pass-escaped</code><button class="copy" aria-label="Copy length test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
+  </section>  <details class="program"><summary>Show test program</summary><div class="row"><strong>Test program</strong><button class="copy" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div><pre><code>use deadpool_postgres::{Connect, Manager, Pool};
 #[cfg(feature = &quot;libpq&quot;)]
 use diesel::{PgConnection, RunQueryDsl, r2d2::ConnectionManager};
 use native_tls::{Certificate, Identity, TlsConnector};

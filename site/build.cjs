@@ -388,6 +388,76 @@ function reproduction(item) {
       <div class="replay"><code>bash tests/docker.sh ${item.id}</code><button class="copy" aria-label="Copy test command" aria-live="polite">${icon("copy")}Copy</button></div>
     </div>`;
 }
+function bytes(n) {
+  return n.toLocaleString("en-US") + " bytes";
+}
+function lengthLabel({ accepted, exact }) {
+  return exact ? bytes(accepted) + " max" : "≥ " + bytes(accepted);
+}
+function lengthTest(c) {
+  if (!c.length) return "";
+  const { accepted, upper, status } = c.length;
+  const larger = upper && bytes(upper);
+  const reason = {
+    authentication: `At ${larger}, Postgres rejected the password-file login. A control connection using the same password directly succeeded. This file used 127.0.0.1, a five-digit port, database postgres and role app. Longer fields leave less space for the password.`,
+    file: `At ${larger}, the example’s file reader rejected the input before it reached the driver. The example limits the file to 16,384 bytes including the final newline.`,
+    environment: `At ${larger}, Linux refused to start the client. The ${c.group === "dart" ? "DATABASE_URL entry includes the URL settings along with the password" : "PGPASSWORD entry includes the variable name along with the password"}.`,
+    checkout: `At ${larger}, the pool checkout timed out. Timing depends on the machine, so the maximum is unknown.`,
+    timeout: `At ${larger}, the client did not report a backend within 185 seconds. The maximum is unknown.`,
+    "server-timeout": `At ${larger}, Postgres timed out during authentication. The maximum is unknown.`,
+    cap: "I stopped at the test ceiling of 1 MiB. The maximum is unknown.",
+  }[status];
+  if (!reason) throw Error("Unknown length result " + status);
+  return `
+  <section id="length">
+    <h2>${methods[c.method]} length at first login</h2>
+    <p><strong>${bytes(accepted)} accepted.</strong> ${reason}</p>
+    <p>I tested an ASCII password separately from rotation and file escaping. Token issuers can impose other limits. <a href="@/testing/#lengths">How I measured length</a></p>
+    <div class="proof-links"><a href="${repo}lengths.py">Length test source ↗</a><a href="${repo}length-results.json">Measurements · ${data.lengthDate} ↗</a></div>
+    <div class="replay"><code>bash tests/docker.sh --lengths ${c.id}</code><button class="copy" aria-label="Copy length test command" aria-live="polite">${icon("copy")}Copy</button></div>
+  </section>`;
+}
+
+function passwordLengths() {
+  const passwords = matrixCases.filter((c) => c.method === "password");
+  const capped = passwords.filter((c) => c.length.status === "cap");
+  const groups = new Map();
+  for (const c of passwords) {
+    if (c.length.status === "cap") continue;
+    const label = c.length.accepted + "|" + c.length.status;
+    if (!groups.has(label)) groups.set(label, []);
+    groups.get(label).push(c);
+  }
+  const details = [...groups.values()]
+    .sort((a, b) => a[0].length.accepted - b[0].length.accepted)
+    .map((cases) => {
+      const label = lengthLabel(cases[0].length);
+      const links = [...new Set(cases.map((c) => c.recipe))].map((recipe) => {
+        const rows = cases.filter((c) => c.recipe === recipe);
+        const first = rows[0];
+        const name = cases.some((c) => c.group === first.group && c.recipe !== recipe)
+          ? first.name
+          : driver(first);
+        const language = data.groups[first.group][0];
+        const title = esc(name.startsWith(language + " ") ? name : language + " · " + name);
+        const modes = rows.map(
+          (c) =>
+            `<a href="${caseUrl(c.id)}#length" aria-label="${title} · ${c.connection}">${c.connection}</a>`,
+        );
+        return `${title} (${modes.join(" · ")})`;
+      });
+      const cause =
+        {
+          authentication: "password file",
+          file: "example file reader",
+          environment: "process environment",
+        }[cases[0].length.status] || "larger input timed out";
+      return `<li><strong>${label}</strong> (${cause})<br>${links.join("<br>")}</li>`;
+    });
+  return `<p>Of <a href="@/matrix/?rotation=password">${passwords.length} password setups</a>, <strong>${capped.length} accepted ${bytes(data.lengthCap)}</strong> (1 MiB), the largest input I tried. Here are the setups that stopped earlier. The ≥ sign means “at least.” Each maximum applies only to the input path and settings shown.</p>
+    <ul>${details.join("")}</ul>`;
+}
+
 function combinedTests(c) {
   if (c.method === "cert") {
     const logins = matrixCases.filter((row) => row.combined?.[c.id]);
@@ -481,6 +551,9 @@ function keywords(c) {
     c.connection === "pooled" ? pool : "",
     versions,
     related[c.method],
+    ...(c.length
+      ? [`length ${c.length.accepted} ${c.length.exact ? "measured maximum" : "lower bound"}`]
+      : []),
     c.jwt,
     c.id,
     statuses[data.results[c.id]],
@@ -581,7 +654,7 @@ function table(rows) {
  <td><a class="language" href="${languageUrl(lang)}">${languageIcon(lang)}${lang}</a></td>
  <td><strong>${esc(client)}</strong><small class="dependency">${dependencyLabel(c)}</small></td>
  <td title="${esc(title)}">${esc(mode)}</td>
- <td class="setup"><a data-case="${c.id}" href="${caseUrl(c.id)}">${esc(c.name)}</a>${c.dynamic ? "<small>Dynamic login tested</small>" : ""}</td>
+ <td class="setup"><a data-case="${c.id}" href="${caseUrl(c.id)}">${esc(c.name)}</a>${c.length ? `<small class="login-size">First login · ${lengthLabel(c.length)}</small>` : ""}${c.dynamic ? "<small>Dynamic login tested</small>" : ""}</td>
  <td>${levels[c.access]}</td></tr>`;
    })
    .join("\n")}</tbody></table></div>`;
@@ -670,6 +743,7 @@ writePage(
   "Configure Postgres clients for cloud IAM tokens, SPIFFE JWT-SVIDs, Vault and OpenBao dynamic logins, password files and TLS certificate rotation.",
   template("guide", {
     lengths,
+    passwordLengths: passwordLengths(),
     boundaries,
     replacement: repo + data.handoff.replaceSource,
     "jwt-count": matrixCases.filter((c) => c.jwt).length,
@@ -699,7 +773,7 @@ for (const c of matrixCases) {
   const mode = c.connection === "direct" ? "Direct" : pool === client.driver ? "Pooled" : pool;
   const source = !c.env && data.programs[c.file];
   const title = `${client.driver} · ${lang} · ${mode} · ${methods[c.method]} rotation · ${c.name}`;
-  const description = `${statuses[data.results[c.id]]} on Postgres ${postgres}. ${title}. See the observed result, configuration and reproduction command.`;
+  const description = `${statuses[data.results[c.id]]} on Postgres ${postgres}. ${title}. ${c.length ? "Password length at first login · " + lengthLabel(c.length) + "." : "See the observed result, configuration and reproduction command."}`;
   writePage(
     caseRoute(c.id),
     title,
@@ -714,7 +788,12 @@ for (const c of matrixCases) {
       driverUrl: driverUrl(c),
       driver: esc(client.driver),
       mode: esc(mode),
-      explanation: (c.connection === "direct" ? `<p>${directTest(c)}</p>` : "") + explain(c),
+      explanation:
+        (c.connection === "direct" ? `<p>${directTest(c)}</p>` : "") +
+        explain(c) +
+        (c.length
+          ? `<p><a href="#length">${methods[c.method]} length at first login · ${lengthLabel(c.length)}</a></p>`
+          : ""),
       versions: esc(versions),
       postgres,
       dependencies: dependencyLabel(c),
@@ -730,6 +809,7 @@ for (const c of matrixCases) {
         ),
       date,
       reproduction: reproduction(c),
+      length: lengthTest(c),
       jwt: c.jwt
         ? `<section class="jwt-test" id="jwt"><h3>JWT-SVID as a password · ${statuses[data.results[c.jwt]]}</h3>${reproduction(byId.get(c.jwt))}</section>`
         : "",
