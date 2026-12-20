@@ -1,7 +1,7 @@
 {
   "date": "2026-12-20",
   "postgres": "19.0",
-  "fingerprint": "1aec26a805d573f5fb43e734361326cfbab2a1816d244dbf9bf99959c333bd95",
+  "fingerprint": "65cee9a3cce174d68b5c21934c24dd726317eee9ed0ad2d8ed866b258657f79f",
   "psql": "19.0",
   "trust": {
     "originalRoot": "untrusted",
@@ -42,26 +42,6 @@
     "file": true,
     "existingSession": true,
     "expiredLogin": false
-  },
-  "clients": {
-    "direct-psy-password": "fresh",
-    "pooled-psy-password": "fresh",
-    "direct-async-password": "fresh",
-    "pooled-async-password": "fresh",
-    "direct-jdbc-pass": "fresh",
-    "pooled-hikari-pass": "fresh",
-    "direct-node-password": "fresh",
-    "pooled-node-password": "fresh",
-    "direct-ts-password": "fresh",
-    "pooled-ts-password": "fresh",
-    "direct-pgx-password": "fresh",
-    "pooled-pgx-password": "fresh",
-    "direct-sqlx-pass": "fresh",
-    "pooled-sqlx-pass": "rejected",
-    "direct-diesel-pass": "fresh",
-    "pooled-diesel-pass": "fresh",
-    "direct-net-pass": "fresh",
-    "pooled-net-pass": "fresh"
   },
   "username": {
     "pooled-async-user-update": "fresh",

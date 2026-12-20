@@ -18,16 +18,16 @@
   </p>
   <p>
     Check when your driver reads its password. A
-    <a href="{{test-pooled-node-token}}">Node.js password callback</a> read the replacement token. A
-    <a href="{{test-pooled-hikari-static-jwt}}">JDBC URL built at startup</a> kept the original. For
-    an application you can only configure, try the
-    <a href="{{test-pooled-hikari-pass-jwt}}">pgJDBC password file setup</a>.
+    <a href="{{test-pooled-node-password}}">Node.js password callback</a> read the replacement
+    password. A <a href="{{test-pooled-hikari-static}}">JDBC URL built at startup</a> kept the
+    original. For an application you can only configure, try the
+    <a href="{{test-pooled-hikari-pass}}">pgJDBC password file setup</a>.
   </p>
   <aside class="provider-notes" aria-label="Cloud provider documentation">
     <h3>Check your provider’s requirements</h3>
     <p>
-      I tested the client with a locally signed JWT-SVID as a SCRAM password. I did not authenticate
-      to a cloud service. Use the provider docs to check how your app obtains and renews the token.
+      I tested password rotation against local Postgres. Cloud IAM authentication is outside these
+      tests. Use the provider docs to check how your app obtains and renews the token.
     </p>
     <dl>
       <dt>AWS</dt>
@@ -77,14 +77,21 @@
   </aside>
   <h2 id="spiffe">SPIFFE JWT-SVIDs as passwords</h2>
   <p>
-    I signed and validated a JWT-SVID locally, then set the signed string as the Postgres role’s
-    SCRAM password. The client had to read the new string on the next connection. Postgres did not
-    check the token’s claims or expiry.
+    If your application passes a token in the password field, look up the corresponding password
+    setup. The client has to supply the replacement string on the next physical connection.
   </p>
   <p>
-    In all <span id="jwt-count">{{jwt-count}}</span> matching setups, the JWT-SVID and a rotating
-    password produced the same result. Open a password setup for the separate JWT test and its
-    source.
+    In an
+    <a
+      href="https://github.com/ardentperf-labs/postgres-auth/blob/0b491a26f503e8c282a95ff5e5f73efb81d400ed/tests/results.json"
+      >earlier comparison</a
+    >, I tested a locally signed JWT-SVID and a 4,096-character password in 191 matching setups. All
+    171 successes and 20 failures matched. I kept the long password test because it also exercises
+    punctuation and escaping.
+  </p>
+  <p>
+    Postgres treated the signed string as a SCRAM password. It did not check the token’s claims or
+    expiry. <a href="@/testing/#tokens">How I tested tokens</a>
   </p>
   <a class="matrix-link" href="@/matrix/?rotation=password">Compare password setups →</a>
   <h2 id="lengths">How long can a password be?</h2>

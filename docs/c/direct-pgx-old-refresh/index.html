@@ -95,7 +95,7 @@ for i := 0; i &lt; 2; i++ {
 		check(err)
 		cfg.User, cfg.Password, _ = strings.Cut(strings.TrimSuffix(string(data), &quot;\n&quot;), &quot;\n&quot;)
 	}
-	if mode == &quot;pgx-token&quot; || mode == &quot;pgx-password&quot; {
+	if mode == &quot;pgx-password&quot; {
 		data, err := os.ReadFile(&quot;secret&quot;)
 		check(err)
 		cfg.Password = strings.TrimSuffix(string(data), &quot;\n&quot;)
@@ -125,12 +125,12 @@ for i := 0; i &lt; 2; i++ {
   <p>Tested on <time datetime="2026-12-20">2026-12-20</time> · <a href="../../testing/">How I test</a></p>
   <div class="reproduce" data-test="direct-pgx-old-refresh">
       <div class="proof-links">
-      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L402-L411">Test definition ↗</a>
+      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L362-L371">Test definition ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-pgx-old-refresh</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
-    </div>  <p>Also tested with a login · <a href="../../c/direct-pgx-pass/">pgx 5.13.0 · PGPASSFILE</a> · <a href="../../c/direct-pgx-password/">pgx 5.13.0 · Read password before ConnectConfig</a> · <a href="../../c/direct-pgx-passfile/">pgx 5.13.0 · passfile in the DSN</a> · <a href="../../c/direct-pgx-login/">Read login before ConnectConfig</a></p> <details class="program"><summary>Show test program</summary><div class="row"><strong>Test program</strong><button class="copy" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div><pre><code>package main
+    </div> <p>Also tested with a login · <a href="../../c/direct-pgx-pass/">pgx 5.13.0 · PGPASSFILE</a> · <a href="../../c/direct-pgx-password/">pgx 5.13.0 · Read password before ConnectConfig</a> · <a href="../../c/direct-pgx-passfile/">pgx 5.13.0 · passfile in the DSN</a> · <a href="../../c/direct-pgx-login/">Read login before ConnectConfig</a></p> <details class="program"><summary>Show test program</summary><div class="row"><strong>Test program</strong><button class="copy" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div><pre><code>package main
 
 import (
 	&quot;bufio&quot;
@@ -165,7 +165,7 @@ func main() {
 		&quot;?sslmode=verify-full&amp;sslrootcert=root.crt&quot; +
 		&quot;&amp;sslcert=client.crt&amp;sslkey=client.key&quot;
 	// end
-	if mode == &quot;pgx-login&quot; || strings.Contains(mode, &quot;pass&quot;) || strings.Contains(mode, &quot;token&quot;) {
+	if mode == &quot;pgx-login&quot; || strings.Contains(mode, &quot;pass&quot;) {
 		// snippet go-pass
 		dsn = &quot;postgresql://app@127.0.0.1:&quot; + port + &quot;/postgres&quot; +
 			&quot;?sslmode=verify-full&amp;sslrootcert=root.crt&quot;
@@ -230,7 +230,7 @@ func main() {
 				check(err)
 				cfg.User, cfg.Password, _ = strings.Cut(strings.TrimSuffix(string(data), &quot;\n&quot;), &quot;\n&quot;)
 			}
-			if mode == &quot;pgx-token&quot; || mode == &quot;pgx-password&quot; {
+			if mode == &quot;pgx-password&quot; {
 				data, err := os.ReadFile(&quot;secret&quot;)
 				check(err)
 				cfg.Password = strings.TrimSuffix(string(data), &quot;\n&quot;)
@@ -286,7 +286,7 @@ func main() {
 			return nil
 		}
 		// end
-	} else if mode == &quot;pgx-password&quot; || mode == &quot;pgx-token&quot; {
+	} else if mode == &quot;pgx-password&quot; {
 		// snippet pgx-secret
 		cfg.BeforeConnect = func(ctx context.Context, c *pgx.ConnConfig) error {
 			secret, err := os.ReadFile(&quot;secret&quot;)

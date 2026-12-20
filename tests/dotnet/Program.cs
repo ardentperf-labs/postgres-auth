@@ -29,7 +29,7 @@ if (mode == "net-cert") {
         options.ClientCertificates = new X509CertificateCollection { pair });
     pool = builder.Build();
     // end
-} else if (mode is "net-pass" or "net-pass-jwt") {
+} else if (mode == "net-pass") {
     // snippet net-pass
     var builder = new NpgsqlDataSourceBuilder(
         $"Host=127.0.0.1;Port={port};Database=postgres;Username=app;" +

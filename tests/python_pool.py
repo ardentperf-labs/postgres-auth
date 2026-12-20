@@ -297,7 +297,7 @@ else:
 
         pool = None if direct else QueuePool(connect, pool_size=2)
         # end
-    elif case in ("pg8000-password", "pg8000-token"):
+    elif case == "pg8000-password":
         # snippet pg8000-secret
         def connect():
             return pg8000.dbapi.connect(

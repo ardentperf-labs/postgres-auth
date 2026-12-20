@@ -75,7 +75,7 @@
   </div>
   <section class="observed" aria-labelledby="observed">
     <h2 id="observed">What happened</h2>
-    <p>The file named login contains the username on the first line and the password on the second. I replaced both lines in a single file rename. I replaced app with next_app in the login file.</p><p>Both roles had the same 4,096-character password. I checked pg_stat_activity.usename on each backend. The second session used next_app. The first session stayed connected as app.</p><div class="jwt-test"><b>Dynamic login · Works</b><p>I repeated the test with two different logins from each issuer, HashiCorp Vault and OpenBao. The next session used the newly issued username and password. <a href="../../guide/#roles">How I tested both fields</a></p></div>
+    <p>The file named login contains the username on the first line and the password on the second. I replaced both lines in a single file rename. I replaced app with next_app in the login file.</p><p>Both roles had the same 4,096-character password. I checked pg_stat_activity.usename on each backend. The second session used next_app. The first session stayed connected as app.</p><div class="dynamic-login"><b>Dynamic login · Works</b><p>I repeated the test with two different logins from each issuer, HashiCorp Vault and OpenBao. The next session used the newly issued username and password. <a href="../../guide/#roles">How I tested both fields</a></p></div>
   </section>
   <h2>Tested setup</h2>
   <p>Postgrex 0.23.1 · Poolboy 1.5.2 · Postgres 19.0</p>
@@ -132,21 +132,21 @@ end</code></pre>
   <p>Tested on <time datetime="2026-12-20">2026-12-20</time> · <a href="../../testing/">How I test</a></p>
   <div class="reproduce" data-test="pooled-ex-password-user">
       <div class="proof-links">
-      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L6316-L6328">Test definition ↗</a>
+      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L4849-L4861">Test definition ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.exs">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-ex-password-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
-    </div>  <details class="mixed"><summary class="combined-toggle">Compare certificate, password and username</summary>
+    </div> <details class="mixed"><summary class="combined-toggle">Compare certificate, password and username</summary>
     <div class="combined">
     <p>I presented the client certificate during TLS and used SCRAM for login. I changed one credential per run and kept the server CA fixed.</p>
 
-    <table><caption><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2209-L2218">OTP certfile and keyfile immediately after rotation ↗</a></caption>
+    <table><caption><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1506-L1515">OTP certfile and keyfile immediately after rotation ↗</a></caption>
     <thead><tr><th scope="col">Rotation</th><th scope="col">Result</th></tr></thead><tbody>
-    <tr><th scope="row">Certificate</th><td class="failed">Old certificate</td></tr><tr><th scope="row">Password</th><td class="ok">Works</td></tr><tr><th scope="row">Username</th><td class="ok">Works</td></tr></tbody></table><table><caption><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2269-L2279">Clear the OTP PEM cache before connecting ↗</a></caption>
+    <tr><th scope="row">Certificate</th><td class="failed">Old certificate</td></tr><tr><th scope="row">Password</th><td class="ok">Works</td></tr><tr><th scope="row">Username</th><td class="ok">Works</td></tr></tbody></table><table><caption><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1546-L1556">Clear the OTP PEM cache before connecting ↗</a></caption>
     <thead><tr><th scope="col">Rotation</th><th scope="col">Result</th></tr></thead><tbody>
     <tr><th scope="row">Certificate</th><td class="ok">Works</td></tr><tr><th scope="row">Password</th><td class="ok">Works</td></tr><tr><th scope="row">Username</th><td class="ok">Works</td></tr></tbody></table>
-    <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2229-L2238">Login definition ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/run.py">Combined test ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/combined-results.json">Recorded results ↗</a></div>
+    <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1526-L1535">Login definition ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/run.py">Combined test ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/combined-results.json">Recorded results ↗</a></div>
     <div class="replay"><code>bash tests/docker.sh --combined pooled-ex-password</code><button class="copy" aria-label="Copy combined test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
     </div></details>
 </article>

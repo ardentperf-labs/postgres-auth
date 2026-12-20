@@ -124,7 +124,7 @@
   <p id="psql">
     In psql 19.0 I ran <code>\connect -</code> in the same process. Keeping the old CA caused a
     certificate error. Replacing the CA file let psql connect to a new backend.
-    <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/handoff.py#L117-L148">Read the psql test ↗</a>
+    <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/handoff.py#L102-L133">Read the psql test ↗</a>
   </p>
   <h2>Passwords</h2>
   <p>
@@ -168,12 +168,17 @@
     checked the role reported by each backend. I tested both a matched pair and the previous
     username with the new password.
   </p>
-  <h2>Tokens in the password field</h2>
+  <h2 id="tokens">Tokens in the password field</h2>
   <p>
-    For token cases I signed a short-lived JWT-SVID with a local test key and verified the
-    signature, SPIFFE identity and audience using go-spiffe. I set the token as the role’s SCRAM
-    password. Postgres checked the password. I did not test SPIRE delivery, server-side JWT
-    verification, expiry enforcement or cloud IAM.
+    In an earlier run I signed short-lived JWT-SVIDs locally and used go-spiffe to verify the
+    signature, SPIFFE identity and audience. I set each signed string as the role’s SCRAM password.
+    The rotation results <a href="../guide/#spiffe">matched the long password tests</a>, so the suite
+    now runs the long password test for both uses of this field. I did not test SPIRE delivery,
+    server-side JWT verification, expiry enforcement or cloud IAM.
+    <a
+      href="https://github.com/ardentperf-labs/postgres-auth/blob/0b491a26f503e8c282a95ff5e5f73efb81d400ed/tests/run.py#L180-L200"
+      >Original test source ↗</a
+    >
   </p>
   <h2 id="dependencies">Driver dependencies</h2>
   <p>

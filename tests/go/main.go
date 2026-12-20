@@ -33,7 +33,7 @@ func main() {
 		"?sslmode=verify-full&sslrootcert=root.crt" +
 		"&sslcert=client.crt&sslkey=client.key"
 	// end
-	if mode == "pgx-login" || strings.Contains(mode, "pass") || strings.Contains(mode, "token") {
+	if mode == "pgx-login" || strings.Contains(mode, "pass") {
 		// snippet go-pass
 		dsn = "postgresql://app@127.0.0.1:" + port + "/postgres" +
 			"?sslmode=verify-full&sslrootcert=root.crt"
@@ -98,7 +98,7 @@ func main() {
 				check(err)
 				cfg.User, cfg.Password, _ = strings.Cut(strings.TrimSuffix(string(data), "\n"), "\n")
 			}
-			if mode == "pgx-token" || mode == "pgx-password" {
+			if mode == "pgx-password" {
 				data, err := os.ReadFile("secret")
 				check(err)
 				cfg.Password = strings.TrimSuffix(string(data), "\n")
@@ -154,7 +154,7 @@ func main() {
 			return nil
 		}
 		// end
-	} else if mode == "pgx-password" || mode == "pgx-token" {
+	} else if mode == "pgx-password" {
 		// snippet pgx-secret
 		cfg.BeforeConnect = func(ctx context.Context, c *pgx.ConnConfig) error {
 			secret, err := os.ReadFile("secret")

@@ -190,26 +190,6 @@
     "expect": "fresh"
   },
   {
-    "id": "pooled-async-token",
-    "name": "Read the secret in a callback",
-    "group": "async",
-    "runner": "python",
-    "method": "token",
-    "access": "code",
-    "snippet": "async-secret",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-async-token",
-    "name": "Read the secret in a callback",
-    "group": "async",
-    "runner": "python",
-    "method": "token",
-    "access": "code",
-    "snippet": "async-secret",
-    "expect": "fresh"
-  },
-  {
     "id": "pooled-pg8000-fresh",
     "name": "New SSLContext per connection",
     "group": "pg8000",
@@ -330,26 +310,6 @@
     "expect": "fresh"
   },
   {
-    "id": "pooled-node-token",
-    "name": "Password function reading a file",
-    "group": "node",
-    "runner": "node",
-    "method": "token",
-    "access": "code",
-    "snippet": "node-secret",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-node-token",
-    "name": "Password function reading a file",
-    "group": "node",
-    "runner": "node",
-    "method": "token",
-    "access": "code",
-    "snippet": "node-secret",
-    "expect": "fresh"
-  },
-  {
     "id": "pooled-pgx-cert",
     "name": "pgx 5.13.0 · File paths",
     "group": "pgx",
@@ -445,26 +405,6 @@
     "group": "pgx",
     "runner": "go",
     "method": "password",
-    "access": "code",
-    "snippet": "pgx-secret",
-    "expect": "fresh"
-  },
-  {
-    "id": "pooled-pgx-token",
-    "name": "pgx 5.13.0 · BeforeConnect hook",
-    "group": "pgx",
-    "runner": "go",
-    "method": "token",
-    "access": "code",
-    "snippet": "pgx-secret",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-pgx-token",
-    "name": "pgx 5.13.0 · Read password before ConnectConfig",
-    "group": "pgx",
-    "runner": "go",
-    "method": "token",
     "access": "code",
     "snippet": "pgx-secret",
     "expect": "fresh"
@@ -585,26 +525,6 @@
     "group": "net",
     "runner": "dotnet",
     "method": "password",
-    "access": "code",
-    "snippet": "net-secret",
-    "expect": "fresh"
-  },
-  {
-    "id": "pooled-net-token",
-    "name": "UsePasswordProvider callback",
-    "group": "net",
-    "runner": "dotnet",
-    "method": "token",
-    "access": "code",
-    "snippet": "net-secret",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-net-token",
-    "name": "UsePasswordProvider callback",
-    "group": "net",
-    "runner": "dotnet",
-    "method": "token",
     "access": "code",
     "snippet": "net-secret",
     "expect": "fresh"
@@ -814,209 +734,6 @@
     "expect": "fresh"
   },
   {
-    "id": "pooled-pg8000-token",
-    "name": "Read the secret in the connection factory",
-    "group": "pg8000",
-    "runner": "python",
-    "method": "token",
-    "access": "code",
-    "snippet": "pg8000-secret",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-pg8000-token",
-    "name": "Read the secret in the connection factory",
-    "group": "pg8000",
-    "runner": "python",
-    "method": "token",
-    "access": "code",
-    "snippet": "pg8000-secret",
-    "expect": "fresh"
-  },
-  {
-    "id": "pooled-psy-password-jwt",
-    "name": "JWT in the password file",
-    "group": "psy",
-    "runner": "python",
-    "method": "token",
-    "access": "url",
-    "snippet": "psy-password",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-psy-password-jwt",
-    "name": "JWT in the password file",
-    "group": "psy",
-    "runner": "python",
-    "method": "token",
-    "access": "url",
-    "snippet": "psy-password",
-    "expect": "fresh"
-  },
-  {
-    "id": "pooled-hikari-pass-jwt",
-    "name": "JWT in the password file",
-    "group": "hikari",
-    "runner": "java",
-    "method": "token",
-    "access": "config",
-    "snippet": "jdbc-pass",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-jdbc-pass-jwt",
-    "name": "JWT in the password file",
-    "group": "jdbc",
-    "runner": "java",
-    "method": "token",
-    "access": "config",
-    "snippet": "jdbc-pass",
-    "expect": "fresh"
-  },
-  {
-    "id": "pooled-dbcp-pass-jwt",
-    "name": "JWT in the password file",
-    "group": "dbcp",
-    "runner": "java",
-    "method": "token",
-    "access": "config",
-    "snippet": "jdbc-pass",
-    "expect": "fresh"
-  },
-  {
-    "id": "pooled-node-pass-jwt",
-    "name": "JWT in the password file",
-    "group": "node",
-    "runner": "node",
-    "method": "token",
-    "access": "config",
-    "snippet": "node-pass",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-node-pass-jwt",
-    "name": "JWT in the password file",
-    "group": "node",
-    "runner": "node",
-    "method": "token",
-    "access": "config",
-    "snippet": "node-pass",
-    "expect": "fresh"
-  },
-  {
-    "id": "pooled-pq-pass-jwt",
-    "name": "JWT in the password file",
-    "group": "pq",
-    "runner": "go",
-    "method": "token",
-    "access": "config",
-    "snippet": "go-pass",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-pq-pass-jwt",
-    "name": "JWT in the password file",
-    "group": "pq",
-    "runner": "go",
-    "method": "token",
-    "access": "config",
-    "snippet": "go-pass",
-    "expect": "fresh"
-  },
-  {
-    "id": "pooled-net-pass-jwt",
-    "name": "JWT in the password file",
-    "group": "net",
-    "runner": "dotnet",
-    "method": "token",
-    "access": "url",
-    "snippet": "net-pass",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-net-pass-jwt",
-    "name": "JWT in the password file",
-    "group": "net",
-    "runner": "dotnet",
-    "method": "token",
-    "access": "url",
-    "snippet": "net-pass",
-    "expect": "fresh"
-  },
-  {
-    "id": "pooled-diesel-pass-jwt",
-    "name": "JWT in the password file",
-    "group": "diesel",
-    "runner": "diesel",
-    "method": "token",
-    "access": "url",
-    "snippet": "diesel-pass",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-diesel-pass-jwt",
-    "name": "JWT in the password file",
-    "group": "diesel",
-    "runner": "diesel",
-    "method": "token",
-    "access": "url",
-    "snippet": "diesel-pass",
-    "expect": "fresh"
-  },
-  {
-    "id": "pooled-async-passfile-jwt",
-    "name": "JWT in the password file",
-    "group": "async",
-    "runner": "python",
-    "method": "token",
-    "access": "url",
-    "snippet": "async-passfile",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-async-passfile-jwt",
-    "name": "JWT in the password file",
-    "group": "async",
-    "runner": "python",
-    "method": "token",
-    "access": "url",
-    "snippet": "async-passfile",
-    "expect": "fresh"
-  },
-  {
-    "id": "pooled-hikari-static-jwt",
-    "name": "JWT embedded at startup",
-    "group": "hikari",
-    "runner": "java",
-    "method": "token",
-    "access": "url",
-    "snippet": "jdbc-static",
-    "mode": "hikari-static",
-    "expect": "rejected"
-  },
-  {
-    "id": "direct-jdbc-static-jwt",
-    "name": "JWT embedded at startup",
-    "group": "jdbc",
-    "runner": "java",
-    "method": "token",
-    "access": "url",
-    "snippet": "jdbc-static",
-    "mode": "jdbc-static",
-    "expect": "rejected"
-  },
-  {
-    "id": "pooled-dbcp-static-jwt",
-    "name": "JWT embedded at startup",
-    "group": "dbcp",
-    "runner": "java",
-    "method": "token",
-    "access": "url",
-    "snippet": "jdbc-static",
-    "mode": "dbcp-static",
-    "expect": "rejected"
-  },
-  {
     "id": "pooled-ts-path",
     "name": "Paths in the connection string",
     "group": "ts",
@@ -1105,116 +822,6 @@
     "expect": "fresh"
   },
   {
-    "id": "pooled-ts-token",
-    "name": "Password function reading a file",
-    "group": "ts",
-    "runner": "ts",
-    "method": "token",
-    "access": "code",
-    "snippet": "node-secret",
-    "mode": "node-token",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-ts-token",
-    "name": "Password function reading a file",
-    "group": "ts",
-    "runner": "ts",
-    "method": "token",
-    "access": "code",
-    "snippet": "node-secret",
-    "mode": "node-token",
-    "expect": "fresh"
-  },
-  {
-    "id": "pooled-pgx-pass-jwt",
-    "name": "pgx 5.13.0 · PGPASSFILE",
-    "group": "pgx",
-    "runner": "go",
-    "method": "token",
-    "access": "config",
-    "snippet": "go-pass",
-    "mode": "pgx-pass",
-    "expect": "rejected"
-  },
-  {
-    "id": "direct-pgx-pass-jwt",
-    "name": "pgx 5.13.0 · PGPASSFILE",
-    "group": "pgx",
-    "runner": "go",
-    "method": "token",
-    "access": "config",
-    "snippet": "go-pass",
-    "mode": "pgx-pass",
-    "expect": "fresh"
-  },
-  {
-    "id": "pooled-pgx-passfile-jwt",
-    "name": "pgx 5.13.0 · passfile in the DSN",
-    "group": "pgx",
-    "runner": "go",
-    "method": "token",
-    "access": "url",
-    "snippet": "pgx-passfile",
-    "mode": "pgx-passfile",
-    "expect": "rejected"
-  },
-  {
-    "id": "direct-pgx-passfile-jwt",
-    "name": "pgx 5.13.0 · passfile in the DSN",
-    "group": "pgx",
-    "runner": "go",
-    "method": "token",
-    "access": "url",
-    "snippet": "pgx-passfile",
-    "mode": "pgx-passfile",
-    "expect": "fresh"
-  },
-  {
-    "id": "pooled-sqlx-pass-jwt",
-    "name": "PGPASSFILE at pool creation",
-    "group": "sqlx",
-    "runner": "rust",
-    "method": "token",
-    "access": "config",
-    "snippet": "sqlx-pass",
-    "mode": "sqlx-pass",
-    "expect": "rejected"
-  },
-  {
-    "id": "direct-sqlx-pass-jwt",
-    "name": "PGPASSFILE on connect",
-    "group": "sqlx",
-    "runner": "rust",
-    "method": "token",
-    "access": "config",
-    "snippet": "sqlx-pass",
-    "mode": "sqlx-pass",
-    "expect": "fresh"
-  },
-  {
-    "id": "pooled-ts-pass-jwt",
-    "name": "JWT in the password file",
-    "group": "ts",
-    "runner": "ts",
-    "method": "token",
-    "access": "config",
-    "snippet": "node-pass",
-    "mode": "node-pass-jwt",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-ts-pass-jwt",
-    "name": "JWT in the password file",
-    "group": "ts",
-    "runner": "ts",
-    "method": "token",
-    "access": "config",
-    "snippet": "node-pass",
-    "mode": "node-pass-jwt",
-    "expect": "fresh"
-  },
-  {
     "id": "pooled-ruby-cert",
     "name": "Certificate and key paths",
     "group": "ruby",
@@ -1250,26 +857,6 @@
     "group": "ruby",
     "runner": "ruby",
     "method": "password",
-    "access": "url",
-    "style": "url",
-    "expect": "fresh"
-  },
-  {
-    "id": "pooled-ruby-token",
-    "name": "JWT-SVID in the password file",
-    "group": "ruby",
-    "runner": "ruby",
-    "method": "token",
-    "access": "url",
-    "style": "url",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-ruby-token",
-    "name": "JWT-SVID in the password file",
-    "group": "ruby",
-    "runner": "ruby",
-    "method": "token",
     "access": "url",
     "style": "url",
     "expect": "fresh"
@@ -1315,26 +902,6 @@
     "expect": "fresh"
   },
   {
-    "id": "pooled-perl-token",
-    "name": "JWT-SVID in the password file via libpq environment",
-    "group": "perl",
-    "runner": "perl",
-    "method": "token",
-    "access": "code",
-    "style": "env",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-perl-token",
-    "name": "JWT-SVID in the password file via libpq environment",
-    "group": "perl",
-    "runner": "perl",
-    "method": "token",
-    "access": "code",
-    "style": "env",
-    "expect": "fresh"
-  },
-  {
     "id": "direct-php-cert",
     "name": "Certificate and key paths",
     "group": "php",
@@ -1350,16 +917,6 @@
     "group": "php",
     "runner": "php",
     "method": "password",
-    "access": "code",
-    "style": "code",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-php-token",
-    "name": "JWT-SVID in the password file",
-    "group": "php",
-    "runner": "php",
-    "method": "token",
     "access": "code",
     "style": "code",
     "expect": "fresh"
@@ -1385,16 +942,6 @@
     "expect": "fresh"
   },
   {
-    "id": "direct-lua-token",
-    "name": "JWT-SVID in the password file via libpq environment",
-    "group": "lua",
-    "runner": "lua",
-    "method": "token",
-    "access": "code",
-    "style": "env",
-    "expect": "fresh"
-  },
-  {
     "id": "direct-r-cert",
     "name": "Certificate and key paths via libpq environment",
     "group": "r",
@@ -1410,16 +957,6 @@
     "group": "r",
     "runner": "r",
     "method": "password",
-    "access": "code",
-    "style": "env",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-r-token",
-    "name": "JWT-SVID in the password file via libpq environment",
-    "group": "r",
-    "runner": "r",
-    "method": "token",
     "access": "code",
     "style": "env",
     "expect": "fresh"
@@ -1445,16 +982,6 @@
     "expect": "fresh"
   },
   {
-    "id": "direct-tcl-token",
-    "name": "JWT-SVID in the password file",
-    "group": "tcl",
-    "runner": "tcl",
-    "method": "token",
-    "access": "code",
-    "style": "code",
-    "expect": "fresh"
-  },
-  {
     "id": "direct-elisp-cert",
     "name": "Certificate and key paths",
     "group": "elisp",
@@ -1470,16 +997,6 @@
     "group": "elisp",
     "runner": "elisp",
     "method": "password",
-    "access": "code",
-    "style": "code",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-elisp-token",
-    "name": "JWT-SVID in the password file",
-    "group": "elisp",
-    "runner": "elisp",
-    "method": "token",
     "access": "code",
     "style": "code",
     "expect": "fresh"
@@ -1525,16 +1042,6 @@
     "expect": "fresh"
   },
   {
-    "id": "direct-ocaml-token",
-    "name": "JWT-SVID in the password file",
-    "group": "ocaml",
-    "runner": "ocaml",
-    "method": "token",
-    "access": "code",
-    "style": "code",
-    "expect": "fresh"
-  },
-  {
     "id": "pooled-haskell-cert",
     "name": "Certificate and key paths",
     "group": "haskell",
@@ -1570,26 +1077,6 @@
     "group": "haskell",
     "runner": "haskell",
     "method": "password",
-    "access": "url",
-    "style": "url",
-    "expect": "fresh"
-  },
-  {
-    "id": "pooled-haskell-token",
-    "name": "JWT-SVID in the password file",
-    "group": "haskell",
-    "runner": "haskell",
-    "method": "token",
-    "access": "url",
-    "style": "url",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-haskell-token",
-    "name": "JWT-SVID in the password file",
-    "group": "haskell",
-    "runner": "haskell",
-    "method": "token",
     "access": "url",
     "style": "url",
     "expect": "fresh"
@@ -1635,26 +1122,6 @@
     "expect": "fresh"
   },
   {
-    "id": "pooled-c-token",
-    "name": "JWT-SVID in the password file",
-    "group": "c",
-    "runner": "c",
-    "method": "token",
-    "access": "url",
-    "style": "url",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-c-token",
-    "name": "JWT-SVID in the password file",
-    "group": "c",
-    "runner": "c",
-    "method": "token",
-    "access": "url",
-    "style": "url",
-    "expect": "fresh"
-  },
-  {
     "id": "direct-cpp-cert",
     "name": "Certificate and key paths",
     "group": "cpp",
@@ -1670,16 +1137,6 @@
     "group": "cpp",
     "runner": "cpp",
     "method": "password",
-    "access": "code",
-    "style": "code",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-cpp-token",
-    "name": "JWT-SVID in the password file",
-    "group": "cpp",
-    "runner": "cpp",
-    "method": "token",
     "access": "code",
     "style": "code",
     "expect": "fresh"
@@ -1705,16 +1162,6 @@
     "expect": "fresh"
   },
   {
-    "id": "direct-swift-token",
-    "name": "JWT-SVID in the password file",
-    "group": "swift",
-    "runner": "swift",
-    "method": "token",
-    "access": "code",
-    "style": "code",
-    "expect": "fresh"
-  },
-  {
     "id": "direct-nim-cert",
     "name": "Certificate and key paths",
     "group": "nim",
@@ -1730,16 +1177,6 @@
     "group": "nim",
     "runner": "nim",
     "method": "password",
-    "access": "code",
-    "style": "code",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-nim-token",
-    "name": "JWT-SVID in the password file",
-    "group": "nim",
-    "runner": "nim",
-    "method": "token",
     "access": "code",
     "style": "code",
     "expect": "fresh"
@@ -1785,26 +1222,6 @@
     "expect": "fresh"
   },
   {
-    "id": "pooled-kotlin-token",
-    "name": "JWT-SVID in the password file via PGPASSFILE",
-    "group": "kotlin",
-    "runner": "kotlin",
-    "method": "token",
-    "access": "config",
-    "style": "jdbc",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-kotlin-token",
-    "name": "JWT-SVID in the password file via PGPASSFILE",
-    "group": "kotlin",
-    "runner": "kotlin",
-    "method": "token",
-    "access": "config",
-    "style": "jdbc",
-    "expect": "fresh"
-  },
-  {
     "id": "pooled-scala-cert",
     "name": "Certificate and key paths",
     "group": "scala",
@@ -1840,26 +1257,6 @@
     "group": "scala",
     "runner": "scala",
     "method": "password",
-    "access": "config",
-    "style": "jdbc",
-    "expect": "fresh"
-  },
-  {
-    "id": "pooled-scala-token",
-    "name": "JWT-SVID in the password file via PGPASSFILE",
-    "group": "scala",
-    "runner": "scala",
-    "method": "token",
-    "access": "config",
-    "style": "jdbc",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-scala-token",
-    "name": "JWT-SVID in the password file via PGPASSFILE",
-    "group": "scala",
-    "runner": "scala",
-    "method": "token",
     "access": "config",
     "style": "jdbc",
     "expect": "fresh"
@@ -1905,26 +1302,6 @@
     "expect": "fresh"
   },
   {
-    "id": "pooled-groovy-token",
-    "name": "JWT-SVID in the password file via PGPASSFILE",
-    "group": "groovy",
-    "runner": "groovy",
-    "method": "token",
-    "access": "config",
-    "style": "jdbc",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-groovy-token",
-    "name": "JWT-SVID in the password file via PGPASSFILE",
-    "group": "groovy",
-    "runner": "groovy",
-    "method": "token",
-    "access": "config",
-    "style": "jdbc",
-    "expect": "fresh"
-  },
-  {
     "id": "pooled-clojure-cert",
     "name": "Certificate and key paths",
     "group": "clojure",
@@ -1960,26 +1337,6 @@
     "group": "clojure",
     "runner": "clojure",
     "method": "password",
-    "access": "config",
-    "style": "jdbc",
-    "expect": "fresh"
-  },
-  {
-    "id": "pooled-clojure-token",
-    "name": "JWT-SVID in the password file via PGPASSFILE",
-    "group": "clojure",
-    "runner": "clojure",
-    "method": "token",
-    "access": "config",
-    "style": "jdbc",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-clojure-token",
-    "name": "JWT-SVID in the password file via PGPASSFILE",
-    "group": "clojure",
-    "runner": "clojure",
-    "method": "token",
     "access": "config",
     "style": "jdbc",
     "expect": "fresh"
@@ -2025,26 +1382,6 @@
     "expect": "fresh"
   },
   {
-    "id": "pooled-fs-token",
-    "name": "JWT-SVID in the password file",
-    "group": "fs",
-    "runner": "fs",
-    "method": "token",
-    "access": "url",
-    "style": "net",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-fs-token",
-    "name": "JWT-SVID in the password file",
-    "group": "fs",
-    "runner": "fs",
-    "method": "token",
-    "access": "url",
-    "style": "net",
-    "expect": "fresh"
-  },
-  {
     "id": "pooled-vb-cert",
     "name": "Certificate and key paths",
     "group": "vb",
@@ -2080,26 +1417,6 @@
     "group": "vb",
     "runner": "vb",
     "method": "password",
-    "access": "url",
-    "style": "net",
-    "expect": "fresh"
-  },
-  {
-    "id": "pooled-vb-token",
-    "name": "JWT-SVID in the password file",
-    "group": "vb",
-    "runner": "vb",
-    "method": "token",
-    "access": "url",
-    "style": "net",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-vb-token",
-    "name": "JWT-SVID in the password file",
-    "group": "vb",
-    "runner": "vb",
-    "method": "token",
     "access": "url",
     "style": "net",
     "expect": "fresh"
@@ -2160,26 +1477,6 @@
     "group": "erl",
     "runner": "erl",
     "method": "password",
-    "access": "code",
-    "style": "worker",
-    "expect": "fresh"
-  },
-  {
-    "id": "pooled-erl-token",
-    "name": "Fresh connection options per pool worker",
-    "group": "erl",
-    "runner": "erl",
-    "method": "token",
-    "access": "code",
-    "style": "worker",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-erl-token",
-    "name": "Fresh options for each connection",
-    "group": "erl",
-    "runner": "erl",
-    "method": "token",
     "access": "code",
     "style": "worker",
     "expect": "fresh"
@@ -2247,26 +1544,6 @@
     "expect": "fresh"
   },
   {
-    "id": "pooled-ex-token",
-    "name": "Fresh connection options per pool worker",
-    "group": "ex",
-    "runner": "ex",
-    "method": "token",
-    "access": "code",
-    "style": "worker",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-ex-token",
-    "name": "Fresh options for each connection",
-    "group": "ex",
-    "runner": "ex",
-    "method": "token",
-    "access": "code",
-    "style": "worker",
-    "expect": "fresh"
-  },
-  {
     "id": "pooled-ex-clear",
     "name": "Clear the OTP PEM cache before connecting",
     "group": "ex",
@@ -2309,16 +1586,6 @@
     "expect": "fresh"
   },
   {
-    "id": "direct-d-token",
-    "name": "JWT-SVID in the password file",
-    "group": "d",
-    "runner": "d",
-    "method": "token",
-    "access": "code",
-    "style": "code",
-    "expect": "fresh"
-  },
-  {
     "id": "direct-fortran-cert",
     "name": "Certificate and key paths",
     "group": "fortran",
@@ -2334,16 +1601,6 @@
     "group": "fortran",
     "runner": "fortran",
     "method": "password",
-    "access": "code",
-    "style": "code",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-fortran-token",
-    "name": "JWT-SVID in the password file",
-    "group": "fortran",
-    "runner": "fortran",
-    "method": "token",
     "access": "code",
     "style": "code",
     "expect": "fresh"
@@ -2369,16 +1626,6 @@
     "expect": "fresh"
   },
   {
-    "id": "direct-pascal-token",
-    "name": "JWT-SVID in the password file",
-    "group": "pascal",
-    "runner": "pascal",
-    "method": "token",
-    "access": "code",
-    "style": "code",
-    "expect": "fresh"
-  },
-  {
     "id": "direct-zig-cert",
     "name": "Certificate and key paths",
     "group": "zig",
@@ -2399,16 +1646,6 @@
     "expect": "fresh"
   },
   {
-    "id": "direct-zig-token",
-    "name": "JWT-SVID in the password file",
-    "group": "zig",
-    "runner": "zig",
-    "method": "token",
-    "access": "code",
-    "style": "code",
-    "expect": "fresh"
-  },
-  {
     "id": "direct-julia-cert",
     "name": "Certificate and key paths",
     "group": "julia",
@@ -2424,16 +1661,6 @@
     "group": "julia",
     "runner": "julia",
     "method": "password",
-    "access": "code",
-    "style": "code",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-julia-token",
-    "name": "JWT-SVID in the password file",
-    "group": "julia",
-    "runner": "julia",
-    "method": "token",
     "access": "code",
     "style": "code",
     "expect": "fresh"
@@ -2514,26 +1741,6 @@
     "group": "psy2",
     "runner": "psy2",
     "method": "password",
-    "access": "url",
-    "style": "url",
-    "expect": "fresh"
-  },
-  {
-    "id": "pooled-psy2-token",
-    "name": "JWT-SVID in the password file",
-    "group": "psy2",
-    "runner": "psy2",
-    "method": "token",
-    "access": "url",
-    "style": "url",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-psy2-token",
-    "name": "JWT-SVID in the password file",
-    "group": "psy2",
-    "runner": "psy2",
-    "method": "token",
     "access": "url",
     "style": "url",
     "expect": "fresh"
@@ -3760,28 +2967,6 @@
     "method": "password"
   },
   {
-    "id": "pooled-lisp-login-jwt",
-    "name": "Read login per connection",
-    "group": "lisp",
-    "runner": "lisp",
-    "access": "code",
-    "style": "login",
-    "expect": "fresh",
-    "method": "token",
-    "mode": "lisp-login"
-  },
-  {
-    "id": "direct-lisp-login-jwt",
-    "name": "Read login per connection",
-    "group": "lisp",
-    "runner": "lisp",
-    "access": "code",
-    "style": "login",
-    "expect": "fresh",
-    "method": "token",
-    "mode": "lisp-login"
-  },
-  {
     "id": "pooled-dart-login",
     "name": "Pool.withSelector · Reread login",
     "group": "dart",
@@ -3800,28 +2985,6 @@
     "style": "login",
     "expect": "fresh",
     "method": "password"
-  },
-  {
-    "id": "pooled-dart-login-jwt",
-    "name": "Pool.withSelector · Reread login",
-    "group": "dart",
-    "runner": "dart",
-    "access": "code",
-    "style": "login",
-    "expect": "fresh",
-    "method": "token",
-    "mode": "dart-login"
-  },
-  {
-    "id": "direct-dart-login-jwt",
-    "name": "Connection.open · Reread login",
-    "group": "dart",
-    "runner": "dart",
-    "access": "code",
-    "style": "login",
-    "expect": "fresh",
-    "method": "token",
-    "mode": "dart-login"
   },
   {
     "id": "pooled-crystal-login",
@@ -3844,28 +3007,6 @@
     "method": "password"
   },
   {
-    "id": "pooled-crystal-login-jwt",
-    "name": "DB::Pool · Read login in the factory",
-    "group": "crystal",
-    "runner": "crystal",
-    "access": "code",
-    "style": "login",
-    "expect": "fresh",
-    "method": "token",
-    "mode": "crystal-login"
-  },
-  {
-    "id": "direct-crystal-login-jwt",
-    "name": "Read login before connecting",
-    "group": "crystal",
-    "runner": "crystal",
-    "access": "code",
-    "style": "login",
-    "expect": "fresh",
-    "method": "token",
-    "mode": "crystal-login"
-  },
-  {
     "id": "pooled-dead-login",
     "name": "Manager::from_connect · Reload login",
     "group": "dead",
@@ -3884,28 +3025,6 @@
     "snippet": "dead-login",
     "expect": "fresh",
     "method": "password"
-  },
-  {
-    "id": "pooled-dead-login-jwt",
-    "name": "Manager::from_connect · Reload login",
-    "group": "dead",
-    "runner": "rust",
-    "access": "code",
-    "snippet": "dead-login",
-    "expect": "fresh",
-    "method": "token",
-    "mode": "dead-login"
-  },
-  {
-    "id": "direct-dead-login-jwt",
-    "name": "Reload login on connect",
-    "group": "dead",
-    "runner": "rust",
-    "access": "code",
-    "snippet": "dead-login",
-    "expect": "fresh",
-    "method": "token",
-    "mode": "dead-login"
   },
   {
     "id": "pooled-pg8000-login",
@@ -3928,28 +3047,6 @@
     "method": "password"
   },
   {
-    "id": "pooled-pg8000-login-jwt",
-    "name": "Read login per connection",
-    "group": "pg8000",
-    "runner": "python",
-    "access": "code",
-    "snippet": "pg8000-login",
-    "expect": "fresh",
-    "method": "token",
-    "mode": "pg8000-login"
-  },
-  {
-    "id": "direct-pg8000-login-jwt",
-    "name": "Read login per connection",
-    "group": "pg8000",
-    "runner": "python",
-    "access": "code",
-    "snippet": "pg8000-login",
-    "expect": "fresh",
-    "method": "token",
-    "mode": "pg8000-login"
-  },
-  {
     "id": "pooled-pgx-login",
     "name": "BeforeConnect · Reload login",
     "group": "pgx",
@@ -3970,28 +3067,6 @@
     "method": "password"
   },
   {
-    "id": "pooled-pgx-login-jwt",
-    "name": "BeforeConnect · Reload login",
-    "group": "pgx",
-    "runner": "go",
-    "access": "code",
-    "snippet": "pgx-login",
-    "expect": "fresh",
-    "method": "token",
-    "mode": "pgx-login"
-  },
-  {
-    "id": "direct-pgx-login-jwt",
-    "name": "Read login before ConnectConfig",
-    "group": "pgx",
-    "runner": "go",
-    "access": "code",
-    "snippet": "pgx-login",
-    "expect": "fresh",
-    "method": "token",
-    "mode": "pgx-login"
-  },
-  {
     "id": "pooled-node-login",
     "name": "Custom Client · Reload login",
     "group": "node",
@@ -4010,28 +3085,6 @@
     "snippet": "node-login",
     "expect": "fresh",
     "method": "password"
-  },
-  {
-    "id": "pooled-node-login-jwt",
-    "name": "Custom Client · Reload login",
-    "group": "node",
-    "runner": "node",
-    "access": "code",
-    "snippet": "node-login",
-    "expect": "fresh",
-    "method": "token",
-    "mode": "node-login"
-  },
-  {
-    "id": "direct-node-login-jwt",
-    "name": "Custom Client · Reload login",
-    "group": "node",
-    "runner": "node",
-    "access": "code",
-    "snippet": "node-login",
-    "expect": "fresh",
-    "method": "token",
-    "mode": "node-login"
   },
   {
     "id": "pooled-ts-login",
@@ -4056,28 +3109,6 @@
     "method": "password"
   },
   {
-    "id": "pooled-ts-login-jwt",
-    "name": "Custom Client · Reload login",
-    "group": "ts",
-    "runner": "ts",
-    "access": "code",
-    "snippet": "node-login",
-    "mode": "node-login",
-    "expect": "fresh",
-    "method": "token"
-  },
-  {
-    "id": "direct-ts-login-jwt",
-    "name": "Custom Client · Reload login",
-    "group": "ts",
-    "runner": "ts",
-    "access": "code",
-    "snippet": "node-login",
-    "mode": "node-login",
-    "expect": "fresh",
-    "method": "token"
-  },
-  {
     "id": "pooled-crystal-startup",
     "name": "PGPASSWORD at startup",
     "group": "crystal",
@@ -4098,30 +3129,6 @@
     "startup": true,
     "expect": "rejected",
     "method": "password"
-  },
-  {
-    "id": "pooled-crystal-startup-jwt",
-    "name": "PGPASSWORD at startup",
-    "group": "crystal",
-    "runner": "crystal",
-    "access": "config",
-    "style": "url",
-    "startup": true,
-    "expect": "rejected",
-    "method": "token",
-    "mode": "crystal-startup"
-  },
-  {
-    "id": "direct-crystal-startup-jwt",
-    "name": "PGPASSWORD at startup",
-    "group": "crystal",
-    "runner": "crystal",
-    "access": "config",
-    "style": "url",
-    "startup": true,
-    "expect": "rejected",
-    "method": "token",
-    "mode": "crystal-startup"
   },
   {
     "id": "pooled-dart-startup",
@@ -4146,30 +3153,6 @@
     "method": "password"
   },
   {
-    "id": "pooled-dart-startup-jwt",
-    "name": "Pool.withUrl · Password at startup",
-    "group": "dart",
-    "runner": "dart",
-    "access": "url",
-    "style": "url",
-    "startup": true,
-    "expect": "rejected",
-    "method": "token",
-    "mode": "dart-startup"
-  },
-  {
-    "id": "direct-dart-startup-jwt",
-    "name": "Connection.openFromUrl · Password at startup",
-    "group": "dart",
-    "runner": "dart",
-    "access": "url",
-    "style": "url",
-    "startup": true,
-    "expect": "rejected",
-    "method": "token",
-    "mode": "dart-startup"
-  },
-  {
     "id": "pooled-async-login",
     "name": "Reload login with set_connect_args",
     "group": "async",
@@ -4188,28 +3171,6 @@
     "snippet": "async-settings",
     "expect": "fresh",
     "method": "password"
-  },
-  {
-    "id": "pooled-async-login-jwt",
-    "name": "Reload login with set_connect_args",
-    "group": "async",
-    "runner": "python",
-    "access": "code",
-    "snippet": "async-settings",
-    "expect": "fresh",
-    "method": "token",
-    "mode": "async-login"
-  },
-  {
-    "id": "direct-async-login-jwt",
-    "name": "Reload login before asyncpg.connect",
-    "group": "async",
-    "runner": "python",
-    "access": "code",
-    "snippet": "async-settings",
-    "expect": "fresh",
-    "method": "token",
-    "mode": "async-login"
   },
   {
     "id": "pooled-async-startup",
@@ -4232,28 +3193,6 @@
     "method": "password"
   },
   {
-    "id": "pooled-async-startup-jwt",
-    "name": "Keep both startup settings",
-    "group": "async",
-    "runner": "python",
-    "access": "code",
-    "snippet": "async-settings",
-    "expect": "rejected",
-    "method": "token",
-    "mode": "async-startup"
-  },
-  {
-    "id": "direct-async-startup-jwt",
-    "name": "Keep both startup settings",
-    "group": "async",
-    "runner": "python",
-    "access": "code",
-    "snippet": "async-settings",
-    "expect": "rejected",
-    "method": "token",
-    "mode": "async-startup"
-  },
-  {
     "id": "pooled-async-reuse",
     "name": "Reload password and keep the startup user",
     "group": "async",
@@ -4272,28 +3211,6 @@
     "snippet": "async-settings",
     "expect": "fresh",
     "method": "password"
-  },
-  {
-    "id": "pooled-async-reuse-jwt",
-    "name": "Reload password and keep the startup user",
-    "group": "async",
-    "runner": "python",
-    "access": "code",
-    "snippet": "async-settings",
-    "expect": "fresh",
-    "method": "token",
-    "mode": "async-reuse"
-  },
-  {
-    "id": "direct-async-reuse-jwt",
-    "name": "Reload password and keep the startup user",
-    "group": "async",
-    "runner": "python",
-    "access": "code",
-    "snippet": "async-settings",
-    "expect": "fresh",
-    "method": "token",
-    "mode": "async-reuse"
   },
   {
     "id": "pooled-psy-password-user",
@@ -4340,30 +3257,6 @@
     "snippet": "psy-service",
     "expect": "fresh",
     "service": true
-  },
-  {
-    "id": "pooled-psy-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "psy",
-    "runner": "python",
-    "method": "token",
-    "access": "config",
-    "snippet": "psy-service",
-    "expect": "fresh",
-    "service": true,
-    "mode": "psy-service"
-  },
-  {
-    "id": "direct-psy-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "psy",
-    "runner": "python",
-    "method": "token",
-    "access": "config",
-    "snippet": "psy-service",
-    "expect": "fresh",
-    "service": true,
-    "mode": "psy-service"
   },
   {
     "id": "pooled-psy-service-user",
@@ -4440,30 +3333,6 @@
     "service": true
   },
   {
-    "id": "pooled-hikari-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "hikari",
-    "runner": "java",
-    "method": "token",
-    "access": "config",
-    "snippet": "jdbc-service",
-    "expect": "fresh",
-    "service": true,
-    "mode": "hikari-service"
-  },
-  {
-    "id": "direct-jdbc-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "jdbc",
-    "runner": "java",
-    "method": "token",
-    "access": "config",
-    "snippet": "jdbc-service",
-    "expect": "fresh",
-    "service": true,
-    "mode": "jdbc-service"
-  },
-  {
     "id": "pooled-hikari-service-user",
     "name": "Service file and PGPASSFILE",
     "group": "hikari",
@@ -4537,18 +3406,6 @@
     "snippet": "jdbc-service",
     "expect": "fresh",
     "service": true
-  },
-  {
-    "id": "pooled-dbcp-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "dbcp",
-    "runner": "java",
-    "method": "token",
-    "access": "config",
-    "snippet": "jdbc-service",
-    "expect": "fresh",
-    "service": true,
-    "mode": "dbcp-service"
   },
   {
     "id": "pooled-dbcp-service-user",
@@ -4815,30 +3672,6 @@
     "service": true
   },
   {
-    "id": "pooled-diesel-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "diesel",
-    "runner": "diesel",
-    "method": "token",
-    "access": "config",
-    "snippet": "diesel-service",
-    "expect": "fresh",
-    "service": true,
-    "mode": "diesel-service"
-  },
-  {
-    "id": "direct-diesel-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "diesel",
-    "runner": "diesel",
-    "method": "token",
-    "access": "config",
-    "snippet": "diesel-service",
-    "expect": "fresh",
-    "service": true,
-    "mode": "diesel-service"
-  },
-  {
     "id": "pooled-diesel-service-user",
     "name": "Service file and PGPASSFILE",
     "group": "diesel",
@@ -5061,30 +3894,6 @@
     "service": true
   },
   {
-    "id": "pooled-ruby-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "ruby",
-    "runner": "ruby",
-    "method": "token",
-    "access": "config",
-    "style": "url",
-    "expect": "fresh",
-    "service": true,
-    "mode": "ruby-service"
-  },
-  {
-    "id": "direct-ruby-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "ruby",
-    "runner": "ruby",
-    "method": "token",
-    "access": "config",
-    "style": "url",
-    "expect": "fresh",
-    "service": true,
-    "mode": "ruby-service"
-  },
-  {
     "id": "pooled-ruby-service-user",
     "name": "Service file and PGPASSFILE",
     "group": "ruby",
@@ -5159,30 +3968,6 @@
     "service": true
   },
   {
-    "id": "pooled-perl-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "perl",
-    "runner": "perl",
-    "method": "token",
-    "access": "code",
-    "style": "env",
-    "expect": "fresh",
-    "service": true,
-    "mode": "perl-service"
-  },
-  {
-    "id": "direct-perl-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "perl",
-    "runner": "perl",
-    "method": "token",
-    "access": "code",
-    "style": "env",
-    "expect": "fresh",
-    "service": true,
-    "mode": "perl-service"
-  },
-  {
     "id": "pooled-perl-service-user",
     "name": "Service file and PGPASSFILE",
     "group": "perl",
@@ -5234,18 +4019,6 @@
     "service": true
   },
   {
-    "id": "direct-php-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "php",
-    "runner": "php",
-    "method": "token",
-    "access": "code",
-    "style": "code",
-    "expect": "fresh",
-    "service": true,
-    "mode": "php-service"
-  },
-  {
     "id": "direct-php-service-user",
     "name": "Service file and PGPASSFILE",
     "group": "php",
@@ -5281,18 +4054,6 @@
     "style": "env",
     "expect": "fresh",
     "service": true
-  },
-  {
-    "id": "direct-lua-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "lua",
-    "runner": "lua",
-    "method": "token",
-    "access": "code",
-    "style": "env",
-    "expect": "fresh",
-    "service": true,
-    "mode": "lua-service"
   },
   {
     "id": "direct-lua-service-user",
@@ -5332,18 +4093,6 @@
     "service": true
   },
   {
-    "id": "direct-r-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "r",
-    "runner": "r",
-    "method": "token",
-    "access": "code",
-    "style": "env",
-    "expect": "fresh",
-    "service": true,
-    "mode": "r-service"
-  },
-  {
     "id": "direct-r-service-user",
     "name": "Service file and PGPASSFILE",
     "group": "r",
@@ -5379,18 +4128,6 @@
     "style": "code",
     "expect": "fresh",
     "service": true
-  },
-  {
-    "id": "direct-tcl-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "tcl",
-    "runner": "tcl",
-    "method": "token",
-    "access": "code",
-    "style": "code",
-    "expect": "fresh",
-    "service": true,
-    "mode": "tcl-service"
   },
   {
     "id": "direct-tcl-service-user",
@@ -5430,18 +4167,6 @@
     "service": true
   },
   {
-    "id": "direct-elisp-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "elisp",
-    "runner": "elisp",
-    "method": "token",
-    "access": "code",
-    "style": "code",
-    "expect": "fresh",
-    "service": true,
-    "mode": "elisp-service"
-  },
-  {
     "id": "direct-elisp-service-user",
     "name": "Service file and PGPASSFILE",
     "group": "elisp",
@@ -5477,18 +4202,6 @@
     "style": "code",
     "expect": "fresh",
     "service": true
-  },
-  {
-    "id": "direct-ocaml-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "ocaml",
-    "runner": "ocaml",
-    "method": "token",
-    "access": "code",
-    "style": "code",
-    "expect": "fresh",
-    "service": true,
-    "mode": "ocaml-service"
   },
   {
     "id": "direct-ocaml-service-user",
@@ -5549,30 +4262,6 @@
     "style": "url",
     "expect": "fresh",
     "service": true
-  },
-  {
-    "id": "pooled-haskell-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "haskell",
-    "runner": "haskell",
-    "method": "token",
-    "access": "config",
-    "style": "url",
-    "expect": "fresh",
-    "service": true,
-    "mode": "haskell-service"
-  },
-  {
-    "id": "direct-haskell-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "haskell",
-    "runner": "haskell",
-    "method": "token",
-    "access": "config",
-    "style": "url",
-    "expect": "fresh",
-    "service": true,
-    "mode": "haskell-service"
   },
   {
     "id": "pooled-haskell-service-user",
@@ -5649,30 +4338,6 @@
     "service": true
   },
   {
-    "id": "pooled-c-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "c",
-    "runner": "c",
-    "method": "token",
-    "access": "config",
-    "style": "url",
-    "expect": "fresh",
-    "service": true,
-    "mode": "c-service"
-  },
-  {
-    "id": "direct-c-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "c",
-    "runner": "c",
-    "method": "token",
-    "access": "config",
-    "style": "url",
-    "expect": "fresh",
-    "service": true,
-    "mode": "c-service"
-  },
-  {
     "id": "pooled-c-service-user",
     "name": "Service file and PGPASSFILE",
     "group": "c",
@@ -5724,18 +4389,6 @@
     "service": true
   },
   {
-    "id": "direct-cpp-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "cpp",
-    "runner": "cpp",
-    "method": "token",
-    "access": "code",
-    "style": "code",
-    "expect": "fresh",
-    "service": true,
-    "mode": "cpp-service"
-  },
-  {
     "id": "direct-cpp-service-user",
     "name": "Service file and PGPASSFILE",
     "group": "cpp",
@@ -5773,18 +4426,6 @@
     "service": true
   },
   {
-    "id": "direct-swift-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "swift",
-    "runner": "swift",
-    "method": "token",
-    "access": "code",
-    "style": "code",
-    "expect": "fresh",
-    "service": true,
-    "mode": "swift-service"
-  },
-  {
     "id": "direct-swift-service-user",
     "name": "Service file and PGPASSFILE",
     "group": "swift",
@@ -5820,18 +4461,6 @@
     "style": "code",
     "expect": "fresh",
     "service": true
-  },
-  {
-    "id": "direct-nim-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "nim",
-    "runner": "nim",
-    "method": "token",
-    "access": "code",
-    "style": "code",
-    "expect": "fresh",
-    "service": true,
-    "mode": "nim-service"
   },
   {
     "id": "direct-nim-service-user",
@@ -5892,30 +4521,6 @@
     "style": "jdbc",
     "expect": "fresh",
     "service": true
-  },
-  {
-    "id": "pooled-kotlin-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "kotlin",
-    "runner": "kotlin",
-    "method": "token",
-    "access": "config",
-    "style": "jdbc",
-    "expect": "fresh",
-    "service": true,
-    "mode": "kotlin-service"
-  },
-  {
-    "id": "direct-kotlin-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "kotlin",
-    "runner": "kotlin",
-    "method": "token",
-    "access": "config",
-    "style": "jdbc",
-    "expect": "fresh",
-    "service": true,
-    "mode": "kotlin-service"
   },
   {
     "id": "pooled-kotlin-service-user",
@@ -5992,30 +4597,6 @@
     "service": true
   },
   {
-    "id": "pooled-scala-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "scala",
-    "runner": "scala",
-    "method": "token",
-    "access": "config",
-    "style": "jdbc",
-    "expect": "fresh",
-    "service": true,
-    "mode": "scala-service"
-  },
-  {
-    "id": "direct-scala-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "scala",
-    "runner": "scala",
-    "method": "token",
-    "access": "config",
-    "style": "jdbc",
-    "expect": "fresh",
-    "service": true,
-    "mode": "scala-service"
-  },
-  {
     "id": "pooled-scala-service-user",
     "name": "Service file and PGPASSFILE",
     "group": "scala",
@@ -6090,30 +4671,6 @@
     "service": true
   },
   {
-    "id": "pooled-groovy-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "groovy",
-    "runner": "groovy",
-    "method": "token",
-    "access": "config",
-    "style": "jdbc",
-    "expect": "fresh",
-    "service": true,
-    "mode": "groovy-service"
-  },
-  {
-    "id": "direct-groovy-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "groovy",
-    "runner": "groovy",
-    "method": "token",
-    "access": "config",
-    "style": "jdbc",
-    "expect": "fresh",
-    "service": true,
-    "mode": "groovy-service"
-  },
-  {
     "id": "pooled-groovy-service-user",
     "name": "Service file and PGPASSFILE",
     "group": "groovy",
@@ -6186,30 +4743,6 @@
     "style": "jdbc",
     "expect": "fresh",
     "service": true
-  },
-  {
-    "id": "pooled-clojure-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "clojure",
-    "runner": "clojure",
-    "method": "token",
-    "access": "config",
-    "style": "jdbc",
-    "expect": "fresh",
-    "service": true,
-    "mode": "clojure-service"
-  },
-  {
-    "id": "direct-clojure-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "clojure",
-    "runner": "clojure",
-    "method": "token",
-    "access": "config",
-    "style": "jdbc",
-    "expect": "fresh",
-    "service": true,
-    "mode": "clojure-service"
   },
   {
     "id": "pooled-clojure-service-user",
@@ -6363,18 +4896,6 @@
     "service": true
   },
   {
-    "id": "direct-d-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "d",
-    "runner": "d",
-    "method": "token",
-    "access": "code",
-    "style": "code",
-    "expect": "fresh",
-    "service": true,
-    "mode": "d-service"
-  },
-  {
     "id": "direct-d-service-user",
     "name": "Service file and PGPASSFILE",
     "group": "d",
@@ -6410,18 +4931,6 @@
     "style": "code",
     "expect": "fresh",
     "service": true
-  },
-  {
-    "id": "direct-fortran-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "fortran",
-    "runner": "fortran",
-    "method": "token",
-    "access": "code",
-    "style": "code",
-    "expect": "fresh",
-    "service": true,
-    "mode": "fortran-service"
   },
   {
     "id": "direct-fortran-service-user",
@@ -6461,18 +4970,6 @@
     "service": true
   },
   {
-    "id": "direct-pascal-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "pascal",
-    "runner": "pascal",
-    "method": "token",
-    "access": "code",
-    "style": "code",
-    "expect": "fresh",
-    "service": true,
-    "mode": "pascal-service"
-  },
-  {
     "id": "direct-pascal-service-user",
     "name": "Service file and PGPASSFILE",
     "group": "pascal",
@@ -6510,18 +5007,6 @@
     "service": true
   },
   {
-    "id": "direct-zig-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "zig",
-    "runner": "zig",
-    "method": "token",
-    "access": "code",
-    "style": "code",
-    "expect": "fresh",
-    "service": true,
-    "mode": "zig-service"
-  },
-  {
     "id": "direct-zig-service-user",
     "name": "Service file and PGPASSFILE",
     "group": "zig",
@@ -6557,18 +5042,6 @@
     "style": "code",
     "expect": "fresh",
     "service": true
-  },
-  {
-    "id": "direct-julia-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "julia",
-    "runner": "julia",
-    "method": "token",
-    "access": "code",
-    "style": "code",
-    "expect": "fresh",
-    "service": true,
-    "mode": "julia-service"
   },
   {
     "id": "direct-julia-service-user",
@@ -6629,30 +5102,6 @@
     "style": "url",
     "expect": "fresh",
     "service": true
-  },
-  {
-    "id": "pooled-psy2-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "psy2",
-    "runner": "psy2",
-    "method": "token",
-    "access": "config",
-    "style": "url",
-    "expect": "fresh",
-    "service": true,
-    "mode": "psy2-service"
-  },
-  {
-    "id": "direct-psy2-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "psy2",
-    "runner": "psy2",
-    "method": "token",
-    "access": "config",
-    "style": "url",
-    "expect": "fresh",
-    "service": true,
-    "mode": "psy2-service"
   },
   {
     "id": "pooled-psy2-service-user",
@@ -7051,27 +5500,6 @@
     "expect": "rejected"
   },
   {
-    "id": "pooled-c3p0-pass-jwt",
-    "name": "JWT in the password file",
-    "group": "c3p0",
-    "runner": "java",
-    "method": "token",
-    "access": "config",
-    "snippet": "jdbc-pass",
-    "expect": "fresh"
-  },
-  {
-    "id": "pooled-c3p0-static-jwt",
-    "name": "JWT embedded at startup",
-    "group": "c3p0",
-    "runner": "java",
-    "method": "token",
-    "access": "url",
-    "snippet": "jdbc-static",
-    "mode": "c3p0-static",
-    "expect": "rejected"
-  },
-  {
     "id": "pooled-c3p0-trust",
     "name": "Root CA path in the JDBC URL",
     "group": "c3p0",
@@ -7104,18 +5532,6 @@
     "snippet": "jdbc-service",
     "expect": "fresh",
     "service": true
-  },
-  {
-    "id": "pooled-c3p0-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "c3p0",
-    "runner": "java",
-    "method": "token",
-    "access": "config",
-    "snippet": "jdbc-service",
-    "expect": "fresh",
-    "service": true,
-    "mode": "c3p0-service"
   },
   {
     "id": "pooled-c3p0-service-user",
@@ -7174,27 +5590,6 @@
     "expect": "rejected"
   },
   {
-    "id": "pooled-tomcat-pass-jwt",
-    "name": "JWT in the password file",
-    "group": "tomcat",
-    "runner": "java",
-    "method": "token",
-    "access": "config",
-    "snippet": "jdbc-pass",
-    "expect": "fresh"
-  },
-  {
-    "id": "pooled-tomcat-static-jwt",
-    "name": "JWT embedded at startup",
-    "group": "tomcat",
-    "runner": "java",
-    "method": "token",
-    "access": "url",
-    "snippet": "jdbc-static",
-    "mode": "tomcat-static",
-    "expect": "rejected"
-  },
-  {
     "id": "pooled-tomcat-trust",
     "name": "Root CA path in the JDBC URL",
     "group": "tomcat",
@@ -7227,18 +5622,6 @@
     "snippet": "jdbc-service",
     "expect": "fresh",
     "service": true
-  },
-  {
-    "id": "pooled-tomcat-service-jwt",
-    "name": "Service file and PGPASSFILE",
-    "group": "tomcat",
-    "runner": "java",
-    "method": "token",
-    "access": "config",
-    "snippet": "jdbc-service",
-    "expect": "fresh",
-    "service": true,
-    "mode": "tomcat-service"
   },
   {
     "id": "pooled-tomcat-service-user",
@@ -7298,17 +5681,6 @@
     "expect": "fresh"
   },
   {
-    "id": "pooled-tao-pass-jwt",
-    "name": "Password file",
-    "group": "tao",
-    "runner": "tao",
-    "method": "token",
-    "access": "url",
-    "style": "url",
-    "expect": "fresh",
-    "mode": "tao-pass"
-  },
-  {
     "id": "pooled-tao-pass-user",
     "name": "Fixed username · Password file",
     "group": "tao",
@@ -7329,18 +5701,6 @@
     "access": "url",
     "style": "url",
     "expect": "fresh",
-    "service": true
-  },
-  {
-    "id": "pooled-tao-service-jwt",
-    "name": "Service file and password file",
-    "group": "tao",
-    "runner": "tao",
-    "method": "token",
-    "access": "url",
-    "style": "url",
-    "expect": "fresh",
-    "mode": "tao-service",
     "service": true
   },
   {
@@ -7389,17 +5749,6 @@
     "expect": "fresh"
   },
   {
-    "id": "direct-tao-pass-jwt",
-    "name": "Password file",
-    "group": "tao",
-    "runner": "tao",
-    "method": "token",
-    "access": "url",
-    "style": "url",
-    "expect": "fresh",
-    "mode": "tao-pass"
-  },
-  {
     "id": "direct-tao-pass-user",
     "name": "Fixed username · Password file",
     "group": "tao",
@@ -7420,18 +5769,6 @@
     "access": "url",
     "style": "url",
     "expect": "fresh",
-    "service": true
-  },
-  {
-    "id": "direct-tao-service-jwt",
-    "name": "Service file and password file",
-    "group": "tao",
-    "runner": "tao",
-    "method": "token",
-    "access": "url",
-    "style": "url",
-    "expect": "fresh",
-    "mode": "tao-service",
     "service": true
   },
   {
@@ -7480,17 +5817,6 @@
     "expect": "fresh"
   },
   {
-    "id": "pooled-lwt-pass-jwt",
-    "name": "Password file",
-    "group": "lwt",
-    "runner": "lwt",
-    "method": "token",
-    "access": "url",
-    "style": "url",
-    "expect": "fresh",
-    "mode": "lwt-pass"
-  },
-  {
     "id": "pooled-lwt-pass-user",
     "name": "Fixed username · Password file",
     "group": "lwt",
@@ -7511,18 +5837,6 @@
     "access": "url",
     "style": "url",
     "expect": "fresh",
-    "service": true
-  },
-  {
-    "id": "pooled-lwt-service-jwt",
-    "name": "Service file and password file",
-    "group": "lwt",
-    "runner": "lwt",
-    "method": "token",
-    "access": "url",
-    "style": "url",
-    "expect": "fresh",
-    "mode": "lwt-service",
     "service": true
   },
   {
@@ -7571,17 +5885,6 @@
     "expect": "fresh"
   },
   {
-    "id": "pooled-norm-pass-jwt",
-    "name": "Password file",
-    "group": "norm",
-    "runner": "norm",
-    "method": "token",
-    "access": "code",
-    "style": "code",
-    "expect": "fresh",
-    "mode": "norm-pass"
-  },
-  {
     "id": "pooled-norm-pass-user",
     "name": "Fixed username · Password file",
     "group": "norm",
@@ -7602,18 +5905,6 @@
     "access": "code",
     "style": "code",
     "expect": "fresh",
-    "service": true
-  },
-  {
-    "id": "pooled-norm-service-jwt",
-    "name": "Service file and password file",
-    "group": "norm",
-    "runner": "norm",
-    "method": "token",
-    "access": "code",
-    "style": "code",
-    "expect": "fresh",
-    "mode": "norm-service",
     "service": true
   },
   {
@@ -7662,17 +5953,6 @@
     "expect": "fresh"
   },
   {
-    "id": "direct-norm-pass-jwt",
-    "name": "Password file",
-    "group": "norm",
-    "runner": "norm",
-    "method": "token",
-    "access": "code",
-    "style": "code",
-    "expect": "fresh",
-    "mode": "norm-pass"
-  },
-  {
     "id": "direct-norm-pass-user",
     "name": "Fixed username · Password file",
     "group": "norm",
@@ -7693,18 +5973,6 @@
     "access": "code",
     "style": "code",
     "expect": "fresh",
-    "service": true
-  },
-  {
-    "id": "direct-norm-service-jwt",
-    "name": "Service file and password file",
-    "group": "norm",
-    "runner": "norm",
-    "method": "token",
-    "access": "code",
-    "style": "code",
-    "expect": "fresh",
-    "mode": "norm-service",
     "service": true
   },
   {
@@ -7753,17 +6021,6 @@
     "expect": "fresh"
   },
   {
-    "id": "pooled-rpool-pass-jwt",
-    "name": "Password file",
-    "group": "rpool",
-    "runner": "rpool",
-    "method": "token",
-    "access": "config",
-    "style": "env",
-    "expect": "fresh",
-    "mode": "rpool-pass"
-  },
-  {
     "id": "pooled-rpool-pass-user",
     "name": "Fixed username · Password file",
     "group": "rpool",
@@ -7784,18 +6041,6 @@
     "access": "config",
     "style": "env",
     "expect": "fresh",
-    "service": true
-  },
-  {
-    "id": "pooled-rpool-service-jwt",
-    "name": "Service file and password file",
-    "group": "rpool",
-    "runner": "rpool",
-    "method": "token",
-    "access": "config",
-    "style": "env",
-    "expect": "fresh",
-    "mode": "rpool-service",
     "service": true
   },
   {
@@ -7844,17 +6089,6 @@
     "expect": "fresh"
   },
   {
-    "id": "pooled-amp-pass-jwt",
-    "name": "Password file",
-    "group": "amp",
-    "runner": "amp",
-    "method": "token",
-    "access": "config",
-    "style": "env",
-    "expect": "fresh",
-    "mode": "amp-pass"
-  },
-  {
     "id": "pooled-amp-pass-user",
     "name": "Fixed username · Password file",
     "group": "amp",
@@ -7875,18 +6109,6 @@
     "access": "config",
     "style": "env",
     "expect": "fresh",
-    "service": true
-  },
-  {
-    "id": "pooled-amp-service-jwt",
-    "name": "Service file and password file",
-    "group": "amp",
-    "runner": "amp",
-    "method": "token",
-    "access": "config",
-    "style": "env",
-    "expect": "fresh",
-    "mode": "amp-service",
     "service": true
   },
   {
@@ -7935,17 +6157,6 @@
     "expect": "fresh"
   },
   {
-    "id": "direct-amp-pass-jwt",
-    "name": "Password file",
-    "group": "amp",
-    "runner": "amp",
-    "method": "token",
-    "access": "config",
-    "style": "env",
-    "expect": "fresh",
-    "mode": "amp-pass"
-  },
-  {
     "id": "direct-amp-pass-user",
     "name": "Fixed username · Password file",
     "group": "amp",
@@ -7966,18 +6177,6 @@
     "access": "config",
     "style": "env",
     "expect": "fresh",
-    "service": true
-  },
-  {
-    "id": "direct-amp-service-jwt",
-    "name": "Service file and password file",
-    "group": "amp",
-    "runner": "amp",
-    "method": "token",
-    "access": "config",
-    "style": "env",
-    "expect": "fresh",
-    "mode": "amp-service",
     "service": true
   },
   {
@@ -8026,17 +6225,6 @@
     "expect": "fresh"
   },
   {
-    "id": "pooled-zeos-pass-jwt",
-    "name": "Password file",
-    "group": "zeos",
-    "runner": "zeos",
-    "method": "token",
-    "access": "config",
-    "style": "env",
-    "expect": "fresh",
-    "mode": "zeos-pass"
-  },
-  {
     "id": "pooled-zeos-pass-user",
     "name": "Fixed username · Password file",
     "group": "zeos",
@@ -8057,18 +6245,6 @@
     "access": "config",
     "style": "env",
     "expect": "fresh",
-    "service": true
-  },
-  {
-    "id": "pooled-zeos-service-jwt",
-    "name": "Service file and password file",
-    "group": "zeos",
-    "runner": "zeos",
-    "method": "token",
-    "access": "config",
-    "style": "env",
-    "expect": "fresh",
-    "mode": "zeos-service",
     "service": true
   },
   {
@@ -8117,17 +6293,6 @@
     "expect": "fresh"
   },
   {
-    "id": "direct-zeos-pass-jwt",
-    "name": "Password file",
-    "group": "zeos",
-    "runner": "zeos",
-    "method": "token",
-    "access": "config",
-    "style": "env",
-    "expect": "fresh",
-    "mode": "zeos-pass"
-  },
-  {
     "id": "direct-zeos-pass-user",
     "name": "Fixed username · Password file",
     "group": "zeos",
@@ -8148,18 +6313,6 @@
     "access": "config",
     "style": "env",
     "expect": "fresh",
-    "service": true
-  },
-  {
-    "id": "direct-zeos-service-jwt",
-    "name": "Service file and password file",
-    "group": "zeos",
-    "runner": "zeos",
-    "method": "token",
-    "access": "config",
-    "style": "env",
-    "expect": "fresh",
-    "mode": "zeos-service",
     "service": true
   },
   {
@@ -8208,17 +6361,6 @@
     "expect": "fresh"
   },
   {
-    "id": "pooled-nav-pass-jwt",
-    "name": "Password file",
-    "group": "nav",
-    "runner": "nav",
-    "method": "token",
-    "access": "config",
-    "style": "env",
-    "expect": "fresh",
-    "mode": "nav-pass"
-  },
-  {
     "id": "pooled-nav-pass-user",
     "name": "Fixed username · Password file",
     "group": "nav",
@@ -8239,18 +6381,6 @@
     "access": "config",
     "style": "env",
     "expect": "fresh",
-    "service": true
-  },
-  {
-    "id": "pooled-nav-service-jwt",
-    "name": "Service file and password file",
-    "group": "nav",
-    "runner": "nav",
-    "method": "token",
-    "access": "config",
-    "style": "env",
-    "expect": "fresh",
-    "mode": "nav-service",
     "service": true
   },
   {
@@ -8299,17 +6429,6 @@
     "expect": "fresh"
   },
   {
-    "id": "pooled-pgd-pass-jwt",
-    "name": "Password file",
-    "group": "pgd",
-    "runner": "pgd",
-    "method": "token",
-    "access": "url",
-    "style": "url",
-    "expect": "fresh",
-    "mode": "pgd-pass"
-  },
-  {
     "id": "pooled-pgd-pass-user",
     "name": "Fixed username · Password file",
     "group": "pgd",
@@ -8330,18 +6449,6 @@
     "access": "url",
     "style": "url",
     "expect": "fresh",
-    "service": true
-  },
-  {
-    "id": "pooled-pgd-service-jwt",
-    "name": "Service file and password file",
-    "group": "pgd",
-    "runner": "pgd",
-    "method": "token",
-    "access": "url",
-    "style": "url",
-    "expect": "fresh",
-    "mode": "pgd-service",
     "service": true
   },
   {
@@ -8390,17 +6497,6 @@
     "expect": "fresh"
   },
   {
-    "id": "direct-pgd-pass-jwt",
-    "name": "Password file",
-    "group": "pgd",
-    "runner": "pgd",
-    "method": "token",
-    "access": "url",
-    "style": "url",
-    "expect": "fresh",
-    "mode": "pgd-pass"
-  },
-  {
     "id": "direct-pgd-pass-user",
     "name": "Fixed username · Password file",
     "group": "pgd",
@@ -8421,18 +6517,6 @@
     "access": "url",
     "style": "url",
     "expect": "fresh",
-    "service": true
-  },
-  {
-    "id": "direct-pgd-service-jwt",
-    "name": "Service file and password file",
-    "group": "pgd",
-    "runner": "pgd",
-    "method": "token",
-    "access": "url",
-    "style": "url",
-    "expect": "fresh",
-    "mode": "pgd-service",
     "service": true
   },
   {
@@ -8481,17 +6565,6 @@
     "expect": "fresh"
   },
   {
-    "id": "pooled-pgjl-login-jwt",
-    "name": "Read login file on connect",
-    "group": "pgjl",
-    "runner": "pgjl",
-    "method": "token",
-    "access": "code",
-    "style": "factory",
-    "expect": "fresh",
-    "mode": "pgjl-login"
-  },
-  {
     "id": "pooled-pgjl-login-user",
     "name": "Read login file on connect",
     "group": "pgjl",
@@ -8534,17 +6607,6 @@
     "access": "code",
     "style": "factory",
     "expect": "fresh"
-  },
-  {
-    "id": "direct-pgjl-login-jwt",
-    "name": "Read login file on connect",
-    "group": "pgjl",
-    "runner": "pgjl",
-    "method": "token",
-    "access": "code",
-    "style": "factory",
-    "expect": "fresh",
-    "mode": "pgjl-login"
   },
   {
     "id": "direct-pgjl-login-user",
@@ -8591,17 +6653,6 @@
     "expect": "rejected"
   },
   {
-    "id": "pooled-moon-startup-jwt",
-    "name": "Password read at startup",
-    "group": "moon",
-    "runner": "moon",
-    "method": "token",
-    "access": "code",
-    "style": "fixed",
-    "expect": "rejected",
-    "mode": "moon-startup"
-  },
-  {
     "id": "pooled-moon-startup-user",
     "name": "Fixed username · Password read at startup",
     "group": "moon",
@@ -8643,17 +6694,6 @@
     "access": "code",
     "style": "fixed",
     "expect": "rejected"
-  },
-  {
-    "id": "direct-moon-startup-jwt",
-    "name": "Password read at startup",
-    "group": "moon",
-    "runner": "moon",
-    "method": "token",
-    "access": "code",
-    "style": "fixed",
-    "expect": "rejected",
-    "mode": "moon-startup"
   },
   {
     "id": "direct-moon-startup-user",
@@ -8699,17 +6739,6 @@
     "expect": "rejected"
   },
   {
-    "id": "pooled-nio-startup-jwt",
-    "name": "Password read at startup",
-    "group": "nio",
-    "runner": "nio",
-    "method": "token",
-    "access": "code",
-    "style": "fixed",
-    "expect": "rejected",
-    "mode": "nio-startup"
-  },
-  {
     "id": "pooled-nio-startup-user",
     "name": "Fixed username · Password read at startup",
     "group": "nio",
@@ -8753,17 +6782,6 @@
     "expect": "rejected"
   },
   {
-    "id": "direct-nio-startup-jwt",
-    "name": "Password read at startup",
-    "group": "nio",
-    "runner": "nio",
-    "method": "token",
-    "access": "code",
-    "style": "fixed",
-    "expect": "rejected",
-    "mode": "nio-startup"
-  },
-  {
     "id": "direct-nio-startup-user",
     "name": "Fixed username · Password read at startup",
     "group": "nio",
@@ -8795,17 +6813,6 @@
     "access": "code",
     "style": "fixed",
     "expect": "rejected"
-  },
-  {
-    "id": "pooled-pgzig-startup-jwt",
-    "name": "Password read at startup",
-    "group": "pgzig",
-    "runner": "pgzig",
-    "method": "token",
-    "access": "code",
-    "style": "fixed",
-    "expect": "rejected",
-    "mode": "pgzig-startup"
   },
   {
     "id": "pooled-pgzig-startup-user",
@@ -8841,17 +6848,6 @@
     "expect": "rejected"
   },
   {
-    "id": "direct-pgzig-startup-jwt",
-    "name": "Password read at startup",
-    "group": "pgzig",
-    "runner": "pgzig",
-    "method": "token",
-    "access": "code",
-    "style": "fixed",
-    "expect": "rejected",
-    "mode": "pgzig-startup"
-  },
-  {
     "id": "direct-pgzig-startup-user",
     "name": "Fixed username · Password read at startup",
     "group": "pgzig",
@@ -8869,17 +6865,6 @@
     "group": "jdbc",
     "runner": "java",
     "method": "password",
-    "access": "code",
-    "snippet": "jdbc-plugin",
-    "mode": "jdbc-plugin",
-    "expect": "fresh"
-  },
-  {
-    "id": "direct-jdbc-plugin-jwt",
-    "name": "pgJDBC AuthenticationPlugin · Password only",
-    "group": "jdbc",
-    "runner": "java",
-    "method": "token",
     "access": "code",
     "snippet": "jdbc-plugin",
     "mode": "jdbc-plugin",
@@ -8910,17 +6895,6 @@
     "expect": "fresh"
   },
   {
-    "id": "direct-jdbc-login-jwt",
-    "name": "DriverManager · Read both fields",
-    "group": "jdbc",
-    "runner": "java",
-    "method": "token",
-    "access": "code",
-    "snippet": "jdbc-login",
-    "mode": "jdbc-login",
-    "expect": "fresh"
-  },
-  {
     "id": "direct-jdbc-login-user",
     "name": "DriverManager · Read both fields",
     "group": "jdbc",
@@ -8939,17 +6913,6 @@
     "group": "hikari",
     "runner": "java",
     "method": "password",
-    "access": "code",
-    "snippet": "jdbc-plugin",
-    "mode": "hikari-plugin",
-    "expect": "fresh"
-  },
-  {
-    "id": "pooled-hikari-plugin-jwt",
-    "name": "pgJDBC AuthenticationPlugin · Password only",
-    "group": "hikari",
-    "runner": "java",
-    "method": "token",
     "access": "code",
     "snippet": "jdbc-plugin",
     "mode": "hikari-plugin",
@@ -8980,17 +6943,6 @@
     "expect": "fresh"
   },
   {
-    "id": "pooled-hikari-provider-jwt",
-    "name": "HikariCredentialsProvider · Read both fields",
-    "group": "hikari",
-    "runner": "java",
-    "method": "token",
-    "access": "code",
-    "snippet": "hikari-provider",
-    "mode": "hikari-provider",
-    "expect": "fresh"
-  },
-  {
     "id": "pooled-hikari-provider-user",
     "name": "HikariCredentialsProvider · Read both fields",
     "group": "hikari",
@@ -9009,17 +6961,6 @@
     "group": "hikari",
     "runner": "java",
     "method": "password",
-    "access": "code",
-    "snippet": "hikari-update",
-    "mode": "hikari-update",
-    "expect": "fresh"
-  },
-  {
-    "id": "pooled-hikari-update-jwt",
-    "name": "setCredentials · Replace both fields",
-    "group": "hikari",
-    "runner": "java",
-    "method": "token",
     "access": "code",
     "snippet": "hikari-update",
     "mode": "hikari-update",
@@ -9050,17 +6991,6 @@
     "expect": "fresh"
   },
   {
-    "id": "pooled-dbcp-plugin-jwt",
-    "name": "pgJDBC AuthenticationPlugin · Password only",
-    "group": "dbcp",
-    "runner": "java",
-    "method": "token",
-    "access": "code",
-    "snippet": "jdbc-plugin",
-    "mode": "dbcp-plugin",
-    "expect": "fresh"
-  },
-  {
     "id": "pooled-dbcp-plugin-user",
     "name": "pgJDBC AuthenticationPlugin · Password only",
     "group": "dbcp",
@@ -9085,17 +7015,6 @@
     "expect": "fresh"
   },
   {
-    "id": "pooled-tomcat-plugin-jwt",
-    "name": "pgJDBC AuthenticationPlugin · Password only",
-    "group": "tomcat",
-    "runner": "java",
-    "method": "token",
-    "access": "code",
-    "snippet": "jdbc-plugin",
-    "mode": "tomcat-plugin",
-    "expect": "fresh"
-  },
-  {
     "id": "pooled-tomcat-plugin-user",
     "name": "pgJDBC AuthenticationPlugin · Password only",
     "group": "tomcat",
@@ -9114,17 +7033,6 @@
     "group": "c3p0",
     "runner": "java",
     "method": "password",
-    "access": "code",
-    "snippet": "jdbc-plugin",
-    "mode": "c3p0-plugin",
-    "expect": "fresh"
-  },
-  {
-    "id": "pooled-c3p0-plugin-jwt",
-    "name": "pgJDBC AuthenticationPlugin · Password only",
-    "group": "c3p0",
-    "runner": "java",
-    "method": "token",
     "access": "code",
     "snippet": "jdbc-plugin",
     "mode": "c3p0-plugin",

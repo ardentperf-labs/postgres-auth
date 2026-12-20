@@ -1,7 +1,7 @@
 {
   "date": "2026-12-20",
   "postgres": "19.0",
-  "fingerprint": "47dc58e7e7ff6c80dbd7560e1feebc7260835629b0b41b6d16bbd171f4590515",
+  "fingerprint": "cc90eff880fa0f2c4eb75d17d3cae52d4e7760e953dcd8c1eb6e4686ec06daf0",
   "results": {
     "direct-amp-pass": {
       "8192": "accepted",

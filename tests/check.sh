@@ -51,7 +51,6 @@ if [[ ${PREBUILT:-0} != 1 ]]; then
     all|dotnet) (cd dotnet && dotnet restore --locked-mode && dotnet build --no-restore) ;;
   esac
   case "$method" in
-    token) (cd providers && go build -p 3 -o bin/verify-svid .) ;;
     all|password|username) bash providers/setup.sh ;;
   esac
   case "$runner" in

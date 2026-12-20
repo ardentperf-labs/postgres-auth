@@ -94,12 +94,12 @@ PgPoolOptions::new().connect_with(options).await?</code></pre>
   <p>Tested on <time datetime="2026-12-20">2026-12-20</time> · <a href="../../testing/">How I test</a></p>
   <div class="reproduce" data-test="pooled-sqlx-fixed">
       <div class="proof-links">
-      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L632-L641">Test definition ↗</a>
+      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L552-L561">Test definition ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/rust/src/main.rs#L158-L167">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-sqlx-fixed</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
-    </div>  <p>Also tested with a login · <a href="../../c/pooled-sqlx-pass/">PGPASSFILE at pool creation · literal password</a></p> <details class="program"><summary>Show test program</summary><div class="row"><strong>Test program</strong><button class="copy" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div><pre><code>use deadpool_postgres::{Connect, Manager, Pool};
+    </div> <p>Also tested with a login · <a href="../../c/pooled-sqlx-pass/">PGPASSFILE at pool creation · literal password</a></p> <details class="program"><summary>Show test program</summary><div class="row"><strong>Test program</strong><button class="copy" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div><pre><code>use deadpool_postgres::{Connect, Manager, Pool};
 #[cfg(feature = &quot;libpq&quot;)]
 use diesel::{PgConnection, RunQueryDsl, r2d2::ConnectionManager};
 use native_tls::{Certificate, Identity, TlsConnector};

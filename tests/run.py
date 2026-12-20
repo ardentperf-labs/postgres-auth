@@ -1,7 +1,6 @@
 """Run isolated two-connection rotation experiments. No external database required."""
 
 import argparse
-import base64
 import datetime
 import json
 import os
@@ -22,7 +21,6 @@ import psycopg
 from catalog import certificates, definitions
 from clients import clients
 from evidence import fingerprint
-from issuers import BIN as PROVIDERS
 from issuers import ISSUERS, configure_dynamic, database_api, static_role
 from psycopg import sql
 
@@ -52,16 +50,6 @@ def openssl(*args):
 
 
 def prepare():
-    openssl(
-        "genpkey",
-        "-algorithm",
-        "RSA",
-        "-out",
-        "issuer.key",
-        "-pkeyopt",
-        "rsa_keygen_bits:2048",
-    )
-    openssl("pkey", "-in", "issuer.key", "-pubout", "-out", "issuer.pub")
     for ca in ["ca", "other"]:
         openssl(
             "req",
@@ -177,29 +165,6 @@ def server_files(name, ca, keep_root=False):
         replace(ca + ".crt", "root.crt")
 
 
-def token():
-    def encode(data):
-        return base64.urlsafe_b64encode(data).rstrip(b"=")
-
-    claims = {
-        "sub": "spiffe://example.test/workload",
-        "aud": ["postgres"],
-        "exp": int(time.time()) + 300,
-        "jti": secrets.token_hex(12),
-    }
-    payload = (
-        encode(b'{"alg":"RS256","typ":"JWT","kid":"local"}')
-        + b"."
-        + encode(json.dumps(claims).encode())
-    )
-    sig = sp.check_output(
-        ["openssl", "dgst", "-sha256", "-sign", "issuer.key"], input=payload
-    )
-    signed = payload + b"." + encode(sig)
-    sp.run([PROVIDERS / "verify-svid"], input=signed, check=True)
-    return signed.decode()
-
-
 def long_password(punctuation):
     # Include URL delimiters, JWT alphabet characters and pgpass metacharacters.
     special = ".-_@/?#&+%=" + punctuation + "Z"
@@ -259,14 +224,8 @@ def rotate(stage, method, issue, literal=False):
         else:
             user = "next_app"
             pwd = Path("secret").read_text().rstrip("\n")
-    if method in ("password", "token"):
-        if method == "token":
-            pwd = token()
-            admin.execute(
-                sql.SQL("ALTER ROLE app PASSWORD {}").format(sql.Literal(pwd))
-            )
-        else:
-            pwd = issue()
+    if method == "password":
+        pwd = issue()
         assert not any(ch in pwd for ch in "\r\n")
         if stage == "b":
             old = Path("secret").read_text().strip()
@@ -286,7 +245,7 @@ def rotate(stage, method, issue, literal=False):
                 assert "password authentication failed" in str(exc)
             with psycopg.connect(password=pwd, **params):
                 pass
-    if method in ("password", "token", "username"):
+    if method in ("password", "username"):
         publish("secret", pwd + "\n")
         publish("login.json", json.dumps({"user": user, "password": pwd}))
         publish("login", f"{user}\n{pwd}\n")
@@ -482,7 +441,7 @@ def check(
         try:
             if trust:
                 second = trust_result(p, offset)
-            elif case.get("style") == "fixed" and method in ("password", "token"):
+            elif case.get("style") == "fixed" and method == "password":
                 # Some pools retry failed logins internally. Require the server's exact
                 # authentication error for this isolated cluster after the rotation.
                 for _ in range(240):
@@ -503,10 +462,9 @@ def check(
         except RuntimeError:
             # The URL-only examples surface login errors by exiting. Require
             # PostgreSQL's SQLSTATE for this attempt, after the control probes.
-            if (case.get("startup") or case.get("style") == "fixed") and method in (
-                "password",
-                "token",
-            ):
+            if (
+                case.get("startup") or case.get("style") == "fixed"
+            ) and method == "password":
                 with open("pg.log") as log:
                     log.seek(login_offset)
                     if (
@@ -519,11 +477,7 @@ def check(
             return second
         assert observe(first) == (101 if cert else None)
         if second == "rejected":
-            assert (method, second) in [
-                ("password", "rejected"),
-                ("token", "rejected"),
-                ("username", "rejected"),
-            ]
+            assert method in ("password", "username")
             outcome = second
         else:
             assert first != second
@@ -706,9 +660,7 @@ if __name__ == "__main__":
                     else:
                         record(
                             case,
-                            {"token": "JWT-SVID", "username": "PostgreSQL"}.get(
-                                case["method"], "TLS"
-                            ),
+                            "PostgreSQL" if case["method"] == "username" else "TLS",
                         )
                 passwords = [
                     c

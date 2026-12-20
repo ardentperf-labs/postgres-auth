@@ -386,7 +386,6 @@ for rebuilt in extra["replacement"].values():
     assert set(rebuilt.values()) == {"fresh"}
 lines, start = inspect.getsourcelines(handoff.replace_pools)
 extra["replaceSource"] = f"handoff.py#L{start}-L{start + len(lines) - 1}"
-assert set(extra["clients"]) == set(handoff.CASES)
 assert extra["trust"] == {"originalRoot": "untrusted", "replacementRoot": "fresh"}
 lines, start = inspect.getsourcelines(handoff.psql_trust)
 extra["trustSource"] = f"handoff.py#L{start}-L{start + len(lines) - 1}"
@@ -394,7 +393,6 @@ extra["sources"] = {}
 for label, first, last in [
     ("psql", handoff.psql, handoff.sizes),
     ("Expiry and escaping", handoff.new_logins, handoff.new_logins),
-    ("4,096 hex characters", handoff.long_passwords, handoff.long_passwords),
 ]:
     start = inspect.getsourcelines(first)[1]
     lines, end = inspect.getsourcelines(last)
@@ -403,8 +401,6 @@ lines, start = inspect.getsourcelines(handoff.r.long_password)
 extra["sources"]["4,096 with punctuation"] = (
     f"run.py#L{start}-L{start + len(lines) - 1}"
 )
-for key, result in extra["clients"].items():
-    assert result == report["results"][key]
 for case in definitions:
     if case.get("runner") != "handoff":
         continue
@@ -439,33 +435,9 @@ for case in definitions:
 assert len(cases) == len(definitions) == len({c["id"] for c in cases})
 
 
-# One password row covers the same client setup with three credential sources.
-# Keep separate test IDs and refuse to merge differing outcomes.
-def setup(c):
-    return (
-        c["group"],
-        c["connection"],
-        c.get("snippet"),
-        c["access"],
-        c.get("url"),
-        c["code"],
-        c.get("service"),
-        c.get("startup"),
-    )
-
-
-tokens = {setup(c): c for c in cases if c["method"] == "token"}
-for c in cases:
-    if c["method"] != "password":
-        continue
-    assert any(label.startswith("4096 ") for label in report["observations"][c["id"]])
-    if c.get("passfile") == "escaped-only":
-        continue
-    jwt = tokens.pop(setup(c))
-    assert report["results"][jwt["id"]] == report["results"][c["id"]]
-    c["jwt"] = jwt["id"]
-assert not tokens
-for method in ("trust", "cert", "password", "username", "token"):
+methods = {"trust", "cert", "password", "username"}
+assert {c["method"] for c in cases} == methods
+for method in methods:
     assert {(c["group"], c["connection"]) for c in cases if c["method"] == method} == {
         (c["group"], c["connection"])
         for c in cases
@@ -483,12 +455,16 @@ measured = combined["results"]
 report["combinedCount"] = len(measured)
 by_id = {c["id"]: c for c in cases}
 for login in cases:
-    if not login.get("jwt"):
+    if login["method"] != "password":
         continue
     key = login["id"]
+    measurements = report["observations"][key]
+    assert "4096 :\\" in measurements
+    if login.get("passfile") == "escaped-only":
+        continue
     user = by_id[key + "-user"]
     assert user["method"] == "username" and user["group"] == login["group"]
-    assert set(report["observations"][key]) >= {"4096 :\\", *handoff.ISSUERS.values()}
+    assert set(measurements) >= set(handoff.ISSUERS.values())
     login["combined"] = {}
     for tls in certificates(cases, login):
         cert = tls["id"]

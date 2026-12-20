@@ -85,7 +85,7 @@
   <p>Tested on <time datetime="2026-12-20">2026-12-20</time> · <a href="../../testing/">How I test</a></p>
   <div class="reproduce" data-test="pooled-async-passfile-escaped">
       <div class="proof-links">
-      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L3674-L3685">Test definition ↗</a>
+      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2881-L2892">Test definition ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/python_pool.py#L178-L183">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
@@ -396,7 +396,7 @@ else:
 
         pool = None if direct else QueuePool(connect, pool_size=2)
         # end
-    elif case in (&quot;pg8000-password&quot;, &quot;pg8000-token&quot;):
+    elif case == &quot;pg8000-password&quot;:
         # snippet pg8000-secret
         def connect():
             return pg8000.dbapi.connect(

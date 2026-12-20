@@ -37,7 +37,7 @@ if (mode === 'node-path') {
     },
   }
   // end
-} else if (mode === 'node-pass' || mode === 'node-pass-jwt') {
+} else if (mode === 'node-pass') {
   // snippet node-pass
   options = {
     connectionString:

@@ -66,9 +66,7 @@ def check_static_pages(browser):
             assert dict(shown) == {k: "First login · " + v for k, v in labels.items()}
             assert len(targets) == len(set(targets))
             assert set(targets) == {url for url in urls if "/c/" in url}
-            assert page.locator(".table tbody tr").count() == sum(
-                c["method"] != "token" for c in cases
-            )
+            assert page.locator(".table tbody tr").count() == len(cases)
         if url == INDEX + "guide/":
             assert page.locator("#dynamic-count").text_content() == str(
                 sum("dynamicExpect" in c for c in cases)
@@ -85,7 +83,7 @@ def check_static_pages(browser):
             card.querySelector('.state').classList.contains('fresh'),
             card.querySelector('.observed').textContent.includes('Dynamic login · ')]
         })""")
-        assert cards and url == INDEX + "c/" + cards[0][0] + "/"
+        assert len(cards) == 1 and url == INDEX + "c/" + cards[0][0] + "/"
         key = cards[0][0]
         section = page.locator("#length")
         assert section.count() == int(key in lengths)
@@ -122,7 +120,7 @@ def check_static_pages(browser):
     assert set(urls) <= set(links)
     page.close()
     print(f"Checked {len(urls)} static HTML pages and {len(found)} test definitions.")
-    return [c for c in cases if c["method"] != "token"], results
+    return cases, results
 
 
 def audit(page):
@@ -582,12 +580,12 @@ def check(browser):
     assert not re.search(r"\bwe\b", page.locator("body").text_content(), re.IGNORECASE)
     for path in [
         "c/pooled-pgx-trust/",
-        "c/pooled-node-password/#jwt",
-        "c/pooled-hikari-pass/#jwt",
+        "c/pooled-node-password/#length",
+        "c/pooled-hikari-pass/#length",
     ]:
         page.goto(INDEX + path)
         if "#" in path:
-            assert page.locator(".jwt-test:target").is_visible()
+            assert page.locator("#length:target").is_visible()
         for width in (320, 390, 768, 1280):
             page.set_viewport_size({"width": width, "height": 800})
             check_width(page)

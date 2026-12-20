@@ -75,7 +75,7 @@
   </div>
   <section class="observed" aria-labelledby="observed">
     <h2 id="observed">What happened</h2>
-    <p>The file named login contains the username on the first line and the password on the second. I replaced both lines in a single file rename. I replaced app with next_app in the login file.</p><p>Both roles had the same 4,096-character password. I checked pg_stat_activity.usename on each backend. The second session used next_app. The first session stayed connected as app.</p><div class="jwt-test"><b>Dynamic login · Works</b><p>I repeated the test with two different logins from each issuer, HashiCorp Vault and OpenBao. The next session used the newly issued username and password. <a href="../../guide/#roles">How I tested both fields</a></p></div>
+    <p>The file named login contains the username on the first line and the password on the second. I replaced both lines in a single file rename. I replaced app with next_app in the login file.</p><p>Both roles had the same 4,096-character password. I checked pg_stat_activity.usename on each backend. The second session used next_app. The first session stayed connected as app.</p><div class="dynamic-login"><b>Dynamic login · Works</b><p>I repeated the test with two different logins from each issuer, HashiCorp Vault and OpenBao. The next session used the newly issued username and password. <a href="../../guide/#roles">How I tested both fields</a></p></div>
   </section>
   <h2>Tested setup</h2>
   <p>pgx 5.0.0 – 5.13.0 · Postgres 19.0</p>
@@ -99,23 +99,23 @@ defer pool.Close()</code></pre>
   <p>Tested on <time datetime="2026-12-20">2026-12-20</time> · <a href="../../testing/">How I test</a></p>
   <div class="reproduce" data-test="pooled-pgx-login-user">
       <div class="proof-links">
-      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L6815-L6827">Test definition ↗</a>
+      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L5264-L5276">Test definition ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L148-L155">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-pgx-login-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
-    </div>  <details class="mixed"><summary class="combined-toggle">Compare certificate, password and username</summary>
+    </div> <details class="mixed"><summary class="combined-toggle">Compare certificate, password and username</summary>
     <div class="combined">
     <p>I presented the client certificate during TLS and used SCRAM for login. I changed one credential per run and kept the server CA fixed.</p>
     <p>With pgx 5.13.0 I called pgx.Connect for each direct password file test. For the earlier releases I reused the parsed configuration in both modes, except in the 5.12.0 reparse test.</p>
-    <table><caption><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L352-L361">pgx 5.13.0 · File paths ↗</a></caption>
+    <table><caption><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L312-L321">pgx 5.13.0 · File paths ↗</a></caption>
     <thead><tr><th scope="col">Rotation</th><th scope="col">Result</th></tr></thead><tbody>
-    <tr><th scope="row">Certificate</th><td class="ok">Works</td></tr><tr><th scope="row">Password</th><td class="ok">Works</td></tr><tr><th scope="row">Username</th><td class="ok">Works</td></tr></tbody></table><table><caption><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L372-L381">pgx 5.0.0–5.12.0 · Unchanged parsed config ↗</a></caption>
+    <tr><th scope="row">Certificate</th><td class="ok">Works</td></tr><tr><th scope="row">Password</th><td class="ok">Works</td></tr><tr><th scope="row">Username</th><td class="ok">Works</td></tr></tbody></table><table><caption><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L332-L341">pgx 5.0.0–5.12.0 · Unchanged parsed config ↗</a></caption>
     <thead><tr><th scope="col">Rotation</th><th scope="col">Result</th></tr></thead><tbody>
-    <tr><th scope="row">Certificate</th><td class="failed">Old certificate</td></tr><tr><th scope="row">Password</th><td class="ok">Works</td></tr><tr><th scope="row">Username</th><td class="ok">Works</td></tr></tbody></table><table><caption><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L392-L401">pgx 5.12.0 · Reparse before connecting ↗</a></caption>
+    <tr><th scope="row">Certificate</th><td class="failed">Old certificate</td></tr><tr><th scope="row">Password</th><td class="ok">Works</td></tr><tr><th scope="row">Username</th><td class="ok">Works</td></tr></tbody></table><table><caption><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L352-L361">pgx 5.12.0 · Reparse before connecting ↗</a></caption>
     <thead><tr><th scope="col">Rotation</th><th scope="col">Result</th></tr></thead><tbody>
     <tr><th scope="row">Certificate</th><td class="ok">Works</td></tr><tr><th scope="row">Password</th><td class="ok">Works</td></tr><tr><th scope="row">Username</th><td class="ok">Works</td></tr></tbody></table>
-    <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L3952-L3961">Login definition ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/run.py">Combined test ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/combined-results.json">Recorded results ↗</a></div>
+    <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L3049-L3058">Login definition ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/run.py">Combined test ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/combined-results.json">Recorded results ↗</a></div>
     <div class="replay"><code>bash tests/docker.sh --combined pooled-pgx-login</code><button class="copy" aria-label="Copy combined test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
     </div></details> <details class="program"><summary>Show test program</summary><div class="row"><strong>Test program</strong><button class="copy" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div><pre><code>package main
 
@@ -152,7 +152,7 @@ func main() {
 		&quot;?sslmode=verify-full&amp;sslrootcert=root.crt&quot; +
 		&quot;&amp;sslcert=client.crt&amp;sslkey=client.key&quot;
 	// end
-	if mode == &quot;pgx-login&quot; || strings.Contains(mode, &quot;pass&quot;) || strings.Contains(mode, &quot;token&quot;) {
+	if mode == &quot;pgx-login&quot; || strings.Contains(mode, &quot;pass&quot;) {
 		// snippet go-pass
 		dsn = &quot;postgresql://app@127.0.0.1:&quot; + port + &quot;/postgres&quot; +
 			&quot;?sslmode=verify-full&amp;sslrootcert=root.crt&quot;
@@ -217,7 +217,7 @@ func main() {
 				check(err)
 				cfg.User, cfg.Password, _ = strings.Cut(strings.TrimSuffix(string(data), &quot;\n&quot;), &quot;\n&quot;)
 			}
-			if mode == &quot;pgx-token&quot; || mode == &quot;pgx-password&quot; {
+			if mode == &quot;pgx-password&quot; {
 				data, err := os.ReadFile(&quot;secret&quot;)
 				check(err)
 				cfg.Password = strings.TrimSuffix(string(data), &quot;\n&quot;)
@@ -273,7 +273,7 @@ func main() {
 			return nil
 		}
 		// end
-	} else if mode == &quot;pgx-password&quot; || mode == &quot;pgx-token&quot; {
+	} else if mode == &quot;pgx-password&quot; {
 		// snippet pgx-secret
 		cfg.BeforeConnect = func(ctx context.Context, c *pgx.ConnConfig) error {
 			secret, err := os.ReadFile(&quot;secret&quot;)

@@ -75,7 +75,7 @@
   </div>
   <section class="observed" aria-labelledby="observed">
     <h2 id="observed">What happened</h2>
-    <p>Postgres rejected the second login with SQLSTATE 28P01. The original password was still in use.</p><p>I URL-encoded the startup secret in place of VALUE. The URL stayed unchanged after the file rotated. The same client passed when I omitted the password and set PGPASSFILE in the process environment.</p><p>I tested this setup separately with HashiCorp Vault 1.21.4 and OpenBao 2.7.4. I got the same results with a 4,096-character password containing punctuation and a <a href='../../c/pooled-hikari-static/#jwt'>signed JWT-SVID</a>.</p><p><a href="#length">Password length at first login · ≥ 1,048,576 bytes</a></p>
+    <p>Postgres rejected the second login with SQLSTATE 28P01. The original password was still in use.</p><p>I URL-encoded the startup secret in place of VALUE. The URL stayed unchanged after the file rotated. The same client passed when I omitted the password and set PGPASSFILE in the process environment.</p><p>I got the same result with a 4,096-character password containing punctuation and with passwords rotated by HashiCorp Vault 1.21.4 and OpenBao 2.7.4.</p><p><a href="#length">Password length at first login · ≥ 1,048,576 bytes</a></p>
   </section>
   <h2>Tested setup</h2>
   <p>HikariCP 7.0.2 · pgJDBC 42.7.15 · Postgres 19.0</p>
@@ -90,14 +90,7 @@
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-hikari-static</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
-    </div> <section class="jwt-test" id="jwt"><h3>JWT-SVID as a password · Auth failed</h3><div class="reproduce" data-test="pooled-hikari-static-jwt">
-      <div class="proof-links">
-      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L986-L996">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java#L79-L82">Test source ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
-      </div>
-      <div class="replay"><code>bash tests/docker.sh pooled-hikari-static-jwt</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
-    </div></section>
+    </div>
   <section id="length">
     <h2>Password length at first login</h2>
     <p><strong>1,048,576 bytes accepted.</strong> I stopped at the test ceiling of 1 MiB. The maximum is unknown.</p>

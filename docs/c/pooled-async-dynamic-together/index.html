@@ -100,12 +100,12 @@ second = await pool.acquire()</code></pre>
   <p>Tested on <time datetime="2026-12-20">2026-12-20</time> · <a href="../../testing/">How I test</a></p>
   <div class="reproduce" data-test="pooled-async-dynamic-together">
       <div class="proof-links">
-      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2541-L2550">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/handoff.py#L204-L298">Test source ↗</a>
+      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1748-L1757">Test definition ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/handoff.py#L173-L267">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-async-dynamic-together</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
-    </div>   <details class="program"><summary>Show test program</summary><div class="row"><strong>Test program</strong><button class="copy" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div><pre><code>&quot;&quot;&quot;Local client boundary checks, separate from cloud IAM service validation.&quot;&quot;&quot;
+    </div>  <details class="program"><summary>Show test program</summary><div class="row"><strong>Test program</strong><button class="copy" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div><pre><code>&quot;&quot;&quot;Local client boundary checks, separate from cloud IAM service validation.&quot;&quot;&quot;
 
 import argparse
 import asyncio
@@ -132,21 +132,6 @@ from psycopg import sql
 HERE = Path(__file__).resolve().parent
 REPORT = HERE / &quot;handoff-results.json&quot;
 LENGTHS = (100, 101, 1024, 2048, 4096, 8192)
-CASES = tuple(
-    kind + &quot;-&quot; + (&quot;jdbc-pass&quot; if kind == &quot;direct&quot; and key == &quot;hikari-pass&quot; else key)
-    for key in (
-        &quot;psy-password&quot;,
-        &quot;async-password&quot;,
-        &quot;hikari-pass&quot;,
-        &quot;node-password&quot;,
-        &quot;ts-password&quot;,
-        &quot;pgx-password&quot;,
-        &quot;sqlx-pass&quot;,
-        &quot;diesel-pass&quot;,
-        &quot;net-pass&quot;,
-    )
-    for kind in (&quot;direct&quot;, &quot;pooled&quot;)
-)
 
 
 def digest():
@@ -290,22 +275,6 @@ def new_logins():
             assert &quot;password authentication failed&quot; in str(exc)
         assert held.execute(&quot;SELECT current_user&quot;).fetchone() == (&quot;wire&quot;,)
     return {&quot;uri&quot;: True, &quot;file&quot;: True, &quot;existingSession&quot;: True, &quot;expiredLogin&quot;: False}
-
-
-def long_passwords():
-    cases = catalog.definitions()
-
-    def issue():
-        return password(secrets.token_hex(2048), &quot;app&quot;)
-
-    results = {}
-    for key in CASES:
-        case = next(c for c in cases if c[&quot;id&quot;] == key)
-        result = r.check(case, issue=issue)
-        print(key, result, flush=True)
-        assert result == case[&quot;expect&quot;]
-        results[key] = result
-    return results
 
 
 async def dynamic(api, direct, mode):
@@ -461,7 +430,7 @@ def main():
     parser.add_argument(
         &quot;case&quot;,
         nargs=&quot;?&quot;,
-        choices=[&quot;replace&quot;, &quot;trust&quot;, &quot;lengths&quot;, &quot;login&quot;, &quot;clients&quot;, *dynamic_cases],
+        choices=[&quot;replace&quot;, &quot;trust&quot;, &quot;lengths&quot;, &quot;login&quot;, *dynamic_cases],
     )
     selected = parser.parse_args().case
     with tempfile.TemporaryDirectory() as tmp:
@@ -506,7 +475,6 @@ def main():
                     (&quot;trust&quot;, psql_trust),
                     (&quot;lengths&quot;, sizes),
                     (&quot;login&quot;, new_logins),
-                    (&quot;clients&quot;, long_passwords),
                 ]:
                     if selected in (None, key):
                         results[key] = test()

@@ -2,7 +2,6 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p bin
-go build -p 3 -o bin/verify-svid .
 cd bin
 if ! [ -f vault.zip ]; then
   curl -fsSL --retry 3 https://releases.hashicorp.com/vault/1.21.4/vault_1.21.4_linux_amd64.zip -o vault.zip

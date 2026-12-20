@@ -25,21 +25,6 @@ from psycopg import sql
 HERE = Path(__file__).resolve().parent
 REPORT = HERE / "handoff-results.json"
 LENGTHS = (100, 101, 1024, 2048, 4096, 8192)
-CASES = tuple(
-    kind + "-" + ("jdbc-pass" if kind == "direct" and key == "hikari-pass" else key)
-    for key in (
-        "psy-password",
-        "async-password",
-        "hikari-pass",
-        "node-password",
-        "ts-password",
-        "pgx-password",
-        "sqlx-pass",
-        "diesel-pass",
-        "net-pass",
-    )
-    for kind in ("direct", "pooled")
-)
 
 
 def digest():
@@ -183,22 +168,6 @@ def new_logins():
             assert "password authentication failed" in str(exc)
         assert held.execute("SELECT current_user").fetchone() == ("wire",)
     return {"uri": True, "file": True, "existingSession": True, "expiredLogin": False}
-
-
-def long_passwords():
-    cases = catalog.definitions()
-
-    def issue():
-        return password(secrets.token_hex(2048), "app")
-
-    results = {}
-    for key in CASES:
-        case = next(c for c in cases if c["id"] == key)
-        result = r.check(case, issue=issue)
-        print(key, result, flush=True)
-        assert result == case["expect"]
-        results[key] = result
-    return results
 
 
 async def dynamic(api, direct, mode):
@@ -354,7 +323,7 @@ def main():
     parser.add_argument(
         "case",
         nargs="?",
-        choices=["replace", "trust", "lengths", "login", "clients", *dynamic_cases],
+        choices=["replace", "trust", "lengths", "login", *dynamic_cases],
     )
     selected = parser.parse_args().case
     with tempfile.TemporaryDirectory() as tmp:
@@ -399,7 +368,6 @@ def main():
                     ("trust", psql_trust),
                     ("lengths", sizes),
                     ("login", new_logins),
-                    ("clients", long_passwords),
                 ]:
                     if selected in (None, key):
                         results[key] = test()

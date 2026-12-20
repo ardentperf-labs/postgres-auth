@@ -40,8 +40,7 @@ const rotations = {
   username: "Username",
   trust: "Server CA",
 };
-const methods = { ...rotations, token: "Password · JWT-SVID" };
-const matrixCases = data.cases.filter((c) => Object.hasOwn(rotations, c.method));
+const matrixCases = data.cases;
 const trustCases = matrixCases.filter((c) => c.method === "trust");
 const byId = new Map(data.cases.map((c) => [c.id, c]));
 const levels = { url: "URL only", config: "Configuration", code: "Code changes" };
@@ -89,7 +88,7 @@ function badge(c) {
   return `<span class="state ${style}">${icon(style === "fresh" ? "fresh" : "close", 15)}${style === "fresh" ? "Works" : "Does not work"}</span>`;
 }
 function tag(method) {
-  return `<span class="tag ${method}">${icon(method === "token" ? "password" : method, 15)}${methods[method]}</span>`;
+  return `<span class="tag ${method}">${icon(method, 15)}${rotations[method]}</span>`;
 }
 const outcome = {
   stale:
@@ -205,7 +204,7 @@ function explain(c) {
         "The client kept the old username and supplied the new password. Postgres rejected that combination.",
     };
     const dynamic = c.dynamic
-      ? `<div class="jwt-test"><b>Dynamic login · ${statuses[c.dynamic]}</b><p>I repeated the test with two different logins from each issuer, HashiCorp Vault and OpenBao. ${both[c.dynamic]} <a href="@/guide/#roles">How I tested both fields</a></p></div>`
+      ? `<div class="dynamic-login"><b>Dynamic login · ${statuses[c.dynamic]}</b><p>I repeated the test with two different logins from each issuer, HashiCorp Vault and OpenBao. ${both[c.dynamic]} <a href="@/guide/#roles">How I tested both fields</a></p></div>`
       : "";
     return `<p>${loginSource(c)} ${changed}</p><p>Both roles had the same 4,096-character password. I checked pg_stat_activity.usename on each backend. ${outcome} The first session stayed connected as app.</p>${dynamic}`;
   }
@@ -277,7 +276,7 @@ function explain(c) {
         "See “" + fix.name + "” in this guide for a setup that picked up the new key pair.",
       );
   }
-  const source = ["password", "token"].includes(c.method) && loginSource(c);
+  const source = c.method === "password" && loginSource(c);
   if (source) notes.push(source);
   if (c.id.includes("-static"))
     notes.push(
@@ -292,7 +291,7 @@ function explain(c) {
     notes.push(
       "This test covered only the PGPASSFILE approach to password rotation. Certificate paths did reload in a separate test.",
     );
-  if (["password", "token"].includes(c.method) && c.access === "code" && !source && !c.style)
+  if (c.method === "password" && c.access === "code" && !source && !c.style)
     notes.push(
       "The secret file contains a single value followed by a newline. Replace it before opening the next connection.",
     );
@@ -309,7 +308,7 @@ function explain(c) {
     (c.access === "config" && !c.startup) ||
     c.service ||
     /passfile=pgpass/i.test(c.url || c.dsn || "") ||
-    (c.style === "env" && ["password", "token"].includes(c.method))
+    (c.style === "env" && c.method === "password")
   )
     notes.push(
       "Use a password file with permissions 0600. The test line is 127.0.0.1:5432:postgres:app:VALUE with the new secret in place of VALUE. Match your actual host, port, database and role.",
@@ -330,20 +329,12 @@ function explain(c) {
     notes.push(
       "This pg.zig build has no client key pair option. The pool prefills both slots. I returned an extra connection with an open transaction to force replacement, then verified the backend start time on successful connections.",
     );
-  if (c.method === "token")
+  if (c.method === "password") {
+    const issuers = Object.keys(data.observations[c.id]).filter((key) => !key.startsWith("4096"));
     notes.push(
-      "I signed and validated a SPIFFE JWT-SVID locally, then used it as the SCRAM password. Postgres did not evaluate its claims.",
+      `I got the same result with a 4,096-character password containing punctuation and with passwords rotated by ${issuers.map(esc).join(" and ")}.`,
     );
-  if (c.method === "password")
-    notes.push(
-      "I tested this setup separately with " +
-        Object.keys(data.observations[c.id])
-          .filter((k) => !k.startsWith("4096"))
-          .join(" and ") +
-        ". I got the same results with a 4,096-character password containing punctuation and a <a href='" +
-        caseUrl(c.jwt) +
-        "'>signed JWT-SVID</a>.",
-    );
+  }
   if (c.passfile === "literal")
     notes.push(
       "I wrote the colon and backslash literally in the password field for this client. <a href='" +
@@ -410,7 +401,7 @@ function lengthTest(c) {
   if (!reason) throw Error("Unknown length result " + status);
   return `
   <section id="length">
-    <h2>${methods[c.method]} length at first login</h2>
+    <h2>${rotations[c.method]} length at first login</h2>
     <p><strong>${bytes(accepted)} accepted.</strong> ${reason}</p>
     <p>I tested an ASCII password separately from rotation and file escaping. Token issuers can impose other limits. <a href="@/testing/#lengths">How I measured length</a></p>
     <div class="proof-links"><a href="${repo}lengths.py">Length test source ↗</a><a href="${repo}length-results.json">Measurements · ${data.lengthDate} ↗</a></div>
@@ -491,7 +482,7 @@ function combinedTests(c) {
     ${Object.entries(axes)
       .map(
         ([axis, value]) =>
-          `<tr><th scope="row">${methods[axis]}</th><td class="${value === "fresh" ? "ok" : "failed"}">${statuses[value]}</td></tr>`,
+          `<tr><th scope="row">${rotations[axis]}</th><td class="${value === "fresh" ? "ok" : "failed"}">${statuses[value]}</td></tr>`,
       )
       .join("")}</tbody></table>`;
     })
@@ -528,7 +519,7 @@ function keywords(c) {
   const related = {
     password:
       "4096 4,096 long password length special characters punctuation scram " +
-      (c.jwt
+      (c.passfile !== "escaped-only"
         ? "vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra"
         : "escaped colon backslash"),
     username:
@@ -554,7 +545,6 @@ function keywords(c) {
     ...(c.length
       ? [`length ${c.length.accepted} ${c.length.exact ? "measured maximum" : "lower bound"}`]
       : []),
-    c.jwt,
     c.id,
     statuses[data.results[c.id]],
   ]
@@ -583,13 +573,10 @@ const language = (c) => data.groups[c.group][0];
 const drivers = [...new Set(matrixCases.map(driver))].sort(compare);
 const languageUrl = (lang) => "@/matrix/?language=" + slug(lang);
 const driverUrl = (c) => "@/matrix/?driver=" + slug(driver(c));
-// Each JWT measurement shares the setup and observed outcome of a password row.
-const jwtParents = new Map(matrixCases.filter((c) => c.jwt).map((c) => [c.jwt, c.id]));
 const caseRoute = (id) => `c/${id}/`;
 function caseUrl(id) {
   if (!byId.has(id)) throw Error("Unknown test " + id);
-  const parent = jwtParents.get(id);
-  return `@/${caseRoute(parent ?? id)}${parent ? "#jwt" : ""}`;
+  return `@/${caseRoute(id)}`;
 }
 const rotation = (c) => slug(rotations[c.method]);
 const groupId = (c) => c.connection + "-" + c.group;
@@ -647,10 +634,10 @@ function table(rows) {
      };
      const mode =
        c.connection === "pooled" && title === client ? "Pooled" : compact[title] || title;
-     const label = esc([lang, client, title, methods[c.method], c.name].join(" · "));
+     const label = esc([lang, client, title, rotations[c.method], c.name].join(" · "));
      return `<tr class="${classes}" data-group="${groupId(c)}" data-language="${slug(lang)}" data-driver="${slug(client)}" data-mode="${c.connection}" data-kind="${data.clients[c.group].kind}" data-rotation="${rotation(c)}" data-access="${c.access}" data-search="${esc(keywords(c))}">
  <td><a class="result" data-case="${c.id}" href="${caseUrl(c.id)}" aria-label="${works ? "Works" : "Does not work"} · ${label}">${works ? "✅" : "❌"}</a></td>
- <td><span class="tag ${c.method}">${methods[c.method]}</span></td>
+ <td><span class="tag ${c.method}">${rotations[c.method]}</span></td>
  <td><a class="language" href="${languageUrl(lang)}">${languageIcon(lang)}${lang}</a></td>
  <td><strong>${esc(client)}</strong><small class="dependency">${dependencyLabel(c)}</small></td>
  <td title="${esc(title)}">${esc(mode)}</td>
@@ -746,7 +733,6 @@ writePage(
     passwordLengths: passwordLengths(),
     boundaries,
     replacement: repo + data.handoff.replaceSource,
-    "jwt-count": matrixCases.filter((c) => c.jwt).length,
     "dynamic-count": dynamicLogins.length,
     "dynamic-outcomes": `With both fields changed, ${dynamicCount("fresh")} setups connected as the new role, ${dynamicCount("oldUser")} kept the old role and ${dynamicCount("rejected")} failed authentication.`,
   }),
@@ -772,7 +758,7 @@ for (const c of matrixCases) {
   const client = data.clients[c.group];
   const mode = c.connection === "direct" ? "Direct" : pool === client.driver ? "Pooled" : pool;
   const source = !c.env && data.programs[c.file];
-  const title = `${client.driver} · ${lang} · ${mode} · ${methods[c.method]} rotation · ${c.name}`;
+  const title = `${client.driver} · ${lang} · ${mode} · ${rotations[c.method]} rotation · ${c.name}`;
   const description = `${statuses[data.results[c.id]]} on Postgres ${postgres}. ${title}. ${c.length ? "Password length at first login · " + lengthLabel(c.length) + "." : "See the observed result, configuration and reproduction command."}`;
   writePage(
     caseRoute(c.id),
@@ -792,7 +778,7 @@ for (const c of matrixCases) {
         (c.connection === "direct" ? `<p>${directTest(c)}</p>` : "") +
         explain(c) +
         (c.length
-          ? `<p><a href="#length">${methods[c.method]} length at first login · ${lengthLabel(c.length)}</a></p>`
+          ? `<p><a href="#length">${rotations[c.method]} length at first login · ${lengthLabel(c.length)}</a></p>`
           : ""),
       versions: esc(versions),
       postgres,
@@ -810,9 +796,6 @@ for (const c of matrixCases) {
       date,
       reproduction: reproduction(c),
       length: lengthTest(c),
-      jwt: c.jwt
-        ? `<section class="jwt-test" id="jwt"><h3>JWT-SVID as a password · ${statuses[data.results[c.jwt]]}</h3>${reproduction(byId.get(c.jwt))}</section>`
-        : "",
       combined: combinedTests(c),
       program: source
         ? `<details class="program"><summary>Show test program</summary>${block("Test program", source)}</details>`

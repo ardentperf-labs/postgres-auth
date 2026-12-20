@@ -1331,7 +1331,7 @@ body[data-route="home"] :is(header, footer, .skip) {
       url(assets/ridges.svg) center bottom/100% 40% no-repeat;
   }
 }
-.jwt-test {
+.dynamic-login {
   padding-top: 10px;
   font-size: 14px;
 }
@@ -1524,14 +1524,6 @@ footer a:hover {
 }
 .observed p:last-child {
   margin-bottom: 0;
-}
-.jwt-test:target {
-  outline: 2px solid var(--teal);
-  outline-offset: 5px;
-  border-radius: 5px;
-}
-.jwt-test {
-  scroll-margin-top: 20px;
 }
 .combined {
   padding: 12px;

@@ -75,7 +75,7 @@
   </div>
   <section class="observed" aria-labelledby="observed">
     <h2 id="observed">What happened</h2>
-    <p>I opened a new physical connection directly through the driver.</p><p>The second backend authenticated with the replacement password. The role name stayed the same.</p><p>The file named login contains the username on the first line and the password on the second. I replaced both lines in a single file rename.</p><p>I tested this setup separately with HashiCorp Vault 1.21.4 and OpenBao 2.7.4. I got the same results with a 4,096-character password containing punctuation and a <a href='../../c/direct-lisp-login/#jwt'>signed JWT-SVID</a>.</p><p><a href="#length">Password length at first login · ≥ 1,048,576 bytes</a></p>
+    <p>I opened a new physical connection directly through the driver.</p><p>The second backend authenticated with the replacement password. The role name stayed the same.</p><p>The file named login contains the username on the first line and the password on the second. I replaced both lines in a single file rename.</p><p>I got the same result with a 4,096-character password containing punctuation and with passwords rotated by HashiCorp Vault 1.21.4 and OpenBao 2.7.4.</p><p><a href="#length">Password length at first login · ≥ 1,048,576 bytes</a></p>
   </section>
   <h2>Tested setup</h2>
   <p>cl-postgres 1.33.2 · Postgres 19.0</p>
@@ -109,19 +109,12 @@ export SSL_CERT_FILE=&quot;$PWD/root.crt&quot;</code></pre><div class="row"><str
   <p>Tested on <time datetime="2026-12-20">2026-12-20</time> · <a href="../../testing/">How I test</a></p>
   <div class="reproduce" data-test="direct-lisp-login">
       <div class="proof-links">
-      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L3752-L3761">Test definition ↗</a>
+      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2959-L2968">Test definition ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.lisp">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-lisp-login</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
-    </div> <section class="jwt-test" id="jwt"><h3>JWT-SVID as a password · Works</h3><div class="reproduce" data-test="direct-lisp-login-jwt">
-      <div class="proof-links">
-      <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L3773-L3783">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.lisp">Test source ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
-      </div>
-      <div class="replay"><code>bash tests/docker.sh direct-lisp-login-jwt</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
-    </div></section>
+    </div>
   <section id="length">
     <h2>Password length at first login</h2>
     <p><strong>1,048,576 bytes accepted.</strong> I stopped at the test ceiling of 1 MiB. The maximum is unknown.</p>
@@ -132,10 +125,10 @@ export SSL_CERT_FILE=&quot;$PWD/root.crt&quot;</code></pre><div class="row"><str
     <div class="combined">
     <p>I presented the client certificate during TLS and used SCRAM for login. I changed one credential per run and kept the server CA fixed.</p>
 
-    <table><caption><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1497-L1506">Certificate and key paths via libpq environment ↗</a></caption>
+    <table><caption><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1014-L1023">Certificate and key paths via libpq environment ↗</a></caption>
     <thead><tr><th scope="col">Rotation</th><th scope="col">Result</th></tr></thead><tbody>
     <tr><th scope="row">Certificate</th><td class="ok">Works</td></tr><tr><th scope="row">Password</th><td class="ok">Works</td></tr><tr><th scope="row">Username</th><td class="ok">Works</td></tr></tbody></table>
-    <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L3752-L3761">Login definition ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/run.py">Combined test ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/combined-results.json">Recorded results ↗</a></div>
+    <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2959-L2968">Login definition ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/run.py">Combined test ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/combined-results.json">Recorded results ↗</a></div>
     <div class="replay"><code>bash tests/docker.sh --combined direct-lisp-login</code><button class="copy" aria-label="Copy combined test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
     </div></details>
 </article>
