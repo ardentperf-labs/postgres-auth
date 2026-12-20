@@ -255,15 +255,10 @@ em {
   width: fit-content;
 }
 .elephant {
-  mix-blend-mode: multiply;
   width: 28%;
   max-width: 310px;
   height: auto;
   margin-right: 3%;
-}
-.dark .elephant {
-  mix-blend-mode: screen;
-  filter: invert(1) hue-rotate(178deg) brightness(1.15);
 }
 .search {
   flex: 1;
@@ -1439,9 +1434,9 @@ body[data-route="home"] :is(header, footer, .skip) {
   border-radius: 50%;
   background: radial-gradient(
     closest-side,
-    #ffe990 60%,
-    #ffbd56 61%,
-    #ffc57750 62%,
+    #ffe990 66%,
+    #ffbd56 67%,
+    #ffc57750 68%,
     transparent 90%
   );
 }
@@ -1451,26 +1446,24 @@ body[data-route="home"] :is(header, footer, .skip) {
 .dark .engraving::before {
   background: radial-gradient(
     closest-side,
-    #123943 45%,
-    #865d3a 60%,
-    #ffca6c 61%,
-    #febd5e25 61.5%,
+    #234c50 44%,
+    #9e6b3e 66%,
+    #ffca6c 67%,
+    #febd5e25 67.5%,
     transparent 90%
   );
 }
 .dark .engraving::after {
   filter: brightness(1.5);
 }
+.cover-art,
+.elephant {
+  filter: url(#ink);
+}
 .cover-art {
   display: block;
   width: 100%;
   height: auto;
-  mix-blend-mode: multiply;
-  filter: brightness(1.025);
-}
-.dark .cover-art {
-  mix-blend-mode: screen;
-  filter: invert(1) hue-rotate(180deg) brightness(1.2);
 }
 .dust {
   position: absolute;

@@ -21,7 +21,7 @@
         );
       } catch {}
     </script>
-    <link rel="stylesheet" href="style.css?v=6" />
+    <link rel="stylesheet" href="style.css?v=7" />
     <script defer src="data.js?v=5"></script>
     <script defer src="app.js?v=5"></script>
   </head>
@@ -60,6 +60,16 @@
         </div>
       </div>
     </header>
+    <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+      <defs>
+        <!-- Make the cutout's nearly opaque ink solid, preserving the antialiased edges. -->
+        <filter id="ink" color-interpolation-filters="sRGB">
+          <feComponentTransfer>
+            <feFuncA type="linear" slope="1.04" intercept="-0.01" />
+          </feComponentTransfer>
+        </filter>
+      </defs>
+    </svg>
     <main id="content" tabindex="-1">
       <section id="home" aria-labelledby="welcome">
         <a
@@ -79,7 +89,7 @@
           <div class="engraving">
             <img
               class="cover-art"
-              src="assets/elephant.webp"
+              src="assets/elephant-engraving.webp"
               width="1536"
               height="1024"
               alt="An elephant holding a golden key"
@@ -108,7 +118,13 @@
               ><a id="trust-link" href="#trust">Server CA tests →</a>
             </div>
           </div>
-          <img class="elephant" src="assets/elephant.webp" alt="" width="1536" height="1024" />
+          <img
+            class="elephant"
+            src="assets/elephant-engraving.webp"
+            alt=""
+            width="1536"
+            height="1024"
+          />
         </div>
       </div>
       <section class="wrap library" aria-labelledby="heading" hidden>

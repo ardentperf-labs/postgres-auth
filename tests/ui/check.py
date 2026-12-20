@@ -24,6 +24,29 @@ def check_width(page):
             .every(e=>!e.clientWidth || e.scrollWidth<=e.clientWidth+1)"""), page.url
 
 
+def check_foreground(page):
+    # Contrasting backdrops should only change pixels outside the elephant.
+    box = page.locator(".cover-art").bounding_box()
+
+    def sample(x, y):
+        return page.screenshot(
+            clip={
+                "x": box["x"] + box["width"] * x,
+                "y": box["y"] + box["height"] * y,
+                "width": box["width"] * 0.09,
+                "height": box["height"] * 0.07,
+            }
+        )
+
+    samples = []
+    for color in ("black", "white"):
+        style = page.add_style_tag(content=".engraving {background:" + color + "}")
+        samples.append((sample(0.49, 0.25), sample(0.69, 0.31), sample(0.02, 0.02)))
+        style.evaluate("el=>el.remove()")
+    assert samples[0][:2] == samples[1][:2], "Background bled through the elephant"
+    assert samples[0][2] != samples[1][2], "The cutout lost its transparent sky"
+
+
 def check_mobile_scroll(browser):
     page = browser.new_page(
         is_mobile=True, has_touch=True, viewport={"width": 390, "height": 720}
@@ -102,11 +125,22 @@ def check(browser):
     assert not page.locator("header").is_visible()
     assert not page.locator("footer").is_visible()
     audit(page)
+    # The sky behind the animal must stay out of the foreground illustration.
+    assert page.evaluate("""() => {
+        const art = document.querySelector('.cover-art')
+        return art.naturalWidth === 1536 && getComputedStyle(art).mixBlendMode === "normal"
+    }""")
     page.emulate_media(color_scheme="dark", reduced_motion="reduce")
+    page.wait_for_selector("html.dark")
+    assert page.evaluate("""() => [...document.querySelectorAll('.cover-art,.elephant')].every(img => {
+        const style = getComputedStyle(img)
+        return style.mixBlendMode === 'normal' && style.filter.includes('#ink') && !style.filter.includes('invert')
+    })""")
     assert page.evaluate(
         "document.querySelector('#home').getAnimations({subtree:true}).length === 0"
     )
     audit(page)
+    check_foreground(page)
     page.emulate_media(color_scheme="light", reduced_motion="no-preference")
     assert page.locator("#home a").count() == 1
     assert (
