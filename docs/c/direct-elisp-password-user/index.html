@@ -2,14 +2,14 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>emacs-libpq · Emacs Lisp · Direct · Username rotation · Fixed user · Password file | Postgres Auth</title>
-<meta name="description" content="Old username on Postgres 19.0. emacs-libpq · Emacs Lisp · Direct · Username rotation · Fixed user · Password file. See the observed result, configuration and reproduction command.">
+<title>emacs-libpq · Emacs Lisp · Direct · Username rotation · Username and passfile path in connection string | Postgres Auth</title>
+<meta name="description" content="Old username on Postgres 19.0. emacs-libpq · Emacs Lisp · Direct · Username rotation · Username and passfile path in connection string. See the observed result, configuration and reproduction command.">
 <link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/c/direct-elisp-password-user/">
 <link rel="sitemap" type="application/xml" href="../../sitemap.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Postgres Auth">
-<meta property="og:title" content="emacs-libpq · Emacs Lisp · Direct · Username rotation · Fixed user · Password file">
-<meta property="og:description" content="Old username on Postgres 19.0. emacs-libpq · Emacs Lisp · Direct · Username rotation · Fixed user · Password file. See the observed result, configuration and reproduction command.">
+<meta property="og:title" content="emacs-libpq · Emacs Lisp · Direct · Username rotation · Username and passfile path in connection string">
+<meta property="og:description" content="Old username on Postgres 19.0. emacs-libpq · Emacs Lisp · Direct · Username rotation · Username and passfile path in connection string. See the observed result, configuration and reproduction command.">
 <meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/c/direct-elisp-password-user/">
 <meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -67,7 +67,7 @@
     <button class="share" data-share aria-live="polite">Copy link</button>
   </div>
   <div class="case-tags"><span class="state warn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>Does not work</span><span class="tag username"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0"/></svg>Username</span><span>Code changes</span></div>
-  <h1>Fixed user · Password file</h1>
+  <h1>Username and passfile path in connection string</h1>
   <div class="case-context">
     <a class="language" href="../../matrix/?language=emacs-lisp"><span class="monogram" aria-hidden="true">Em</span>Emacs Lisp</a>
     <a href="../../matrix/?driver=emacs-libpq">emacs-libpq</a>
@@ -75,7 +75,7 @@
   </div>
   <section class="observed" aria-labelledby="observed">
     <h2 id="observed">What happened</h2>
-    <p>I opened a new physical connection directly through the driver.</p><p> I published next_app in the login file and listed it first in the password file. I left the application’s configured username and the original password entry in place.</p><p>Both roles had the same 4,096-character password. I checked pg_stat_activity.usename on each backend. The second session still used app. This setup kept the original username. The first session stayed connected as app.</p>
+    <p>I opened a new physical connection directly through the driver.</p><p>I changed the username from <code>app</code> to <code>next_app</code> in the login files. I added <code>next_app</code> to <code>pgpass</code> and kept the entry for <code>app</code>. The connection string still specified <code>app</code>. The password file supplies a password for the requested role.</p><p>Both roles had the same 4,096-character password. I checked <code>pg_stat_activity.usename</code> on each backend. The second session still used <code>app</code>. The first session stayed connected as <code>app</code>.</p>
   </section>
   <h2>Tested setup</h2>
   <p>emacs-libpq a4f4083 · Postgres 19.0</p>
@@ -100,7 +100,7 @@ export DATABASE_URL='postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-ful
       <div class="replay"><code>bash tests/docker.sh direct-elisp-password-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
     </div> <details class="mixed"><summary class="combined-toggle">Compare certificate, password and username</summary>
     <div class="combined">
-    <p>I presented the client certificate during TLS and used SCRAM for login. I changed one credential per run and kept the server CA fixed.</p>
+    <p>I presented the client certificate during TLS and used SCRAM for login. I rotated one credential per run. The server certificate and CA stayed the same.</p>
 
     <table><caption><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L690-L700">Certificate and key paths ↗</a></caption>
     <thead><tr><th scope="col">Rotation</th><th scope="col">Result</th></tr></thead><tbody>

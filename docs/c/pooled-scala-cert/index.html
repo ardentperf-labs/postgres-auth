@@ -75,7 +75,7 @@
   </div>
   <section class="observed" aria-labelledby="observed">
     <h2 id="observed">What happened</h2>
-    <p>Postgres saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used the default pgJDBC SSL factory with a PEM certificate and an unencrypted PKCS#8 key in DER format.</p><p>The server CA stayed fixed in this case. <a href="../../c/pooled-scala-trust/">See the server CA test for this setup</a>.</p>
+    <p>Postgres saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used the default pgJDBC SSL factory with a PEM certificate and an unencrypted PKCS#8 key in DER format.</p><p>The server certificate and CA stayed the same. <a href="../../c/pooled-scala-trust/">See the server CA test for this setup</a>.</p>
   </section>
   <h2>Tested setup</h2>
   <p>HikariCP 7.0.2 · pgJDBC 42.7.15 · Postgres 19.0</p>

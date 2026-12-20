@@ -245,13 +245,14 @@
   <p>
     I also tested a username change alone in every driver by giving two local roles the same
     password. A password file can supply a secret for a user the application already chose. With
-    <a href="../c/pooled-hikari-pass-user/">a fixed JDBC username</a>, the next session still
-    used that role. With <a href="../c/pooled-hikari-service-user/">a pgJDBC service file</a>,
-    the new session picked up the replacement username.
+    <a href="../c/pooled-hikari-pass-user/">the username in the JDBC URL</a>, the next session
+    still used that role. With
+    <a href="../c/pooled-hikari-service-user/">a pgJDBC service file</a>, the new session picked
+    up the replacement username.
   </p>
   <p>
-    <a href="../c/pooled-async-user-fixed/">Reusing the original username</a> let the new login
-    succeed under the old role.
+    <a href="../c/pooled-async-user-fixed/">Reusing the username read at startup</a> let the new
+    login succeed under the old role.
     <a href="../c/pooled-async-user-update/">Reloading the username</a> switched roles.
   </p>
   <a class="matrix-link" href="../matrix/?rotation=username">Compare username tests →</a>
@@ -306,7 +307,7 @@
   <p>
     <strong>Server CA.</strong> The client must verify the server certificate against a trusted
     certificate authority (CA). When the server switched to a different CA, I replaced the client’s
-    CA file at the same path and kept its own certificate and key fixed.
+    CA file at the same path. The client kept its original certificate and key.
     <a href="../c/pooled-pgx-trust/">pgx 5.13.0</a> retained the old root bundle.
     <a href="../c/pooled-pgx-trust-refresh/">Reparsing the configuration</a> before connecting
     worked.
@@ -326,8 +327,10 @@
     <strong>URL only.</strong> All four pools picked up replacement
     <a href="../c/pooled-c3p0-cert/">client certificate and key files</a> and a
     <a href="../c/pooled-tomcat-trust/">new server CA</a> at the same paths. A
-    <a href="../c/pooled-tomcat-static/">password in the startup URL</a> failed after rotation. A
-    <a href="../c/pooled-dbcp-static-user/">fixed username</a> kept the old role.
+    <a href="../c/pooled-tomcat-static/">password in the startup URL</a> failed after rotation.
+    When I changed the login files and left
+    <a href="../c/pooled-dbcp-static-user/">the username in the startup URL</a> unchanged, the
+    next session used the original role.
   </p>
   <p>
     <strong>Environment settings available.</strong> I left the password out of the URL and set
@@ -352,8 +355,10 @@
     >
     returns a password. I registered it with <code>authenticationPluginClassName</code>. My
     <a href="../c/direct-jdbc-plugin/">direct test</a> and all four pools picked up the
-    replacement password. With a <a href="../c/pooled-hikari-plugin-user/">fixed username</a>,
-    the new password from a dynamic login failed.
+    replacement password. I read
+    <a href="../c/pooled-hikari-plugin-user/">the username once at startup</a> and put it in the
+    JDBC URL. When both fields changed, the plugin paired the new password with the username from
+    that URL. Postgres rejected the login.
   </p>
   <p>
     For a new username and password together, I tested

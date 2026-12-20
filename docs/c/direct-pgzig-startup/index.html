@@ -75,7 +75,7 @@
   </div>
   <section class="observed" aria-labelledby="observed">
     <h2 id="observed">What happened</h2>
-    <p>I opened a new physical connection directly through the driver.</p><p>Postgres rejected the second login with SQLSTATE 28P01. The original password was still in use.</p><p>I read the password once at startup from the file named secret.</p><p>I got the same result with a 4,096-character password containing punctuation and with passwords rotated by HashiCorp Vault 1.21.4 and OpenBao 2.7.4.</p><p><a href="#length">Password length at first login · 16,383 bytes max</a></p>
+    <p>I opened a new physical connection directly through the driver.</p><p>Postgres rejected the second login with SQLSTATE 28P01. The original password was still in use.</p><p>The application read <code>secret</code> once at startup. I replaced the file after the first connection. The application reused the password in memory.</p><p>I got the same result with a 4,096-character password containing punctuation and with passwords rotated by HashiCorp Vault 1.21.4 and OpenBao 2.7.4.</p><p><a href="#length">Password length at first login · 16,383 bytes max</a></p>
   </section>
   <h2>Tested setup</h2>
   <p>pg.zig 6655fd9 · Zig 0.14.1 · Postgres 19.0</p>

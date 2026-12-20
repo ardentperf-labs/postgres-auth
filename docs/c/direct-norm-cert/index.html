@@ -75,7 +75,7 @@
   </div>
   <section class="observed" aria-labelledby="observed">
     <h2 id="observed">What happened</h2>
-    <p>I opened a new physical connection directly through the driver.</p><p>Postgres saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../c/direct-norm-trust/">See the server CA test for this setup</a>.</p>
+    <p>I opened a new physical connection directly through the driver.</p><p>Postgres saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server certificate and CA stayed the same. <a href="../../c/direct-norm-trust/">See the server CA test for this setup</a>.</p>
   </section>
   <h2>Tested setup</h2>
   <p>Norm 2.8.7 · lowdb 0.2.1 · Postgres 19.0</p>

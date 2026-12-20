@@ -75,7 +75,7 @@
   </div>
   <section class="observed" aria-labelledby="observed">
     <h2 id="observed">What happened</h2>
-    <p>I set PGSERVICEFILE and PGPASSFILE to absolute paths. The service file contains a [rotation] section with user=app on the next line. The password file supplies the matching secret. I changed the service entry to user=next_app and added the matching password file entry.</p><p>Both roles had the same 4,096-character password. I checked pg_stat_activity.usename on each backend. The second session used next_app. The first session stayed connected as app.</p><div class="dynamic-login"><b>Dynamic login · Works</b><p>I repeated the test with two different logins from each issuer, HashiCorp Vault and OpenBao. The next session used the newly issued username and password. <a href="../../guide/#roles">How I tested both fields</a></p></div>
+    <p>I set PGSERVICEFILE and PGPASSFILE to absolute paths. The <code>[rotation]</code> section in the service file initially contained <code>user=app</code>. The password file supplies the matching secret. I changed the service entry to <code>user=next_app</code> and added a password file entry for that role. The application requested the same service name on both connections.</p><p>Both roles had the same 4,096-character password. I checked <code>pg_stat_activity.usename</code> on each backend. The second session used <code>next_app</code>. The first session stayed connected as <code>app</code>.</p><div class="dynamic-login"><b>Dynamic login · Works</b><p>I repeated the test with two different logins from each issuer, HashiCorp Vault and OpenBao. The next session used the newly issued username and password. <a href="../../guide/#roles">How I tested both fields</a></p></div>
   </section>
   <h2>Tested setup</h2>
   <p>HikariCP 7.0.2 · pgJDBC 42.7.15 · Postgres 19.0</p>
@@ -92,7 +92,7 @@
       <div class="replay"><code>bash tests/docker.sh pooled-kotlin-service-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
     </div> <details class="mixed"><summary class="combined-toggle">Compare certificate, password and username</summary>
     <div class="combined">
-    <p>I presented the client certificate during TLS and used SCRAM for login. I changed one credential per run and kept the server CA fixed.</p>
+    <p>I presented the client certificate during TLS and used SCRAM for login. I rotated one credential per run. The server certificate and CA stayed the same.</p>
 
     <table><caption><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1164-L1177">Certificate and key paths ↗</a></caption>
     <thead><tr><th scope="col">Rotation</th><th scope="col">Result</th></tr></thead><tbody>

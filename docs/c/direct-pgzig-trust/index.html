@@ -2,14 +2,14 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>pg.zig · Zig · Direct · Server CA rotation · Root CA path with a fixed password | Postgres Auth</title>
-<meta name="description" content="Works on Postgres 19.0. pg.zig · Zig · Direct · Server CA rotation · Root CA path with a fixed password. See the observed result, configuration and reproduction command.">
+<title>pg.zig · Zig · Direct · Server CA rotation · Root CA file · Password read at startup | Postgres Auth</title>
+<meta name="description" content="Works on Postgres 19.0. pg.zig · Zig · Direct · Server CA rotation · Root CA file · Password read at startup. See the observed result, configuration and reproduction command.">
 <link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/c/direct-pgzig-trust/">
 <link rel="sitemap" type="application/xml" href="../../sitemap.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Postgres Auth">
-<meta property="og:title" content="pg.zig · Zig · Direct · Server CA rotation · Root CA path with a fixed password">
-<meta property="og:description" content="Works on Postgres 19.0. pg.zig · Zig · Direct · Server CA rotation · Root CA path with a fixed password. See the observed result, configuration and reproduction command.">
+<meta property="og:title" content="pg.zig · Zig · Direct · Server CA rotation · Root CA file · Password read at startup">
+<meta property="og:description" content="Works on Postgres 19.0. pg.zig · Zig · Direct · Server CA rotation · Root CA file · Password read at startup. See the observed result, configuration and reproduction command.">
 <meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/c/direct-pgzig-trust/">
 <meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -67,7 +67,7 @@
     <button class="share" data-share aria-live="polite">Copy link</button>
   </div>
   <div class="case-tags"><span class="state fresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Works</span><span class="tag trust"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v7H3zM3 14h18v7H3zM7 6.5h1m-1 11h1"/></svg>Server CA</span><span>Code changes</span></div>
-  <h1>Root CA path with a fixed password</h1>
+  <h1>Root CA file · Password read at startup</h1>
   <div class="case-context">
     <a class="language" href="../../matrix/?language=zig"><img src="../../assets/zig.svg" alt="Zig" aria-hidden="true">Zig</a>
     <a href="../../matrix/?driver=pg-zig">pg.zig</a>
@@ -75,7 +75,7 @@
   </div>
   <section class="observed" aria-labelledby="observed">
     <h2 id="observed">What happened</h2>
-    <p>I opened a new physical connection directly through the driver.</p><p>The new connection verified the server certificate with the replacement CA.</p><p>I kept server certificate verification enabled and left the client credentials unchanged. With the original CA file, this client rejected the new server certificate. I repeated the test after replacing root.crt at the same path.</p>
+    <p>I opened a new physical connection directly through the driver.</p><p>The new connection verified the server certificate with the replacement CA.</p><p>I kept server certificate verification enabled and left the client credentials unchanged. With the original CA file, this client rejected the new server certificate. I repeated the test after replacing root.crt at the same path.</p><p>The application used the same username and password for both connections. It read the password from <code>secret</code> once at startup and used <code>root.crt</code> for server verification.</p>
   </section>
   <h2>Tested setup</h2>
   <p>pg.zig 6655fd9 · Zig 0.14.1 · Postgres 19.0</p>

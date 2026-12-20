@@ -2,14 +2,14 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Npgsql · C# · Direct · Server CA rotation · Root Certificate path with fixed client identity | Postgres Auth</title>
-<meta name="description" content="Works on Postgres 19.0. Npgsql · C# · Direct · Server CA rotation · Root Certificate path with fixed client identity. See the observed result, configuration and reproduction command.">
+<title>Npgsql · C# · Direct · Server CA rotation · Root CA file · Client certificate loaded into X509Certificate2 | Postgres Auth</title>
+<meta name="description" content="Works on Postgres 19.0. Npgsql · C# · Direct · Server CA rotation · Root CA file · Client certificate loaded into X509Certificate2. See the observed result, configuration and reproduction command.">
 <link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/c/direct-net-fixed-trust/">
 <link rel="sitemap" type="application/xml" href="../../sitemap.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Postgres Auth">
-<meta property="og:title" content="Npgsql · C# · Direct · Server CA rotation · Root Certificate path with fixed client identity">
-<meta property="og:description" content="Works on Postgres 19.0. Npgsql · C# · Direct · Server CA rotation · Root Certificate path with fixed client identity. See the observed result, configuration and reproduction command.">
+<meta property="og:title" content="Npgsql · C# · Direct · Server CA rotation · Root CA file · Client certificate loaded into X509Certificate2">
+<meta property="og:description" content="Works on Postgres 19.0. Npgsql · C# · Direct · Server CA rotation · Root CA file · Client certificate loaded into X509Certificate2. See the observed result, configuration and reproduction command.">
 <meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/c/direct-net-fixed-trust/">
 <meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -67,7 +67,7 @@
     <button class="share" data-share aria-live="polite">Copy link</button>
   </div>
   <div class="case-tags"><span class="state fresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Works</span><span class="tag trust"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v7H3zM3 14h18v7H3zM7 6.5h1m-1 11h1"/></svg>Server CA</span><span>Code changes</span></div>
-  <h1>Root Certificate path with fixed client identity</h1>
+  <h1>Root CA file · Client certificate loaded into X509Certificate2</h1>
   <div class="case-context">
     <a class="language" href="../../matrix/?language=csharp"><img src="../../assets/csharp.svg" alt="C#" aria-hidden="true">C#</a>
     <a href="../../matrix/?driver=npgsql">Npgsql</a>
@@ -75,7 +75,7 @@
   </div>
   <section class="observed" aria-labelledby="observed">
     <h2 id="observed">What happened</h2>
-    <p>I added Pooling=false to the Npgsql connection string.</p><p>The new connection verified the server certificate with the replacement CA.</p><p>I kept server certificate verification enabled and left the client credentials unchanged. With the original CA file, this client rejected the new server certificate. I repeated the test after replacing root.crt at the same path.</p>
+    <p>I added Pooling=false to the Npgsql connection string.</p><p>The new connection verified the server certificate with the replacement CA.</p><p>I kept server certificate verification enabled and left the client credentials unchanged. With the original CA file, this client rejected the new server certificate. I repeated the test after replacing root.crt at the same path.</p><p>The callback supplied the same <code>X509Certificate2</code> object on both connections. Only the CA file named by <code>Root Certificate</code> changed on the client.</p>
   </section>
   <h2>Tested setup</h2>
   <p>Npgsql 10.0.4 · .NET 10 · Postgres 19.0</p>

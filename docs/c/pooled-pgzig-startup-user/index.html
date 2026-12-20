@@ -2,14 +2,14 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>pg.zig · Zig · pg.Pool · Username rotation · Fixed username · Password read at startup | Postgres Auth</title>
-<meta name="description" content="Old username on Postgres 19.0. pg.zig · Zig · pg.Pool · Username rotation · Fixed username · Password read at startup. See the observed result, configuration and reproduction command.">
+<title>pg.zig · Zig · pg.Pool · Username rotation · Username in code · Password read at startup | Postgres Auth</title>
+<meta name="description" content="Old username on Postgres 19.0. pg.zig · Zig · pg.Pool · Username rotation · Username in code · Password read at startup. See the observed result, configuration and reproduction command.">
 <link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/c/pooled-pgzig-startup-user/">
 <link rel="sitemap" type="application/xml" href="../../sitemap.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Postgres Auth">
-<meta property="og:title" content="pg.zig · Zig · pg.Pool · Username rotation · Fixed username · Password read at startup">
-<meta property="og:description" content="Old username on Postgres 19.0. pg.zig · Zig · pg.Pool · Username rotation · Fixed username · Password read at startup. See the observed result, configuration and reproduction command.">
+<meta property="og:title" content="pg.zig · Zig · pg.Pool · Username rotation · Username in code · Password read at startup">
+<meta property="og:description" content="Old username on Postgres 19.0. pg.zig · Zig · pg.Pool · Username rotation · Username in code · Password read at startup. See the observed result, configuration and reproduction command.">
 <meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/c/pooled-pgzig-startup-user/">
 <meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -67,7 +67,7 @@
     <button class="share" data-share aria-live="polite">Copy link</button>
   </div>
   <div class="case-tags"><span class="state warn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>Does not work</span><span class="tag username"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0"/></svg>Username</span><span>Code changes</span></div>
-  <h1>Fixed username · Password read at startup</h1>
+  <h1>Username in code · Password read at startup</h1>
   <div class="case-context">
     <a class="language" href="../../matrix/?language=zig"><img src="../../assets/zig.svg" alt="Zig" aria-hidden="true">Zig</a>
     <a href="../../matrix/?driver=pg-zig">pg.zig</a>
@@ -75,7 +75,7 @@
   </div>
   <section class="observed" aria-labelledby="observed">
     <h2 id="observed">What happened</h2>
-    <p>I read the password once at startup from the file named secret. I published next_app in the login file and listed it first in the password file. I left the application’s configured username and the original password entry in place.</p><p>Both roles had the same 4,096-character password. I checked pg_stat_activity.usename on each backend. The second session still used app. This setup kept the original username. The first session stayed connected as app.</p>
+    <p>I changed the username from <code>app</code> to <code>next_app</code> in the login files. I added <code>next_app</code> to <code>pgpass</code> and kept the entry for <code>app</code>. The application set the username to <code>app</code> in code and read the password from <code>secret</code> at startup.</p><p>Both roles had the same 4,096-character password. I checked <code>pg_stat_activity.usename</code> on each backend. The second session still used <code>app</code>. The first session stayed connected as <code>app</code>.</p>
   </section>
   <h2>Tested setup</h2>
   <p>pg.zig 6655fd9 · Zig 0.14.1 · Postgres 19.0</p>

@@ -75,7 +75,7 @@
   </div>
   <section class="observed" aria-labelledby="observed">
     <h2 id="observed">What happened</h2>
-    <p>I kept the password fixed and replaced only the username in login.json. I supplied the new settings to pool.set_connect_args(). The next backend reported the new role. The first session kept its identity.</p>
+    <p>I changed the username in <code>login.json</code> from <code>alpha</code> to <code>beta</code>. Both roles had the same password. I supplied the new settings to pool.set_connect_args(). The next backend reported the new role. The first session kept its identity.</p>
   </section>
   <h2>Tested setup</h2>
   <p>asyncpg 0.32.0 · Postgres 19.0</p>

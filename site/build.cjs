@@ -92,7 +92,7 @@ function tag(method) {
 }
 const outcome = {
   stale:
-    "Postgres saw certificate 101 on both connections. Both certificates were valid, so a successful connection would hide this problem.",
+    "I replaced the client certificate and key at the same paths. Postgres saw certificate 101 on both connections. Both certificates were valid, so a successful connection alone could hide this.",
   rejected:
     "Postgres rejected the second login with SQLSTATE 28P01. The original password was still in use.",
   untrusted:
@@ -155,48 +155,90 @@ function directTest(c) {
     ? "I used " + api + " for each connection."
     : "I opened a new physical connection directly through the driver.";
 }
+function readsLoginFile(c) {
+  return (
+    ["login", "worker", "factory"].includes(c.style) ||
+    ["hikari-provider", "hikari-update", "jdbc-login"].includes(c.snippet) ||
+    ((c.mode || c.recipe).endsWith("-login") && c.group !== "async")
+  );
+}
 function loginSource(c) {
   if (c.snippet === "jdbc-plugin")
-    return "I read the username once for the JDBC URL. pgJDBC called FilePassword.getPassword() to read the secret file at authentication. The plugin class must be on the classpath.";
+    return "At startup the application read the username from <code>login</code> and put it in the JDBC URL. It reused that URL. At authentication, pgJDBC called <code>FilePassword.getPassword()</code> to read only the password from <code>secret</code>. The plugin class must be on the classpath.";
   if (c.snippet === "hikari-provider")
     return "HikariCP called the credentials provider for each new physical connection. I read the two fields from a single login file.";
   if (c.snippet === "hikari-update")
     return "After replacing the login file I called setCredentials() on the running pool’s configuration bean. This setup requires an explicit update.";
-  if (c.style === "fixed") return "I read the password once at startup from the file named secret.";
+  if (c.style === "fixed")
+    return "The application read <code>secret</code> once at startup. I replaced the file after the first connection. The application reused the password in memory.";
   if (c.group === "pgd" && c.service)
-    return "I specified the service and password files in the URL. The rotation service selects the username.";
+    return "I specified the service file and password file in the URL. The <code>[rotation]</code> entry supplies the username.";
   if (c.service) {
     const env = c.group === "ruby" || c.style === "env" ? " I also set PGSERVICE=rotation." : "";
     return (
-      "I set PGSERVICEFILE and PGPASSFILE to absolute paths. The service file contains a [rotation] section with user=app on the next line. The password file supplies the matching secret." +
+      "I set PGSERVICEFILE and PGPASSFILE to absolute paths. The <code>[rotation]</code> section in the service file initially contained <code>user=app</code>. The password file supplies the matching secret." +
       env
     );
   }
   if (c.startup)
     return c.group === "dart"
-      ? "I URL-encoded the password in place of VALUE at startup. I removed the pool size parameter for direct connections."
-      : "I set PGPASSWORD once before starting the process.";
-  if (
-    c.style === "login" ||
-    c.style === "worker" ||
-    ((c.mode || c.recipe).endsWith("-login") && c.group !== "async")
-  )
-    return "The file named login contains the username on the first line and the password on the second. I replaced both lines in a single file rename.";
-  if (c.group === "async" && c.snippet === "async-settings")
-    return "The file login.json contains user and password fields.";
+      ? "I put the URL-encoded password in DATABASE_URL at startup. Replacing the secret file did not change that environment variable."
+      : "I set PGPASSWORD before starting the process. I then replaced the secret file while the process kept its original environment.";
+  if (readsLoginFile(c))
+    return "The application reads the username and password from the two lines of <code>login</code>. I replaced the file in a single rename.";
+  if (c.snippet === "async-settings") {
+    const mode = c.mode || c.recipe;
+    if (mode === "async-startup")
+      return "The application read both fields at startup and reused them after I replaced <code>login.json</code>.";
+    if (mode === "async-reuse")
+      return "The application reread <code>login.json</code> for the password and supplied the username it saved at startup.";
+    return "The application read both fields from <code>login.json</code> again before the second connection.";
+  }
   return "";
+}
+function usernameSetup(c) {
+  if (c.service)
+    return (
+      loginSource(c) +
+      " I changed the service entry to <code>user=next_app</code> and added a password file entry for that role. The application requested the same service name on both connections."
+    );
+  if (c.snippet === "async-settings")
+    return (
+      "I changed the <code>user</code> field in <code>login.json</code> from <code>app</code> to <code>next_app</code>. " +
+      loginSource(c)
+    );
+  if (c.snippet === "jdbc-plugin" || readsLoginFile(c))
+    return (
+      "I changed the first line of <code>login</code> from <code>app</code> to <code>next_app</code>. " +
+      loginSource(c)
+    );
+
+  return (
+    "I changed the username from <code>app</code> to <code>next_app</code> in the login files. I added <code>next_app</code> to <code>pgpass</code> and kept the entry for <code>app</code>. " +
+    configuredUsername(c)
+  );
+}
+function configuredUsername(c) {
+  if (c.style === "env")
+    return "The process kept <code>PGUSER=app</code>. The file named by <code>PGPASSFILE</code> supplies a password for the requested role.";
+  if (c.style === "fixed")
+    return "The application set the username to <code>app</code> in code and read the password from <code>secret</code> at startup.";
+  if (c.snippet === "jdbc-static" || (c.startup && c.group === "dart"))
+    return "The application reused the startup URL containing <code>app</code> and its password.";
+  if (c.startup)
+    return "The process kept <code>app</code> in <code>DATABASE_URL</code> and the password in <code>PGPASSWORD</code>.";
+  if (["node-secret", "pg8000-secret", "async-secret"].includes(c.snippet))
+    return "The application supplied <code>app</code> in the connection options. Only the password came from the <code>secret</code> file.";
+  if (["net-secret", "pgx-secret"].includes(c.snippet))
+    return "The application took <code>app</code> from the connection string and read only the password from <code>secret</code>.";
+  return "The connection string still specified <code>app</code>. The password file supplies a password for the requested role.";
 }
 function explain(c) {
   if (c.usernameOnly && c.file !== "handoff.py") {
-    const changed = c.service
-      ? "I changed the service entry to user=next_app and added the matching password file entry."
-      : loginSource(c) && !c.startup && c.style !== "fixed"
-        ? "I replaced app with next_app in the login file."
-        : "I published next_app in the login file and listed it first in the password file. I left the application’s configured username and the original password entry in place.";
     const outcome =
       data.results[c.id] === "fresh"
-        ? "The second session used next_app."
-        : "The second session still used app. This setup kept the original username.";
+        ? "The second session used <code>next_app</code>."
+        : "The second session still used <code>app</code>.";
     const both = {
       fresh: "The next session used the newly issued username and password.",
       oldUser: "The next session used the original role. Its lease was still valid.",
@@ -206,19 +248,19 @@ function explain(c) {
     const dynamic = c.dynamic
       ? `<div class="dynamic-login"><b>Dynamic login · ${statuses[c.dynamic]}</b><p>I repeated the test with two different logins from each issuer, HashiCorp Vault and OpenBao. ${both[c.dynamic]} <a href="@/guide/#roles">How I tested both fields</a></p></div>`
       : "";
-    return `<p>${loginSource(c)} ${changed}</p><p>Both roles had the same 4,096-character password. I checked pg_stat_activity.usename on each backend. ${outcome} The first session stayed connected as app.</p>${dynamic}`;
+    return `<p>${usernameSetup(c)}</p><p>Both roles had the same 4,096-character password. I checked <code>pg_stat_activity.usename</code> on each backend. ${outcome} The first session stayed connected as <code>app</code>.</p>${dynamic}`;
   }
   if (c.method === "username") {
     const issuers = Object.keys(data.observations[c.id]).join(" and ");
     const change = c.usernameOnly
-      ? "I kept the password fixed and replaced only the username in login.json."
-      : `I requested two logins from each issuer, ${issuers}. The username and password changed together in login.json.`;
+      ? "I changed the username in <code>login.json</code> from <code>alpha</code> to <code>beta</code>. Both roles had the same password."
+      : `I requested two logins from each issuer, ${issuers}. The username and password changed together in <code>login.json</code>.`;
     const call = c.connection === "direct" ? "asyncpg.connect()" : "pool.set_connect_args()";
     const result =
       data.results[c.id] === "fresh"
         ? `I supplied the new settings to ${call}. The next backend reported the new role.`
         : c.usernameOnly
-          ? "I reused the startup settings. The second session kept the original role."
+          ? "I supplied the settings saved at startup without rereading <code>login.json</code>. The second session used <code>alpha</code>."
           : "I paired the previous username with the new password. Postgres rejected the login with SQLSTATE 28P01.";
     return `<p>${change} ${result} The first session kept its identity.</p>`;
   }
@@ -238,6 +280,14 @@ function explain(c) {
     notes.push(
       "I kept server certificate verification enabled and left the client credentials unchanged. With the original CA file, this client rejected the new server certificate. I repeated the test after replacing root.crt at the same path.",
     );
+    if (c.group === "pgzig")
+      notes.push(
+        "The application used the same username and password for both connections. It read the password from <code>secret</code> once at startup and used <code>root.crt</code> for server verification.",
+      );
+    if (c.snippet === "net-fixed")
+      notes.push(
+        "The callback supplied the same <code>X509Certificate2</code> object on both connections. Only the CA file named by <code>Root Certificate</code> changed on the client.",
+      );
     if (result === "untrusted") {
       const fix =
         c.group === "pgx"
@@ -361,7 +411,7 @@ function explain(c) {
         t.group === c.group && t.connection === c.connection && t.mode === (c.mode || c.recipe),
     );
     notes.push(
-      `The server CA stayed fixed in this case. <a href="${caseUrl(equivalent.id)}">See the server CA test for this setup</a>.`,
+      `The server certificate and CA stayed the same. <a href="${caseUrl(equivalent.id)}">See the server CA test for this setup</a>.`,
     );
   }
   return [text, ...notes].map((t) => `<p>${t}</p>`).join("");
@@ -461,7 +511,7 @@ function combinedTests(c) {
     sqlx: "With preloaded PEM bytes I reused the same PgConnectOptions for both direct calls. With file paths I passed the URL again. Only the latter picked up the new password directly.",
     dart:
       login.style === "login" && login.connection === "pooled"
-        ? "The selector reads a new Endpoint for each connection. I compared a fixed SecurityContext with a new one per connection."
+        ? "The selector reads a new Endpoint for each connection. I compared reusing the SecurityContext created at startup with building one for each connection."
         : "",
     node: "For login callbacks I loaded the key pair in a custom Client constructor or reused buffers read at startup.",
     ts: "For login callbacks I loaded the key pair in a custom Client constructor or reused buffers read at startup.",
@@ -475,7 +525,7 @@ function combinedTests(c) {
         cert.endsWith("-path")
           ? "Read key pair in the Client constructor"
           : c.group === "dart" && c.style === "login" && tls.recipe === "dart-cert"
-            ? "Fixed SecurityContext"
+            ? "SecurityContext created at startup and reused"
             : tls.name;
       return `<table><caption><a href="${repo + tls.definition}">${label} ↗</a></caption>
     <thead><tr><th scope="col">Rotation</th><th scope="col">Result</th></tr></thead><tbody>
@@ -489,7 +539,7 @@ function combinedTests(c) {
     .join("");
   return `<details class="mixed"><summary class="combined-toggle">Compare certificate, password and username</summary>
     <div class="combined">
-    <p>I presented the client certificate during TLS and used SCRAM for login. I changed one credential per run and kept the server CA fixed.</p>
+    <p>I presented the client certificate during TLS and used SCRAM for login. I rotated one credential per run. The server certificate and CA stayed the same.</p>
     ${details && !["node-pass", "ts-pass"].includes(login.recipe) ? `<p>${details}</p>` : ""}
     ${rows}
     <div class="proof-links"><a href="${repo + login.definition}">Login definition ↗</a><a href="${repo}run.py">Combined test ↗</a><a href="${repo}combined-results.json">Recorded results ↗</a></div>

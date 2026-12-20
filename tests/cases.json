@@ -22,9 +22,9 @@
       {"id": "direct-amp-pass", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "pooled-amp-pass", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "direct-amp-pass-user", "method": "username", "expect": "oldUser", "mode": "amp-pass",
-       "usernameOnly": true, "name": "Fixed username · Password file"},
+       "usernameOnly": true, "name": "Username in PGUSER · Password file via PGPASSFILE"},
       {"id": "pooled-amp-pass-user", "method": "username", "expect": "oldUser", "mode": "amp-pass",
-       "usernameOnly": true, "name": "Fixed username · Password file"}
+       "usernameOnly": true, "name": "Username in PGUSER · Password file via PGPASSFILE"}
     ]
   },
   {
@@ -70,7 +70,7 @@
     "runner": "handoff",
     "access": "code",
     "snippet": "fixed",
-    "name": "Keep the startup username",
+    "name": "Username read at startup from login.json",
     "cases": [
       {"id": "direct-async-user-fixed", "method": "username", "expect": "oldUser", "usernameOnly": true},
       {"id": "pooled-async-user-fixed", "method": "username", "expect": "oldUser", "usernameOnly": true}
@@ -141,9 +141,9 @@
       {"id": "pooled-async-passfile", "method": "password", "expect": "fresh",
        "name": "Password file in the DSN · literal password"},
       {"id": "direct-async-passfile-user", "method": "username", "expect": "oldUser", "mode": "async-passfile",
-       "usernameOnly": true, "name": "Fixed user · Password file in the DSN · literal password"},
+       "usernameOnly": true, "name": "Username and passfile path in DSN · Literal password"},
       {"id": "pooled-async-passfile-user", "method": "username", "expect": "oldUser", "mode": "async-passfile",
-       "usernameOnly": true, "name": "Fixed user · Password file in the DSN · literal password"}
+       "usernameOnly": true, "name": "Username and passfile path in DSN · Literal password"}
     ]
   },
   {
@@ -157,9 +157,9 @@
       {"id": "pooled-async-password", "method": "password", "expect": "fresh",
        "name": "Read the secret in a callback"},
       {"id": "direct-async-password-user", "method": "username", "expect": "oldUser", "mode": "async-password",
-       "usernameOnly": true, "name": "Fixed user · Read the secret in a callback"},
+       "usernameOnly": true, "name": "Username in code · Password callback"},
       {"id": "pooled-async-password-user", "method": "username", "expect": "oldUser", "mode": "async-password",
-       "usernameOnly": true, "name": "Fixed user · Read the secret in a callback"}
+       "usernameOnly": true, "name": "Username in code · Password callback"}
     ]
   },
   {
@@ -183,15 +183,15 @@
     "snippet": "async-settings",
     "cases": [
       {"id": "direct-async-reuse", "method": "password", "expect": "fresh",
-       "name": "Reload password and keep the startup user"},
+       "name": "Username read at startup · Password reread from login.json"},
       {"id": "pooled-async-reuse", "method": "password", "expect": "fresh",
-       "name": "Reload password and keep the startup user"},
+       "name": "Username read at startup · Password reread from login.json"},
       {"id": "direct-async-reuse-user", "method": "username", "expect": "oldUser", "dynamicExpect": "rejected",
        "mode": "async-reuse", "usernameOnly": true,
-       "name": "Fixed user · Reload password and keep the startup user"},
+       "name": "Username read at startup · Password reread from login.json"},
       {"id": "pooled-async-reuse-user", "method": "username", "expect": "oldUser", "dynamicExpect": "rejected",
        "mode": "async-reuse", "usernameOnly": true,
-       "name": "Fixed user · Reload password and keep the startup user"}
+       "name": "Username read at startup · Password reread from login.json"}
     ]
   },
   {
@@ -201,13 +201,13 @@
     "snippet": "async-settings",
     "cases": [
       {"id": "direct-async-startup", "method": "password", "expect": "rejected",
-       "name": "Keep both startup settings"},
+       "name": "Username and password read at startup"},
       {"id": "pooled-async-startup", "method": "password", "expect": "rejected",
-       "name": "Keep both startup settings"},
+       "name": "Username and password read at startup"},
       {"id": "direct-async-startup-user", "method": "username", "expect": "oldUser", "dynamicExpect": "oldUser",
-       "mode": "async-startup", "usernameOnly": true, "name": "Fixed user · Keep both startup settings"},
+       "mode": "async-startup", "usernameOnly": true, "name": "Username and password read at startup"},
       {"id": "pooled-async-startup-user", "method": "username", "expect": "oldUser", "dynamicExpect": "oldUser",
-       "mode": "async-startup", "usernameOnly": true, "name": "Fixed user · Keep both startup settings"}
+       "mode": "async-startup", "usernameOnly": true, "name": "Username and password read at startup"}
     ]
   },
   {
@@ -231,9 +231,9 @@
       {"id": "direct-c-password", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "pooled-c-password", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "direct-c-password-user", "method": "username", "expect": "oldUser", "mode": "c-password",
-       "usernameOnly": true, "name": "Fixed user · Password file"},
+       "usernameOnly": true, "name": "Username and passfile path in connection string"},
       {"id": "pooled-c-password-user", "method": "username", "expect": "oldUser", "mode": "c-password",
-       "usernameOnly": true, "name": "Fixed user · Password file"}
+       "usernameOnly": true, "name": "Username and passfile path in connection string"}
     ]
   },
   {
@@ -272,7 +272,7 @@
       {"id": "pooled-c3p0-pass", "method": "password", "expect": "fresh",
        "name": "PGPASSFILE and a passwordless URL"},
       {"id": "pooled-c3p0-pass-user", "method": "username", "expect": "oldUser", "mode": "c3p0-pass",
-       "usernameOnly": true, "name": "Fixed user · PGPASSFILE and a passwordless URL"}
+       "usernameOnly": true, "name": "Username in JDBC URL · Password file via PGPASSFILE"}
     ]
   },
   {
@@ -281,7 +281,7 @@
     "access": "code",
     "snippet": "jdbc-plugin",
     "mode": "c3p0-plugin",
-    "name": "pgJDBC AuthenticationPlugin · Password only",
+    "name": "Username read at startup · pgJDBC AuthenticationPlugin",
     "cases": [
       {"id": "pooled-c3p0-plugin", "method": "password", "expect": "fresh"},
       {"id": "pooled-c3p0-plugin-user", "method": "username", "expect": "oldUser", "dynamicExpect": "rejected",
@@ -310,7 +310,7 @@
       {"id": "pooled-c3p0-static", "method": "password", "expect": "rejected",
        "name": "Password embedded at startup"},
       {"id": "pooled-c3p0-static-user", "method": "username", "expect": "oldUser", "mode": "c3p0-static",
-       "usernameOnly": true, "name": "Fixed user · Password embedded at startup"}
+       "usernameOnly": true, "name": "Username and password in startup JDBC URL"}
     ]
   },
   {
@@ -338,9 +338,9 @@
       {"id": "pooled-clojure-password", "method": "password", "expect": "fresh",
        "name": "Password file via PGPASSFILE"},
       {"id": "direct-clojure-password-user", "method": "username", "expect": "oldUser",
-       "mode": "clojure-password", "usernameOnly": true, "name": "Fixed user · Password file via PGPASSFILE"},
+       "mode": "clojure-password", "usernameOnly": true, "name": "Username in JDBC URL · Password file via PGPASSFILE"},
       {"id": "pooled-clojure-password-user", "method": "username", "expect": "oldUser",
-       "mode": "clojure-password", "usernameOnly": true, "name": "Fixed user · Password file via PGPASSFILE"}
+       "mode": "clojure-password", "usernameOnly": true, "name": "Username in JDBC URL · Password file via PGPASSFILE"}
     ]
   },
   {
@@ -378,7 +378,7 @@
     "cases": [
       {"id": "direct-cpp-password", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "direct-cpp-password-user", "method": "username", "expect": "oldUser", "mode": "cpp-password",
-       "usernameOnly": true, "name": "Fixed user · Password file"}
+       "usernameOnly": true, "name": "Username and passfile path in connection string"}
     ]
   },
   {
@@ -436,9 +436,9 @@
       {"id": "pooled-crystal-startup", "method": "password", "expect": "rejected",
        "name": "PGPASSWORD at startup"},
       {"id": "direct-crystal-startup-user", "method": "username", "expect": "oldUser", "mode": "crystal-startup",
-       "usernameOnly": true, "name": "Fixed user · PGPASSWORD at startup"},
+       "usernameOnly": true, "name": "Username in URL · Password in PGPASSWORD"},
       {"id": "pooled-crystal-startup-user", "method": "username", "expect": "oldUser", "mode": "crystal-startup",
-       "usernameOnly": true, "name": "Fixed user · PGPASSWORD at startup"}
+       "usernameOnly": true, "name": "Username in URL · Password in PGPASSWORD"}
     ]
   },
   {
@@ -459,7 +459,7 @@
     "cases": [
       {"id": "direct-d-password", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "direct-d-password-user", "method": "username", "expect": "oldUser", "mode": "d-password",
-       "usernameOnly": true, "name": "Fixed user · Password file"}
+       "usernameOnly": true, "name": "Username and passfile path in connection string"}
     ]
   },
   {
@@ -533,9 +533,9 @@
       {"id": "pooled-dart-startup", "method": "password", "expect": "rejected",
        "name": "Pool.withUrl · Password at startup"},
       {"id": "direct-dart-startup-user", "method": "username", "expect": "oldUser", "mode": "dart-startup",
-       "usernameOnly": true, "name": "Fixed user · Connection.openFromUrl · Password at startup"},
+       "usernameOnly": true, "name": "Username and password in startup URL"},
       {"id": "pooled-dart-startup-user", "method": "username", "expect": "oldUser", "mode": "dart-startup",
-       "usernameOnly": true, "name": "Fixed user · Pool.withUrl · Password at startup"}
+       "usernameOnly": true, "name": "Username and password in startup URL"}
     ]
   },
   {
@@ -558,7 +558,7 @@
       {"id": "pooled-dbcp-pass", "method": "password", "expect": "fresh",
        "name": "PGPASSFILE and a passwordless URL"},
       {"id": "pooled-dbcp-pass-user", "method": "username", "expect": "oldUser", "mode": "dbcp-pass",
-       "usernameOnly": true, "name": "Fixed user · PGPASSFILE and a passwordless URL"}
+       "usernameOnly": true, "name": "Username in JDBC URL · Password file via PGPASSFILE"}
     ]
   },
   {
@@ -567,7 +567,7 @@
     "access": "code",
     "snippet": "jdbc-plugin",
     "mode": "dbcp-plugin",
-    "name": "pgJDBC AuthenticationPlugin · Password only",
+    "name": "Username read at startup · pgJDBC AuthenticationPlugin",
     "cases": [
       {"id": "pooled-dbcp-plugin", "method": "password", "expect": "fresh"},
       {"id": "pooled-dbcp-plugin-user", "method": "username", "expect": "oldUser", "dynamicExpect": "rejected",
@@ -596,7 +596,7 @@
       {"id": "pooled-dbcp-static", "method": "password", "expect": "rejected",
        "name": "Password embedded at startup"},
       {"id": "pooled-dbcp-static-user", "method": "username", "expect": "oldUser", "mode": "dbcp-static",
-       "usernameOnly": true, "name": "Fixed user · Password embedded at startup"}
+       "usernameOnly": true, "name": "Username and password in startup JDBC URL"}
     ]
   },
   {
@@ -652,9 +652,9 @@
       {"id": "direct-diesel-pass", "method": "password", "expect": "fresh", "name": "libpq password file"},
       {"id": "pooled-diesel-pass", "method": "password", "expect": "fresh", "name": "libpq password file"},
       {"id": "direct-diesel-pass-user", "method": "username", "expect": "oldUser", "mode": "diesel-pass",
-       "usernameOnly": true, "name": "Fixed user · libpq password file"},
+       "usernameOnly": true, "name": "Username and passfile path in DSN"},
       {"id": "pooled-diesel-pass-user", "method": "username", "expect": "oldUser", "mode": "diesel-pass",
-       "usernameOnly": true, "name": "Fixed user · libpq password file"}
+       "usernameOnly": true, "name": "Username and passfile path in DSN"}
     ]
   },
   {
@@ -706,7 +706,7 @@
     "cases": [
       {"id": "direct-elisp-password", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "direct-elisp-password-user", "method": "username", "expect": "oldUser", "mode": "elisp-password",
-       "usernameOnly": true, "name": "Fixed user · Password file"}
+       "usernameOnly": true, "name": "Username and passfile path in connection string"}
     ]
   },
   {
@@ -833,7 +833,7 @@
     "cases": [
       {"id": "direct-fortran-password", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "direct-fortran-password-user", "method": "username", "expect": "oldUser",
-       "mode": "fortran-password", "usernameOnly": true, "name": "Fixed user · Password file"}
+       "mode": "fortran-password", "usernameOnly": true, "name": "Username and passfile path in connection string"}
     ]
   },
   {
@@ -870,9 +870,9 @@
       {"id": "direct-fs-password", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "pooled-fs-password", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "direct-fs-password-user", "method": "username", "expect": "oldUser", "mode": "fs-password",
-       "usernameOnly": true, "name": "Fixed user · Password file"},
+       "usernameOnly": true, "name": "Username and passfile path in connection string"},
       {"id": "pooled-fs-password-user", "method": "username", "expect": "oldUser", "mode": "fs-password",
-       "usernameOnly": true, "name": "Fixed user · Password file"}
+       "usernameOnly": true, "name": "Username and passfile path in connection string"}
     ]
   },
   {
@@ -900,9 +900,9 @@
       {"id": "pooled-groovy-password", "method": "password", "expect": "fresh",
        "name": "Password file via PGPASSFILE"},
       {"id": "direct-groovy-password-user", "method": "username", "expect": "oldUser", "mode": "groovy-password",
-       "usernameOnly": true, "name": "Fixed user · Password file via PGPASSFILE"},
+       "usernameOnly": true, "name": "Username in JDBC URL · Password file via PGPASSFILE"},
       {"id": "pooled-groovy-password-user", "method": "username", "expect": "oldUser", "mode": "groovy-password",
-       "usernameOnly": true, "name": "Fixed user · Password file via PGPASSFILE"}
+       "usernameOnly": true, "name": "Username in JDBC URL · Password file via PGPASSFILE"}
     ]
   },
   {
@@ -944,9 +944,9 @@
       {"id": "direct-haskell-password", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "pooled-haskell-password", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "direct-haskell-password-user", "method": "username", "expect": "oldUser",
-       "mode": "haskell-password", "usernameOnly": true, "name": "Fixed user · Password file"},
+       "mode": "haskell-password", "usernameOnly": true, "name": "Username and passfile path in connection string"},
       {"id": "pooled-haskell-password-user", "method": "username", "expect": "oldUser",
-       "mode": "haskell-password", "usernameOnly": true, "name": "Fixed user · Password file"}
+       "mode": "haskell-password", "usernameOnly": true, "name": "Username and passfile path in connection string"}
     ]
   },
   {
@@ -985,7 +985,7 @@
       {"id": "pooled-hikari-pass", "method": "password", "expect": "fresh",
        "name": "PGPASSFILE and a passwordless URL"},
       {"id": "pooled-hikari-pass-user", "method": "username", "expect": "oldUser", "mode": "hikari-pass",
-       "usernameOnly": true, "name": "Fixed user · PGPASSFILE and a passwordless URL"}
+       "usernameOnly": true, "name": "Username in JDBC URL · Password file via PGPASSFILE"}
     ]
   },
   {
@@ -994,7 +994,7 @@
     "access": "code",
     "snippet": "jdbc-plugin",
     "mode": "hikari-plugin",
-    "name": "pgJDBC AuthenticationPlugin · Password only",
+    "name": "Username read at startup · pgJDBC AuthenticationPlugin",
     "cases": [
       {"id": "pooled-hikari-plugin", "method": "password", "expect": "fresh"},
       {"id": "pooled-hikari-plugin-user", "method": "username", "expect": "oldUser", "dynamicExpect": "rejected",
@@ -1036,7 +1036,7 @@
       {"id": "pooled-hikari-static", "method": "password", "expect": "rejected",
        "name": "Password embedded at startup"},
       {"id": "pooled-hikari-static-user", "method": "username", "expect": "oldUser", "mode": "hikari-static",
-       "usernameOnly": true, "name": "Fixed user · Password embedded at startup"}
+       "usernameOnly": true, "name": "Username and password in startup JDBC URL"}
     ]
   },
   {
@@ -1085,7 +1085,7 @@
       {"id": "direct-jdbc-pass", "method": "password", "expect": "fresh",
        "name": "PGPASSFILE and a passwordless URL"},
       {"id": "direct-jdbc-pass-user", "method": "username", "expect": "oldUser", "mode": "jdbc-pass",
-       "usernameOnly": true, "name": "Fixed user · PGPASSFILE and a passwordless URL"}
+       "usernameOnly": true, "name": "Username in JDBC URL · Password file via PGPASSFILE"}
     ]
   },
   {
@@ -1094,7 +1094,7 @@
     "access": "code",
     "snippet": "jdbc-plugin",
     "mode": "jdbc-plugin",
-    "name": "pgJDBC AuthenticationPlugin · Password only",
+    "name": "Username read at startup · pgJDBC AuthenticationPlugin",
     "cases": [
       {"id": "direct-jdbc-plugin", "method": "password", "expect": "fresh"},
       {"id": "direct-jdbc-plugin-user", "method": "username", "expect": "oldUser", "dynamicExpect": "rejected",
@@ -1123,7 +1123,7 @@
       {"id": "direct-jdbc-static", "method": "password", "expect": "rejected",
        "name": "Password embedded at startup"},
       {"id": "direct-jdbc-static-user", "method": "username", "expect": "oldUser", "mode": "jdbc-static",
-       "usernameOnly": true, "name": "Fixed user · Password embedded at startup"}
+       "usernameOnly": true, "name": "Username and password in startup JDBC URL"}
     ]
   },
   {
@@ -1145,7 +1145,7 @@
     "cases": [
       {"id": "direct-julia-password", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "direct-julia-password-user", "method": "username", "expect": "oldUser", "mode": "julia-password",
-       "usernameOnly": true, "name": "Fixed user · Password file"}
+       "usernameOnly": true, "name": "Username and passfile path in connection string"}
     ]
   },
   {
@@ -1186,9 +1186,9 @@
       {"id": "pooled-kotlin-password", "method": "password", "expect": "fresh",
        "name": "Password file via PGPASSFILE"},
       {"id": "direct-kotlin-password-user", "method": "username", "expect": "oldUser", "mode": "kotlin-password",
-       "usernameOnly": true, "name": "Fixed user · Password file via PGPASSFILE"},
+       "usernameOnly": true, "name": "Username in JDBC URL · Password file via PGPASSFILE"},
       {"id": "pooled-kotlin-password-user", "method": "username", "expect": "oldUser", "mode": "kotlin-password",
-       "usernameOnly": true, "name": "Fixed user · Password file via PGPASSFILE"}
+       "usernameOnly": true, "name": "Username in JDBC URL · Password file via PGPASSFILE"}
     ]
   },
   {
@@ -1259,7 +1259,7 @@
       {"id": "direct-lua-password", "method": "password", "expect": "fresh",
        "name": "Password file via libpq environment"},
       {"id": "direct-lua-password-user", "method": "username", "expect": "oldUser", "mode": "lua-password",
-       "usernameOnly": true, "name": "Fixed user · Password file via libpq environment"}
+       "usernameOnly": true, "name": "Username in PGUSER · Password file via PGPASSFILE"}
     ]
   },
   {
@@ -1294,7 +1294,7 @@
     "cases": [
       {"id": "pooled-lwt-pass", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "pooled-lwt-pass-user", "method": "username", "expect": "oldUser", "mode": "lwt-pass",
-       "usernameOnly": true, "name": "Fixed username · Password file"}
+       "usernameOnly": true, "name": "Username and passfile path in connection string"}
     ]
   },
   {
@@ -1335,9 +1335,9 @@
       {"id": "pooled-moon-startup", "method": "password", "expect": "rejected",
        "name": "Password read at startup"},
       {"id": "direct-moon-startup-user", "method": "username", "expect": "oldUser", "mode": "moon-startup",
-       "usernameOnly": true, "name": "Fixed username · Password read at startup"},
+       "usernameOnly": true, "name": "Username in code · Password read at startup"},
       {"id": "pooled-moon-startup-user", "method": "username", "expect": "oldUser", "mode": "moon-startup",
-       "usernameOnly": true, "name": "Fixed username · Password read at startup"}
+       "usernameOnly": true, "name": "Username in code · Password read at startup"}
     ]
   },
   {
@@ -1359,7 +1359,7 @@
     "cases": [
       {"id": "pooled-nav-pass", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "pooled-nav-pass-user", "method": "username", "expect": "oldUser", "mode": "nav-pass",
-       "usernameOnly": true, "name": "Fixed username · Password file"}
+       "usernameOnly": true, "name": "Username in PGUSER · Password file via PGPASSFILE"}
     ]
   },
   {
@@ -1400,9 +1400,9 @@
       {"id": "direct-net-fixed", "method": "cert", "expect": "stale", "name": "In-memory X509Certificate2"},
       {"id": "pooled-net-fixed", "method": "cert", "expect": "stale", "name": "In-memory X509Certificate2"},
       {"id": "direct-net-fixed-trust", "method": "trust", "expect": "fresh", "mode": "net-fixed",
-       "name": "Root Certificate path with fixed client identity"},
+       "name": "Root CA file · Client certificate loaded into X509Certificate2"},
       {"id": "pooled-net-fixed-trust", "method": "trust", "expect": "fresh", "mode": "net-fixed",
-       "name": "Root Certificate path with fixed client identity"}
+       "name": "Root CA file · Client certificate loaded into X509Certificate2"}
     ]
   },
   {
@@ -1416,9 +1416,9 @@
       {"id": "pooled-net-pass", "method": "password", "expect": "fresh",
        "name": "Passfile in the connection string"},
       {"id": "direct-net-pass-user", "method": "username", "expect": "oldUser", "mode": "net-pass",
-       "usernameOnly": true, "name": "Fixed user · Passfile in the connection string"},
+       "usernameOnly": true, "name": "Username and passfile path in connection string"},
       {"id": "pooled-net-pass-user", "method": "username", "expect": "oldUser", "mode": "net-pass",
-       "usernameOnly": true, "name": "Fixed user · Passfile in the connection string"}
+       "usernameOnly": true, "name": "Username and passfile path in connection string"}
     ]
   },
   {
@@ -1432,9 +1432,9 @@
       {"id": "pooled-net-password", "method": "password", "expect": "fresh",
        "name": "UsePasswordProvider callback"},
       {"id": "direct-net-password-user", "method": "username", "expect": "oldUser", "mode": "net-password",
-       "usernameOnly": true, "name": "Fixed user · UsePasswordProvider callback"},
+       "usernameOnly": true, "name": "Username in connection string · UsePasswordProvider callback"},
       {"id": "pooled-net-password-user", "method": "username", "expect": "oldUser", "mode": "net-password",
-       "usernameOnly": true, "name": "Fixed user · UsePasswordProvider callback"}
+       "usernameOnly": true, "name": "Username in connection string · UsePasswordProvider callback"}
     ]
   },
   {
@@ -1456,7 +1456,7 @@
     "cases": [
       {"id": "direct-nim-password", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "direct-nim-password-user", "method": "username", "expect": "oldUser", "mode": "nim-password",
-       "usernameOnly": true, "name": "Fixed user · Password file"}
+       "usernameOnly": true, "name": "Username and passfile path in connection string"}
     ]
   },
   {
@@ -1497,9 +1497,9 @@
       {"id": "pooled-nio-startup", "method": "password", "expect": "rejected",
        "name": "Password read at startup"},
       {"id": "direct-nio-startup-user", "method": "username", "expect": "oldUser", "mode": "nio-startup",
-       "usernameOnly": true, "name": "Fixed username · Password read at startup"},
+       "usernameOnly": true, "name": "Username in code · Password read at startup"},
       {"id": "pooled-nio-startup-user", "method": "username", "expect": "oldUser", "mode": "nio-startup",
-       "usernameOnly": true, "name": "Fixed username · Password read at startup"}
+       "usernameOnly": true, "name": "Username in code · Password read at startup"}
     ]
   },
   {
@@ -1542,9 +1542,9 @@
       {"id": "pooled-node-pass", "method": "password", "expect": "fresh",
        "name": "PGPASSFILE with no inline password"},
       {"id": "direct-node-pass-user", "method": "username", "expect": "oldUser", "mode": "node-pass",
-       "usernameOnly": true, "name": "Fixed user · PGPASSFILE with no inline password"},
+       "usernameOnly": true, "name": "Username in connection string · Password file via PGPASSFILE"},
       {"id": "pooled-node-pass-user", "method": "username", "expect": "oldUser", "mode": "node-pass",
-       "usernameOnly": true, "name": "Fixed user · PGPASSFILE with no inline password"}
+       "usernameOnly": true, "name": "Username in connection string · Password file via PGPASSFILE"}
     ]
   },
   {
@@ -1558,9 +1558,9 @@
       {"id": "pooled-node-password", "method": "password", "expect": "fresh",
        "name": "Password function reading a file"},
       {"id": "direct-node-password-user", "method": "username", "expect": "oldUser", "mode": "node-password",
-       "usernameOnly": true, "name": "Fixed user · Password function reading a file"},
+       "usernameOnly": true, "name": "Username in client options · Password callback"},
       {"id": "pooled-node-password-user", "method": "username", "expect": "oldUser", "mode": "node-password",
-       "usernameOnly": true, "name": "Fixed user · Password function reading a file"}
+       "usernameOnly": true, "name": "Username in client options · Password callback"}
     ]
   },
   {
@@ -1600,9 +1600,9 @@
       {"id": "direct-norm-pass", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "pooled-norm-pass", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "direct-norm-pass-user", "method": "username", "expect": "oldUser", "mode": "norm-pass",
-       "usernameOnly": true, "name": "Fixed username · Password file"},
+       "usernameOnly": true, "name": "Username and passfile path in connection string"},
       {"id": "pooled-norm-pass-user", "method": "username", "expect": "oldUser", "mode": "norm-pass",
-       "usernameOnly": true, "name": "Fixed username · Password file"}
+       "usernameOnly": true, "name": "Username and passfile path in connection string"}
     ]
   },
   {
@@ -1640,7 +1640,7 @@
     "cases": [
       {"id": "direct-ocaml-password", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "direct-ocaml-password-user", "method": "username", "expect": "oldUser", "mode": "ocaml-password",
-       "usernameOnly": true, "name": "Fixed user · Password file"}
+       "usernameOnly": true, "name": "Username and passfile path in connection string"}
     ]
   },
   {
@@ -1675,7 +1675,7 @@
     "cases": [
       {"id": "direct-pascal-password", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "direct-pascal-password-user", "method": "username", "expect": "oldUser", "mode": "pascal-password",
-       "usernameOnly": true, "name": "Fixed user · Password file"}
+       "usernameOnly": true, "name": "Username and passfile path in connection string"}
     ]
   },
   {
@@ -1718,9 +1718,9 @@
       {"id": "pooled-perl-password", "method": "password", "expect": "fresh",
        "name": "Password file via libpq environment"},
       {"id": "direct-perl-password-user", "method": "username", "expect": "oldUser", "mode": "perl-password",
-       "usernameOnly": true, "name": "Fixed user · Password file via libpq environment"},
+       "usernameOnly": true, "name": "Username in PGUSER · Password file via PGPASSFILE"},
       {"id": "pooled-perl-password-user", "method": "username", "expect": "oldUser", "mode": "perl-password",
-       "usernameOnly": true, "name": "Fixed user · Password file via libpq environment"}
+       "usernameOnly": true, "name": "Username in PGUSER · Password file via PGPASSFILE"}
     ]
   },
   {
@@ -1791,9 +1791,9 @@
       {"id": "pooled-pg8000-password", "method": "password", "expect": "fresh",
        "name": "Read the secret in the connection factory"},
       {"id": "direct-pg8000-password-user", "method": "username", "expect": "oldUser", "mode": "pg8000-password",
-       "usernameOnly": true, "name": "Fixed user · Read the secret in the connection factory"},
+       "usernameOnly": true, "name": "Username in code · Password read by connection factory"},
       {"id": "pooled-pg8000-password-user", "method": "username", "expect": "oldUser", "mode": "pg8000-password",
-       "usernameOnly": true, "name": "Fixed user · Read the secret in the connection factory"}
+       "usernameOnly": true, "name": "Username in code · Password read by connection factory"}
     ]
   },
   {
@@ -1819,9 +1819,9 @@
       {"id": "direct-pgd-pass", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "pooled-pgd-pass", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "direct-pgd-pass-user", "method": "username", "expect": "oldUser", "mode": "pgd-pass",
-       "usernameOnly": true, "name": "Fixed username · Password file"},
+       "usernameOnly": true, "name": "Username and passfile path in connection string"},
       {"id": "pooled-pgd-pass-user", "method": "username", "expect": "oldUser", "mode": "pgd-pass",
-       "usernameOnly": true, "name": "Fixed username · Password file"}
+       "usernameOnly": true, "name": "Username and passfile path in connection string"}
     ]
   },
   {
@@ -1907,9 +1907,9 @@
       {"id": "direct-pgx-pass", "method": "password", "expect": "fresh", "name": "pgx 5.13.0 · PGPASSFILE"},
       {"id": "pooled-pgx-pass", "method": "password", "expect": "rejected", "name": "pgx 5.13.0 · PGPASSFILE"},
       {"id": "direct-pgx-pass-user", "method": "username", "expect": "oldUser", "mode": "pgx-pass",
-       "usernameOnly": true, "name": "Fixed user · pgx 5.13.0 · PGPASSFILE"},
+       "usernameOnly": true, "name": "Username in DSN · Password file via PGPASSFILE"},
       {"id": "pooled-pgx-pass-user", "method": "username", "expect": "oldUser", "mode": "pgx-pass",
-       "usernameOnly": true, "name": "Fixed user · pgx 5.13.0 · PGPASSFILE"}
+       "usernameOnly": true, "name": "Username in DSN · Password file via PGPASSFILE"}
     ]
   },
   {
@@ -1923,9 +1923,9 @@
       {"id": "pooled-pgx-passfile", "method": "password", "expect": "rejected",
        "name": "pgx 5.13.0 · passfile in the DSN"},
       {"id": "direct-pgx-passfile-user", "method": "username", "expect": "oldUser", "mode": "pgx-passfile",
-       "usernameOnly": true, "name": "Fixed user · pgx 5.13.0 · passfile in the DSN"},
+       "usernameOnly": true, "name": "Username and passfile path in DSN"},
       {"id": "pooled-pgx-passfile-user", "method": "username", "expect": "oldUser", "mode": "pgx-passfile",
-       "usernameOnly": true, "name": "Fixed user · pgx 5.13.0 · passfile in the DSN"}
+       "usernameOnly": true, "name": "Username and passfile path in DSN"}
     ]
   },
   {
@@ -1939,9 +1939,9 @@
       {"id": "pooled-pgx-password", "method": "password", "expect": "fresh",
        "name": "pgx 5.13.0 · BeforeConnect hook"},
       {"id": "direct-pgx-password-user", "method": "username", "expect": "oldUser", "mode": "pgx-password",
-       "usernameOnly": true, "name": "Fixed user · pgx 5.13.0 · Read password before ConnectConfig"},
+       "usernameOnly": true, "name": "Username in DSN · Password read before ConnectConfig"},
       {"id": "pooled-pgx-password-user", "method": "username", "expect": "oldUser", "mode": "pgx-password",
-       "usernameOnly": true, "name": "Fixed user · pgx 5.13.0 · BeforeConnect hook"}
+       "usernameOnly": true, "name": "Username in DSN · Password read in BeforeConnect"}
     ]
   },
   {
@@ -1992,9 +1992,9 @@
       {"id": "pooled-pgzig-startup", "method": "password", "expect": "rejected",
        "name": "Password read at startup"},
       {"id": "direct-pgzig-startup-user", "method": "username", "expect": "oldUser", "mode": "pgzig-startup",
-       "usernameOnly": true, "name": "Fixed username · Password read at startup"},
+       "usernameOnly": true, "name": "Username in code · Password read at startup"},
       {"id": "pooled-pgzig-startup-user", "method": "username", "expect": "oldUser", "mode": "pgzig-startup",
-       "usernameOnly": true, "name": "Fixed username · Password read at startup"}
+       "usernameOnly": true, "name": "Username in code · Password read at startup"}
     ]
   },
   {
@@ -2003,7 +2003,7 @@
     "access": "code",
     "style": "fixed",
     "passwordTLS": true,
-    "name": "Root CA path with a fixed password",
+    "name": "Root CA file · Password read at startup",
     "cases": [
       {"id": "direct-pgzig-trust", "method": "trust", "expect": "fresh"},
       {"id": "pooled-pgzig-trust", "method": "trust", "expect": "fresh"}
@@ -2028,7 +2028,7 @@
     "cases": [
       {"id": "direct-php-password", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "direct-php-password-user", "method": "username", "expect": "oldUser", "mode": "php-password",
-       "usernameOnly": true, "name": "Fixed user · Password file"}
+       "usernameOnly": true, "name": "Username and passfile path in connection string"}
     ]
   },
   {
@@ -2069,9 +2069,9 @@
       {"id": "pooled-pq-pass", "method": "password", "expect": "fresh",
        "name": "PGPASSFILE with no inline password"},
       {"id": "direct-pq-pass-user", "method": "username", "expect": "oldUser", "mode": "pq-pass",
-       "usernameOnly": true, "name": "Fixed user · PGPASSFILE with no inline password"},
+       "usernameOnly": true, "name": "Username in DSN · Password file via PGPASSFILE"},
       {"id": "pooled-pq-pass-user", "method": "username", "expect": "oldUser", "mode": "pq-pass",
-       "usernameOnly": true, "name": "Fixed user · PGPASSFILE with no inline password"}
+       "usernameOnly": true, "name": "Username in DSN · Password file via PGPASSFILE"}
     ]
   },
   {
@@ -2097,9 +2097,9 @@
       {"id": "direct-psy-password", "method": "password", "expect": "fresh", "name": "Password file in the DSN"},
       {"id": "pooled-psy-password", "method": "password", "expect": "fresh", "name": "Password file in the DSN"},
       {"id": "direct-psy-password-user", "method": "username", "expect": "oldUser", "mode": "psy-password",
-       "usernameOnly": true, "name": "Fixed user · Password file in the DSN"},
+       "usernameOnly": true, "name": "Username and passfile path in DSN"},
       {"id": "pooled-psy-password-user", "method": "username", "expect": "oldUser", "mode": "psy-password",
-       "usernameOnly": true, "name": "Fixed user · Password file in the DSN"}
+       "usernameOnly": true, "name": "Username and passfile path in DSN"}
     ]
   },
   {
@@ -2141,9 +2141,9 @@
       {"id": "direct-psy2-password", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "pooled-psy2-password", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "direct-psy2-password-user", "method": "username", "expect": "oldUser", "mode": "psy2-password",
-       "usernameOnly": true, "name": "Fixed user · Password file"},
+       "usernameOnly": true, "name": "Username and passfile path in connection string"},
       {"id": "pooled-psy2-password-user", "method": "username", "expect": "oldUser", "mode": "psy2-password",
-       "usernameOnly": true, "name": "Fixed user · Password file"}
+       "usernameOnly": true, "name": "Username and passfile path in connection string"}
     ]
   },
   {
@@ -2183,7 +2183,7 @@
       {"id": "direct-r-password", "method": "password", "expect": "fresh",
        "name": "Password file via libpq environment"},
       {"id": "direct-r-password-user", "method": "username", "expect": "oldUser", "mode": "r-password",
-       "usernameOnly": true, "name": "Fixed user · Password file via libpq environment"}
+       "usernameOnly": true, "name": "Username in PGUSER · Password file via PGPASSFILE"}
     ]
   },
   {
@@ -2219,7 +2219,7 @@
     "cases": [
       {"id": "pooled-rpool-pass", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "pooled-rpool-pass-user", "method": "username", "expect": "oldUser", "mode": "rpool-pass",
-       "usernameOnly": true, "name": "Fixed username · Password file"}
+       "usernameOnly": true, "name": "Username in PGUSER · Password file via PGPASSFILE"}
     ]
   },
   {
@@ -2258,9 +2258,9 @@
       {"id": "direct-ruby-password", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "pooled-ruby-password", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "direct-ruby-password-user", "method": "username", "expect": "oldUser", "mode": "ruby-password",
-       "usernameOnly": true, "name": "Fixed user · Password file"},
+       "usernameOnly": true, "name": "Username and passfile path in connection string"},
       {"id": "pooled-ruby-password-user", "method": "username", "expect": "oldUser", "mode": "ruby-password",
-       "usernameOnly": true, "name": "Fixed user · Password file"}
+       "usernameOnly": true, "name": "Username and passfile path in connection string"}
     ]
   },
   {
@@ -2304,9 +2304,9 @@
       {"id": "pooled-scala-password", "method": "password", "expect": "fresh",
        "name": "Password file via PGPASSFILE"},
       {"id": "direct-scala-password-user", "method": "username", "expect": "oldUser", "mode": "scala-password",
-       "usernameOnly": true, "name": "Fixed user · Password file via PGPASSFILE"},
+       "usernameOnly": true, "name": "Username in JDBC URL · Password file via PGPASSFILE"},
       {"id": "pooled-scala-password-user", "method": "username", "expect": "oldUser", "mode": "scala-password",
-       "usernameOnly": true, "name": "Fixed user · Password file via PGPASSFILE"}
+       "usernameOnly": true, "name": "Username in JDBC URL · Password file via PGPASSFILE"}
     ]
   },
   {
@@ -2364,9 +2364,9 @@
       {"id": "pooled-sqlx-pass", "method": "password", "expect": "rejected",
        "name": "PGPASSFILE at pool creation · literal password"},
       {"id": "direct-sqlx-pass-user", "method": "username", "expect": "oldUser", "mode": "sqlx-pass",
-       "usernameOnly": true, "name": "Fixed user · PGPASSFILE on connect · literal password"},
+       "usernameOnly": true, "name": "Username in URL · PGPASSFILE on connect · literal password"},
       {"id": "pooled-sqlx-pass-user", "method": "username", "expect": "oldUser", "mode": "sqlx-pass",
-       "usernameOnly": true, "name": "Fixed user · PGPASSFILE at pool creation · literal password"}
+       "usernameOnly": true, "name": "Username in URL · PGPASSFILE at pool creation · literal password"}
     ]
   },
   {
@@ -2402,7 +2402,7 @@
     "cases": [
       {"id": "direct-swift-password", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "direct-swift-password-user", "method": "username", "expect": "oldUser", "mode": "swift-password",
-       "usernameOnly": true, "name": "Fixed user · Password file"}
+       "usernameOnly": true, "name": "Username and passfile path in connection string"}
     ]
   },
   {
@@ -2441,9 +2441,9 @@
       {"id": "direct-tao-pass", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "pooled-tao-pass", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "direct-tao-pass-user", "method": "username", "expect": "oldUser", "mode": "tao-pass",
-       "usernameOnly": true, "name": "Fixed username · Password file"},
+       "usernameOnly": true, "name": "Username and passfile path in connection string"},
       {"id": "pooled-tao-pass-user", "method": "username", "expect": "oldUser", "mode": "tao-pass",
-       "usernameOnly": true, "name": "Fixed username · Password file"}
+       "usernameOnly": true, "name": "Username and passfile path in connection string"}
     ]
   },
   {
@@ -2481,7 +2481,7 @@
     "cases": [
       {"id": "direct-tcl-password", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "direct-tcl-password-user", "method": "username", "expect": "oldUser", "mode": "tcl-password",
-       "usernameOnly": true, "name": "Fixed user · Password file"}
+       "usernameOnly": true, "name": "Username and passfile path in connection string"}
     ]
   },
   {
@@ -2517,7 +2517,7 @@
       {"id": "pooled-tomcat-pass", "method": "password", "expect": "fresh",
        "name": "PGPASSFILE and a passwordless URL"},
       {"id": "pooled-tomcat-pass-user", "method": "username", "expect": "oldUser", "mode": "tomcat-pass",
-       "usernameOnly": true, "name": "Fixed user · PGPASSFILE and a passwordless URL"}
+       "usernameOnly": true, "name": "Username in JDBC URL · Password file via PGPASSFILE"}
     ]
   },
   {
@@ -2526,7 +2526,7 @@
     "access": "code",
     "snippet": "jdbc-plugin",
     "mode": "tomcat-plugin",
-    "name": "pgJDBC AuthenticationPlugin · Password only",
+    "name": "Username read at startup · pgJDBC AuthenticationPlugin",
     "cases": [
       {"id": "pooled-tomcat-plugin", "method": "password", "expect": "fresh"},
       {"id": "pooled-tomcat-plugin-user", "method": "username", "expect": "oldUser", "dynamicExpect": "rejected",
@@ -2555,7 +2555,7 @@
       {"id": "pooled-tomcat-static", "method": "password", "expect": "rejected",
        "name": "Password embedded at startup"},
       {"id": "pooled-tomcat-static-user", "method": "username", "expect": "oldUser", "mode": "tomcat-static",
-       "usernameOnly": true, "name": "Fixed user · Password embedded at startup"}
+       "usernameOnly": true, "name": "Username and password in startup JDBC URL"}
     ]
   },
   {
@@ -2599,9 +2599,9 @@
       {"id": "pooled-ts-pass", "method": "password", "expect": "fresh",
        "name": "PGPASSFILE with no inline password"},
       {"id": "direct-ts-pass-user", "method": "username", "expect": "oldUser", "usernameOnly": true,
-       "name": "Fixed user · PGPASSFILE with no inline password"},
+       "name": "Username in connection string · Password file via PGPASSFILE"},
       {"id": "pooled-ts-pass-user", "method": "username", "expect": "oldUser", "usernameOnly": true,
-       "name": "Fixed user · PGPASSFILE with no inline password"}
+       "name": "Username in connection string · Password file via PGPASSFILE"}
     ]
   },
   {
@@ -2616,9 +2616,9 @@
       {"id": "pooled-ts-password", "method": "password", "expect": "fresh",
        "name": "Password function reading a file"},
       {"id": "direct-ts-password-user", "method": "username", "expect": "oldUser", "usernameOnly": true,
-       "name": "Fixed user · Password function reading a file"},
+       "name": "Username in client options · Password callback"},
       {"id": "pooled-ts-password-user", "method": "username", "expect": "oldUser", "usernameOnly": true,
-       "name": "Fixed user · Password function reading a file"}
+       "name": "Username in client options · Password callback"}
     ]
   },
   {
@@ -2657,9 +2657,9 @@
       {"id": "direct-vb-password", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "pooled-vb-password", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "direct-vb-password-user", "method": "username", "expect": "oldUser", "mode": "vb-password",
-       "usernameOnly": true, "name": "Fixed user · Password file"},
+       "usernameOnly": true, "name": "Username and passfile path in connection string"},
       {"id": "pooled-vb-password-user", "method": "username", "expect": "oldUser", "mode": "vb-password",
-       "usernameOnly": true, "name": "Fixed user · Password file"}
+       "usernameOnly": true, "name": "Username and passfile path in connection string"}
     ]
   },
   {
@@ -2685,9 +2685,9 @@
       {"id": "direct-zeos-pass", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "pooled-zeos-pass", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "direct-zeos-pass-user", "method": "username", "expect": "oldUser", "mode": "zeos-pass",
-       "usernameOnly": true, "name": "Fixed username · Password file"},
+       "usernameOnly": true, "name": "Username in PGUSER · Password file via PGPASSFILE"},
       {"id": "pooled-zeos-pass-user", "method": "username", "expect": "oldUser", "mode": "zeos-pass",
-       "usernameOnly": true, "name": "Fixed username · Password file"}
+       "usernameOnly": true, "name": "Username in PGUSER · Password file via PGPASSFILE"}
     ]
   },
   {
@@ -2725,7 +2725,7 @@
     "cases": [
       {"id": "direct-zig-password", "method": "password", "expect": "fresh", "name": "Password file"},
       {"id": "direct-zig-password-user", "method": "username", "expect": "oldUser", "mode": "zig-password",
-       "usernameOnly": true, "name": "Fixed user · Password file"}
+       "usernameOnly": true, "name": "Username and passfile path in connection string"}
     ]
   },
   {

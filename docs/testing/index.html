@@ -105,11 +105,11 @@
     Both certificates identify the same role by common name. I replace the certificate and private
     key at the same paths and check the client serial in pg_stat_ssl. A change from 101 to 202
     proves the new pair was used. Seeing 101 twice means the client kept the old certificate. The
-    server and its CA stay fixed during these tests.
+    server keeps the same certificate and CA during these tests.
   </p>
   <h2>Server CA rotation</h2>
   <p>
-    I tested 120 setups with client credentials held fixed. For pg.zig I used password
+    In all 120 setups I left the client credentials unchanged. For pg.zig I used password
     authentication because this version has no client key pair setting. I switched the server to a
     certificate signed by a different CA. With only the old CA trusted, the client had to reject the
     new certificate with a verification error or TLS alert. A generic connection failure could not
@@ -162,10 +162,20 @@
   </p>
   <h2>Usernames</h2>
   <p>
-    I gave two local roles the same password and changed just the username. I checked
-    pg_stat_activity.usename on both sessions or queried current_user directly. For
-    <a href="../guide/#roles">dynamic roles</a> I requested two different logins from each issuer and
-    checked the role reported by each backend. I tested both a matched pair and the previous
+    I gave two local roles the same password and changed the username in the test files. Both roles
+    stayed valid. I checked <code>pg_stat_activity.usename</code> on both sessions or queried
+    <code>current_user</code> directly.
+  </p>
+  <p>
+    For example, I changed <code>user=app</code> to <code>user=next_app</code> in the service file
+    and kept entries for both roles in the password file. The password file supplies a password for
+    the requested role. An application that specifies <code>app</code> in its connection string
+    still requests that role. A service name lets the driver look up the username in the service
+    file.
+  </p>
+  <p>
+    For <a href="../guide/#roles">dynamic roles</a> I requested two different logins from each issuer
+    and checked the role reported by each backend. I tested both a matched pair and the previous
     username with the new password.
   </p>
   <h2 id="tokens">Tokens in the password field</h2>

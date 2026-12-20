@@ -25,6 +25,7 @@ def check_static_pages(browser):
     results = json.loads((HERE.parent / "results.json").read_text())["results"]
     lengths = json.loads((HERE.parent / "length-results.json").read_text())["results"]
     assert set(lengths) == {c["id"] for c in cases if c["method"] == "password"}
+    setups = {c["id"]: c["name"] for c in cases}
     labels = {}
     boundaries = {}
     for key, obs in lengths.items():
@@ -55,6 +56,7 @@ def check_static_pages(browser):
             return [document.title,document.querySelector('meta[name="description"]').content,body.textContent].join(" ")
         }""")
         assert not re.search(r"\bPostgreSQL\b(?!-)", prose), url
+        assert not re.search(r"\bfixed\b", prose, re.IGNORECASE), url
         assert page.title() not in titles
         titles.add(page.title())
         ids[url] = page.locator("[id]").evaluate_all("els=>els.map(el=>el.id)")
@@ -62,6 +64,10 @@ def check_static_pages(browser):
         links.extend(page.locator("a").evaluate_all("els=>els.map(el=>el.href)"))
         if url == INDEX + "matrix/":
             assert not page.locator("dialog").count()
+            listed = page.locator(".setup a").evaluate_all(
+                "els=>els.map(a=>[a.dataset.case, a.textContent])"
+            )
+            assert dict(listed) == setups
             targets = page.locator(".setup a").evaluate_all("els=>els.map(a=>a.href)")
             shown = page.locator(".setup .login-size").evaluate_all(
                 "els=>els.map(e=>[e.parentNode.querySelector('a').dataset.case,e.textContent])"
@@ -88,6 +94,7 @@ def check_static_pages(browser):
         })""")
         assert len(cards) == 1 and url == INDEX + "c/" + cards[0][0] + "/"
         key = cards[0][0]
+        assert page.locator("h1").text_content() == setups[key]
         section = page.locator("#length")
         assert section.count() == int(key in lengths)
         if key in lengths:

@@ -75,7 +75,7 @@
   </div>
   <section class="observed" aria-labelledby="observed">
     <h2 id="observed">What happened</h2>
-    <p>I used tokio_postgres::Config::connect for each connection.</p><p>Postgres saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test uses native-tls with a PKCS#8 PEM private key. The tokio-postgres configuration requires TLS.</p><p>The server CA stayed fixed in this case. <a href="../../c/direct-dead-fresh-trust/">See the server CA test for this setup</a>.</p>
+    <p>I used tokio_postgres::Config::connect for each connection.</p><p>Postgres saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test uses native-tls with a PKCS#8 PEM private key. The tokio-postgres configuration requires TLS.</p><p>The server certificate and CA stayed the same. <a href="../../c/direct-dead-fresh-trust/">See the server CA test for this setup</a>.</p>
   </section>
   <h2>Tested setup</h2>
   <p>deadpool-postgres 0.14.2 · tokio-postgres 0.7.19 · Postgres 19.0</p>
