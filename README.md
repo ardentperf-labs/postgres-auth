@@ -70,10 +70,10 @@ python tests/ui/check.py
 python tests/ui/webkit.py
 ```
 
-The browser checks verify that every GitHub definition points to its matching case ID. They exercise the landing page, language shortcuts, filters, deep links, keyboard navigation, clipboard contents, theme preferences, touch scrolling across mobile viewport height changes, small and large screens and automated accessibility checks with axe-core. Chromium uses simulated touch input. The WebKit check also verifies the horizontal offset after a vertical scroll, browser height change and round trip through a guide at three phone widths.
+The browser checks verify that every GitHub definition points to its matching case ID. They exercise the full-screen poster, keyboard and touch entry, filters, deep links, keyboard navigation, clipboard contents, theme preferences, touch scrolling across mobile viewport height changes, small and large screens and automated accessibility checks with axe-core. Chromium uses simulated touch input. The WebKit check also verifies the horizontal offset after a vertical scroll, browser height change and round trip through a guide at three phone widths.
 
 ## Contribute another example
 
 Add a test program or case in [tests](tests/), register its setup and expected pooled and direct outcomes, and mark the code excerpt in the running program. Use [build.py](tests/build.py) for guide metadata. Run both suites and review the generated data before publishing. Keep claims specific to the versions and settings exercised.
 
-The hero illustration was generated for this project. The site bundles DM Sans and Source Serif 4 via Fontsource and language icons from Devicon. Their license notices are in [docs/assets](docs/assets/).
+The hero illustration was generated for this project. The poster links to the matrix across its full area. Its lettering is stored as SVG outlines. To regenerate it, install `fonttools[woff]` and run [assets/lettering.py](assets/lettering.py) before building the site data. The site bundles DM Sans and Source Serif 4 via Fontsource and language icons from Devicon. Their license notices are in [docs/assets](docs/assets/).

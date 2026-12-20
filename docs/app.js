@@ -147,15 +147,6 @@ function cardHeading(group, arrow = true) {
 let matrix = true,
   outcomeFilter = "all";
 const priorities = ["Rust", "Go", "Java", "JavaScript", "TypeScript", "Python"];
-$(".tested").innerHTML = icon("method", 18) + `${authCases.length} tested configurations`;
-$("#shortcuts").innerHTML =
-  priorities
-    .map(
-      (lang) =>
-        `<a href="#language/${lang}" aria-label="${lang} compatibility">${languageIcon(lang)}<span>${lang}</span></a>`,
-    )
-    .join("") +
-  `<a class="all-langs" href="#matrix" aria-label="All ${langs.length} languages">All ${langs.length} ${icon("arrow", 17)}</a>`;
 const order = [...new Set([...priorities, ...langs])];
 const methodOrder = Object.keys(methods);
 function resultCell(c, type) {

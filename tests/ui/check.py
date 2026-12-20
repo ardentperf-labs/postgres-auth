@@ -30,7 +30,7 @@ def check_mobile_scroll(browser):
     )
     page.goto(INDEX)
     page.evaluate("document.fonts.ready")
-    page.locator(".explore").tap()
+    page.touchscreen.tap(3, 3)
     page.wait_for_selector(".table table")
     page.evaluate(
         "window.matrixScroller=document.querySelector('.table'); matrixScroller.scrollIntoView()"
@@ -108,39 +108,46 @@ def check(browser):
     )
     audit(page)
     page.emulate_media(color_scheme="light", reduced_motion="no-preference")
-    for anchor in ("tokens", "roles", "spiffe"):
-        page.click(f'.use-cases a[href="#{anchor}"]')
-        page.wait_for_selector("#clients")
-        assert page.locator("#" + anchor).is_visible()
-        page.click("a.brand")
-        page.wait_for_selector("#home")
-    for width in (
-        320,
-        360,
-        390,
-        430,
-        699,
-        701,
-        768,
-        850,
-        940,
-        1081,
-        1151,
-        1280,
-        1440,
-        1680,
+    assert page.locator("#home a").count() == 1
+    assert page.get_by_role(
+        "link", name=re.compile("Open the compatibility matrix")
+    ).is_visible()
+    assert page.locator("#home").inner_text().strip() == ""
+    for width, height in (
+        (320, 568),
+        (390, 844),
+        (430, 932),
+        (512, 820),
+        (555, 740),
+        (768, 1024),
+        (850, 850),
+        (900, 750),
+        (1151, 740),
+        (1280, 800),
+        (1440, 900),
+        (1680, 740),
+        (844, 390),
     ):
-        page.set_viewport_size({"width": width, "height": 740})
+        page.set_viewport_size({"width": width, "height": height})
         check_width(page)
         assert page.evaluate("""() => {
             const rect=s=>document.querySelector(s).getBoundingClientRect()
-            const h=rect('#welcome'),image=rect('.cover-art'),cta=rect('.explore')
-            return cta.bottom<innerHeight && (h.right<=image.left+1 || cta.bottom<=image.top)
-              && document.querySelector('#welcome').scrollWidth<=h.width+1
-        }"""), width
+            const h=rect('#welcome img'),image=rect('.cover-art'),bill=rect('.billing')
+            const spots = [[1,1],[innerWidth-1,innerHeight-1],[1,innerHeight-1],
+              [innerWidth-1,1],...[h,image,bill].map(r=>[r.x+r.width/2,r.y+r.height/2])]
+            return document.documentElement.scrollHeight===innerHeight &&
+              [h,image,bill].every(r=>r.width>0 && r.top>=0 && r.bottom<=innerHeight) &&
+              (h.right<=image.left+1 || h.bottom<=image.top) && image.bottom<=bill.top &&
+              spots.every(([x,y])=>document.elementFromPoint(x,y).matches('a.poster[href="#matrix"]'))
+        }"""), (width, height)
     page.set_viewport_size({"width": 1280, "height": 850})
+    for x, y in [(1, 1), (1279, 849), (250, 333), (892, 343), (641, 778)]:
+        page.mouse.click(x, y)
+        page.wait_for_selector(".table table")
+        page.click("a.brand")
+        page.wait_for_selector("#home")
     for lang in page.evaluate("priorities"):
-        page.locator(f'#shortcuts a[href="#language/{lang}"]').click()
+        page.goto(INDEX + "#language/" + lang)
         page.wait_for_function(
             "l=>document.querySelector('#language').value===l", arg=lang
         )
@@ -148,7 +155,9 @@ def check(browser):
         assert rows and all(row == lang for row in rows)
         page.click("a.brand")
         page.wait_for_selector("#home")
-    page.click(".explore")
+    page.keyboard.press("Tab")
+    assert page.evaluate("document.activeElement.matches('a.poster')")
+    page.keyboard.press("Enter")
     page.wait_for_selector(".table table")
     cases = page.evaluate("authCases")
     trust = page.evaluate("trustCases")

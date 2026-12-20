@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" fill="none" stroke="#bc8943">
+  <defs>
+    <path id="spark" d="M0-15Q1-1 12 0Q1 1 0 15Q-1 1-12 0Q-1-1 0-15Z" stroke="none" fill="#d5a34e"/>
+    <g id="octant">
+      <path d="M500 28v61m0-29 6 8-6 8-6-8Z"/>
+      <use href="#spark" x="500" y="18"/>
+      <circle cx="500" cy="116" r="4"/>
+      <circle cx="500" cy="153" r="2"/>
+      <circle cx="500" cy="47" r="2" transform="rotate(12 500 500)"/>
+      <circle cx="500" cy="80" r="5" transform="rotate(22.5 500 500)"/>
+      <circle cx="500" cy="65" r="2" transform="rotate(36 500 500)"/>
+    </g>
+    <g id="quarter"><use href="#octant"/><use href="#octant" transform="rotate(45 500 500)"/></g>
+  </defs>
+  <g transform="translate(500 500)">
+    <circle r="470" stroke-opacity=".4"/>
+    <circle r="441" stroke-width="2" stroke-dasharray="1 10"/>
+    <circle r="395" stroke-opacity=".65"/>
+    <circle r="388" stroke-opacity=".65"/>
+    <circle r="371" stroke-width="8" stroke-dasharray="1 11.95"/>
+    <circle r="357" stroke-opacity=".6"/>
+  </g>
+  <use href="#quarter"/><use href="#quarter" transform="rotate(90 500 500)"/>
+  <use href="#quarter" transform="rotate(180 500 500)"/><use href="#quarter" transform="rotate(270 500 500)"/>
+</svg>

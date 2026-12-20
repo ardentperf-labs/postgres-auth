@@ -21,9 +21,9 @@
         );
       } catch {}
     </script>
-    <link rel="stylesheet" href="style.css?v=4" />
-    <script defer src="data.js?v=4"></script>
-    <script defer src="app.js?v=4"></script>
+    <link rel="stylesheet" href="style.css?v=5" />
+    <script defer src="data.js?v=5"></script>
+    <script defer src="app.js?v=5"></script>
   </head>
   <body data-route="home">
     <a href="#content" class="skip">Skip to content</a>
@@ -62,54 +62,38 @@
     </header>
     <main id="content" tabindex="-1">
       <section id="home" aria-labelledby="welcome">
-        <div class="cover">
-          <div class="wrap spread">
-            <div class="pitch">
-              <div class="imprint">A field guide to</div>
-              <h1 id="welcome">Postgres<br /><em>Auth</em></h1>
-              <p>Will your app reconnect when its certificate, password or username changes?</p>
-              <a class="explore" href="#matrix"
-                >Explore the matrix
-                <svg
-                  width="23"
-                  height="23"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.9"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M3 12h17m-7-7 7 7-7 7" /></svg
-              ></a>
-              <div class="use-cases" aria-label="Credential examples">
-                <a href="#tokens">Cloud IAM</a>
-                <a href="#roles">Vault dynamic credentials</a>
-                <a href="#spiffe">SPIFFE</a>
-              </div>
-            </div>
-            <div class="engraving">
-              <div class="sun" aria-hidden="true"></div>
-              <div class="sparks" aria-hidden="true">✦</div>
-              <img
-                class="cover-art"
-                src="assets/elephant.webp"
-                width="1536"
-                height="1024"
-                alt="An elephant holding a golden key"
-                fetchpriority="high"
-              />
-            </div>
+        <a
+          class="poster"
+          href="#matrix"
+          aria-label="A Field Guide to Postgres Auth. Cloud IAM, Vault and SPIFFE. Open the compatibility matrix."
+        >
+          <span class="dust" aria-hidden="true"></span>
+          <h1 id="welcome">
+            <img
+              src="assets/title.svg"
+              width="800"
+              height="444"
+              alt="A Field Guide to Postgres Auth"
+            />
+          </h1>
+          <div class="engraving">
+            <img
+              class="cover-art"
+              src="assets/elephant.webp"
+              width="1536"
+              height="1024"
+              alt="An elephant holding a golden key"
+              fetchpriority="high"
+            />
           </div>
-        </div>
-        <div class="wrap quick-start">
-          <div class="browse">
-            <h2>Browse by language</h2>
-            <a class="tested" href="#testing"></a>
-          </div>
-          <div id="shortcuts"></div>
-        </div>
+          <img
+            class="billing"
+            src="assets/billing.svg"
+            width="800"
+            height="54"
+            alt="Cloud IAM · Vault · SPIFFE"
+          />
+        </a>
       </section>
       <div class="hero" hidden>
         <div class="wrap">

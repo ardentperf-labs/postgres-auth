@@ -15,11 +15,11 @@ with sync_playwright() as p:
         )
         page.set_default_timeout(4000)
         page.goto(INDEX)
-        page.wait_for_selector(".explore")
+        page.wait_for_selector(".poster")
         assert page.evaluate(
-            "document.querySelector('.explore').getBoundingClientRect().bottom<innerHeight"
+            "document.querySelector('.poster').getBoundingClientRect().bottom===innerHeight"
         )
-        page.locator(".explore").tap()
+        page.touchscreen.tap(width - 2, 698)
         page.wait_for_selector(".table table")
         page.evaluate("document.fonts.ready")
         page.evaluate("""() => {
