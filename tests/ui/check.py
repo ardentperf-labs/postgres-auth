@@ -24,6 +24,21 @@ def check_width(page):
             .every(e=>!e.clientWidth || e.scrollWidth<=e.clientWidth+1)"""), page.url
 
 
+def check_poster_motion(page):
+    # Seek beyond several full cycles, then verify each layer still moves.
+    assert page.evaluate("""() => {
+        const loops = document.querySelector('#home').getAnimations({subtree:true})
+          .filter(a => a.effect.getTiming().iterations === Infinity);
+        if (loops.length !== 3 || loops.some(a => a.playState !== 'running')) return false;
+        const sample = ms => {
+          for (const a of loops) a.currentTime = ms;
+          return loops.map(a => getComputedStyle(a.effect.target, a.effect.pseudoElement).transform);
+        };
+        const before = sample(620000), after = sample(621000);
+        return before.every((value, i) => value !== after[i]);
+    }""")
+
+
 def check_foreground(page):
     # Contrasting backdrops should only change pixels outside the elephant.
     box = page.locator(".cover-art").bounding_box()
@@ -148,6 +163,7 @@ def check(browser):
         const art = document.querySelector('.cover-art')
         return art.naturalWidth === 1536 && getComputedStyle(art).mixBlendMode === "normal"
     }""")
+    check_poster_motion(page)
     page.emulate_media(color_scheme="dark", reduced_motion="reduce")
     page.wait_for_selector("html.dark")
     assert page.evaluate("""() => [...document.querySelectorAll('.cover-art,.elephant')].every(img => {

@@ -1426,8 +1426,7 @@ body[data-route="home"] :is(header, footer, .skip) {
   background: url(assets/hillside.svg) center top / contain no-repeat;
 }
 .engraving::before,
-.engraving::after {
-  content: "";
+.sky {
   z-index: -2;
   position: absolute;
   width: 108%;
@@ -1436,6 +1435,9 @@ body[data-route="home"] :is(header, footer, .skip) {
   aspect-ratio: 1;
   transform: translateY(-50%);
   border-radius: 50%;
+}
+.engraving::before {
+  content: "";
   background: radial-gradient(
     closest-side,
     #ffe990 66%,
@@ -1444,7 +1446,11 @@ body[data-route="home"] :is(header, footer, .skip) {
     transparent 90%
   );
 }
-.engraving::after {
+/* Rotate only the artwork so the fade stays aligned with the horizon. */
+.sky::before {
+  content: "";
+  position: absolute;
+  inset: 0;
   background: url(assets/sky.svg) center/contain no-repeat;
 }
 .dark .engraving::before {
@@ -1457,7 +1463,7 @@ body[data-route="home"] :is(header, footer, .skip) {
     transparent 90%
   );
 }
-.dark .engraving::after {
+.dark .sky {
   filter: brightness(1.5);
 }
 .cover-art,
@@ -1473,15 +1479,24 @@ body[data-route="home"] :is(header, footer, .skip) {
   position: absolute;
   inset: 0;
   z-index: -3;
-  background:
-    radial-gradient(1px 1px at 12% 17%, var(--rim), transparent),
-    radial-gradient(2px 2px at 72% 56%, var(--rim), transparent),
-    radial-gradient(1px 1px at 43% 30%, var(--rim), transparent);
-  background-size:
-    137px 157px,
-    245px 181px,
-    97px 132px;
   mask-image: linear-gradient(black 45%, transparent 77%);
+}
+/* Each layer travels exactly one tile, keeping the loop seamless. */
+.dust::before,
+.dust::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 calc(-1 * var(--rise));
+}
+.dust::before {
+  --rise: 157px;
+  background:
+    radial-gradient(1px 1px at 12% 17%, var(--rim), transparent) 0 0 / 137px var(--rise),
+    radial-gradient(1px 1px at 43% 30%, var(--rim), transparent) 0 0 / 97px var(--rise);
+}
+.dust::after {
+  --rise: 181px;
+  background: radial-gradient(2px 2px at 72% 56%, var(--rim), transparent) 0 0 / 245px var(--rise);
 }
 @media (max-aspect-ratio: 5/8) {
   .poster {
@@ -1501,12 +1516,31 @@ body[data-route="home"] :is(header, footer, .skip) {
 }
 @media (prefers-reduced-motion: no-preference) {
   .dust {
-    animation: drift 4s ease-out;
+    animation: settle 4s ease-out;
   }
-  .engraving::after {
+  .dust::before {
+    animation: drift 25s linear infinite;
+  }
+  .dust::after {
+    animation: drift 14s linear infinite;
+  }
+  .sky {
     animation: reveal 1.6s ease-out;
   }
+  .sky::before {
+    animation: orbit 120s linear infinite;
+  }
+  @keyframes orbit {
+    to {
+      transform: rotate(1turn);
+    }
+  }
   @keyframes drift {
+    to {
+      transform: translateY(calc(-1 * var(--rise)));
+    }
+  }
+  @keyframes settle {
     from {
       opacity: 0;
       transform: translateY(22px);
@@ -1519,14 +1553,14 @@ body[data-route="home"] :is(header, footer, .skip) {
     }
   }
 }
-.engraving::after {
+.sky {
   mask-image: linear-gradient(transparent 20%, black 34%, black 57%, transparent 77%);
 }
 .engraving::before {
   mask-image: linear-gradient(transparent 10%, black 23%, black 38%, transparent 75%);
 }
 @media (max-aspect-ratio: 5/8) {
-  .engraving::after {
+  .sky {
     mask-image: linear-gradient(transparent, black 18%, black 57%, transparent 77%);
   }
   .engraving {
@@ -1559,7 +1593,7 @@ body[data-route="home"] :is(header, footer, .skip) {
     width: min(100%, 95dvh);
     top: 6dvh;
   }
-  .engraving::after {
+  .sky {
     mask-image: linear-gradient(black 52%, transparent 85%);
   }
   .billing {
