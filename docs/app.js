@@ -91,7 +91,11 @@ const filters = [
   ["language", "All languages", Object.fromEntries(langs.map((l) => [l, l]))],
   ["method", "All rotations", rotations],
   ["client", "All drivers", { independent: "No libpq", ...types }],
-  ["access", "Code access", { nocode: "No code changes", url: "URL only", code: "Code changes" }],
+  [
+    "access",
+    "All access levels",
+    { nocode: "No code changes", url: "URL only", code: "Code changes" },
+  ],
 ];
 $("#filters").innerHTML = filters
   .map(

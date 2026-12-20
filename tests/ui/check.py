@@ -235,6 +235,7 @@ def check(browser):
     cases = page.evaluate("matrixCases")
     trust = page.evaluate("trustCases")
     assert len(trust) == 58 and len(cases) == 307
+    assert page.locator("#access option:checked").inner_text() == "All access levels"
     assert page.locator("#method option").all_text_contents() == [
         "All rotations",
         "Certificate",
