@@ -1,0 +1,5 @@
+{
+    "require": {
+        "amphp/postgres": "^2.2"
+    }
+}

@@ -15,25 +15,30 @@ from pathlib import Path
 from urllib.parse import quote
 
 import asyncpg
+import catalog
 import psycopg
 import run as r
 from evidence import fingerprint
-from issuers import ISSUERS, database_api
+from issuers import ISSUERS, configure_dynamic, database_api
 from psycopg import sql
 
 HERE = Path(__file__).resolve().parent
 REPORT = HERE / "handoff-results.json"
 LENGTHS = (100, 101, 1024, 2048, 4096, 8192)
-CASES = (
-    "psy-password",
-    "async-password",
-    "hikari-pass",
-    "node-password",
-    "ts-password",
-    "pgx-password",
-    "sqlx-pass",
-    "diesel-pass",
-    "net-pass",
+CASES = tuple(
+    kind + "-" + ("jdbc-pass" if kind == "direct" and key == "hikari-pass" else key)
+    for key in (
+        "psy-password",
+        "async-password",
+        "hikari-pass",
+        "node-password",
+        "ts-password",
+        "pgx-password",
+        "sqlx-pass",
+        "diesel-pass",
+        "net-pass",
+    )
+    for kind in ("direct", "pooled")
 )
 
 
@@ -56,6 +61,7 @@ def psql(source, value):
     # libpq sends the opaque password inside verified TLS. Use a real terminal
     # for -W so the prompt, including its input buffer, is part of the test.
     env = {k: v for k, v in os.environ.items() if not k.startswith("PG")}
+    env.update(r.psql_env())
     env.update(
         HOME=os.getcwd(),
         LC_ALL="C",
@@ -119,6 +125,7 @@ def psql_trust():
     for keep_root in (True, False):
         with sp.Popen(
             [r.BIN / "psql", "-XAtqw", "-d", dsn],
+            env={**os.environ, **r.psql_env()},
             text=True,
             stdin=sp.PIPE,
             stdout=sp.PIPE,
@@ -179,7 +186,7 @@ def new_logins():
 
 
 def long_passwords():
-    cases = json.loads((HERE / "cases.json").read_text())
+    cases = catalog.definitions()
 
     def issue():
         return password(secrets.token_hex(2048), "app")
@@ -187,23 +194,11 @@ def long_passwords():
     results = {}
     for key in CASES:
         case = next(c for c in cases if c["id"] == key)
-        pair = [r.check(case, issue=issue, direct=d) for d in (False, True)]
-        print(key, pair, flush=True)
-        assert pair == [case["expect"], case.get("directExpect", case["expect"])]
-        results[key] = pair
+        result = r.check(case, issue=issue)
+        print(key, result, flush=True)
+        assert result == case["expect"]
+        results[key] = result
     return results
-
-
-def configure_dynamic(api):
-    api(
-        "database/roles/app",
-        {
-            "db_name": "local",
-            "default_ttl": "5m",
-            "max_ttl": "15m",
-            "creation_statements": """CREATE ROLE "{{name}}" WITH LOGIN PASSWORD '{{password}}' VALID UNTIL '{{expiration}}';""",
-        },
-    )
 
 
 async def dynamic(api, direct, mode):
@@ -303,14 +298,63 @@ async def dynamic(api, direct, mode):
             await pool.close()
 
 
+def replace_pools(api):
+    """Observe separate pool lifetimes. The file update stands in for a lease event."""
+    java = ["java", "-cp", f"{HERE}/reload:{HERE}/reload/lib/*:{HERE}/java/lib/*"]
+    port = str(r.port)
+    base_url = f"Host=127.0.0.1;Port={port};Database=postgres;SSL Mode=VerifyFull;Root Certificate=root.crt"
+    commands = {
+        **{
+            lang: ["dotnet", HERE / f"reload/bin/{ext}/dist/App.dll", base_url]
+            for lang, ext in [("C#", "cs"), ("F#", "fs"), ("Visual Basic", "vb")]
+        },
+        "Spring RefreshScope": [*java, "Refresh", port],
+        "Go database/sql": [HERE / "go/bin/replace", port],
+        **{
+            kind: [*java, "Replace", port, kind]
+            for kind in ("hikari", "dbcp", "tomcat")
+        },
+    }
+    results = {}
+    for label, command in commands.items():
+        first, second = [api("database/creds/app") for _ in range(2)]
+        assert (
+            first["username"] != second["username"]
+            and first["password"] != second["password"]
+        )
+
+        def publish(login):
+            r.publish("login", login["username"] + "\n" + login["password"] + "\n")
+
+        publish(first)
+        with sp.Popen(command, text=True, stdin=sp.PIPE, stdout=sp.PIPE) as client:
+            try:
+                pid = r.read(client)
+                assert r.identity(pid) == first["username"]
+                publish(second)
+                client.stdin.write("replace\n")
+                client.stdin.flush()
+                new = r.read(client)
+                assert new != pid and r.identity(new) == second["username"]
+                client.stdin.write("done\n")
+                client.stdin.flush()
+                assert client.wait(timeout=10) == 0
+            finally:
+                if client.poll() is None:
+                    client.kill()
+        print(label, "replacement pool verified", flush=True)
+        results[label] = "fresh"
+    return results
+
+
 def main():
-    definitions = json.loads((HERE / "cases.json").read_text())
+    definitions = catalog.definitions()
     dynamic_cases = {c["id"]: c for c in definitions if c["runner"] == "handoff"}
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "case",
         nargs="?",
-        choices=["trust", "lengths", "login", "clients", *dynamic_cases],
+        choices=["replace", "trust", "lengths", "login", "clients", *dynamic_cases],
     )
     selected = parser.parse_args().case
     with tempfile.TemporaryDirectory() as tmp:
@@ -319,7 +363,7 @@ def main():
         with socket.socket() as s:
             s.bind(("127.0.0.1", 0))
             r.port = s.getsockname()[1]
-        r.prepare()
+            r.prepare()
         r.server_files("server", "ca")
         with Path("data/pg_hba.conf").open("a") as config:
             config.write(
@@ -346,7 +390,9 @@ def main():
                     .split()[0],
                     "fingerprint": digest(),
                     "psql": sp.check_output(
-                        [r.BIN / "psql", "--version"], text=True
+                        [r.BIN / "psql", "--version"],
+                        text=True,
+                        env={**os.environ, **r.psql_env()},
                     ).split()[2],
                 }
                 for key, test in [
@@ -362,33 +408,38 @@ def main():
                 for key, case in dynamic_cases.items():
                     if not case.get("usernameOnly") or (selected and key != selected):
                         continue
-                    pair = [
-                        asyncio.run(dynamic(None, d, case["snippet"]))
-                        for d in (False, True)
-                    ]
-                    print(key, pair, flush=True)
-                    assert pair == [case["expect"]] * 2
-                    results["username"][key] = pair
-                if selected is None or (
+                    result = asyncio.run(
+                        dynamic(None, case["connection"] == "direct", case["snippet"])
+                    )
+                    print(key, result, flush=True)
+                    assert result == case["expect"]
+                    results["username"][key] = result
+                if selected in (None, "replace") or (
                     selected in dynamic_cases and selected not in results["username"]
                 ):
                     results["dynamic"] = {}
+                    results["replacement"] = {}
                     for binary, name in ISSUERS.items():
                         with database_api(binary, db, r.port) as api:
                             configure_dynamic(api)
+                            if selected in (None, "replace"):
+                                results["replacement"][name] = replace_pools(api)
                             results["dynamic"][name] = {}
                             for key, case in dynamic_cases.items():
                                 if case.get("usernameOnly") or (
                                     selected and key != selected
                                 ):
                                     continue
-                                pair = [
-                                    asyncio.run(dynamic(api, direct, case["snippet"]))
-                                    for direct in (False, True)
-                                ]
-                                print(key, name, "pooled", pair[0], "direct", pair[1])
-                                assert pair == [case["expect"]] * 2
-                                results["dynamic"][name][key] = pair
+                                result = asyncio.run(
+                                    dynamic(
+                                        api,
+                                        case["connection"] == "direct",
+                                        case["snippet"],
+                                    )
+                                )
+                                print(key, result, flush=True)
+                                assert result == case["expect"]
+                                results["dynamic"][name][key] = result
                 if not selected:
                     REPORT.write_text(json.dumps(results, indent=2) + "\n")
         finally:

@@ -1,5 +1,6 @@
 """Additional runtime tests. Each entry points to a real, executable client program."""
 
+import os
 import sys
 from pathlib import Path
 
@@ -11,8 +12,8 @@ BIN = ROOT / "bin"
 groups = {}
 commands = {}
 files = {}
-custom = "The test program supplies the idle connection list. It opens a physical connection when no idle handle is available."
-libpq = client("libpq", "libpq 18.7", custom)
+POOLS = HERE / "pools"
+libpq = client("libpq", "libpq", "This client uses the system libpq shared library.")
 
 
 def add(
@@ -24,10 +25,12 @@ def add(
     cmd,
     info=libpq,
 ):
+    if info is libpq:
+        info = client("libpq", name, libpq["note"])
     clients[key] = info
     groups[key] = [lang, name, version, info["note"]]
     commands[key] = [str(x) for x in cmd]
-    files[key] = "extra/" + file
+    files[key] = file if file.startswith("pools/") else "extra/" + file
 
 
 def connection(case, port):
@@ -35,6 +38,8 @@ def connection(case, port):
     user = "reader" if cert else "app"
     root = "sslmode=verify-full&sslrootcert=root.crt"
     if case.get("service"):
+        if case["group"] == "pgd":
+            return f"postgresql://127.0.0.1:{port}/postgres?service=rotation&servicefile=pg_service.conf&passfile=pgpass&{root}"
         scheme = "jdbc:postgresql" if case["style"] == "jdbc" else "postgresql"
         return f"{scheme}://127.0.0.1:{port}/postgres?service=rotation&{root}"
     if case["style"] == "jdbc":
@@ -64,7 +69,7 @@ def connection(case, port):
 
 def add_keypair(case, keypair, env):
     style = case["style"]
-    if keypair["id"] == "dart-reload":
+    if keypair["recipe"] == "dart-reload":
         env["RELOAD"] = "yes"
     if style == "env":
         env.update(PGSSLCERT="client.crt", PGSSLKEY="client.key")
@@ -72,12 +77,13 @@ def add_keypair(case, keypair, env):
         env["DATABASE_URL"] += ";SSL Certificate=client.crt;SSL Key=client.key"
     elif style == "worker":
         env["CLEAR_PEM"] = keypair.get("clear", "no")
-    elif style != "login":
+    elif style not in ("login", "fixed", "factory"):
         key = "client.pk8" if style == "jdbc" else "client.key"
         env["DATABASE_URL"] += "&sslcert=client.crt&sslkey=" + key
 
 
-def settings(case, port, direct):
+def settings(case, port):
+    direct = case["connection"] == "direct"
     env = {
         "DATABASE_URL": connection(case, port),
         "TEST_PORT": str(port),
@@ -93,7 +99,7 @@ def settings(case, port, direct):
         METHOD="cert" if case["method"] == "trust" else case["method"],
         CLEAR_PEM=case.get("clear", "no"),
     )
-    if case.get("mode", case["id"]) == "dart-reload":
+    if case.get("mode", case["recipe"]) == "dart-reload":
         env["RELOAD"] = "yes"
     if case["group"] == "dart" and direct:
         env["DATABASE_URL"] = env["DATABASE_URL"].split("&max_")[0]
@@ -119,6 +125,23 @@ def settings(case, port, direct):
         if case["style"] == "env":
             env.pop("PGUSER")
             env["PGSERVICE"] = "rotation"
+    if case["group"] == "pgjl":
+        env["JULIA_DEPOT_PATH"] = str(Path.home() / ".julia") + ":"
+    if case["group"] == "rpool":
+        env["R_LIBS"] = str(BIN / "rlib")
+    if case["group"] == "moon":
+        env["LUA_PATH"] = (
+            str(BIN / "sources/pgmoon/?.lua")
+            + ";"
+            + str(BIN / "sources/pgmoon/?/init.lua")
+            + ";;"
+        )
+    if case["group"] == "nav":
+        env.update(
+            NS_HOME=str(BIN / "naviserver"),
+            NS_WORK=os.getcwd(),
+            NS_PROBE=str(POOLS / "naviserver.tcl"),
+        )
     if case["group"] == "lisp":
         env["XDG_CACHE_HOME"] = str(BIN / "cache")
     return env
@@ -356,7 +379,7 @@ add(
 add(
     "dart",
     "Dart",
-    "Pool.withUrl",
+    "postgres Pool",
     "postgres 3.7.2 · Dart 3.14.4",
     "rotation.dart",
     [BIN / "dart-pool"],
@@ -373,5 +396,151 @@ add(
         "libpq",
         "psycopg2",
         "The psycopg2-binary wheel includes libpq. I used the same URL for each psycopg2.connect call.",
+    ),
+)
+
+add(
+    "tao",
+    "C++",
+    "taoPQ connection_pool",
+    "taoPQ 55b1f9f",
+    "pools/tao.cpp",
+    [BIN / "taopq"],
+    client("libpq", "taoPQ", "taoPQ uses libpq for each new connection."),
+)
+add(
+    "lwt",
+    "OCaml",
+    "Lwt_pool",
+    "Lwt 5.9.2 · postgresql 5.3.2",
+    "pools/lwt_probe.ml",
+    [BIN / "lwt"],
+    client(
+        "libpq",
+        "PostgreSQL-OCaml",
+        "Lwt_pool runs the PostgreSQL-OCaml connection factory on demand.",
+    ),
+)
+add(
+    "rpool",
+    "R",
+    "pool::dbPool",
+    "pool 1.0.5 · RPostgreSQL 0.7-8",
+    "pools/pool.R",
+    ["Rscript", "--vanilla", POOLS / "pool.R"],
+    client(
+        "libpq", "RPostgreSQL", "The DBI pool checks out two RPostgreSQL connections."
+    ),
+)
+add(
+    "amp",
+    "PHP",
+    "PostgresConnectionPool",
+    "amphp/postgres 2.2.2 · ext-pgsql",
+    "pools/php/amp.php",
+    ["php", POOLS / "php/amp.php"],
+    client(
+        "libpq",
+        "Amp Postgres",
+        "I used ext-pgsql and held a transaction on each connection.",
+    ),
+)
+add(
+    "zeos",
+    "Pascal",
+    "ZeosLib pool",
+    "ZeosLib 8.0.0",
+    "pools/zeos.pas",
+    [BIN / "zeos"],
+    client("libpq", "ZeosLib", "Zeos loads libpq at runtime."),
+)
+add(
+    "nav",
+    "Tcl",
+    "NaviServer nsdb",
+    "NaviServer 5.1.2 · nsdbpg 9d0290e",
+    "pools/naviserver.tcl",
+    [BIN / "naviserver/bin/nsd", "-f", "-t", POOLS / "nsconfig.tcl"],
+    client(
+        "libpq",
+        "nsdbpg",
+        "NaviServer manages the pool inside its own application process.",
+    ),
+)
+add(
+    "norm",
+    "Nim",
+    "Norm Pool",
+    "Norm 2.8.7 · lowdb 0.2.1",
+    "pools/normtest.nim",
+    [BIN / "norm"],
+    client("libpq", "lowdb", "lowdb connects through libpq."),
+)
+add(
+    "pgd",
+    "D",
+    "ConnectionPool",
+    "postgresql-native 0.8.1",
+    "pools/native.d",
+    [BIN / "pgd"],
+    client(
+        "native",
+        "postgresql-native",
+        "The D driver implements the wire protocol and uses OpenSSL.",
+    ),
+)
+add(
+    "pgjl",
+    "Julia",
+    "Postgres.ConnectionPool",
+    "Postgres.jl 2.8.1",
+    "pools/julia/probe.jl",
+    [
+        BIN / "julia-1.13.5/bin/julia",
+        "--startup-file=no",
+        "--compile=min",
+        "-O0",
+        "--project=" + str(POOLS / "julia"),
+        POOLS / "julia/probe.jl",
+    ],
+    client(
+        "native",
+        "Postgres.jl",
+        "This Julia driver speaks the PostgreSQL wire protocol and uses OpenSSL.",
+    ),
+)
+add(
+    "moon",
+    "Lua",
+    "PostgresPool",
+    "pgmoon 1.18.0 · LuaSec",
+    "pools/pgmoon.lua",
+    ["lua5.4", POOLS / "pgmoon.lua"],
+    client(
+        "native",
+        "pgmoon",
+        "I used LuaSocket and LuaSec with certificate chain verification.",
+    ),
+)
+add(
+    "nio",
+    "Swift",
+    "PostgresClient",
+    "PostgresNIO 1.33.3",
+    "pools/swift/Sources/Probe/main.swift",
+    [POOLS / "swift/.build/debug/Probe"],
+    client("native", "PostgresNIO", "I used SwiftNIO with NIOSSL."),
+)
+add(
+    "pgzig",
+    "Zig",
+    "pg.Pool",
+    "pg.zig 6655fd9 · Zig 0.14.1",
+    "pools/zigprobe.zig",
+    [BIN / "pgzig"],
+    client(
+        "native",
+        "pg.zig",
+        "I enabled OpenSSL and verified the server using a root CA file.",
     ),
 )

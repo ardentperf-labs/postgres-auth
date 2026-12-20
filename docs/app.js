@@ -1,6 +1,7 @@
 const $ = (s) => document.querySelector(s);
 const repo = "https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/";
 const symbols = {
+  connection: "M9 15l6-6m-3-3 2-2a4 4 0 0 1 6 6l-3 3M7 11l-3 3a4 4 0 0 0 6 6l2-2",
   system: "M3 4h18v13H3zM12 17v3m-4 0h8",
   light:
     "M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0",
@@ -87,8 +88,10 @@ const langs = [...new Set(Object.values(data.groups).map((g) => g[0]))].sort();
 $("#verified").innerHTML =
   icon("method") +
   `<span>${langs.length} languages · PostgreSQL ${data.postgres} · <time datetime="${data.date}">Tested ${data.date}</time></span>`;
+const connections = { direct: "Direct", pooled: "Pooled" };
 const filters = [
   ["language", "All languages", Object.fromEntries(langs.map((l) => [l, l]))],
+  ["connection", "All connections", connections],
   ["method", "All rotations", rotations],
   ["client", "All drivers", { independent: "No libpq", ...types }],
   [
@@ -136,8 +139,8 @@ const statuses = {
   initial: "First login failed",
   oldUser: "Old username",
 };
-function badge(c, type = "results") {
-  const result = data[type][c.id],
+function badge(c) {
+  const result = data.results[c.id],
     style = result === "fresh" ? "fresh" : "warn";
   return `<span class="state ${style}">${icon(style === "fresh" ? "fresh" : "close", 15)}${style === "fresh" ? "Works" : "Does not work"}</span>`;
 }
@@ -148,30 +151,32 @@ let outcomeFilter = "all";
 const sortOrder = $("#sort");
 const columns = {
   language: "Language",
-  pool: "Pool / driver",
+  driver: "Client",
+  connection: "Connection",
   setup: "Setup",
   access: "Access",
   method: "Rotating",
-  results: "Pooled",
-  direct: "Direct",
+  results: "Result",
 };
 const compareText = new Intl.Collator("en", { sensitivity: "base", numeric: true }).compare;
 const compareBy = {
   language: (a, b) => compareText(data.groups[a.group][0], data.groups[b.group][0]),
+  driver: (a, b) => compareText(data.clients[a.group].driver, data.clients[b.group].driver),
+  connection: (a, b) => compareText(a.connection, b.connection),
   pool: (a, b) => compareText(data.groups[a.group][1], data.groups[b.group][1]),
   method: (a, b) => compareText(methods[a.method], methods[b.method]),
   access: (a, b) => compareText(levels[a.access], levels[b.access]),
 };
-function bothWork(c) {
-  return data.results[c.id] === "fresh" && data.direct[c.id] === "fresh";
+function worksFor(c) {
+  return data.results[c.id] === "fresh";
 }
-function resultCell(c, type) {
-  const status = data[type][c.id];
-  return `<td>${badge(c, type)}${status === "fresh" ? "" : `<small>${statuses[status]}</small>`}</td>`;
+function resultCell(c) {
+  const status = data.results[c.id];
+  return `<td>${badge(c)}${status === "fresh" ? "" : `<small>${statuses[status]}</small>`}</td>`;
 }
 function table(rows) {
   const primary = sortOrder.value;
-  const keys = [...new Set([primary, "language", "pool", "method"])];
+  const keys = [...new Set([primary, "language", "driver", "connection", "pool", "method"])];
   rows.sort((a, b) => {
     for (const key of keys) {
       const diff = compareBy[key](a, b);
@@ -190,15 +195,20 @@ function table(rows) {
       .map((c, index) => {
         const [lang, name] = data.groups[c.group];
         const client = data.clients[c.group];
-        const startsGroup = index > 0 && rows[index - 1].group !== c.group;
+        const type = connections[c.connection];
+        const title = c.connection === "pooled" ? type + " · " + name : type;
+        const startsGroup =
+          index > 0 &&
+          (rows[index - 1].group !== c.group || rows[index - 1].connection !== c.connection);
         return `<tr${startsGroup ? ' class="group-start"' : ""}>
         <td><span class="language">${languageIcon(lang)}${lang}</span></td>
-        <td><a href="#case/${c.id}" aria-label="${name} · ${methods[c.method]} · ${c.name}">${name}</a>
-          <small>${client.driver}</small></td>
-        <td>${c.name}<small class="dependency">${clientLabel(c)}</small></td>
+        <td><a href="#case/${c.id}" aria-label="${client.driver} · ${title} · ${methods[c.method]} · ${c.name}">${client.driver}</a>
+          <small class="dependency">${clientLabel(c)}</small></td>
+        <td>${type}${c.connection === "pooled" ? `<small>${name}</small>` : ""}</td>
+        <td>${c.name}${c.dynamic ? "<small>Dynamic login tested</small>" : ""}</td>
         <td>${levels[c.access]}</td>
-        <td>${tag(c.method)}<small class="mobile-id"><a href="#case/${c.id}" aria-label="${lang} · ${name} · ${methods[c.method]} · ${c.name}">${lang} · ${name}</a></small></td>
-        ${resultCell(c, "results")}${resultCell(c, "direct")}</tr>`;
+        <td>${tag(c.method)}<small class="mobile-id"><a href="#case/${c.id}">${lang} · ${client.driver} · ${title}</a><br>${c.name}</small></td>
+        ${resultCell(c)}</tr>`;
       })
       .join("")}</tbody></table></div>`;
 }
@@ -229,9 +239,10 @@ function render() {
         (c.jwt
           ? "vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra"
           : "escaped colon backslash"),
-      username: c.usernameOnly
-        ? "username"
-        : "vault hashicorp openbao dynamic roles username pair lease",
+      username:
+        c.usernameOnly && !c.dynamic
+          ? "username"
+          : "vault hashicorp openbao dynamic roles username login pair lease",
       cert: "mtls tls ssl client certificate key pair rotation",
       trust: "server trust root ca bundle tls sslrootcert certificate authority verification",
     };
@@ -248,7 +259,8 @@ function render() {
       aliases[lang],
       clientLabel(c),
       data.clients[c.group].driver,
-      ...rest.slice(0, 2),
+      c.connection === "pooled" ? rest[0] : "",
+      rest[1],
       c.name,
       c.code,
       related[c.method],
@@ -257,13 +269,13 @@ function render() {
       methods[c.method],
       levels[c.access],
       statuses[data.results[c.id]],
-      statuses[data.direct[c.id]],
     ]
       .join(" ")
       .toLowerCase();
     const access = $("#access").value;
     return (
       (!client || (client === "independent" ? kind !== "libpq" : kind === client)) &&
+      (!$("#connection").value || $("#connection").value === c.connection) &&
       (!$("#language").value || $("#language").value === lang) &&
       (!$("#method").value || $("#method").value === c.method) &&
       (!access || (access === "nocode" ? c.access !== "code" : c.access === access)) &&
@@ -276,10 +288,10 @@ function render() {
       )
     );
   });
-  const works = candidates.filter(bothWork).length;
+  const works = candidates.filter(worksFor).length;
   const totals = { all: candidates.length, works, fails: candidates.length - works };
   const matches = candidates.filter(
-    (c) => outcomeFilter === "all" || (outcomeFilter === "works") === bothWork(c),
+    (c) => outcomeFilter === "all" || (outcomeFilter === "works") === worksFor(c),
   );
   for (const button of document.querySelectorAll("#outcomes button")) {
     button.querySelector("span").textContent = totals[button.dataset.outcome];
@@ -292,7 +304,7 @@ function render() {
     $("#method").value === "trust" || /server trust|server ca|sslrootcert|root ca/i.test(q)
       ? `Each client rejected the server’s new certificate with the old CA. Could it verify the server after I replaced the CA file in place? <a href="#testing">How I test</a> · <a href="#psql">psql results</a>`
       : /vault|openbao|dynamic/i.test(q) || $("#method").value === "username"
-        ? "I checked the username on both connections for every driver. I also tested <a href='#roles'>dynamic login pairs with asyncpg</a>."
+        ? "I tested username changes independently. Open a setup marked “Dynamic login tested” for its <a href='#roles'>Vault and OpenBao results</a> when both fields change."
         : /\b(aws|amazon|rds|aurora|google|gcp|alloydb|cloud|azure|entra|iam|spiffe|svid|token|jwt)\b/i.test(
               q,
             )
@@ -346,30 +358,32 @@ function directTest(c) {
     return "I read a new Endpoint for each Connection.open call.";
   if (g === "crystal" && c.style === "login")
     return "I constructed each PG::Connection from the login file.";
-  if (["node", "ts"].includes(g) && (c.mode || c.id) === "node-login")
+  if (["node", "ts"].includes(g) && (c.mode || c.recipe) === "node-login")
     return "I constructed a new LoginClient for each connection.";
   if (g === "pgx") {
-    if (["pgx-pass", "pgx-passfile"].includes(c.mode || c.id))
-      return "pgx.Connect parsed the URL for each connection. The pool kept its parsed configuration.";
+    if (["pgx-pass", "pgx-passfile"].includes(c.mode || c.recipe))
+      return "pgx.Connect parsed the URL for each connection.";
     if (c.id.includes("refresh")) return "I reparsed the URL before each pgx.ConnectConfig call.";
     if (c.method === "cert" || c.method === "trust")
       return "I passed the same parsed configuration to both pgx.ConnectConfig calls.";
-    return (c.mode || c.id) === "pgx-login"
+    return (c.mode || c.recipe) === "pgx-login"
       ? "I read the username and password before each pgx.ConnectConfig call."
       : "I read the secret file before each pgx.ConnectConfig call.";
   }
   if (g === "sqlx")
-    return (c.mode || c.id) === "sqlx-fixed"
+    return (c.mode || c.recipe) === "sqlx-fixed"
       ? "I reused the preloaded options with PgConnection::connect_with."
       : "I passed the URL to PgConnection::connect for each connection.";
   if (g === "dart")
-    return (c.mode || c.id) === "dart-cert"
+    return (c.mode || c.recipe) === "dart-cert"
       ? "Connection.openFromUrl read the new files. I omitted the pool size parameter from the direct URL."
       : "I passed a new SecurityContext to Connection.open.";
   if (g === "ex")
     return "I started two separate Postgrex clients without Poolboy. Each client still uses its own DBConnection process.";
   if (["fs", "vb", "net"].includes(g))
     return "I added Pooling=false to the Npgsql connection string.";
+  if (c.snippet === "jdbc-login")
+    return "I supplied the current username and password to DriverManager.getConnection each time.";
   if (data.clients[g].driver === "pgJDBC")
     return "I passed the same JDBC URL to DriverManager.getConnection twice.";
   const api = {
@@ -391,9 +405,18 @@ function directTest(c) {
   }[g];
   return api
     ? "I used " + api + " for each connection."
-    : "I opened each connection with the driver, bypassing the pool.";
+    : "I opened a new physical connection directly through the driver.";
 }
 function loginSource(c) {
+  if (c.snippet === "jdbc-plugin")
+    return "I read the username once for the JDBC URL. pgJDBC called FilePassword.getPassword() to read the secret file at authentication. The plugin class must be on the classpath.";
+  if (c.snippet === "hikari-provider")
+    return "HikariCP called the credentials provider for each new physical connection. I read the two fields from a single login file.";
+  if (c.snippet === "hikari-update")
+    return "After replacing the login file I called setCredentials() on the running pool’s configuration bean. This setup requires an explicit update.";
+  if (c.style === "fixed") return "I read the password once at startup from the file named secret.";
+  if (c.group === "pgd" && c.service)
+    return "I specified the service and password files in the URL. The rotation service selects the username.";
   if (c.service) {
     const env = c.group === "ruby" || c.style === "env" ? " I also set PGSERVICE=rotation." : "";
     return (
@@ -408,10 +431,10 @@ function loginSource(c) {
   if (
     c.style === "login" ||
     c.style === "worker" ||
-    ((c.mode || c.id).endsWith("-login") && c.group !== "async")
+    ((c.mode || c.recipe).endsWith("-login") && c.group !== "async")
   )
     return "The file named login contains the username on the first line and the password on the second. I replaced both lines in a single file rename.";
-  if (c.group === "async" && c.code.includes("login.json"))
+  if (c.group === "async" && c.snippet === "async-settings")
     return "The file login.json contains user and password fields.";
   return "";
 }
@@ -419,25 +442,40 @@ function explain(c) {
   if (c.usernameOnly && c.file !== "handoff.py") {
     const changed = c.service
       ? "I changed the service entry to user=next_app and added the matching password file entry."
-      : loginSource(c) && !c.startup
+      : loginSource(c) && !c.startup && c.style !== "fixed"
         ? "I replaced app with next_app in the login file."
         : "I published next_app in the login file and listed it first in the password file. I left the application’s configured username and the original password entry in place.";
     const outcome =
       data.results[c.id] === "fresh"
-        ? "Both new sessions used next_app."
-        : "Both new sessions still used app. This setup kept the original username.";
-    return `<p>${loginSource(c)} ${changed}</p><p>Both roles had the same 4,096-character password. I checked pg_stat_activity.usename on each backend. ${outcome} The first session stayed connected as app.</p><p>Direct connection · ${directTest(c)}</p>`;
-  }
-  if (c.usernameOnly) {
-    return `<p>I gave two roles the same password and changed only the username in login.json. I checked current_user on both backends.</p><p>${data.results[c.id] === "fresh" ? "I read the new username before calling pool.set_connect_args() and asyncpg.connect(). Both new connections used the new role." : "I supplied the startup settings again. Both logins succeeded, but the second session still used the old role."} The original session kept its identity.</p>`;
+        ? "The second session used next_app."
+        : "The second session still used app. This setup kept the original username.";
+    const both = {
+      fresh: "The next session used the newly issued username and password.",
+      oldUser: "The next session used the original role. Its lease was still valid.",
+      rejected:
+        "The client kept the old username and supplied the new password. PostgreSQL rejected that combination.",
+    };
+    const dynamic = c.dynamic
+      ? `<div class="jwt-test"><b>Dynamic login · ${statuses[c.dynamic]}</b><p>I repeated the test with two different logins from each issuer, HashiCorp Vault and OpenBao. ${both[c.dynamic]} <a href="#roles">How I tested both fields</a></p></div>`
+      : "";
+    return `<p>${loginSource(c)} ${changed}</p><p>Both roles had the same 4,096-character password. I checked pg_stat_activity.usename on each backend. ${outcome} The first session stayed connected as app.</p>${dynamic}`;
   }
   if (c.method === "username") {
     const issuers = Object.keys(data.observations[c.id]).join(" and ");
-    return `<p>I requested two separate database logins from each issuer, ${issuers}. The username and password changed together in login.json.</p><p>${data.results[c.id] === "fresh" ? "After pool.set_connect_args(), the next backend reported the new role. The first session kept its original role. A direct connection also used the new role." : "I paired the new password with the previous username. Both the pool and the direct connection failed with SQLSTATE 28P01. The first session still worked."}</p><p>In this excerpt, first is the checked-out connection. I used asyncpg.connect(**options) for the direct test.</p>`;
+    const change = c.usernameOnly
+      ? "I kept the password fixed and replaced only the username in login.json."
+      : `I requested two logins from each issuer, ${issuers}. The username and password changed together in login.json.`;
+    const call = c.connection === "direct" ? "asyncpg.connect()" : "pool.set_connect_args()";
+    const result =
+      data.results[c.id] === "fresh"
+        ? `I supplied the new settings to ${call}. The next backend reported the new role.`
+        : c.usernameOnly
+          ? "I reused the startup settings. The second session kept the original role."
+          : "I paired the previous username with the new password. PostgreSQL rejected the login with SQLSTATE 28P01.";
+    return `<p>${change} ${result} The first session kept its identity.</p>`;
   }
-
   if (c.passfile === "escaped-only") {
-    return `<p>Both first logins failed with libpq-style escapes, before rotation could begin. I tested 4,096 characters with a colon, a backslash and then both. The same files worked with libpq.</p><p>For this version, putting the literal characters in the last field allowed the first login. <a href="#case/${c.mode}">See the rotation result with literal characters</a>.</p>`;
+    return `<p>The first login failed with libpq-style escapes, before rotation could begin. I tested 4,096 characters with a colon, a backslash and then both. The same files worked with libpq.</p><p>For this version, putting the literal characters in the last field allowed the first login. <a href="#case/${c.connection}-${c.mode}">See the rotation result with literal characters</a>.</p>`;
   }
   const result = data.results[c.id];
   const text =
@@ -447,25 +485,25 @@ function explain(c) {
       : c.method === "trust"
         ? "The new connection verified the server certificate with the replacement CA."
         : "The second backend authenticated with the replacement password. The role name stayed the same.");
-  const sameResult = data.direct[c.id] === result;
-  const notes = [
-    "Direct connection · " +
-      directTest(c) +
-      (sameResult
-        ? " The outcome was the same."
-        : c.method === "trust"
-          ? " The new connection trusted the replacement CA."
-          : " The second connection used the new credential."),
-  ];
+  const notes = [];
   if (c.method === "trust") {
     notes.push(
-      "I kept server certificate verification enabled and left the client certificate and key unchanged. With the original CA file, this client rejected the new server certificate. I repeated the test after replacing root.crt at the same path.",
+      "I kept server certificate verification enabled and left the client credentials unchanged. With the original CA file, this client rejected the new server certificate. I repeated the test after replacing root.crt at the same path.",
     );
     if (result === "untrusted") {
       const fix =
         c.group === "pgx"
-          ? byId.get(c.id === "pgx-trust" ? "pgx-trust-refresh" : "pgx-old-refresh-trust")
-          : trustCases.find((t) => t.group === c.group && data.results[t.id] === "fresh");
+          ? byId.get(
+              c.connection +
+                "-" +
+                (c.recipe === "pgx-trust" ? "pgx-trust-refresh" : "pgx-old-refresh-trust"),
+            )
+          : trustCases.find(
+              (t) =>
+                t.group === c.group &&
+                t.connection === c.connection &&
+                data.results[t.id] === "fresh",
+            );
       if (fix) notes.push(`<a href="#case/${fix.id}">See a working setup · ${fix.name}</a>`);
     }
   }
@@ -476,11 +514,14 @@ function explain(c) {
   }
   if (result === "stale") {
     const fix =
-      c.id === "pgx-old-cert"
-        ? data.cases.find((item) => item.id === "pgx-old-refresh")
+      c.recipe === "pgx-old-cert"
+        ? byId.get(c.connection + "-pgx-old-refresh")
         : data.cases.find(
             (item) =>
-              item.group === c.group && item.method === "cert" && data.results[item.id] === "fresh",
+              item.group === c.group &&
+              item.connection === c.connection &&
+              item.method === "cert" &&
+              data.results[item.id] === "fresh",
           );
     if (fix)
       notes.push(
@@ -491,7 +532,7 @@ function explain(c) {
   if (source) notes.push(source);
   if (c.id.includes("-static"))
     notes.push(
-      "I URL-encoded the startup secret in place of VALUE. The URL stayed unchanged after the file rotated. The same pool passed when I omitted the password and set PGPASSFILE in the process environment.",
+      "I URL-encoded the startup secret in place of VALUE. The URL stayed unchanged after the file rotated. The same client passed when I omitted the password and set PGPASSFILE in the process environment.",
     );
 
   if (c.group === "pgx" && result === "rejected")
@@ -508,7 +549,7 @@ function explain(c) {
     );
   if (c.group === "dead" && ["cert", "trust"].includes(c.method))
     notes.push(
-      "The test uses native-tls with a PKCS#8 PEM private key. The manager receives a tokio-postgres configuration with SSL required.",
+      "The test uses native-tls with a PKCS#8 PEM private key. The tokio-postgres configuration requires TLS.",
     );
 
   if (c.access === "config" && !source)
@@ -532,10 +573,14 @@ function explain(c) {
     notes.push(
       "The test used the default pgJDBC SSL factory with a PEM certificate and an unencrypted PKCS#8 key in DER format.",
     );
-  if (c.group === "dart" && c.style === "code")
+  if (c.group === "dart" && c.style === "code" && c.connection === "direct")
     notes.push("I removed max_connection_count from DATABASE_URL for the direct test.");
   if (c.style === "worker" && c.clear === "yes")
     notes.push("This call clears the OTP PEM cache for the entire VM.");
+  if (c.group === "pgzig" && c.connection === "pooled")
+    notes.push(
+      "This pg.zig build has no client key pair option. The pool prefills both slots. I returned an extra connection with an open transaction to force replacement, then verified the backend start time on successful connections.",
+    );
   if (c.method === "token")
     notes.push(
       "I signed and validated a SPIFFE JWT-SVID locally, then used it as the SCRAM password. PostgreSQL did not evaluate its claims.",
@@ -564,19 +609,22 @@ function explain(c) {
     notes.push(
       "For the long password, I escaped the colon and backslash in the password file. <a href='#lengths'>Length and escaping results</a>",
     );
-  if (["pgx-old-cert", "pgx-old-trust"].includes(c.id))
+  if (["pgx-old-cert", "pgx-old-trust"].includes(c.recipe))
     notes.push(
       "I kept the parsed configuration unchanged for each release. Tested versions include " +
         Object.keys(data.observations[c.id]).join(", ") +
         ".",
     );
   if (c.method === "cert") {
-    const equivalent = trustCases.find((t) => t.group === c.group && t.mode === (c.mode || c.id));
+    const equivalent = trustCases.find(
+      (t) =>
+        t.group === c.group && t.connection === c.connection && t.mode === (c.mode || c.recipe),
+    );
     notes.push(
       `The server CA stayed fixed in this case. <a href="#case/${equivalent.id}">See the server CA test for this setup</a>.`,
     );
   }
-  return ["Pooled connection · " + text, ...notes].map((t) => `<p>${t}</p>`).join("");
+  return [text, ...notes].map((t) => `<p>${t}</p>`).join("");
 }
 function block(title, content) {
   return `<div class="row"><strong>${title}</strong><button class="copy" aria-live="polite">${icon("copy")}Copy</button></div><pre><code>${esc(content)}</code></pre>`;
@@ -588,7 +636,7 @@ function reproduction(item) {
       <a href="${repo + item.file + (item.sourceLines || "")}">Client source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
-      <div class="replay"><code>bash tests/check.sh ${item.id}</code><button class="copy" aria-label="Copy test command" aria-live="polite">${icon("copy")}Copy</button></div>
+      <div class="replay"><code>bash tests/docker.sh ${item.id}</code><button class="copy" aria-label="Copy test command" aria-live="polite">${icon("copy")}Copy</button></div>
     </div>`;
 }
 function combinedTests(c) {
@@ -602,7 +650,7 @@ function combinedTests(c) {
     pgx: "With pgx 5.13.0 I called pgx.Connect for each direct password file test. For the earlier releases I reused the parsed configuration in both modes, except in the 5.12.0 reparse test.",
     sqlx: "With preloaded PEM bytes I reused the same PgConnectOptions for both direct calls. With file paths I passed the URL again. Only the latter picked up the new password directly.",
     dart:
-      login.style === "login"
+      login.style === "login" && login.connection === "pooled"
         ? "The selector reads a new Endpoint for each connection. I compared a fixed SecurityContext with a new one per connection."
         : "",
     node: "For login callbacks I loaded the key pair in a custom Client constructor or reused buffers read at startup.",
@@ -613,18 +661,18 @@ function combinedTests(c) {
       const tls = byId.get(cert);
       const label =
         ["node", "ts"].includes(c.group) &&
-        !["node-pass", "ts-pass"].includes(login.id) &&
+        !["node-pass", "ts-pass"].includes(login.recipe) &&
         cert.endsWith("-path")
           ? "Read key pair in the Client constructor"
-          : c.group === "dart" && c.style === "login" && cert === "dart-cert"
-            ? "Fixed SecurityContext with Pool.withSelector"
+          : c.group === "dart" && c.style === "login" && tls.recipe === "dart-cert"
+            ? "Fixed SecurityContext"
             : tls.name;
       return `<table><caption><a href="${repo + tls.definition}">${label} ↗</a></caption>
-    <thead><tr><th scope="col">Rotation</th><th scope="col">Pooled</th><th scope="col">Direct</th></tr></thead><tbody>
+    <thead><tr><th scope="col">Rotation</th><th scope="col">Result</th></tr></thead><tbody>
     ${Object.entries(axes)
       .map(
-        ([axis, results]) =>
-          `<tr><th scope="row">${methods[axis]}</th>${results.map((value) => `<td class="${value === "fresh" ? "ok" : "failed"}">${statuses[value]}</td>`).join("")}</tr>`,
+        ([axis, value]) =>
+          `<tr><th scope="row">${methods[axis]}</th><td class="${value === "fresh" ? "ok" : "failed"}">${statuses[value]}</td></tr>`,
       )
       .join("")}</tbody></table>`;
     })
@@ -632,34 +680,43 @@ function combinedTests(c) {
   return `<button class="combined-toggle" aria-expanded="false" aria-controls="mixed-${c.id}">Compare certificate, password and username</button>
     <div class="combined" id="mixed-${c.id}" hidden>
     <p>I presented the client certificate during TLS and used SCRAM for login. I changed one credential per run and kept the server CA fixed.</p>
-    ${details && !["node-pass", "ts-pass"].includes(login.id) ? `<p>${details}</p>` : ""}
+    ${details && !["node-pass", "ts-pass"].includes(login.recipe) ? `<p>${details}</p>` : ""}
     ${rows}
     <div class="proof-links"><a href="${repo + login.definition}">Login definition ↗</a><a href="${repo}run.py">Combined test ↗</a><a href="${repo}combined-results.json">Recorded results ↗</a></div>
-    <div class="replay"><code>bash tests/check.sh --combined ${login.id}</code><button class="copy" aria-label="Copy combined test command" aria-live="polite">${icon("copy")}Copy</button></div>
+    <div class="replay"><code>bash tests/docker.sh --combined ${login.id}</code><button class="copy" aria-label="Copy combined test command" aria-live="polite">${icon("copy")}Copy</button></div>
     </div>`;
 }
 function show(c) {
-  const [lang, name, versions] = data.groups[c.group];
+  const [lang, pool, versions] = data.groups[c.group];
+  const driver = data.clients[c.group].driver;
+  const name = c.connection === "pooled" && pool !== driver ? pool + " · " + driver : driver;
+  const test =
+    c.connection === "direct"
+      ? "I made two direct calls in the same process."
+      : "I kept the pool running and requested another physical connection after rotation.";
   document.title = name + " · " + c.name + " | Postgres Auth";
   $(".panel").innerHTML =
     `<div class="row">${tag(c.method)}<button class="close" aria-label="Close example">${icon("close", 24)}</button></div>
-    <h2 id="title">${name}</h2><p class="muted">${lang} · ${versions}</p>
+    <h2 id="title">${name}</h2><p class="muted">${lang} · ${connections[c.connection]} · ${versions}</p>
     <p class="client-info"><b>${clientLabel(c)}</b> · ${data.clients[c.group].note}</p>
-    <p>I tested the next physical connection twice, once through the running pool and once directly through the driver.</p>` +
+    <p>${test}</p>` +
     data.cases
       .filter(
-        (item) => item.group === c.group && (item === c || Object.hasOwn(rotations, item.method)),
+        (item) =>
+          item.group === c.group &&
+          item.connection === c.connection &&
+          (item === c || Object.hasOwn(rotations, item.method)),
       )
       .sort((a, b) => Number(b === c) - Number(a === c))
       .map(
         (item) =>
-          `<details ${item === c ? "open" : ""}><summary><strong>${item.name}<small>${methods[item.method]} · ${levels[item.access]}</small></strong><span class="pair"><span>Pooled ${badge(item)}</span><span>Direct ${badge(item, "direct")}</span></span>${icon("down")}</summary>
-      <div class="detail">${reproduction(item)}${explain(item)}
+          `<details ${item === c ? "open" : ""}><summary><strong>${item.name}<small>${methods[item.method]} · ${levels[item.access]}</small></strong>${badge(item)}${icon("down")}</summary>
+      <div class="detail">${reproduction(item)}${item.connection === "direct" ? `<p>${directTest(item)}</p>` : ""}${explain(item)}
       ${item.jwt ? `<div class="jwt-test"><b>JWT-SVID as a password</b>${reproduction(byId.get(item.jwt))}</div>` : ""}
       ${combinedTests(item)}
       ${item.env ? block("Test environment", item.env) : ""}
-      ${block(item.url ? "Connection string" : item.style ? "Test program" : "Pooled test excerpt", item.url || item.code)}
-      ${!item.env && data.programs?.[item.file] ? `<button class="source-toggle" aria-expanded="false" aria-controls="source-${item.id}">Show both tests</button><div id="source-${item.id}" hidden></div>` : ""}
+      ${block(item.url ? "Connection string" : item.style ? "Test program" : "Test excerpt", item.url || item.code)}
+      ${!item.env && data.programs?.[item.file] ? `<button class="source-toggle" aria-expanded="false" aria-controls="source-${item.id}">Show test program</button><div id="source-${item.id}" hidden></div>` : ""}
       </div></details>`,
       )
       .join("") +
@@ -678,19 +735,17 @@ function show(c) {
       const item = data.cases.find((item) => "source-" + item.id === target.id);
       target.hidden = !target.hidden;
       button.setAttribute("aria-expanded", !target.hidden);
-      button.textContent = target.hidden ? "Show both tests" : "Hide test program";
+      button.textContent = target.hidden ? "Show test program" : "Hide test program";
       const args =
         item.file === "handoff.py"
           ? ""
           : item.style
             ? " Pass the connection string in DATABASE_URL."
-            : ` The program arguments are ${item.mode || item.id} and the port number.`;
+            : ` The program arguments are ${item.mode || item.recipe} and the port number.`;
       const mode =
         item.file === "handoff.py"
-          ? "The test runs the pool and direct client separately."
-          : item.style === "net"
-            ? "Append Pooling=false to the connection string for the direct test."
-            : "Use DIRECT=yes for a direct connection or DIRECT=no for the pool.";
+          ? ""
+          : "The harness sets DIRECT=" + (item.connection === "direct" ? "yes." : "no.");
       target.innerHTML = target.hidden
         ? ""
         : `<p>${mode}${args} The test harness controls when to connect again.</p>` +
@@ -736,28 +791,27 @@ dialog.oncancel = (e) => {
 dialog.onclick = (e) => {
   if (e.target === dialog) closeGuide();
 };
+const dynamicLogins = matrixCases.filter((c) => c.dynamic);
+const dynamicCount = (status) => dynamicLogins.filter((c) => c.dynamic === status).length;
+$("#dynamic-count").textContent = dynamicLogins.length;
+$("#dynamic-outcomes").textContent =
+  `With both fields changed, ${dynamicCount("fresh")} setups connected as the new role, ${dynamicCount("oldUser")} kept the old role and ${dynamicCount("rejected")} failed authentication.`;
+$("#replacement-source").href = repo + data.handoff.replaceSource;
 $("#jwt-count").textContent = matrixCases.filter((c) => c.jwt).length;
-const completeGroups = new Set(
-  matrixCases
-    .filter((c) =>
-      Object.values(c.combined || {}).some((checks) =>
-        Object.values(checks).every((pair) => pair.every((result) => result === "fresh")),
-      ),
-    )
-    .map((c) => c.group),
-);
 $("#testing").innerHTML = `<h1>How I test</h1>
-<p>On ${data.date} I ran ${matrixCases.length} rotation tests across four categories against a temporary PostgreSQL ${data.postgres} cluster on Linux. Each example starts with an application that already knows how to connect. A separate process replaces the files. The client must verify the server certificate against a trusted certificate authority (CA).</p>
-<h2>Pooled and direct connections</h2>
-<p>For the pooled test I borrow a connection, record its backend PID and keep it checked out. After replacing the files, I borrow a second connection from the same pool. For a successful login I check that the new PID differs and the backend started after rotation. I also confirm the first connection is still open.</p><p>I repeat the rotation in a separate run using the driver directly, with the first session still open. I identify tests that use an application-managed list of idle connections in the driver notes. A result for that list applies only to the application’s connection factory. These tests cover new connections only. I did not test when pools retire existing sessions or what happens midway through a file update.</p>
-<p>“Works” means the new connection used the replacement credential or verified the server with the new CA. “Does not work” includes a stale certificate or username, a rejected login or a failed TLS check. I label failures on the first login separately. “Both work” includes rows where both connections picked up the change. “Any failure” includes rows where either or both failed to pick it up.</p>
-<h2>Client credentials tested together</h2><p>I tested each login setup that could connect with each client certificate setup for that driver. Across ${Object.keys(data.groups).length} client and pool combinations, that gave me ${data.combinedCount} configurations counting pgx versions separately. For each one I ran six tests. I rotated the certificate, the password and the username separately, in pooled and direct mode. PostgreSQL observed the client certificate during TLS and authenticated the login with SCRAM.</p>
-<p>In ${completeGroups.size} of the ${Object.keys(data.groups).length} client groups, at least one setup passed all six checks. The tested <a href="#case/pq-pass-user">Go lib/pq</a>, <a href="#case/sqlx-pass-user">SQLx</a> and Npgsql setups in <a href="#case/net-pass-user">C#</a>, <a href="#case/fs-password-user">F#</a> and <a href="#case/vb-password-user">Visual Basic</a> kept the startup username. These results apply to the configurations shown.</p><p>Open a <a href="#matrix/password">password setup</a> and choose “Compare certificate, password and username” to see the results together. Two file escaping controls failed on the first login, so no second connection was possible. <a href="${repo}combined-results.json">Read the measurements ↗</a></p>
-<h2>Client certificates</h2><p>Both certificates identify the same role by common name. I replace the certificate and private key at the same paths and check the client serial in pg_stat_ssl. A change from 101 to 202 proves the new pair was used. Seeing 101 twice means the client kept the old certificate. The server and its CA stay fixed during these tests.</p><h2>Server CA rotation</h2><p>I tested ${trustCases.length} setups with the client certificate and key held fixed. I switched the server to a certificate signed by a different CA. With only the old CA trusted, the client had to reject the new certificate with a verification error or TLS alert. A generic connection failure could not pass this check.</p>
+<p>On ${data.date} I tested ${matrixCases.length} configurations on Linux with PostgreSQL ${data.postgres} from PGDG. Each row covers a single connection type and rotation. Open a row for the exact test definition, source and Docker command.</p>
+<h2>Direct and pooled connections</h2>
+<p>I open a connection, record its backend PID and keep the session open. A separate process replaces the files. I then open another connection through the same driver or borrow one from the same running pool. For a successful login I check that the first session is still open and the second backend started after rotation.</p>
+<p>I use existing in-process pools. External poolers such as PgBouncer are outside the scope of these tests. Fortran and Emacs Lisp have direct results only. A missing row means I don’t have a measurement for that setup.</p>
+<p>Parallel workers have separate temporary PostgreSQL servers and files. Each worker runs its cases in sequence so a server CA change cannot affect another test. I test new connections, leaving session retirement and changes during a file write out of scope.</p>
+<p>“Works” means the new connection used the replacement credential or verified the new server certificate. Failures distinguish a stale credential, a rejected login, a failed TLS check and a failure on the first login.</p>
+<h2>Client credentials tested together</h2>
+<p>I also tested ${data.combinedCount} combinations of a login and a client key pair, counting pgx versions separately. I rotated one credential at a time. PostgreSQL observed the certificate during TLS and authenticated the login with SCRAM. Open a <a href="#matrix/password">password setup</a> and select “Compare certificate, password and username” for the three results. I omitted setups where the first login failed or the client had no key pair setting. <a href="${repo}combined-results.json">Read the measurements ↗</a></p>
+<h2>Client certificates</h2><p>Both certificates identify the same role by common name. I replace the certificate and private key at the same paths and check the client serial in pg_stat_ssl. A change from 101 to 202 proves the new pair was used. Seeing 101 twice means the client kept the old certificate. The server and its CA stay fixed during these tests.</p><h2>Server CA rotation</h2><p>I tested ${trustCases.length} setups with client credentials held fixed. For pg.zig I used password authentication because this version has no client key pair setting. I switched the server to a certificate signed by a different CA. With only the old CA trusted, the client had to reject the new certificate with a verification error or TLS alert. A generic connection failure could not pass this check.</p>
 <p>I repeated each test with the new CA file at the original path. A fresh control connection verified the new chain. I then checked whether a new connection from the running pool or direct client could verify it too. <a href="#matrix/trust">Compare Server CA results →</a></p>
 <p id="psql">In psql ${data.handoff.psql} I ran <code>\\connect -</code> in the same process. Keeping the old CA caused a certificate error. Replacing the CA file let psql connect to a new backend. <a href="${repo + data.handoff.trustSource}">Read the psql test ↗</a></p>
-<h2>Passwords</h2><p>For each standard password setup, I tested both pooled and direct connections against HashiCorp Vault and OpenBao. Each local server rotated a PostgreSQL static role. My test harness wrote the new credential to disk. I also made control connections to verify that the old value failed and the new one worked.</p>
-<p>I also use 4,096-character passwords with URL delimiters, colons and backslashes. Two <a href="#lengths">file escaping tests</a> failed at the first login. I checked each file independently with libpq.</p>
+<h2>Passwords</h2><p>For each standard password setup, I rotated the password using HashiCorp Vault and OpenBao separately. Each local server rotated a PostgreSQL static role. My test harness wrote the new credential to disk. I also made control connections to verify that the old value failed and the new one worked.</p>
+<p>I also use 4,096-character passwords with URL delimiters, colons and backslashes. The <a href="#lengths">file escaping controls for asyncpg and SQLx</a> failed at the first login. I checked each file independently with libpq.</p>
 <h2>Usernames</h2><p>I gave two local roles the same password and changed just the username. I checked pg_stat_activity.usename on both sessions or queried current_user directly. For <a href="#roles">dynamic roles</a> I requested two different logins from each issuer and checked the role reported by each backend. I tested both a matched pair and the previous username with the new password.</p>
 <h2>Tokens in the password field</h2><p>For token cases I signed a short-lived JWT-SVID with a local test key and verified the signature, SPIFFE identity and audience using go-spiffe. I set the token as the role’s SCRAM password. PostgreSQL checked the password. I did not test SPIRE delivery, server-side JWT verification, expiry enforcement or cloud IAM.</p>
 <h2 id="dependencies">Driver dependencies</h2>

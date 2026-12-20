@@ -1,8 +1,8 @@
 {
   "date": "2026-12-20",
-  "postgres": "18.7",
-  "fingerprint": "267c0db3873001d23dd7297efcfefd2fc481ef4b0bee8a5ef51bc0e7bda80d86",
-  "psql": "18.7",
+  "postgres": "19.0",
+  "fingerprint": "1aec26a805d573f5fb43e734361326cfbab2a1816d244dbf9bf99959c333bd95",
+  "psql": "19.0",
   "trust": {
     "originalRoot": "untrusted",
     "replacementRoot": "fresh"
@@ -44,73 +44,65 @@
     "expiredLogin": false
   },
   "clients": {
-    "psy-password": [
-      "fresh",
-      "fresh"
-    ],
-    "async-password": [
-      "fresh",
-      "fresh"
-    ],
-    "hikari-pass": [
-      "fresh",
-      "fresh"
-    ],
-    "node-password": [
-      "fresh",
-      "fresh"
-    ],
-    "ts-password": [
-      "fresh",
-      "fresh"
-    ],
-    "pgx-password": [
-      "fresh",
-      "fresh"
-    ],
-    "sqlx-pass": [
-      "rejected",
-      "fresh"
-    ],
-    "diesel-pass": [
-      "fresh",
-      "fresh"
-    ],
-    "net-pass": [
-      "fresh",
-      "fresh"
-    ]
+    "direct-psy-password": "fresh",
+    "pooled-psy-password": "fresh",
+    "direct-async-password": "fresh",
+    "pooled-async-password": "fresh",
+    "direct-jdbc-pass": "fresh",
+    "pooled-hikari-pass": "fresh",
+    "direct-node-password": "fresh",
+    "pooled-node-password": "fresh",
+    "direct-ts-password": "fresh",
+    "pooled-ts-password": "fresh",
+    "direct-pgx-password": "fresh",
+    "pooled-pgx-password": "fresh",
+    "direct-sqlx-pass": "fresh",
+    "pooled-sqlx-pass": "rejected",
+    "direct-diesel-pass": "fresh",
+    "pooled-diesel-pass": "fresh",
+    "direct-net-pass": "fresh",
+    "pooled-net-pass": "fresh"
   },
   "username": {
-    "async-user-update": [
-      "fresh",
-      "fresh"
-    ],
-    "async-user-fixed": [
-      "oldUser",
-      "oldUser"
-    ]
+    "pooled-async-user-update": "fresh",
+    "direct-async-user-update": "fresh",
+    "pooled-async-user-fixed": "oldUser",
+    "direct-async-user-fixed": "oldUser"
   },
   "dynamic": {
     "HashiCorp Vault 1.21.4": {
-      "async-dynamic-together": [
-        "fresh",
-        "fresh"
-      ],
-      "async-dynamic-wrong": [
-        "rejected",
-        "rejected"
-      ]
+      "pooled-async-dynamic-together": "fresh",
+      "direct-async-dynamic-together": "fresh",
+      "pooled-async-dynamic-wrong": "rejected",
+      "direct-async-dynamic-wrong": "rejected"
     },
     "OpenBao 2.7.4": {
-      "async-dynamic-together": [
-        "fresh",
-        "fresh"
-      ],
-      "async-dynamic-wrong": [
-        "rejected",
-        "rejected"
-      ]
+      "pooled-async-dynamic-together": "fresh",
+      "direct-async-dynamic-together": "fresh",
+      "pooled-async-dynamic-wrong": "rejected",
+      "direct-async-dynamic-wrong": "rejected"
+    }
+  },
+  "replacement": {
+    "HashiCorp Vault 1.21.4": {
+      "C#": "fresh",
+      "F#": "fresh",
+      "Visual Basic": "fresh",
+      "Spring RefreshScope": "fresh",
+      "Go database/sql": "fresh",
+      "hikari": "fresh",
+      "dbcp": "fresh",
+      "tomcat": "fresh"
+    },
+    "OpenBao 2.7.4": {
+      "C#": "fresh",
+      "F#": "fresh",
+      "Visual Basic": "fresh",
+      "Spring RefreshScope": "fresh",
+      "Go database/sql": "fresh",
+      "hikari": "fresh",
+      "dbcp": "fresh",
+      "tomcat": "fresh"
     }
   }
 }

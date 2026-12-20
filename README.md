@@ -1,70 +1,67 @@
 # Postgres Auth
 
-[Postgres Auth](https://ardentperf-labs.github.io/postgres-auth/) · [Compatibility matrix](https://ardentperf-labs.github.io/postgres-auth/#matrix) · [Server CA rotation](https://ardentperf-labs.github.io/postgres-auth/#matrix/trust) · [Client guide](https://ardentperf-labs.github.io/postgres-auth/#clients) · [Provider notes](PROVIDERS.md) · [How I test](https://ardentperf-labs.github.io/postgres-auth/#testing)
+[Compatibility matrix](https://ardentperf-labs.github.io/postgres-auth/#matrix) · [Client guide](https://ardentperf-labs.github.io/postgres-auth/#clients) · [Provider notes](PROVIDERS.md)
 
-Does the next physical Postgres connection use a replacement credential? I compare an existing pool with direct client calls in a separate run. In each run the first session stays open while the credentials change on disk. The matrix lists both successes and failures. By default, the matrix groups rows by language, then pool or driver, then rotation. Choose **Sort by** to change the order. **Both work** requires success in both modes. **Any failure** includes a failure in either mode.
+Does the next physical PostgreSQL connection use a replacement credential? I test one change at a time while the first session stays open. Each matrix row identifies the language, driver, connection type, setup, code access, rotation and result. Pooled rows name the in-process library. A direct call and a pool checkout are independent experiments.
 
-The matrix groups results by what changes on the client. **Certificate** covers the client certificate and key. **Password** includes a signed JWT-SVID supplied as the password. **Username** includes a username change with a fixed password and a new username and password together. **[Server CA](https://ardentperf-labs.github.io/postgres-auth/#matrix/trust)** covers the trust file that the client uses to verify the server certificate. I require verification in both pooled and direct tests. The command-line psql reconnect has its own [direct test](https://ardentperf-labs.github.io/postgres-auth/#psql).
-
-The first column identifies the language. The driver filter distinguishes clients that load libpq (including bundled copies), statically linked executables, drivers that only need their language runtime and packages, and builds with other native dependencies. I check loaded libraries in the client process on Linux. These are properties of the tested builds. I have not tested AWS Lambda deployments.
-
-Every result applies to the listed client, version and settings. Several language bindings use a small application-managed pool in the test program. Those guides identify the idle list explicitly. The direct test bypasses that list or the named pool. Where a client has its own internal connection machinery, such as Postgrex, the guide describes what runs.
-
-[GitHub Pages](https://ardentperf-labs.github.io/postgres-auth/) serves the static files in `docs/` from `main`. Open `docs/index.html` directly for a local preview. The site uses local fonts and assets and needs no application server.
+The four rotations are client certificate and key, password, username and server CA. Tokens sent in the password field appear under Password. The guide distinguishes local tests from cloud service requirements. The driver filter separates libpq builds, self-contained binaries, runtime packages and drivers with other native dependencies.
 
 ## Reproduce one case
 
-Select a pool or driver in the matrix to open its guide. **Test definition** highlights the exact record in [cases.json](tests/cases.json). **Client source** opens the program. Copy the command below the links to build and run that case in both connection modes.
-
-Use a non-root Linux x86-64 account with Python 3.14, PostgreSQL 18 server and client tools, OpenSSL, and the runtime for your chosen client. Run from the repository root. For example, this reproduces the asyncpg test with a reused TLS context.
+Use Docker with Linux x86-64 containers. The first build downloads compilers and client packages for the complete matrix and produces a roughly 20 GB image, with additional space needed for the build cache. Later runs reuse the layers. No existing database or cloud credentials are required.
 
 ```sh
 git clone https://github.com/ardentperf-labs/postgres-auth.git
 cd postgres-auth
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r tests/requirements.txt
-bash tests/check.sh async-fixed
+bash tests/docker.sh direct-async-fixed
+bash tests/docker.sh pooled-async-path
 ```
 
-Both runs should print `stale`. PostgreSQL accepted the second connection but saw serial 101 again. Compare with `bash tests/check.sh async-path`, which should print `fresh` for both. A mismatch fails the test. A single case leaves published results untouched.
+The first command that runs a test should report `stale`. The reused SSL context presents certificate 101 again. The second test should report `fresh` because the DSN file paths lead to certificate 202. A measured incompatibility is a passing regression test when it matches the recorded expectation.
 
-Each definition names the program, authentication method, setup and expected outcome. `directExpect` appears when the direct expectation differs or is explicitly specified. The driver programs send backend IDs to [the harness](tests/run.py) and wait while it replaces the credentials. [The dynamic role tests](tests/handoff.py) also check the identity of each session. The harness starts its own test services, so no production credentials are needed.
+Select a client in the matrix to copy its command. **Test definition** links to the exact block in [cases.json](tests/cases.json). The ID prefix selects the connection type. **Client source** opens the program that makes the connections. For example, the Java client uses pgJDBC directly through DriverManager or through HikariCP, Commons DBCP 2, c3p0 or Tomcat JDBC Pool. The direct case runs once per setup.
 
-Install the relevant language toolchain before running a case. Java uses the JDK, Node.js uses npm, Go uses the Go compiler, Rust uses Cargo and .NET uses the SDK. Most other bindings use [these Ubuntu packages](tests/extra/ubuntu-packages.txt). Allow network access for dependency downloads. Password and dynamic role tests also use Go, curl, tar and unzip to prepare local Vault and OpenBao. Token tests use Go for JWT-SVID validation.
-
-For [Java pools](https://ardentperf-labs.github.io/postgres-auth/#language/Java), run `bash tests/check.sh c3p0-cert` to test new client files or `bash tests/check.sh tomcat-trust` to test a new server CA. The [JDBC harness](tests/java/Rotation.java) also runs HikariCP and Commons DBCP 2. Each direct comparison uses the same pgJDBC URL with `DriverManager.getConnection`. The c3p0 and Tomcat JDBC pools start empty and keep no minimum idle connections. I set c3p0 to acquire one connection at a time so it cannot prefetch the second session before rotation.
-
-## Test client credentials together
-
-I paired every working initial login configuration with each client key pair configuration for that driver. The combined tests use SCRAM over TLS with a client certificate and a fixed server CA. PostgreSQL reports the certificate serial even though it uses the password for authentication. I rotate just one input per run and repeat each experiment with a pool and a direct client. The two escaping controls fail before the first connection and have separate results.
-
-For example, run `bash tests/check.sh --combined pgx-pass` to exercise the password file with all tested pgx certificate configurations and versions. Pass the password test ID from the guide. The [recorded results](tests/combined-results.json) use keys made from the password ID, the certificate ID and, for historical pgx, the release. Each pair lists the pool result first and the direct result second. I display matching releases together only when their results agree.
-
-## Reproduce the driver results
-
-Run the tests as a non-root user on Linux x86-64. I used Ubuntu 26.04. The reference run used PostgreSQL 18.7 server and libpq development files, OpenSSL 3, Python 3.14 with venv, Java 25, Node.js 22 with npm, Go 1.27.5, .NET SDK 10 and Rust 1.93.1 with Cargo. The build also needs curl, pkg-config, a C compiler and OpenSSL development headers. The JVM scripts expect a JDK at `/usr/lib/jvm/default-java`. Install the additional language toolchains and bindings from [the Ubuntu package list](tests/extra/ubuntu-packages.txt). Ensure pg_config points to the PostgreSQL installation containing initdb and pg_ctl.
+To present a client certificate while logging in with SCRAM, use a password case with a matching certificate setup.
 
 ```sh
-sudo apt-get install $(cat tests/extra/ubuntu-packages.txt)
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r tests/requirements.txt
-bash tests/check.sh
+bash tests/docker.sh --combined pooled-pgx-pass
 ```
 
-The suite uses four isolated PostgreSQL clusters at a time by default. Set `TEST_JOBS=1` to run them sequentially. The suite downloads dependencies, builds the driver programs and runs the cases in [cases.json](tests/cases.json). [languages.py](tests/languages.py) maps additional bindings to executable programs. It also builds the earlier pgx releases listed in [earlier.txt](tests/go/earlier.txt). The build downloads Linux SDKs and local Vault and OpenBao binaries. Allow several GB for toolchains and build caches. It creates a disposable cluster on a random loopback port, temporary certificate authorities, key pairs, a token signing key and local roles. It never needs a database URL or provider credentials. The harness shuts down the cluster and the local credential issuers, then removes the temporary credentials. Downloaded dependencies and compiled programs are cached.
+This pairs the login with each tested certificate configuration for that driver and connection type. Each run changes only one of certificate, password or username. For pgx the program also exercises the historical versions in [earlier.txt](tests/go/earlier.txt).
 
-- In certificate cases both key pairs are valid. PostgreSQL reports serial 101 for the original certificate and 202 for its replacement. Server CA cases keep the client key pair fixed. The same client must reject a replacement server signed by another CA with the old root file. I repeat with an updated root at the original path and verify the new server with a fresh control connection. A trust failure requires a certificate error or a TLS alert. Run `bash tests/check.sh pgx-trust` and `bash tests/check.sh pgx-trust-refresh` to compare two configurations. For the CLI use `python tests/handoff.py trust`.
-- Standard password cases run against both HashiCorp Vault and OpenBao using their PostgreSQL static role rotation endpoints. The harness writes the issued secret to disk and verifies that the previous password fails and the replacement works.
-- Every password setup also runs with 4,096 characters including URL delimiters, a colon and a backslash. The last field of the password file uses libpq escaping unless the definition specifies `literal`. The two `escaped-only` controls verify that libpq accepts each file and the tested driver rejects the initial login. Compare `bash tests/check.sh async-passfile` with `bash tests/check.sh async-passfile-escaped`. The generated matrix pairs each standard setup with the matching JWT test only after comparing the outcomes in both connection modes.
-- Username tests use two local roles with one shared password and check both sessions using `pg_stat_activity.usename` or `current_user`. The first role remains usable, so connecting successfully under its name counts as a failed rotation. The asyncpg dynamic role tests obtain two distinct username and password pairs per run. One case reloads both fields. A negative control combines the initial username with the replacement password.
-- Token tests sign a short-lived SPIFFE JWT-SVID locally and validate it with go-spiffe. PostgreSQL receives the signed string as the role’s SCRAM password. SPIRE delivery, server-side JWT verification and expiry enforcement are outside these tests.
-- A rejected second login must report SQLSTATE 28P01. A stale certificate must be observed on a new backend. A generic connection failure cannot pass either check.
+## Dynamic logins and replacement pools
 
-The [additional measurements](tests/handoff-results.json) include the interactive psql prompt, environment variables, password files, punctuation, password expiry, long-password rotation and dynamic roles. Run `python tests/handoff.py lengths` or `python tests/handoff.py login` independently. The additional nine-client sweep with hexadecimal passwords, `python tests/handoff.py clients`, needs the compiled clients. Cloud IAM guidance is [documented separately](PROVIDERS.md).
+```sh
+bash tests/docker.sh direct-jdbc-plugin-user
+bash tests/docker.sh pooled-hikari-provider-user
+bash tests/docker.sh pooled-hikari-update-user
+bash tests/docker.sh --replace
+```
 
-After compiling, run a subset with `python tests/run.py go oldgo` or `python tests/run.py hikari-cert`. Only a complete run writes [results.json](tests/results.json). The `observations` and `directObservations` fields record the individual issuer and version checks behind each result. The generator checks that the inputs still match the recorded run, extracts the marked snippets and writes [data.js](docs/data.js). Displayed URLs use port 5432 in place of the randomly assigned test port. Run `python tests/build.py` to regenerate the site data from unchanged test inputs.
+The first three commands each isolate a username change and then repeat the experiment with new username and password pairs from Vault and OpenBao. The pgJDBC password plugin keeps the original username. The HikariCP provider reads both fields, and the explicit update calls `setCredentials()` after the file change.
+
+The last command checks replacement pools in [Spring](tests/reload/Refresh.java), [Java](tests/reload/Replace.java), [Go](tests/reload/replace.go) and Npgsql with [C#](tests/reload/Reload.cs), [F#](tests/reload/Reload.fs) and [Visual Basic](tests/reload/Reload.vb). It signals the client after publishing a new file. It does not wait for a framework lease event. Replacement is outside the matrix because the original pool is retired.
+
+## Run the full suite
+
+```sh
+TEST_JOBS=4 bash tests/docker.sh
+```
+
+The [Dockerfile](Dockerfile) builds the clients and extracts PostgreSQL 19 and psql from the signed PGDG Ubuntu repository. Application drivers retain their own client libraries. The [wrapper](tests/docker.sh) runs the built image as an unprivileged user with networking restricted to loopback and removes the container on exit. The [scheduler](tests/suite.py) starts four workers by default. Adjust `TEST_JOBS` to suit available CPU and memory. Each worker runs sequentially on its own temporary server with its own roles, port and credential files. The separate [boundary tests](tests/handoff.py) use a dedicated cluster with additional authentication rules.
+
+A full successful run writes [individual results](tests/results.json), [combined results](tests/combined-results.json), [boundary results](tests/handoff-results.json) and the generated [site data](docs/data.js). Single-case runs leave these files alone. [The builder](tests/build.py) checks the source fingerprints, expected outcomes, linked JWT tests and combined measurements before publishing the data. GitHub Pages serves [docs](docs/) directly.
+
+For native development on Ubuntu 26.04 x86-64, install the tools listed in the Dockerfile, use a Python virtual environment with [requirements.txt](tests/requirements.txt) and run `bash tests/check.sh` with the same arguments. The native script uses an installed PostgreSQL 19 or downloads the PGDG packages into the ignored test build directory.
+
+## What the checks establish
+
+- I hold the first connection open and verify successful second connections using a different backend PID and a start time after rotation. Pool retirement policies, partial writes and external poolers such as PgBouncer are outside scope.
+- Both client certificates remain valid. I compare their serial numbers in `pg_stat_ssl`. For server trust I change the server certificate to one signed by another CA. I require rejection with the old CA before testing replacement at the same path.
+- I check 4,096-character passwords containing punctuation, a locally signed SPIFFE JWT-SVID, and passwords from local HashiCorp Vault and OpenBao static roles. PostgreSQL treats the token as an opaque SCRAM password. The escaping controls stop when the initial login fails. Separate psql checks cover the prompt, password file and environment.
+- I give two roles the same password to isolate a username change. For the setups marked “Dynamic login tested” I separately issue two real login pairs from each issuer, retain the first lease and check the second backend’s identity. The static username result stays separate from the dynamic pair measurement. I also test the old username with the new password.
+- I record only tested paths. Fortran and Emacs Lisp currently have direct tests only. NaviServer’s nsdbpg runs within its pool. The pg.zig version tested accepts a server CA and has no client key pair option. Its server CA test uses a fixed password. Zig also has a separate direct libpq test.
+- I inspect loaded libraries on Linux. A self-contained executable still needs the credential and CA files used in the test. I did not test AWS Lambda or hosted IAM authentication.
 
 ## Test the website
 
@@ -82,6 +79,6 @@ The browser checks verify that every GitHub definition points to its matching ca
 
 ## Contribute another example
 
-Add a test program or case in [tests](tests/), register its setup and expected pooled and direct outcomes, and mark the code excerpt in the running program. Use [build.py](tests/build.py) for guide metadata. Run both suites and review the generated data before publishing. Keep claims specific to the versions and settings exercised.
+Register a client in [languages.py](tests/languages.py) or [clients.py](tests/clients.py) and add an executable example. Define each connection path separately with its expected result. Use an established in-process library for pooled cases. Add dependencies to the native setup and Docker build, include the files in [the fingerprint](tests/evidence.py) and rerun the full suite and browser checks before updating the matrix.
 
 The hero illustration was generated for this project. The poster links to the matrix across its full area. Its lettering is stored as SVG outlines. To regenerate it, install `fonttools[woff]` and run [assets/lettering.py](assets/lettering.py) before building the site data. The site bundles DM Sans and Source Serif 4 via Fontsource and language icons from Devicon. Their license notices are in [docs/assets](docs/assets/).

@@ -114,3 +114,15 @@ def static_role(binary, admin, dbport):
             {"db_name": "local", "username": "app", "rotation_period": "24h"},
         )
         yield rotate
+
+
+def configure_dynamic(api):
+    api(
+        "database/roles/app",
+        {
+            "db_name": "local",
+            "default_ttl": "5m",
+            "max_ttl": "15m",
+            "creation_statements": """CREATE ROLE "{{name}}" WITH LOGIN PASSWORD '{{password}}' VALID UNTIL '{{expiration}}';""",
+        },
+    )

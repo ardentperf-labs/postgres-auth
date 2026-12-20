@@ -10,3 +10,7 @@ __pycache__/
 *.cmi
 *.cmx
 *.o
+tests/pools/php/vendor/
+tests/pools/swift/.build/
+tests/pools/swift/.swiftpm/
+tests/reload/lib/

@@ -21,9 +21,9 @@
         );
       } catch {}
     </script>
-    <link rel="stylesheet" href="style.css?v=13" />
-    <script defer src="data.js?v=7"></script>
-    <script defer src="app.js?v=10"></script>
+    <link rel="stylesheet" href="style.css?v=14" />
+    <script defer src="data.js?v=8"></script>
+    <script defer src="app.js?v=11"></script>
   </head>
   <body data-route="home">
     <a href="#content" class="skip">Skip to content</a>
@@ -111,8 +111,8 @@
           <div class="intro">
             <h1 id="heading">Compatibility <em>matrix</em></h1>
             <p>
-              Compare pooled and direct connections when a client certificate, password, username or
-              server CA changes. Tokens use the password field.
+              Compare direct and pooled connections when a certificate, password, username or server
+              CA changes. Tokens use the password field.
             </p>
             <a href="#testing" id="verified"></a>
           </div>
@@ -133,7 +133,7 @@
               id="search"
               type="search"
               aria-label="Search languages, pools and drivers"
-              placeholder="Search languages, pools, drivers…"
+              placeholder="Search the matrix…"
               aria-keyshortcuts="/"
             /><kbd>/</kbd>
           </label>
@@ -144,15 +144,16 @@
             >Sort by
             <select id="sort">
               <option value="language">Language</option>
-              <option value="pool">Pool / driver</option>
+              <option value="driver">Client</option>
+              <option value="connection">Connection</option>
               <option value="method">Rotation</option>
               <option value="access">Access</option>
             </select>
           </label>
           <div id="outcomes" role="group" aria-label="Rotation result">
             <button data-outcome="all" aria-pressed="true">All <span></span></button>
-            <button data-outcome="works" aria-pressed="false">Both work <span></span></button>
-            <button data-outcome="fails" aria-pressed="false">Any failure <span></span></button>
+            <button data-outcome="works" aria-pressed="false">Works <span></span></button>
+            <button data-outcome="fails" aria-pressed="false">Does not work <span></span></button>
           </div>
           <span id="count" role="status" class="sr-only"></span>
           <button id="clear" class="reset" hidden>Clear filters</button>
@@ -182,10 +183,10 @@
         </p>
         <p>
           Check when your driver reads its password. A
-          <a href="#case/node-token">Node.js password callback</a> read the replacement token. A
-          <a href="#case/hikari-static-jwt">JDBC URL built at startup</a> kept the original. For an
-          application you can only configure, try the
-          <a href="#case/hikari-pass-jwt">pgJDBC password file setup</a>.
+          <a href="#case/pooled-node-token">Node.js password callback</a> read the replacement
+          token. A <a href="#case/pooled-hikari-static-jwt">JDBC URL built at startup</a> kept the
+          original. For an application you can only configure, try the
+          <a href="#case/pooled-hikari-pass-jwt">pgJDBC password file setup</a>.
         </p>
         <aside class="provider-notes" aria-label="Cloud provider documentation">
           <h3>Check your provider’s requirements</h3>
@@ -269,8 +270,8 @@
         </p>
         <p>
           I tested <strong>4,096-character passwords</strong> with SCRAM in every password setup.
-          The strings included <code>.-_:@/?#&amp;+%=</code> and a backslash. I tested the same
-          inputs through each pool and directly through the driver.
+          The strings included <code>.-_:@/?#&amp;+%=</code> and a backslash. Each result covers one
+          connection type.
         </p>
         <a class="matrix-link" href="#matrix/password">See long-password results →</a>
         <h3>Keep punctuation intact</h3>
@@ -294,13 +295,13 @@
           >.
         </p>
         <p>
-          <a href="#case/async-passfile-escaped">asyncpg 0.32.0</a> and
-          <a href="#case/sqlx-pass-escaped">SQLx 0.8.6</a> rejected the first login with libpq-style
-          escapes in the password field. I repeated the test with a colon and a backslash
-          separately. Either escape triggered the failure. Both clients accepted the literal
-          characters in the last field. With that format,
-          <a href="#case/async-passfile">asyncpg</a> picked up the replacement.
-          <a href="#case/sqlx-pass">SQLx</a> did so only in the direct test.
+          <a href="#case/pooled-async-passfile-escaped">asyncpg 0.32.0</a> and
+          <a href="#case/pooled-sqlx-pass-escaped">SQLx 0.8.6</a> rejected the first login with
+          libpq-style escapes in the password field. I repeated the test with a colon and a
+          backslash separately. Either escape triggered the failure. Both clients accepted the
+          literal characters in the last field. With that format,
+          <a href="#case/pooled-async-passfile">asyncpg</a> picked up the replacement.
+          <a href="#case/direct-sqlx-pass">SQLx</a> did so only in the direct test.
         </p>
         <div class="proof-links" id="boundary-tests"></div>
         <h2 id="roles">Does the username change too?</h2>
@@ -309,12 +310,19 @@
           <a href="https://developer.hashicorp.com/vault/docs/secrets/databases/postgresql"
             >dynamic roles</a
           >, I requested a second credential from each local issuer, HashiCorp Vault and OpenBao.
-          Both returned a new username and password.
+          Both returned a new username and password. I verified the change and checked the role on
+          the new backend. In <span id="dynamic-count"></span> setups I ran this alongside the
+          isolated username change. <span id="dynamic-outcomes"></span> Search for “dynamic” in the
+          matrix and open a row to see both measurements.
         </p>
         <p>
-          Using the old username with the new password failed in asyncpg. I replaced a single JSON
-          file with both fields and passed the new settings to <code>pool.set_connect_args()</code>.
-          The next session reported the new role in <code>current_user</code>. The first session
+          <a href="#case/pooled-async-dynamic-wrong"
+            >Using the old username with the new password</a
+          >
+          failed in asyncpg. I replaced a single JSON file with both fields and passed the new
+          settings to
+          <a href="#case/pooled-async-dynamic-together"><code>pool.set_connect_args()</code></a
+          >. The next session reported the new role in <code>current_user</code>. The first session
           kept its original role.
         </p>
         <p>
@@ -323,34 +331,88 @@
           from requesting another credential. If an agent writes the file, check
           <a href="https://developer.hashicorp.com/vault/docs/agent-and-proxy/agent/template"
             >when it renews or fetches a replacement</a
-          >.
+          >. A
+          <a href="https://developer.hashicorp.com/vault/docs/agent-and-proxy/proxy/caching"
+            >caching proxy</a
+          >
+          can return the earlier response. I checked that both fields actually changed before
+          evaluating each dynamic login.
         </p>
         <p>
           I also tested a username change alone in every driver by giving two local roles the same
           password. A password file can supply a secret for a user the application already chose.
-          With <a href="#case/hikari-pass-user">a fixed JDBC username</a>, the next session still
-          used that role. With <a href="#case/hikari-service-user">a pgJDBC service file</a>, the
-          new session picked up the replacement username.
+          With <a href="#case/pooled-hikari-pass-user">a fixed JDBC username</a>, the next session
+          still used that role. With
+          <a href="#case/pooled-hikari-service-user">a pgJDBC service file</a>, the new session
+          picked up the replacement username.
         </p>
         <p>
-          <a href="#case/async-user-fixed">Reusing the original username</a> let the new login
-          succeed under the old role.
-          <a href="#case/async-user-update">Reloading the username</a> switched roles.
+          <a href="#case/pooled-async-user-fixed">Reusing the original username</a> let the new
+          login succeed under the old role.
+          <a href="#case/pooled-async-user-update">Reloading the username</a> switched roles.
         </p>
         <a class="matrix-link" href="#matrix/username">Compare username tests →</a>
+        <h3>What if the pool cannot reload a login?</h3>
+        <p>
+          HashiCorp’s
+          <a
+            href="https://developer.hashicorp.com/vault/tutorials/app-integration/spring-reload-secrets"
+            >Spring tutorial</a
+          >
+          refreshes the data source after a lease event. Its
+          <a href="https://github.com/hashicorp/hello-vault-go/blob/main/sample-app/database.go"
+            >Go example</a
+          >
+          opens and checks a replacement pool.
+        </p>
+        <p>
+          With each issuer, a new pool connected as the new role in my tests of Spring Cloud
+          RefreshScope with HikariCP, explicit HikariCP, DBCP 2 and Tomcat replacements, Go’s
+          database/sql with lib/pq, and Npgsql in C#, F# and Visual Basic. I signaled the file
+          change directly. These tests cover pool replacement, so I report them separately from the
+          matrix. I did not test lease timers, framework event delivery or a GraalVM build.
+        </p>
+        <div class="proof-links">
+          <a id="replacement-source">Test definition ↗</a>
+          <a
+            href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/reload/Refresh.java"
+            >Spring ↗</a
+          >
+          <a
+            href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/reload/Replace.java"
+            >Java ↗</a
+          >
+          <a
+            href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/reload/replace.go"
+            >Go ↗</a
+          >
+          <a
+            href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/reload/Reload.cs"
+            >C# ↗</a
+          >
+          <a
+            href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/reload/Reload.fs"
+            >F# ↗</a
+          >
+          <a
+            href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/reload/Reload.vb"
+            >Visual Basic ↗</a
+          >
+        </div>
+        <p>Reproduce with <code>bash tests/docker.sh --replace</code>.</p>
         <h2 id="certificates">Which TLS files changed?</h2>
         <p>
           <strong>Client identity.</strong> A successful login can use the old certificate. I kept
           both certificates valid and checked their serial numbers in <code>pg_stat_ssl</code>. With
-          <a href="#case/async-path">asyncpg file paths</a> the serial changed from 101 to 202. With
-          a <a href="#case/async-fixed">reused SSLContext</a> it stayed at 101.
+          <a href="#case/pooled-async-path">asyncpg file paths</a> the serial changed from 101 to
+          202. With a <a href="#case/pooled-async-fixed">reused SSLContext</a> it stayed at 101.
         </p>
         <p>
           <strong>Server CA.</strong> The client must verify the server certificate against a
           trusted certificate authority (CA). When the server switched to a different CA, I replaced
           the client’s CA file at the same path and kept its own certificate and key fixed.
-          <a href="#case/pgx-trust">pgx 5.13.0</a> retained the old root bundle.
-          <a href="#case/pgx-trust-refresh">Reparsing the configuration</a> before connecting
+          <a href="#case/pooled-pgx-trust">pgx 5.13.0</a> retained the old root bundle.
+          <a href="#case/pooled-pgx-trust-refresh">Reparsing the configuration</a> before connecting
           worked.
         </p>
         <a class="matrix-link" href="#matrix/cert">Compare client certificate setups →</a>
@@ -364,19 +426,44 @@
         </p>
         <p>
           <strong>URL only.</strong> All four pools picked up replacement
-          <a href="#case/c3p0-cert">client certificate and key files</a> and a
-          <a href="#case/tomcat-trust">new server CA</a> at the same paths. A
-          <a href="#case/tomcat-static">password in the startup URL</a> failed after rotation. A
-          <a href="#case/dbcp-static-user">fixed username</a> kept the old role.
+          <a href="#case/pooled-c3p0-cert">client certificate and key files</a> and a
+          <a href="#case/pooled-tomcat-trust">new server CA</a> at the same paths. A
+          <a href="#case/pooled-tomcat-static">password in the startup URL</a> failed after
+          rotation. A <a href="#case/pooled-dbcp-static-user">fixed username</a> kept the old role.
         </p>
         <p>
           <strong>Environment settings available.</strong> I left the password out of the URL and
-          set <a href="#case/c3p0-pass"><code>PGPASSFILE</code></a
+          set <a href="#case/pooled-c3p0-pass"><code>PGPASSFILE</code></a
           >. For username changes I used
-          <a href="#case/tomcat-service-user"
+          <a href="#case/pooled-tomcat-service-user"
             ><code>service=rotation</code> with <code>PGSERVICEFILE</code></a
           >
-          and a matching password file entry. Both setups worked with all four pools and directly.
+          and a matching password file entry. Both setups worked with all four pools and with
+          <a href="#case/direct-jdbc-service-user">direct pgJDBC connections</a>.
+        </p>
+        <h3>Do I need a Java callback?</h3>
+        <p>
+          For the file settings above, I didn’t need one. When I supplied credentials in code, the
+          callback’s return type mattered.
+        </p>
+        <p>
+          The
+          <a
+            href="https://jdbc.postgresql.org/documentation/publicapi/org/postgresql/plugin/AuthenticationPlugin.html"
+            >pgJDBC AuthenticationPlugin</a
+          >
+          returns a password. I registered it with <code>authenticationPluginClassName</code>. My
+          <a href="#case/direct-jdbc-plugin">direct test</a> and all four pools picked up the
+          replacement password. With a <a href="#case/pooled-hikari-plugin-user">fixed username</a>,
+          the new password from a dynamic login failed.
+        </p>
+        <p>
+          For a new username and password together, I tested
+          <a href="#case/pooled-hikari-provider-user">HikariCredentialsProvider</a> reading both
+          fields on demand and <a href="#case/pooled-hikari-update-user">setCredentials()</a> after
+          a file change. Both worked on the next physical connection. For
+          <a href="#case/direct-jdbc-login-user">DriverManager</a> I passed the current pair on each
+          call.
         </p>
         <a class="matrix-link" href="#language/Java">Compare Java pools →</a>
       </section>

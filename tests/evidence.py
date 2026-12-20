@@ -8,12 +8,26 @@ def fingerprint():
     folder = Path(__file__).resolve().parent
     paths = [
         "cases.json",
+        "catalog.py",
+        "pgdg.sh",
+        *[
+            str(p.relative_to(folder))
+            for p in sorted((folder / "pools").rglob("*"))
+            if not {".build", ".swiftpm", "vendor"} & set(p.parts)
+            and p.is_file()
+            and p.suffix not in (".o", ".cmx", ".cmi")
+        ],
         "clients.py",
         "languages.py",
         *[
             str(p.relative_to(folder))
             for p in sorted((folder / "extra").glob("*"))
             if p.is_file() and p.suffix not in (".o", ".cmx", ".cmi")
+        ],
+        *[
+            str(p.relative_to(folder))
+            for p in sorted((folder / "reload").glob("*"))
+            if p.is_file() and p.suffix != ".class"
         ],
         "check.sh",
         "run.py",

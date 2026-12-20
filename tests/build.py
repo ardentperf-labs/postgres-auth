@@ -9,11 +9,14 @@ from pathlib import Path
 
 import handoff
 import languages
+from catalog import certificates
+from catalog import definitions as load_cases
 from clients import clients
 from evidence import fingerprint
 
 base = Path(__file__).resolve().parent
 groups = {
+    "jdbc": ["Java", "pgJDBC", "pgJDBC 42.7.15", "DriverManager.getConnection"],
     "psy": [
         "Python",
         "psycopg_pool",
@@ -94,7 +97,7 @@ groups = {
     ],
     "pg8000": [
         "Python",
-        "pg8000",
+        "SQLAlchemy QueuePool",
         "pg8000 1.31.8 · SQLAlchemy 2.1.10",
         "Load certificates or secrets in a SQLAlchemy QueuePool connection factory.",
     ],
@@ -118,10 +121,12 @@ files = {
 }
 # The exact JSON block used to select and run this test is the GitHub link target.
 catalog = (base / "cases.json").read_text()
-definitions = json.loads(catalog)
+definitions = load_cases()
 blocks = list(re.finditer(r"^  \{\n.*?^  \}", catalog, re.MULTILINE | re.DOTALL))
 for case, block in zip(definitions, blocks, strict=True):
-    assert json.loads(block[0]) == case
+    assert json.loads(block[0]) == {
+        k: v for k, v in case.items() if k not in ("recipe", "connection")
+    }
     start = catalog.count("\n", 0, block.start()) + 1
     end = start + len(block[0].splitlines()) - 1
     case["definition"] = f"cases.json#L{start}-L{end}"
@@ -157,9 +162,11 @@ def connection_string(code):
 
 
 def environment(case):
-    env = languages.settings(case, 5432, False)
+    env = languages.settings(case, 5432)
     keys = {
         "worker": ["METHOD", "TEST_PORT", "CLEAR_PEM"],
+        "factory": ["METHOD", "TEST_PORT"],
+        "fixed": ["METHOD", "TEST_PORT"],
         "login": ["METHOD", "TEST_PORT"],
         "env": [k for k in env if k.startswith("PG")],
         "code": ["DATABASE_URL"],
@@ -174,7 +181,7 @@ def environment(case):
             for k in ("PGSERVICE", "PGSERVICEFILE", "PGPASSFILE")
             if k in env and k not in keys
         )
-    values = ["export DIRECT=no  # Set to yes for the direct test"]
+    values = ["export DIRECT=" + ("yes" if case["connection"] == "direct" else "no")]
     for key in keys:
         if key in ("PGPASSFILE", "SSL_CERT_FILE", "PGSERVICEFILE"):
             value = '"$PWD/' + Path(env[key]).name + '"'
@@ -187,29 +194,28 @@ def environment(case):
 for case in cases:
     expected = case.pop("expect")
     assert report["results"][case["id"]] == expected
-    assert report["direct"][case["id"]] == case.pop("directExpect", expected)
-    assert set(report["observations"][case["id"]].values()) == {
-        report["results"][case["id"]]
-    }
+    direct = case["connection"] == "direct"
+    measurements = report["observations"][case["id"]]
+    if "dynamicExpect" in case:
+        assert measurements["PostgreSQL"] == expected
+        dynamic = {measurements[name] for name in handoff.ISSUERS.values()}
+        assert dynamic == {case.pop("dynamicExpect")}, case["id"]
+        case["dynamic"] = dynamic.pop()
+    else:
+        assert set(measurements.values()) == {expected}
     assert case["group"] in groups
-    assert set(report["directObservations"][case["id"]]) == set(
-        report["observations"][case["id"]]
-    )
-    assert set(report["directObservations"][case["id"]].values()) == {
-        report["direct"][case["id"]]
-    }
     case["file"] = files[case.pop("runner")]
     source = (base / case["file"]).read_text()
     if "style" in case:
         case["code"] = source.rstrip()
         if case["access"] != "code":
-            case["url"] = languages.connection(case, 5432)
+            case["url"] = languages.settings(case, 5432)["DATABASE_URL"]
         else:
             case["env"] = environment(case)
             if case["style"] == "code":
-                case["dsn"] = languages.connection(case, 5432)
+                case["dsn"] = languages.settings(case, 5432)["DATABASE_URL"]
         continue
-    key = case.pop("snippet")
+    key = case["snippet"]
     code = excerpt(source, key)
     first = source[: source.index("snippet " + key + "\n")].count("\n") + 2
     case["sourceLines"] = f"#L{first}-L{first + len(code.splitlines()) - 1}"
@@ -220,6 +226,34 @@ for case in cases:
         assert case["url"].endswith("&password=VALUE")
     elif case["access"] != "code":
         case["url"] = connection_string(code)
+    if key in ("jdbc-plugin", "jdbc-login", "hikari-provider", "hikari-update"):
+        base_url = 'String base = "jdbc:postgresql://127.0.0.1:5432/postgres?sslmode=verify-full&sslrootcert=root.crt";'
+        read_pair = excerpt(source, "jdbc-login")
+        if key == "jdbc-plugin":
+            code = "\n\n".join(
+                [code, read_pair, base_url, "String " + excerpt(source, "plugin-url")]
+            )
+        elif key == "jdbc-login":
+            code = "\n\n".join(
+                [
+                    read_pair,
+                    base_url,
+                    excerpt(source, "jdbc-connect").replace("(url,", "(base,"),
+                ]
+            )
+        else:
+            setup = "var config = new HikariConfig();\nconfig.setJdbcUrl(base);\nconfig.setMinimumIdle(0);"
+            start = "var pool = new HikariDataSource(config);"
+            if key == "hikari-update":
+                code = (
+                    "config.setCredentials(login());\n"
+                    + start
+                    + "\n// After replacement\n"
+                    + code
+                )
+            else:
+                code += "\n" + start
+            code = f"{read_pair}\n\n{base_url}\n\n{setup}\n\n{code}"
     if key == "dead-login":
         code = "\n\n".join(
             [
@@ -237,9 +271,9 @@ for case in cases:
         parts.append("let manager = " + code + ";")
         code = "\n\n".join(parts)
     if key == "async-settings":
-        mode = case.get("mode", case["id"])
+        mode = case.get("mode", case["recipe"])
         code = (
-            f'case = "{mode}"\ndirect = False\nshared = ssl.create_default_context(cafile="root.crt")\n'
+            f'case = "{mode}"\ndirect = {direct}\nshared = ssl.create_default_context(cafile="root.crt")\n'
             + code
             + "\n"
             + excerpt(source, "async-reload")
@@ -264,25 +298,92 @@ for case in cases:
             ).replace("options = { Client", "const options = { Client")
         else:
             code = "const " + code
-        code += "\nconst pool = new Pool(options)"
+        if direct:
+            code += (
+                "\nconst client = "
+                + (
+                    "new LoginClient()"
+                    if key == "node-login"
+                    else "new Client(options)"
+                )
+                + "\nawait client.connect()"
+            )
+        else:
+            code += "\nconst pool = new Pool(options)"
     if case["group"] == "net":
-        code = code.replace(" + extra", "").replace(
-            "pool = builder.Build()", "var pool = builder.Build()"
-        )
+        code = code.replace(
+            " + extra", ' + ";Pooling=false"' if direct else ""
+        ).replace("pool = builder.Build()", "var pool = builder.Build()")
+        if direct and "url" in case:
+            case["url"] += ";Pooling=false"
         if key == "net-secret":
             code += "\nvar pool = builder.Build();"
     if case["group"] == "pg8000":
         code = code.replace(
             "login_context()", 'ssl.create_default_context(cafile="root.crt")'
         )
-        code = code.replace("None if direct else ", "")
+        code = (
+            code.split("pool = None")[0].rstrip() + "\nconnection = connect()"
+            if direct
+            else code.replace("None if direct else ", "")
+        )
+    if direct and "url" not in case:
+
+        def section(start, end, source=source):
+            a = source.index(start)
+            return textwrap.dedent(source[a : source.index(end, a)]).strip()
+
+        if key in ("async-fixed", "async-secret"):
+            code = section(
+                '        ctx = ssl.create_default_context(cafile="root.crt")\n        if case ==',
+                "        return",
+            )
+        elif case["group"] == "pgx":
+            code = (
+                dsn
+                + "\n"
+                + section("\t\tcfg, err := pgx.ParseConfig(dsn)", "\t\treturn\n\t}")
+            )
+        elif key == "sqlx-fixed":
+            code = section(
+                "            use sqlx::{Connection, PgConnection};",
+                "            return Ok(())",
+            )
+        elif key == "dead-login":
+            code = (
+                code.split("let manager =")[0]
+                + "let (client, task) = login.connect(&cfg).await?;"
+            )
+        elif key.startswith("dead-"):
+            code = code.split("let manager =")[0] + section(
+                "            let fixed = tls()?;", "            return Ok(())"
+            )
+    if direct and case["group"] in ("pgx", "async", "sqlx", "dead"):
+        # The direct calls can sit outside the shared setup excerpt.
+        case.pop("sourceLines")
     case["code"] = code
 # These tests require a pair of short-lived database users instead of the
-# fixed role used for password rotation. Publish the same two result columns.
+# fixed role used for password rotation.
 extra = json.loads(handoff.REPORT.read_text())
 assert extra.pop("fingerprint") == handoff.digest(), "Rerun tests/handoff.py"
 assert extra["postgres"] == report["postgres"]
-assert set(extra["dynamic"]) == set(handoff.ISSUERS.values())
+assert (
+    set(extra["dynamic"]) == set(extra["replacement"]) == set(handoff.ISSUERS.values())
+)
+for rebuilt in extra["replacement"].values():
+    assert set(rebuilt) == {
+        "C#",
+        "F#",
+        "Visual Basic",
+        "Go database/sql",
+        "Spring RefreshScope",
+        "hikari",
+        "dbcp",
+        "tomcat",
+    }
+    assert set(rebuilt.values()) == {"fresh"}
+lines, start = inspect.getsourcelines(handoff.replace_pools)
+extra["replaceSource"] = f"handoff.py#L{start}-L{start + len(lines) - 1}"
 assert set(extra["clients"]) == set(handoff.CASES)
 assert extra["trust"] == {"originalRoot": "untrusted", "replacementRoot": "fresh"}
 lines, start = inspect.getsourcelines(handoff.psql_trust)
@@ -300,8 +401,8 @@ lines, start = inspect.getsourcelines(handoff.r.long_password)
 extra["sources"]["4,096 with punctuation"] = (
     f"run.py#L{start}-L{start + len(lines) - 1}"
 )
-for key, pair in extra["clients"].items():
-    assert pair == [report["results"][key], report["direct"][key]]
+for key, result in extra["clients"].items():
+    assert result == report["results"][key]
 for case in definitions:
     if case.get("runner") != "handoff":
         continue
@@ -309,26 +410,25 @@ for case in definitions:
     expected = case.pop("expect")
     name = case.pop("snippet")
     case.pop("runner")
-    for index, (result, observations) in enumerate(
-        [("results", "observations"), ("direct", "directObservations")]
-    ):
-        if case.get("usernameOnly"):
-            measured = {"PostgreSQL": extra["username"][key][index]}
-        else:
-            measured = {
-                issuer: values[key][index]
-                for issuer, values in extra["dynamic"].items()
-            }
-        assert set(measured.values()) == {expected}
-        report[observations][key] = measured
-        report[result][key] = next(iter(measured.values()))
+    measured = (
+        {"PostgreSQL": extra["username"][key]}
+        if case.get("usernameOnly")
+        else {issuer: values[key] for issuer, values in extra["dynamic"].items()}
+    )
+    assert set(measured.values()) == {expected}
+    report["observations"][key] = measured
+    report["results"][key] = next(iter(measured.values()))
     source = (base / "handoff.py").read_text()
     parts = (
         ["settings", "startup", name, "reload"]
         if name == "fixed"
         else ["settings", name, "reload"]
     )
+    if case["connection"] == "direct":
+        parts.pop()
     code = "\n\n".join(excerpt(source, part) for part in parts)
+    if case["connection"] == "direct":
+        code += "\nsecond = await asyncpg.connect(**options)"
     lines, start = inspect.getsourcelines(handoff.dynamic)
     case.update(
         file="handoff.py", code=code, sourceLines=f"#L{start}-L{start + len(lines) - 1}"
@@ -342,6 +442,8 @@ assert len(cases) == len(definitions) == len({c["id"] for c in cases})
 def setup(c):
     return (
         c["group"],
+        c["connection"],
+        c.get("snippet"),
         c["access"],
         c.get("url"),
         c["code"],
@@ -358,12 +460,15 @@ for c in cases:
     if c.get("passfile") == "escaped-only":
         continue
     jwt = tokens.pop(setup(c))
-    for mode in ("results", "direct"):
-        assert report[mode][jwt["id"]] == report[mode][c["id"]]
+    assert report["results"][jwt["id"]] == report["results"][c["id"]]
     c["jwt"] = jwt["id"]
 assert not tokens
 for method in ("trust", "cert", "password", "username", "token"):
-    assert {c["group"] for c in cases if c["method"] == method} == set(groups), method
+    assert {(c["group"], c["connection"]) for c in cases if c["method"] == method} == {
+        (c["group"], c["connection"])
+        for c in cases
+        if method != "cert" or c["group"] != "pgzig"
+    }, method
 
 # Link each combined experiment to the two definitions that select it. Only
 # collapse the historical releases when every measured outcome agrees.
@@ -383,14 +488,12 @@ for login in cases:
     assert user["method"] == "username" and user["group"] == login["group"]
     assert set(report["observations"][key]) >= {"4096 :\\", *handoff.ISSUERS.values()}
     login["combined"] = {}
-    for tls in cases:
-        if tls["group"] != login["group"] or tls["method"] != "cert":
-            continue
+    for tls in certificates(cases, login):
         cert = tls["id"]
         versions = [""]
-        if cert == "pgx-old-cert":
+        if tls["recipe"] == "pgx-old-cert":
             versions = (base / "go/earlier.txt").read_text().splitlines() + ["v5.12.0"]
-        elif cert == "pgx-old-refresh":
+        elif tls["recipe"] == "pgx-old-refresh":
             versions = ["v5.12.0"]
         for version in versions:
             label = "+".join(filter(None, [key, cert, version]))
@@ -398,24 +501,28 @@ for login in cases:
             # Compare independent runs. Reusing parsed options changes the
             # direct path for these setups, so pin their measured differences.
             expected = {
-                axis: [report[m][case_id] for m in ("results", "direct")]
+                axis: report["results"][case_id]
                 for axis, case_id in (
                     ("cert", cert),
                     ("password", key),
                     ("username", user["id"]),
                 )
             }
-            if key in ("pgx-pass", "pgx-passfile") and cert.startswith("pgx-old"):
-                expected["password"] = [
-                    "fresh" if cert == "pgx-old-refresh" else "rejected"
-                ] * 2
-            if key == "sqlx-pass" and cert == "sqlx-fixed":
-                expected["password"] = ["rejected", "rejected"]
-            if key == "dart-login" and cert == "dart-cert":
-                expected["cert"] = ["stale", "stale"]
+            if login["recipe"] in ("pgx-pass", "pgx-passfile") and tls[
+                "recipe"
+            ].startswith("pgx-old"):
+                expected["password"] = (
+                    "fresh" if tls["recipe"] == "pgx-old-refresh" else "rejected"
+                )
+            if login["recipe"] == "sqlx-pass" and tls["recipe"] == "sqlx-fixed":
+                expected["password"] = "rejected"
+            if login["recipe"] == "dart-login" and tls["recipe"] == "dart-cert":
+                expected["cert"] = "stale"
             assert observed == expected, (label, observed, expected)
             assert login["combined"].setdefault(cert, observed) == observed, label
-    assert login["combined"]
+    if not login["combined"]:
+        assert login["group"] == "pgzig"
+        del login["combined"]
 assert not measured
 
 out = base.parent / "docs/data.js"

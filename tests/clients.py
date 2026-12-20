@@ -8,7 +8,7 @@ def client(kind, driver, note):
 jdbc = client(
     "runtime",
     "pgJDBC",
-    "The JVM loads the pool and pgJDBC JARs. TLS comes from the JDK.",
+    "The JVM loads pgJDBC. TLS comes from the JDK.",
 )
 npgsql = client(
     "runtime",
@@ -26,6 +26,7 @@ clients = {
         "psycopg · libpq",
         "The psycopg-binary wheel bundles its own libpq. The wheel must match the platform.",
     ),
+    "jdbc": jdbc,
     "hikari": jdbc,
     "dbcp": jdbc,
     "c3p0": jdbc,
@@ -50,7 +51,7 @@ clients = {
     ),
     "pg8000": client(
         "runtime",
-        "SQLAlchemy QueuePool",
+        "pg8000",
         "I used the Python pg8000 driver with Python’s ssl module and SQLAlchemy.",
     ),
     "sqlx": client(

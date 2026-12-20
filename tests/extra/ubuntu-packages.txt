@@ -1,2 +1,3 @@
 ruby-pg ruby-connection-pool php-cli php-pgsql libpqxx-dev libmojo-pg-perl libdbd-pg-perl lua5.4 lua-sql-postgres r-cran-rpostgresql tcl libpgtcl elixir erlang-dev erlang-poolboy libghc-resource-pool-dev libghc-postgresql-simple-dev crystal nim swiftlang clojure groovy scala kotlin sbcl cl-postmodern cl-plus-ssl emacs-nox libaprutil1-dev ocaml libpostgresql-ocaml-dev ocaml-findlib
 zig gfortran ldc fp-compiler cmake g++ unzip pkg-config
+liblwt-ocaml-dev composer lua-sec lua-lpeg lua-cjson lua-socket lua-luaossl lua-basexx lua-bitop r-cran-later r-cran-r6 r-cran-dbi r-cran-rlang fp-units-db fp-units-fcl fp-units-net tcl-dev autoconf automake libtool
