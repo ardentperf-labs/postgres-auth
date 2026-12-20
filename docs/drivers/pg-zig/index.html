@@ -2,14 +2,14 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>pg.zig credential rotation for PostgreSQL | Postgres Auth</title>
-<meta name="description" content="Explore 6 tested pg.zig configurations for Zig. Check how the next PostgreSQL connection handles rotated credentials and reproduce each result.">
+<title>pg.zig credential rotation for Postgres | Postgres Auth</title>
+<meta name="description" content="Explore 6 tested pg.zig configurations for Zig. Check how the next Postgres connection handles rotated credentials and reproduce each result.">
 <link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/drivers/pg-zig/">
 <link rel="sitemap" type="application/xml" href="../../sitemap.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Postgres Auth">
-<meta property="og:title" content="pg.zig credential rotation for PostgreSQL">
-<meta property="og:description" content="Explore 6 tested pg.zig configurations for Zig. Check how the next PostgreSQL connection handles rotated credentials and reproduce each result.">
+<meta property="og:title" content="pg.zig credential rotation for Postgres">
+<meta property="og:description" content="Explore 6 tested pg.zig configurations for Zig. Check how the next Postgres connection handles rotated credentials and reproduce each result.">
 <meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/drivers/pg-zig/">
 <meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -26,9 +26,9 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../../style.css?v=15">
+<link rel="stylesheet" href="../../style.css?v=16">
 <noscript><style>.copy,.program,#appearance{display:none}</style></noscript>
-<script defer src="../../app.js?v=12"></script>
+<script defer src="../../app.js?v=13"></script>
 </head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
@@ -40,7 +40,7 @@
         ><span class="wide-nav">Compatibility matrix</span><span class="short-nav">Matrix</span></a
       >
       <a aria-current="page" href="../../drivers/">Drivers</a>
-      <a href="../../guide/">Client guide</a>
+      <a href="../../guide/">Setup guide</a>
       <a href="../../testing/">How I test</a>
     </nav>
     <div class="actions">
@@ -63,21 +63,21 @@
   </div>
 </header>
 <template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><article class="wrap article driver"><a class="back" href="../../drivers/">← All drivers</a><h1>pg.zig <em>credential rotation</em></h1>
- <p>I tested 6 configurations on PostgreSQL 19.0. <strong>2 worked</strong> and <strong>4 failed</strong> on the first login or after rotation. <a href="../../testing/">How I test</a></p>
+ <p>I tested 6 configurations on Postgres 19.0. <strong>2 worked</strong> and <strong>4 failed</strong> on the first login or after rotation. <a href="../../testing/">How I test</a></p>
  <a class="see-matrix" href="../../matrix/?driver=pg-zig">Filter the matrix by pg.zig →</a>
  <div class="jump-list"><a href="#group-direct-pgzig">Zig · Direct</a><a href="#group-pooled-pgzig">Zig · pg.Pool</a></div>
  <section id="group-direct-pgzig" class="client-group">
- <div class="context"><h2><a href="../../languages/zig/">Zig</a> · Direct</h2>
+ <div class="context"><h2><a href="../../matrix/?language=zig">Zig</a> · Direct</h2>
  <p>Direct · pg.zig 6655fd9 · Zig 0.14.1</p>
  <p><b>Native dependencies · No libpq</b></p></div>
  <details id="direct-pgzig-startup" class="case"><summary><strong>Password read at startup<small>Password · Code changes</small></strong><span class="state warn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>Does not work</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
  <div class="detail">
  <div class="row"><span class="tag password"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 13a6 6 0 1 0-3-3L2 19v3h4v-3h3v-3h2zM17 7h.1"/></svg>Password</span><a class="permalink" href="../../drivers/pg-zig/#direct-pgzig-startup">Link to test</a></div>
- <p>I opened a new physical connection directly through the driver.</p><p>PostgreSQL rejected the second login with SQLSTATE 28P01. The original password was still in use.</p><p>I read the password once at startup from the file named secret.</p><p>I tested this setup separately with HashiCorp Vault 1.21.4 and OpenBao 2.7.4. I got the same results with a 4,096-character password containing punctuation and a <a href='../../drivers/pg-zig/#direct-pgzig-startup-jwt'>signed JWT-SVID</a>.</p>
+ <p>I opened a new physical connection directly through the driver.</p><p>Postgres rejected the second login with SQLSTATE 28P01. The original password was still in use.</p><p>I read the password once at startup from the file named secret.</p><p>I tested this setup separately with HashiCorp Vault 1.21.4 and OpenBao 2.7.4. I got the same results with a 4,096-character password containing punctuation and a <a href='../../drivers/pg-zig/#direct-pgzig-startup-jwt'>signed JWT-SVID</a>.</p>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L8833-L8842">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zigprobe.zig">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zigprobe.zig">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-pgzig-startup</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -85,7 +85,7 @@
  <div class="jwt-test" id="direct-pgzig-startup-jwt"><b>JWT-SVID as a password · Auth failed</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L8843-L8853">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zigprobe.zig">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zigprobe.zig">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-pgzig-startup-jwt</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -144,7 +144,7 @@ pub fn main() !void {
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L8822-L8832">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zigprobe.zig">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zigprobe.zig">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-pgzig-trust</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -204,7 +204,7 @@ pub fn main() !void {
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L8854-L8865">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zigprobe.zig">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zigprobe.zig">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-pgzig-startup-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -258,17 +258,17 @@ pub fn main() !void {
 
  </div></details></section>
 <section id="group-pooled-pgzig" class="client-group">
- <div class="context"><h2><a href="../../languages/zig/">Zig</a> · pg.Pool</h2>
+ <div class="context"><h2><a href="../../matrix/?language=zig">Zig</a> · pg.Pool</h2>
  <p>Pooled · pg.zig 6655fd9 · Zig 0.14.1</p>
  <p><b>Native dependencies · No libpq</b> · I enabled OpenSSL and verified the server using a root CA file.</p></div>
  <details id="pooled-pgzig-startup" class="case"><summary><strong>Password read at startup<small>Password · Code changes</small></strong><span class="state warn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>Does not work</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
  <div class="detail">
  <div class="row"><span class="tag password"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 13a6 6 0 1 0-3-3L2 19v3h4v-3h3v-3h2zM17 7h.1"/></svg>Password</span><a class="permalink" href="../../drivers/pg-zig/#pooled-pgzig-startup">Link to test</a></div>
- <p>PostgreSQL rejected the second login with SQLSTATE 28P01. The original password was still in use.</p><p>I read the password once at startup from the file named secret.</p><p>This pg.zig build has no client key pair option. The pool prefills both slots. I returned an extra connection with an open transaction to force replacement, then verified the backend start time on successful connections.</p><p>I tested this setup separately with HashiCorp Vault 1.21.4 and OpenBao 2.7.4. I got the same results with a 4,096-character password containing punctuation and a <a href='../../drivers/pg-zig/#pooled-pgzig-startup-jwt'>signed JWT-SVID</a>.</p>
+ <p>Postgres rejected the second login with SQLSTATE 28P01. The original password was still in use.</p><p>I read the password once at startup from the file named secret.</p><p>This pg.zig build has no client key pair option. The pool prefills both slots. I returned an extra connection with an open transaction to force replacement, then verified the backend start time on successful connections.</p><p>I tested this setup separately with HashiCorp Vault 1.21.4 and OpenBao 2.7.4. I got the same results with a 4,096-character password containing punctuation and a <a href='../../drivers/pg-zig/#pooled-pgzig-startup-jwt'>signed JWT-SVID</a>.</p>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L8789-L8798">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zigprobe.zig">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zigprobe.zig">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-pgzig-startup</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -276,7 +276,7 @@ pub fn main() !void {
  <div class="jwt-test" id="pooled-pgzig-startup-jwt"><b>JWT-SVID as a password · Auth failed</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L8799-L8809">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zigprobe.zig">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zigprobe.zig">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-pgzig-startup-jwt</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -335,7 +335,7 @@ pub fn main() !void {
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L8778-L8788">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zigprobe.zig">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zigprobe.zig">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-pgzig-trust</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -395,7 +395,7 @@ pub fn main() !void {
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L8810-L8821">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zigprobe.zig">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zigprobe.zig">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-pgzig-startup-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -448,4 +448,4 @@ pub fn main() !void {
 }</code></pre>
 
  </div></details></section></article></main>
- <footer class="wrap"><a href="../../matrix/">Compatibility matrix</a><a href="../../drivers/">Drivers</a><a href="../../languages/">Languages</a><a href="../../guide/">Client guide</a><a href="../../testing/">How I test</a></footer></body></html>
+ <footer class="wrap"><a href="../../matrix/">Compatibility matrix</a><a href="../../drivers/">Drivers</a><a href="../../guide/">Setup guide</a><a href="../../testing/">How I test</a></footer></body></html>

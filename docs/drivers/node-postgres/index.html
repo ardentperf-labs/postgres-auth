@@ -2,14 +2,14 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Node.js · pg credential rotation for PostgreSQL | Postgres Auth</title>
-<meta name="description" content="Explore 40 tested Node.js · pg configurations for JavaScript, TypeScript. Check how the next PostgreSQL connection handles rotated credentials and reproduce each result.">
+<title>Node.js · pg credential rotation for Postgres | Postgres Auth</title>
+<meta name="description" content="Explore 40 tested Node.js · pg configurations for JavaScript, TypeScript. Check how the next Postgres connection handles rotated credentials and reproduce each result.">
 <link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/drivers/node-postgres/">
 <link rel="sitemap" type="application/xml" href="../../sitemap.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Postgres Auth">
-<meta property="og:title" content="Node.js · pg credential rotation for PostgreSQL">
-<meta property="og:description" content="Explore 40 tested Node.js · pg configurations for JavaScript, TypeScript. Check how the next PostgreSQL connection handles rotated credentials and reproduce each result.">
+<meta property="og:title" content="Node.js · pg credential rotation for Postgres">
+<meta property="og:description" content="Explore 40 tested Node.js · pg configurations for JavaScript, TypeScript. Check how the next Postgres connection handles rotated credentials and reproduce each result.">
 <meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/drivers/node-postgres/">
 <meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -26,9 +26,9 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../../style.css?v=15">
+<link rel="stylesheet" href="../../style.css?v=16">
 <noscript><style>.copy,.program,#appearance{display:none}</style></noscript>
-<script defer src="../../app.js?v=12"></script>
+<script defer src="../../app.js?v=13"></script>
 </head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
@@ -40,7 +40,7 @@
         ><span class="wide-nav">Compatibility matrix</span><span class="short-nav">Matrix</span></a
       >
       <a aria-current="page" href="../../drivers/">Drivers</a>
-      <a href="../../guide/">Client guide</a>
+      <a href="../../guide/">Setup guide</a>
       <a href="../../testing/">How I test</a>
     </nav>
     <div class="actions">
@@ -63,21 +63,21 @@
   </div>
 </header>
 <template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><article class="wrap article driver"><a class="back" href="../../drivers/">← All drivers</a><h1>Node.js · pg <em>credential rotation</em></h1>
- <p>I tested 40 configurations on PostgreSQL 19.0. <strong>24 worked</strong> and <strong>16 failed</strong> on the first login or after rotation. <a href="../../testing/">How I test</a></p>
+ <p>I tested 40 configurations on Postgres 19.0. <strong>24 worked</strong> and <strong>16 failed</strong> on the first login or after rotation. <a href="../../testing/">How I test</a></p>
  <a class="see-matrix" href="../../matrix/?driver=node-postgres">Filter the matrix by Node.js · pg →</a>
  <div class="jump-list"><a href="#group-direct-node">JavaScript · Direct</a><a href="#group-pooled-node">JavaScript · pg.Pool</a><a href="#group-direct-ts">TypeScript · Direct</a><a href="#group-pooled-ts">TypeScript · pg.Pool</a></div>
  <section id="group-direct-node" class="client-group">
- <div class="context"><h2><a href="../../languages/javascript/">JavaScript</a> · Direct</h2>
+ <div class="context"><h2><a href="../../matrix/?language=javascript">JavaScript</a> · Direct</h2>
  <p>Direct · pg 8.23.1</p>
  <p><b>Runtime only · No libpq</b></p></div>
  <details id="direct-node-path" class="case"><summary><strong>Paths in the connection string<small>Certificate · URL only</small></strong><span class="state fresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Works</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
  <div class="detail">
  <div class="row"><span class="tag cert"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19H3V4h18v15h-2M7 8h10m-2 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m-5 3-1 5 3-2 3 2-1-5"/></svg>Certificate</span><a class="permalink" href="../../drivers/node-postgres/#direct-node-path">Link to test</a></div>
- <p>I used new pg.Client(options) for each connection.</p><p>PostgreSQL saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/node-postgres/#direct-node-path-trust">See the server CA test for this setup</a>.</p>
+ <p>I used new pg.Client(options) for each connection.</p><p>Postgres saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/node-postgres/#direct-node-path-trust">See the server CA test for this setup</a>.</p>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L262-L271">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L18-L23">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L18-L23">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-node-path</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -91,11 +91,11 @@
 <details id="direct-node-fixed" class="case"><summary><strong>Preloaded certificate buffers<small>Certificate · Code changes</small></strong><span class="state warn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>Does not work</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
  <div class="detail">
  <div class="row"><span class="tag cert"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19H3V4h18v15h-2M7 8h10m-2 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m-5 3-1 5 3-2 3 2-1-5"/></svg>Certificate</span><a class="permalink" href="../../drivers/node-postgres/#direct-node-fixed">Link to test</a></div>
- <p>I used new pg.Client(options) for each connection.</p><p>PostgreSQL saw certificate 101 on both connections. Both certificates were valid, so a successful connection would hide this problem.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>See “Paths in the connection string” in this guide for a setup that picked up the new key pair.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/node-postgres/#direct-node-fixed-trust">See the server CA test for this setup</a>.</p>
+ <p>I used new pg.Client(options) for each connection.</p><p>Postgres saw certificate 101 on both connections. Both certificates were valid, so a successful connection would hide this problem.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>See “Paths in the connection string” in this guide for a setup that picked up the new key pair.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/node-postgres/#direct-node-fixed-trust">See the server CA test for this setup</a>.</p>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L282-L291">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L27-L37">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L27-L37">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-node-fixed</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -125,7 +125,7 @@ await client.connect()</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L302-L311">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L41-L45">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L41-L45">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-node-pass</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -133,7 +133,7 @@ await client.connect()</code></pre>
  <div class="jwt-test" id="direct-node-pass-jwt"><b>JWT-SVID as a password · Works</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L896-L905">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L41-L45">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L41-L45">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-node-pass-jwt</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -161,7 +161,7 @@ await client.connect()</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L322-L331">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L60-L67">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L60-L67">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-node-password</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -169,7 +169,7 @@ await client.connect()</code></pre>
  <div class="jwt-test" id="direct-node-token"><b>JWT-SVID as a password · Works</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L342-L351">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L60-L67">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L60-L67">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-node-token</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -206,7 +206,7 @@ await client.connect()</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L4004-L4013">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L49-L56">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L49-L56">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-node-login</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -214,7 +214,7 @@ await client.connect()</code></pre>
  <div class="jwt-test" id="direct-node-login-jwt"><b>JWT-SVID as a password · Works</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L4025-L4035">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L49-L56">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L49-L56">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-node-login-jwt</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -251,7 +251,7 @@ await client.connect()</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2735-L2745">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L18-L23">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L18-L23">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-node-path-trust</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -269,7 +269,7 @@ await client.connect()</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2757-L2767">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L27-L37">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L27-L37">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-node-fixed-trust</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -299,7 +299,7 @@ await client.connect()</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L4615-L4626">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L41-L45">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L41-L45">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-node-pass-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -328,7 +328,7 @@ await client.connect()</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L4639-L4650">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L60-L67">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L60-L67">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-node-password-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -366,7 +366,7 @@ await client.connect()</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L6854-L6866">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L49-L56">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L49-L56">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-node-login-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -398,17 +398,17 @@ await client.connect()</code></pre>
  <details class="program" data-source="program-node-rotation-js"><summary>Show test program</summary></details>
  </div></details></section>
 <section id="group-pooled-node" class="client-group">
- <div class="context"><h2><a href="../../languages/javascript/">JavaScript</a> · pg.Pool</h2>
+ <div class="context"><h2><a href="../../matrix/?language=javascript">JavaScript</a> · pg.Pool</h2>
  <p>Pooled · pg 8.23.1</p>
  <p><b>Runtime only · No libpq</b> · I used the JavaScript driver with Node’s TLS support and no pg-native add-on.</p></div>
  <details id="pooled-node-path" class="case"><summary><strong>Paths in the connection string<small>Certificate · URL only</small></strong><span class="state fresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Works</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
  <div class="detail">
  <div class="row"><span class="tag cert"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19H3V4h18v15h-2M7 8h10m-2 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m-5 3-1 5 3-2 3 2-1-5"/></svg>Certificate</span><a class="permalink" href="../../drivers/node-postgres/#pooled-node-path">Link to test</a></div>
- <p>PostgreSQL saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/node-postgres/#pooled-node-path-trust">See the server CA test for this setup</a>.</p>
+ <p>Postgres saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/node-postgres/#pooled-node-path-trust">See the server CA test for this setup</a>.</p>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L252-L261">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L18-L23">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L18-L23">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-node-path</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -422,11 +422,11 @@ await client.connect()</code></pre>
 <details id="pooled-node-fixed" class="case"><summary><strong>Preloaded certificate buffers<small>Certificate · Code changes</small></strong><span class="state warn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>Does not work</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
  <div class="detail">
  <div class="row"><span class="tag cert"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19H3V4h18v15h-2M7 8h10m-2 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m-5 3-1 5 3-2 3 2-1-5"/></svg>Certificate</span><a class="permalink" href="../../drivers/node-postgres/#pooled-node-fixed">Link to test</a></div>
- <p>PostgreSQL saw certificate 101 on both connections. Both certificates were valid, so a successful connection would hide this problem.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>See “Paths in the connection string” in this guide for a setup that picked up the new key pair.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/node-postgres/#pooled-node-fixed-trust">See the server CA test for this setup</a>.</p>
+ <p>Postgres saw certificate 101 on both connections. Both certificates were valid, so a successful connection would hide this problem.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>See “Paths in the connection string” in this guide for a setup that picked up the new key pair.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/node-postgres/#pooled-node-fixed-trust">See the server CA test for this setup</a>.</p>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L272-L281">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L27-L37">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L27-L37">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-node-fixed</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -455,7 +455,7 @@ const pool = new Pool(options)</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L292-L301">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L41-L45">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L41-L45">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-node-pass</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -463,7 +463,7 @@ const pool = new Pool(options)</code></pre>
  <div class="jwt-test" id="pooled-node-pass-jwt"><b>JWT-SVID as a password · Works</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L886-L895">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L41-L45">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L41-L45">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-node-pass-jwt</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -491,7 +491,7 @@ const pool = new Pool(options)</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L312-L321">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L60-L67">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L60-L67">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-node-password</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -499,7 +499,7 @@ const pool = new Pool(options)</code></pre>
  <div class="jwt-test" id="pooled-node-token"><b>JWT-SVID as a password · Works</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L332-L341">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L60-L67">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L60-L67">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-node-token</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -535,7 +535,7 @@ const pool = new Pool(options)</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L3994-L4003">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L49-L56">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L49-L56">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-node-login</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -543,7 +543,7 @@ const pool = new Pool(options)</code></pre>
  <div class="jwt-test" id="pooled-node-login-jwt"><b>JWT-SVID as a password · Works</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L4014-L4024">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L49-L56">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L49-L56">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-node-login-jwt</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -579,7 +579,7 @@ const pool = new Pool(options)</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2724-L2734">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L18-L23">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L18-L23">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-node-path-trust</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -597,7 +597,7 @@ const pool = new Pool(options)</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2746-L2756">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L27-L37">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L27-L37">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-node-fixed-trust</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -626,7 +626,7 @@ const pool = new Pool(options)</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L4603-L4614">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L41-L45">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L41-L45">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-node-pass-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -655,7 +655,7 @@ const pool = new Pool(options)</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L4627-L4638">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L60-L67">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L60-L67">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-node-password-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -692,7 +692,7 @@ const pool = new Pool(options)</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L6841-L6853">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L49-L56">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js#L49-L56">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-node-login-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -723,17 +723,17 @@ const pool = new Pool(options)</code></pre>
  <details class="program" data-source="program-node-rotation-js"><summary>Show test program</summary></details>
  </div></details></section>
 <section id="group-direct-ts" class="client-group">
- <div class="context"><h2><a href="../../languages/typescript/">TypeScript</a> · Direct</h2>
+ <div class="context"><h2><a href="../../matrix/?language=typescript">TypeScript</a> · Direct</h2>
  <p>Direct · pg 8.23.1 · TypeScript 5.9.3</p>
  <p><b>Runtime only · No libpq</b></p></div>
  <details id="direct-ts-path" class="case"><summary><strong>Paths in the connection string<small>Certificate · URL only</small></strong><span class="state fresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Works</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
  <div class="detail">
  <div class="row"><span class="tag cert"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19H3V4h18v15h-2M7 8h10m-2 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m-5 3-1 5 3-2 3 2-1-5"/></svg>Certificate</span><a class="permalink" href="../../drivers/node-postgres/#direct-ts-path">Link to test</a></div>
- <p>I used new pg.Client(options) for each connection.</p><p>PostgreSQL saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/node-postgres/#direct-ts-path-trust">See the server CA test for this setup</a>.</p>
+ <p>I used new pg.Client(options) for each connection.</p><p>Postgres saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/node-postgres/#direct-ts-path-trust">See the server CA test for this setup</a>.</p>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1030-L1040">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L19-L24">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L19-L24">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-ts-path</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -747,11 +747,11 @@ const pool = new Pool(options)</code></pre>
 <details id="direct-ts-fixed" class="case"><summary><strong>Preloaded certificate buffers<small>Certificate · Code changes</small></strong><span class="state warn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>Does not work</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
  <div class="detail">
  <div class="row"><span class="tag cert"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19H3V4h18v15h-2M7 8h10m-2 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m-5 3-1 5 3-2 3 2-1-5"/></svg>Certificate</span><a class="permalink" href="../../drivers/node-postgres/#direct-ts-fixed">Link to test</a></div>
- <p>I used new pg.Client(options) for each connection.</p><p>PostgreSQL saw certificate 101 on both connections. Both certificates were valid, so a successful connection would hide this problem.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>See “Paths in the connection string” in this guide for a setup that picked up the new key pair.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/node-postgres/#direct-ts-fixed-trust">See the server CA test for this setup</a>.</p>
+ <p>I used new pg.Client(options) for each connection.</p><p>Postgres saw certificate 101 on both connections. Both certificates were valid, so a successful connection would hide this problem.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>See “Paths in the connection string” in this guide for a setup that picked up the new key pair.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/node-postgres/#direct-ts-fixed-trust">See the server CA test for this setup</a>.</p>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1052-L1062">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L28-L38">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L28-L38">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-ts-fixed</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -781,7 +781,7 @@ await client.connect()</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1074-L1084">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L42-L46">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L42-L46">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-ts-pass</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -789,7 +789,7 @@ await client.connect()</code></pre>
  <div class="jwt-test" id="direct-ts-pass-jwt"><b>JWT-SVID as a password · Works</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1206-L1216">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L42-L46">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L42-L46">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-ts-pass-jwt</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -817,7 +817,7 @@ await client.connect()</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1096-L1106">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L61-L68">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L61-L68">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-ts-password</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -825,7 +825,7 @@ await client.connect()</code></pre>
  <div class="jwt-test" id="direct-ts-token"><b>JWT-SVID as a password · Works</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1118-L1128">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L61-L68">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L61-L68">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-ts-token</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -862,7 +862,7 @@ await client.connect()</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L4047-L4057">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L50-L57">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L50-L57">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-ts-login</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -870,7 +870,7 @@ await client.connect()</code></pre>
  <div class="jwt-test" id="direct-ts-login-jwt"><b>JWT-SVID as a password · Works</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L4069-L4079">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L50-L57">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L50-L57">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-ts-login-jwt</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -907,7 +907,7 @@ await client.connect()</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L3021-L3031">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L19-L24">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L19-L24">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-ts-path-trust</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -925,7 +925,7 @@ await client.connect()</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L3043-L3053">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L28-L38">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L28-L38">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-ts-fixed-trust</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -955,7 +955,7 @@ await client.connect()</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L4981-L4992">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L42-L46">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L42-L46">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-ts-pass-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -984,7 +984,7 @@ await client.connect()</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L5005-L5016">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L61-L68">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L61-L68">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-ts-password-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -1022,7 +1022,7 @@ await client.connect()</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L6880-L6892">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L50-L57">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L50-L57">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-ts-login-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -1054,17 +1054,17 @@ await client.connect()</code></pre>
  <details class="program" data-source="program-node-rotation-ts"><summary>Show test program</summary></details>
  </div></details></section>
 <section id="group-pooled-ts" class="client-group">
- <div class="context"><h2><a href="../../languages/typescript/">TypeScript</a> · pg.Pool</h2>
+ <div class="context"><h2><a href="../../matrix/?language=typescript">TypeScript</a> · pg.Pool</h2>
  <p>Pooled · pg 8.23.1 · TypeScript 5.9.3</p>
  <p><b>Runtime only · No libpq</b> · I used the JavaScript driver with Node’s TLS support and no pg-native add-on.</p></div>
  <details id="pooled-ts-path" class="case"><summary><strong>Paths in the connection string<small>Certificate · URL only</small></strong><span class="state fresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Works</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
  <div class="detail">
  <div class="row"><span class="tag cert"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19H3V4h18v15h-2M7 8h10m-2 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m-5 3-1 5 3-2 3 2-1-5"/></svg>Certificate</span><a class="permalink" href="../../drivers/node-postgres/#pooled-ts-path">Link to test</a></div>
- <p>PostgreSQL saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/node-postgres/#pooled-ts-path-trust">See the server CA test for this setup</a>.</p>
+ <p>Postgres saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/node-postgres/#pooled-ts-path-trust">See the server CA test for this setup</a>.</p>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1019-L1029">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L19-L24">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L19-L24">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-ts-path</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -1078,11 +1078,11 @@ await client.connect()</code></pre>
 <details id="pooled-ts-fixed" class="case"><summary><strong>Preloaded certificate buffers<small>Certificate · Code changes</small></strong><span class="state warn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>Does not work</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
  <div class="detail">
  <div class="row"><span class="tag cert"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19H3V4h18v15h-2M7 8h10m-2 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m-5 3-1 5 3-2 3 2-1-5"/></svg>Certificate</span><a class="permalink" href="../../drivers/node-postgres/#pooled-ts-fixed">Link to test</a></div>
- <p>PostgreSQL saw certificate 101 on both connections. Both certificates were valid, so a successful connection would hide this problem.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>See “Paths in the connection string” in this guide for a setup that picked up the new key pair.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/node-postgres/#pooled-ts-fixed-trust">See the server CA test for this setup</a>.</p>
+ <p>Postgres saw certificate 101 on both connections. Both certificates were valid, so a successful connection would hide this problem.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>See “Paths in the connection string” in this guide for a setup that picked up the new key pair.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/node-postgres/#pooled-ts-fixed-trust">See the server CA test for this setup</a>.</p>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1041-L1051">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L28-L38">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L28-L38">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-ts-fixed</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -1111,7 +1111,7 @@ const pool = new Pool(options)</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1063-L1073">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L42-L46">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L42-L46">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-ts-pass</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -1119,7 +1119,7 @@ const pool = new Pool(options)</code></pre>
  <div class="jwt-test" id="pooled-ts-pass-jwt"><b>JWT-SVID as a password · Works</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1195-L1205">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L42-L46">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L42-L46">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-ts-pass-jwt</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -1147,7 +1147,7 @@ const pool = new Pool(options)</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1085-L1095">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L61-L68">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L61-L68">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-ts-password</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -1155,7 +1155,7 @@ const pool = new Pool(options)</code></pre>
  <div class="jwt-test" id="pooled-ts-token"><b>JWT-SVID as a password · Works</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1107-L1117">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L61-L68">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L61-L68">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-ts-token</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -1191,7 +1191,7 @@ const pool = new Pool(options)</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L4036-L4046">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L50-L57">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L50-L57">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-ts-login</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -1199,7 +1199,7 @@ const pool = new Pool(options)</code></pre>
  <div class="jwt-test" id="pooled-ts-login-jwt"><b>JWT-SVID as a password · Works</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L4058-L4068">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L50-L57">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L50-L57">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-ts-login-jwt</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -1235,7 +1235,7 @@ const pool = new Pool(options)</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L3010-L3020">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L19-L24">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L19-L24">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-ts-path-trust</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -1253,7 +1253,7 @@ const pool = new Pool(options)</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L3032-L3042">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L28-L38">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L28-L38">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-ts-fixed-trust</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -1282,7 +1282,7 @@ const pool = new Pool(options)</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L4969-L4980">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L42-L46">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L42-L46">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-ts-pass-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -1311,7 +1311,7 @@ const pool = new Pool(options)</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L4993-L5004">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L61-L68">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L61-L68">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-ts-password-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -1348,7 +1348,7 @@ const pool = new Pool(options)</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L6867-L6879">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L50-L57">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts#L50-L57">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-ts-login-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -1605,4 +1605,4 @@ main().catch((e) =&gt; {
   console.error(e)
   process.exit(1)
 })</code></pre></template></article></main>
- <footer class="wrap"><a href="../../matrix/">Compatibility matrix</a><a href="../../drivers/">Drivers</a><a href="../../languages/">Languages</a><a href="../../guide/">Client guide</a><a href="../../testing/">How I test</a></footer></body></html>
+ <footer class="wrap"><a href="../../matrix/">Compatibility matrix</a><a href="../../drivers/">Drivers</a><a href="../../guide/">Setup guide</a><a href="../../testing/">How I test</a></footer></body></html>

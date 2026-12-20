@@ -18,8 +18,8 @@ with sync_playwright() as p:
         page.touchscreen.tap(width - 2, 698)
         page.wait_for_selector(".table table")
         page.evaluate("document.fonts.ready")
-        page.select_option("#sort", "client")
-        assert page.locator('.table th[aria-sort="ascending"]').inner_text() == "Client"
+        page.select_option("#sort", "driver")
+        assert page.locator('.table th[aria-sort="ascending"]').inner_text() == "Driver"
         page.select_option("#sort", "language")
         page.evaluate("""() => {
             window.scroller = document.querySelector('.table')

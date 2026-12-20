@@ -2,14 +2,14 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How I test PostgreSQL client credential rotation | Postgres Auth</title>
-<meta name="description" content="Reproduce the PostgreSQL connection tests. Check backend identity, authentication, server CA verification and client certificate serial numbers after rotation.">
+<title>How I test Postgres client credential rotation | Postgres Auth</title>
+<meta name="description" content="Reproduce the Postgres connection tests. Check backend identity, authentication, server CA verification and client certificate serial numbers after rotation.">
 <link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/testing/">
 <link rel="sitemap" type="application/xml" href="../sitemap.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Postgres Auth">
-<meta property="og:title" content="How I test PostgreSQL client credential rotation">
-<meta property="og:description" content="Reproduce the PostgreSQL connection tests. Check backend identity, authentication, server CA verification and client certificate serial numbers after rotation.">
+<meta property="og:title" content="How I test Postgres client credential rotation">
+<meta property="og:description" content="Reproduce the Postgres connection tests. Check backend identity, authentication, server CA verification and client certificate serial numbers after rotation.">
 <meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/testing/">
 <meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -26,9 +26,9 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../style.css?v=15">
+<link rel="stylesheet" href="../style.css?v=16">
 <noscript><style>.copy,.program,#appearance{display:none}</style></noscript>
-<script defer src="../app.js?v=12"></script>
+<script defer src="../app.js?v=13"></script>
 </head><body data-route="testing"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
@@ -40,7 +40,7 @@
         ><span class="wide-nav">Compatibility matrix</span><span class="short-nav">Matrix</span></a
       >
       <a href="../drivers/">Drivers</a>
-      <a href="../guide/">Client guide</a>
+      <a href="../guide/">Setup guide</a>
       <a aria-current="page" href="../testing/">How I test</a>
     </nav>
     <div class="actions">
@@ -65,7 +65,7 @@
 <template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><section class="wrap article" id="testing">
   <h1>How I test</h1>
   <p>
-    On 2026-12-20 I tested 630 configurations on Linux with PostgreSQL 19.0 from PGDG.
+    On 2026-12-20 I tested 630 configurations on Linux with Postgres 19.0 from PGDG.
     Each row covers a single connection type and rotation. Open a row for the exact test definition,
     source and Docker command.
   </p>
@@ -82,9 +82,9 @@
     measurement for that setup.
   </p>
   <p>
-    Parallel workers have separate temporary PostgreSQL servers and files. Each worker runs its
-    cases in sequence so a server CA change cannot affect another test. I test new connections,
-    leaving session retirement and changes during a file write out of scope.
+    Parallel workers have separate temporary Postgres servers and files. Each worker runs its cases
+    in sequence so a server CA change cannot affect another test. I test new connections, leaving
+    session retirement and changes during a file write out of scope.
   </p>
   <p>
     “Works” means the new connection used the replacement credential or verified the new server
@@ -94,11 +94,12 @@
   <h2>Client credentials tested together</h2>
   <p>
     I also tested 519 combinations of a login and a client key pair, counting pgx
-    versions separately. I rotated one credential at a time. PostgreSQL observed the certificate
+    versions separately. I rotated one credential at a time. Postgres observed the certificate
     during TLS and authenticated the login with SCRAM. Open a
-    <a href="../matrix/?rotation=password">password setup</a> and select “Compare certificate, password and
-    username” for the three results. I omitted setups where the first login failed or the client had
-    no key pair setting. <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/combined-results.json">Read the measurements ↗</a>
+    <a href="../matrix/?rotation=password">password setup</a> and select “Compare certificate,
+    password and username” for the three results. I omitted setups where the first login failed or
+    the client had no key pair setting.
+    <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/combined-results.json">Read the measurements ↗</a>
   </p>
   <h2>Client certificates</h2>
   <p>
@@ -118,7 +119,8 @@
   <p>
     I repeated each test with the new CA file at the original path. A fresh control connection
     verified the new chain. I then checked whether a new connection from the running pool or direct
-    client could verify it too. <a href="../matrix/?rotation=server-ca">Compare Server CA results →</a>
+    client could verify it too.
+    <a href="../matrix/?rotation=server-ca">Compare Server CA results →</a>
   </p>
   <p id="psql">
     In psql 19.0 I ran <code>\connect -</code> in the same process. Keeping the old CA caused a
@@ -128,28 +130,28 @@
   <h2>Passwords</h2>
   <p>
     For each standard password setup, I rotated the password using HashiCorp Vault and OpenBao
-    separately. Each local server rotated a PostgreSQL static role. My test harness wrote the new
+    separately. Each local server rotated a Postgres static role. My test harness wrote the new
     credential to disk. I also made control connections to verify that the old value failed and the
     new one worked.
   </p>
   <p>
     I also use 4,096-character passwords with URL delimiters, colons and backslashes. The
-    <a href="../guide/#lengths">file escaping controls for asyncpg and SQLx</a> failed at the first login. I
-    checked each file independently with libpq.
+    <a href="../guide/#lengths">file escaping controls for asyncpg and SQLx</a> failed at the first
+    login. I checked each file independently with libpq.
   </p>
   <h2>Usernames</h2>
   <p>
     I gave two local roles the same password and changed just the username. I checked
     pg_stat_activity.usename on both sessions or queried current_user directly. For
-    <a href="../guide/#roles">dynamic roles</a> I requested two different logins from each issuer and checked
-    the role reported by each backend. I tested both a matched pair and the previous username with
-    the new password.
+    <a href="../guide/#roles">dynamic roles</a> I requested two different logins from each issuer and
+    checked the role reported by each backend. I tested both a matched pair and the previous
+    username with the new password.
   </p>
   <h2>Tokens in the password field</h2>
   <p>
     For token cases I signed a short-lived JWT-SVID with a local test key and verified the
     signature, SPIFFE identity and audience using go-spiffe. I set the token as the role’s SCRAM
-    password. PostgreSQL checked the password. I did not test SPIRE delivery, server-side JWT
+    password. Postgres checked the password. I did not test SPIRE delivery, server-side JWT
     verification, expiry enforcement or cloud IAM.
   </p>
   <h2 id="dependencies">Driver dependencies</h2>
@@ -174,9 +176,9 @@
     <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/run.py">Read the test harness ↗</a> ·
     <a
       href="https://www.postgresql.org/message-id/flat/CAPGgoKq0t9p4O5eQfdwV1Jnv%3D0bpw4KsJ6_U98CAGbGr-Ero%2BQ%40mail.gmail.com"
-      >PostgreSQL discussion that inspired this project ↗</a
+      >Postgres discussion that inspired this project ↗</a
     >
   </p>
 </section>
 </main>
- <footer class="wrap"><a href="../matrix/">Compatibility matrix</a><a href="../drivers/">Drivers</a><a href="../languages/">Languages</a><a href="../guide/">Client guide</a><a href="../testing/">How I test</a></footer></body></html>
+ <footer class="wrap"><a href="../matrix/">Compatibility matrix</a><a href="../drivers/">Drivers</a><a href="../guide/">Setup guide</a><a href="../testing/">How I test</a></footer></body></html>

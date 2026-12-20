@@ -2,14 +2,14 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>crystal-pg credential rotation for PostgreSQL | Postgres Auth</title>
-<meta name="description" content="Explore 12 tested crystal-pg configurations for Crystal. Check how the next PostgreSQL connection handles rotated credentials and reproduce each result.">
+<title>crystal-pg credential rotation for Postgres | Postgres Auth</title>
+<meta name="description" content="Explore 12 tested crystal-pg configurations for Crystal. Check how the next Postgres connection handles rotated credentials and reproduce each result.">
 <link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/drivers/crystal-pg/">
 <link rel="sitemap" type="application/xml" href="../../sitemap.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Postgres Auth">
-<meta property="og:title" content="crystal-pg credential rotation for PostgreSQL">
-<meta property="og:description" content="Explore 12 tested crystal-pg configurations for Crystal. Check how the next PostgreSQL connection handles rotated credentials and reproduce each result.">
+<meta property="og:title" content="crystal-pg credential rotation for Postgres">
+<meta property="og:description" content="Explore 12 tested crystal-pg configurations for Crystal. Check how the next Postgres connection handles rotated credentials and reproduce each result.">
 <meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/drivers/crystal-pg/">
 <meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -26,9 +26,9 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../../style.css?v=15">
+<link rel="stylesheet" href="../../style.css?v=16">
 <noscript><style>.copy,.program,#appearance{display:none}</style></noscript>
-<script defer src="../../app.js?v=12"></script>
+<script defer src="../../app.js?v=13"></script>
 </head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
@@ -40,7 +40,7 @@
         ><span class="wide-nav">Compatibility matrix</span><span class="short-nav">Matrix</span></a
       >
       <a aria-current="page" href="../../drivers/">Drivers</a>
-      <a href="../../guide/">Client guide</a>
+      <a href="../../guide/">Setup guide</a>
       <a href="../../testing/">How I test</a>
     </nav>
     <div class="actions">
@@ -63,21 +63,21 @@
   </div>
 </header>
 <template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><article class="wrap article driver"><a class="back" href="../../drivers/">← All drivers</a><h1>crystal-pg <em>credential rotation</em></h1>
- <p>I tested 12 configurations on PostgreSQL 19.0. <strong>8 worked</strong> and <strong>4 failed</strong> on the first login or after rotation. <a href="../../testing/">How I test</a></p>
+ <p>I tested 12 configurations on Postgres 19.0. <strong>8 worked</strong> and <strong>4 failed</strong> on the first login or after rotation. <a href="../../testing/">How I test</a></p>
  <a class="see-matrix" href="../../matrix/?driver=crystal-pg">Filter the matrix by crystal-pg →</a>
  <div class="jump-list"><a href="#group-direct-crystal">Crystal · Direct</a><a href="#group-pooled-crystal">Crystal · DB::Pool</a></div>
  <section id="group-direct-crystal" class="client-group">
- <div class="context"><h2><a href="../../languages/crystal/">Crystal</a> · Direct</h2>
+ <div class="context"><h2><a href="../../matrix/?language=crystal">Crystal</a> · Direct</h2>
  <p>Direct · crystal-pg 0.32.0 · crystal-db 0.15.0</p>
  <p><b>Native dependencies · No libpq</b></p></div>
  <details id="direct-crystal-cert" class="case"><summary><strong>Certificate and key paths<small>Certificate · URL only</small></strong><span class="state fresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Works</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
  <div class="detail">
  <div class="row"><span class="tag cert"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19H3V4h18v15h-2M7 8h10m-2 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m-5 3-1 5 3-2 3 2-1-5"/></svg>Certificate</span><a class="permalink" href="../../drivers/crystal-pg/#direct-crystal-cert">Link to test</a></div>
- <p>I used DB.connect for each connection.</p><p>PostgreSQL saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/crystal-pg/#direct-crystal-trust">See the server CA test for this setup</a>.</p>
+ <p>I used DB.connect for each connection.</p><p>Postgres saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/crystal-pg/#direct-crystal-trust">See the server CA test for this setup</a>.</p>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2117-L2126">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-crystal-cert</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -95,7 +95,7 @@
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L3836-L3845">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-crystal-login</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -103,7 +103,7 @@
  <div class="jwt-test" id="direct-crystal-login-jwt"><b>JWT-SVID as a password · Works</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L3857-L3867">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-crystal-login-jwt</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -179,11 +179,11 @@ end</code></pre>
 <details id="direct-crystal-startup" class="case"><summary><strong>PGPASSWORD at startup<small>Password · Configuration</small></strong><span class="state warn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>Does not work</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
  <div class="detail">
  <div class="row"><span class="tag password"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 13a6 6 0 1 0-3-3L2 19v3h4v-3h3v-3h2zM17 7h.1"/></svg>Password</span><a class="permalink" href="../../drivers/crystal-pg/#direct-crystal-startup">Link to test</a></div>
- <p>I used DB.connect for each connection.</p><p>PostgreSQL rejected the second login with SQLSTATE 28P01. The original password was still in use.</p><p>I set PGPASSWORD once before starting the process.</p><p>I tested this setup separately with HashiCorp Vault 1.21.4 and OpenBao 2.7.4. I got the same results with a 4,096-character password containing punctuation and a <a href='../../drivers/crystal-pg/#direct-crystal-startup-jwt'>signed JWT-SVID</a>.</p>
+ <p>I used DB.connect for each connection.</p><p>Postgres rejected the second login with SQLSTATE 28P01. The original password was still in use.</p><p>I set PGPASSWORD once before starting the process.</p><p>I tested this setup separately with HashiCorp Vault 1.21.4 and OpenBao 2.7.4. I got the same results with a 4,096-character password containing punctuation and a <a href='../../drivers/crystal-pg/#direct-crystal-startup-jwt'>signed JWT-SVID</a>.</p>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L4091-L4101">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-crystal-startup</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -191,7 +191,7 @@ end</code></pre>
  <div class="jwt-test" id="direct-crystal-startup-jwt"><b>JWT-SVID as a password · Auth failed</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L4114-L4125">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-crystal-startup-jwt</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -217,7 +217,7 @@ end</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L3406-L3416">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-crystal-trust</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -235,7 +235,7 @@ end</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L6750-L6762">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-crystal-login-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -316,7 +316,7 @@ end</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L6906-L6918">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-crystal-startup-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -337,17 +337,17 @@ end</code></pre>
  <details class="program" data-source="program-extra-rotation-cr"><summary>Show test program</summary></details>
  </div></details></section>
 <section id="group-pooled-crystal" class="client-group">
- <div class="context"><h2><a href="../../languages/crystal/">Crystal</a> · DB::Pool</h2>
+ <div class="context"><h2><a href="../../matrix/?language=crystal">Crystal</a> · DB::Pool</h2>
  <p>Pooled · crystal-pg 0.32.0 · crystal-db 0.15.0</p>
  <p><b>Native dependencies · No libpq</b> · The compiled driver uses the system OpenSSL library.</p></div>
  <details id="pooled-crystal-cert" class="case"><summary><strong>Certificate and key paths<small>Certificate · URL only</small></strong><span class="state fresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Works</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
  <div class="detail">
  <div class="row"><span class="tag cert"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19H3V4h18v15h-2M7 8h10m-2 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m-5 3-1 5 3-2 3 2-1-5"/></svg>Certificate</span><a class="permalink" href="../../drivers/crystal-pg/#pooled-crystal-cert">Link to test</a></div>
- <p>PostgreSQL saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/crystal-pg/#pooled-crystal-trust">See the server CA test for this setup</a>.</p>
+ <p>Postgres saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/crystal-pg/#pooled-crystal-trust">See the server CA test for this setup</a>.</p>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2107-L2116">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-crystal-cert</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -365,7 +365,7 @@ end</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L3826-L3835">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-crystal-login</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -373,7 +373,7 @@ end</code></pre>
  <div class="jwt-test" id="pooled-crystal-login-jwt"><b>JWT-SVID as a password · Works</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L3846-L3856">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-crystal-login-jwt</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -449,11 +449,11 @@ end</code></pre>
 <details id="pooled-crystal-startup" class="case"><summary><strong>PGPASSWORD at startup<small>Password · Configuration</small></strong><span class="state warn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>Does not work</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
  <div class="detail">
  <div class="row"><span class="tag password"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 13a6 6 0 1 0-3-3L2 19v3h4v-3h3v-3h2zM17 7h.1"/></svg>Password</span><a class="permalink" href="../../drivers/crystal-pg/#pooled-crystal-startup">Link to test</a></div>
- <p>PostgreSQL rejected the second login with SQLSTATE 28P01. The original password was still in use.</p><p>I set PGPASSWORD once before starting the process.</p><p>I tested this setup separately with HashiCorp Vault 1.21.4 and OpenBao 2.7.4. I got the same results with a 4,096-character password containing punctuation and a <a href='../../drivers/crystal-pg/#pooled-crystal-startup-jwt'>signed JWT-SVID</a>.</p>
+ <p>Postgres rejected the second login with SQLSTATE 28P01. The original password was still in use.</p><p>I set PGPASSWORD once before starting the process.</p><p>I tested this setup separately with HashiCorp Vault 1.21.4 and OpenBao 2.7.4. I got the same results with a 4,096-character password containing punctuation and a <a href='../../drivers/crystal-pg/#pooled-crystal-startup-jwt'>signed JWT-SVID</a>.</p>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L4080-L4090">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-crystal-startup</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -461,7 +461,7 @@ end</code></pre>
  <div class="jwt-test" id="pooled-crystal-startup-jwt"><b>JWT-SVID as a password · Auth failed</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L4102-L4113">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-crystal-startup-jwt</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -487,7 +487,7 @@ end</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L3395-L3405">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-crystal-trust</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -505,7 +505,7 @@ end</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L6737-L6749">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-crystal-login-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -586,7 +586,7 @@ end</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L6893-L6905">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-crystal-startup-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -658,4 +658,4 @@ DB.open(ENV[&quot;DATABASE_URL&quot;]) do |db|
   end
   held.each(&amp;.release)
 end</code></pre></template></article></main>
- <footer class="wrap"><a href="../../matrix/">Compatibility matrix</a><a href="../../drivers/">Drivers</a><a href="../../languages/">Languages</a><a href="../../guide/">Client guide</a><a href="../../testing/">How I test</a></footer></body></html>
+ <footer class="wrap"><a href="../../matrix/">Compatibility matrix</a><a href="../../drivers/">Drivers</a><a href="../../guide/">Setup guide</a><a href="../../testing/">How I test</a></footer></body></html>

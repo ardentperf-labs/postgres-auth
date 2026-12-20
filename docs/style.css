@@ -1551,40 +1551,77 @@ body[data-route="home"] :is(header, footer, .skip) {
   max-width: 720px;
   color: var(--muted);
 }
-.directory p a,
 footer a:hover {
   color: var(--teal);
   text-decoration: underline;
 }
+.directory .search {
+  max-width: 480px;
+  margin-top: 22px;
+}
+.directory .search input {
+  padding-right: 12px;
+}
 .directory-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(245px, 100%), 1fr));
-  gap: 14px;
-  margin-top: 30px;
+  grid-template-columns: repeat(auto-fill, minmax(min(335px, 100%), 1fr));
+  gap: 18px;
+  margin-top: 24px;
+  align-items: start;
 }
-.directory-list a {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 20px;
-  background: var(--surface);
+.driver-list {
   border: 1px solid var(--line);
+  background: var(--surface);
   border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+.driver-list h2 {
+  font:
+    650 19px/1.3 DM,
+    sans-serif;
+  letter-spacing: -0.02em;
+  background: var(--hero);
+  border-radius: 12px 12px 0 0;
+}
+.driver-list h2 a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  gap: 8px;
+}
+.driver-list h2 a > span:last-child {
+  font-size: 14px;
+  color: var(--teal);
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+.driver-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.driver-list li {
+  border-top: 1px solid var(--line);
+}
+.driver-list li a {
+  display: block;
+  padding: 13px 16px;
   overflow-wrap: anywhere;
 }
-.directory-list a:hover {
-  border-color: var(--teal);
+.driver-list strong {
+  color: var(--teal);
 }
-.directory-list span {
+.driver-list small {
+  display: block;
+  margin-top: 2px;
   font-size: 14px;
   color: var(--muted);
 }
-.directory-list small {
-  margin-top: auto;
-  color: var(--teal);
-  font-weight: 650;
+.driver-list a:hover :is(.language, strong) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-.directory .see-matrix,
 .driver .see-matrix {
   display: inline-block;
   text-decoration: none;

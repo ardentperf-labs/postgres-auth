@@ -5,43 +5,6 @@
   <url><loc>https://ardentperf-labs.github.io/postgres-auth/guide/</loc></url>
   <url><loc>https://ardentperf-labs.github.io/postgres-auth/testing/</loc></url>
   <url><loc>https://ardentperf-labs.github.io/postgres-auth/drivers/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/c/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/csharp/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/cpp/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/clojure/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/common-lisp/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/crystal/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/d/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/dart/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/elixir/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/emacs-lisp/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/erlang/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/fsharp/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/fortran/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/go/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/groovy/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/haskell/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/java/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/javascript/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/julia/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/kotlin/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/lua/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/nim/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/ocaml/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/php/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/pascal/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/perl/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/python/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/r/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/ruby/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/rust/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/scala/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/swift/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/tcl/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/typescript/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/visual-basic/</loc></url>
-  <url><loc>https://ardentperf-labs.github.io/postgres-auth/languages/zig/</loc></url>
   <url><loc>https://ardentperf-labs.github.io/postgres-auth/drivers/amp-postgres/</loc></url>
   <url><loc>https://ardentperf-labs.github.io/postgres-auth/drivers/asyncpg/</loc></url>
   <url><loc>https://ardentperf-labs.github.io/postgres-auth/drivers/cl-postgres/</loc></url>

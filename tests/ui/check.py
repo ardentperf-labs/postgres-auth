@@ -27,17 +27,38 @@ def check_static_pages(browser):
     ids = {}
     titles = set()
     links = []
+    assert not any("/languages/" in url for url in urls)
     for url in urls:
         page.goto(url)
         assert page.locator("link[rel=canonical]").get_attribute("href") == url
         assert page.locator("meta[name=description]").get_attribute("content")
         assert page.locator("h1").count() == 1
+        prose = page.evaluate("""() => {
+            const body=document.body.cloneNode(true)
+            body.querySelectorAll("code, pre, script, template").forEach(el=>el.remove())
+            return [document.title,document.querySelector('meta[name="description"]').content,body.textContent].join(" ")
+        }""")
+        assert not re.search(r"\bPostgreSQL\b(?!-)", prose), url
+        if url == INDEX + "drivers/":
+            directory = page.locator(".driver-list").evaluate_all("""sections=>sections.map(section=>[
+                section.querySelector("h2 a").href,
+                Array.from(section.querySelectorAll("li a"),a=>a.pathname).sort()
+            ])""")
         assert page.title() not in titles
         titles.add(page.title())
         ids[url] = page.locator("[id]").evaluate_all("els=>els.map(el=>el.id)")
         assert len(ids[url]) == len(set(ids[url])), url
         links.extend(page.locator("a").evaluate_all("els=>els.map(el=>el.href)"))
         if url == INDEX + "matrix/":
+            by_language = page.locator(".table tbody tr").evaluate_all("""rows=>{
+                const map=new Map()
+                for(const row of rows){
+                    const lang=row.cells[2].querySelector('a').href
+                    if(!map.has(lang))map.set(lang,new Set())
+                    map.get(lang).add(row.cells[3].querySelector('a').pathname)
+                }
+                return [...map].map(([lang,paths])=>[lang,[...paths].sort()])
+            }""")
             assert page.locator(".table tbody tr").count() == sum(
                 c["method"] != "token" for c in cases
             )
@@ -69,6 +90,7 @@ def check_static_pages(browser):
             assert works == (results[key] == "fresh")
             assert dynamic == ("dynamicExpect" in case)
             assert (HERE.parent / source.split("/tests/")[1].split("#")[0]).is_file()
+    assert sorted(directory) == sorted(by_language)
     assert found == set(results) == {c["id"] for c in cases}
     for link in links:
         if link.startswith(INDEX):
@@ -292,9 +314,25 @@ def check(browser):
         page.wait_for_selector(".table table")
         page.click("a.brand")
         page.wait_for_selector("#home")
+    page.goto(INDEX + "drivers/")
+    for width in (320, 390, 768, 1280):
+        page.set_viewport_size({"width": width, "height": 800})
+        check_width(page)
+    page.fill("#find-driver", "HikariCP")
+    assert (
+        page.locator("#java").is_visible() and not page.locator("#python").is_visible()
+    )
+    page.fill("#find-driver", "unknown pool")
+    assert page.locator("#no-drivers").is_visible()
+    page.fill("#find-driver", "")
+    page.click("#java li a")
+    assert page.url.startswith(INDEX + "drivers/pgjdbc/#group-")
+    assert page.locator(":target h2").inner_text().startswith("Java ·")
     for lang in ("Rust", "Go", "Java", "JavaScript", "TypeScript", "Python"):
-        page.goto(INDEX + "languages/" + lang.lower() + "/")
-        rows = page.locator(".table .language").all_text_contents()
+        page.goto(INDEX + "drivers/")
+        page.click("#" + lang.lower() + " h2 a")
+        assert page.url == INDEX + "matrix/?language=" + lang.lower()
+        rows = page.locator(".table tr:not([hidden]) .language").all_text_contents()
         assert rows and all(row == lang for row in rows)
         page.click("a.brand")
         page.wait_for_selector("#home")
@@ -309,7 +347,7 @@ def check(browser):
         "Result",
         "Rotating",
         "Language",
-        "Client",
+        "Driver",
         "Mode",
         "Setup",
         "Access",
@@ -321,7 +359,7 @@ def check(browser):
             row.classList.contains('unsupported')===!pass &&
             ['Certificate','Password','Username','Server CA'].includes(row.cells[1].textContent) &&
             row.cells[3].querySelector('a').pathname.includes('/drivers/') &&
-            row.cells[2].querySelector('a').pathname.includes('/languages/') &&
+            row.cells[2].querySelector('a').search === '?language='+row.dataset.language &&
             (row.dataset.mode==='direct')===(row.cells[4].textContent==='Direct')
     })""",
         results,
@@ -341,7 +379,7 @@ def check(browser):
     page.select_option("#theme", "system")
     page.wait_for_selector("html:not(.dark)")
     assert page.locator("#sort").input_value() == "language"
-    for key in ["mode", "client", "access", "rotation", "language"]:
+    for key in ["mode", "driver", "access", "rotation", "language"]:
         page.select_option("#sort", key)
         assert page.locator(".table th[aria-sort]").inner_text() == (
             "Rotating" if key == "rotation" else key.title()
@@ -429,7 +467,7 @@ def check(browser):
         "rotation": "password",
         "driver": "pgjdbc",
         "access": "nocode",
-        "sort": "client",
+        "sort": "driver",
     }.items():
         page.select_option("#" + key, value)
     page.click('[data-outcome="fails"]')
@@ -441,7 +479,7 @@ def check(browser):
     page.goto(INDEX + "matrix/")
     page.goto(filtered)
     assert rows.all_text_contents() == expected
-    assert page.input_value("#sort") == "client"
+    assert page.input_value("#sort") == "driver"
     rows.first.locator(".result").click()
     page.wait_for_selector("dialog[open]")
     assert "case=" in page.url
@@ -492,17 +530,16 @@ def check(browser):
         assert page.evaluate("navigator.clipboard.readText()") == block.text_content()
         page.keyboard.press("Escape")
         page.wait_for_selector("dialog", state="hidden")
-    for path in ["testing", "clients", "psql", "lengths", "roles", "jdbc"]:
+    for path in ["testing", "setup", "psql", "lengths", "roles", "jdbc"]:
         route = "testing/" if path in ("testing", "psql") else "guide/"
         page.goto(INDEX + route + "#" + path)
         page.wait_for_selector("#" + path)
         check_width(page)
-        if path in ("testing", "clients"):
+        if path in ("testing", "setup"):
             audit(page)
     assert not re.search(r"\bwe\b", page.locator("body").text_content(), re.IGNORECASE)
     for path in [
         "drivers/",
-        "languages/",
         "drivers/pgx/#pooled-pgx-trust",
         "drivers/node-postgres/#pooled-node-token",
         "drivers/pgjdbc/#pooled-hikari-pass-jwt",

@@ -2,14 +2,14 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>pgx credential rotation for PostgreSQL | Postgres Auth</title>
-<meta name="description" content="Explore 30 tested pgx configurations for Go. Check how the next PostgreSQL connection handles rotated credentials and reproduce each result.">
+<title>pgx credential rotation for Postgres | Postgres Auth</title>
+<meta name="description" content="Explore 30 tested pgx configurations for Go. Check how the next Postgres connection handles rotated credentials and reproduce each result.">
 <link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/drivers/pgx/">
 <link rel="sitemap" type="application/xml" href="../../sitemap.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Postgres Auth">
-<meta property="og:title" content="pgx credential rotation for PostgreSQL">
-<meta property="og:description" content="Explore 30 tested pgx configurations for Go. Check how the next PostgreSQL connection handles rotated credentials and reproduce each result.">
+<meta property="og:title" content="pgx credential rotation for Postgres">
+<meta property="og:description" content="Explore 30 tested pgx configurations for Go. Check how the next Postgres connection handles rotated credentials and reproduce each result.">
 <meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/drivers/pgx/">
 <meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -26,9 +26,9 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../../style.css?v=15">
+<link rel="stylesheet" href="../../style.css?v=16">
 <noscript><style>.copy,.program,#appearance{display:none}</style></noscript>
-<script defer src="../../app.js?v=12"></script>
+<script defer src="../../app.js?v=13"></script>
 </head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
@@ -40,7 +40,7 @@
         ><span class="wide-nav">Compatibility matrix</span><span class="short-nav">Matrix</span></a
       >
       <a aria-current="page" href="../../drivers/">Drivers</a>
-      <a href="../../guide/">Client guide</a>
+      <a href="../../guide/">Setup guide</a>
       <a href="../../testing/">How I test</a>
     </nav>
     <div class="actions">
@@ -63,21 +63,21 @@
   </div>
 </header>
 <template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><article class="wrap article driver"><a class="back" href="../../drivers/">← All drivers</a><h1>pgx <em>credential rotation</em></h1>
- <p>I tested 30 configurations on PostgreSQL 19.0. <strong>16 worked</strong> and <strong>14 failed</strong> on the first login or after rotation. <a href="../../testing/">How I test</a></p>
+ <p>I tested 30 configurations on Postgres 19.0. <strong>16 worked</strong> and <strong>14 failed</strong> on the first login or after rotation. <a href="../../testing/">How I test</a></p>
  <a class="see-matrix" href="../../matrix/?driver=pgx">Filter the matrix by pgx →</a>
  <div class="jump-list"><a href="#group-direct-pgx">Go · Direct</a><a href="#group-pooled-pgx">Go · pgxpool</a></div>
  <section id="group-direct-pgx" class="client-group">
- <div class="context"><h2><a href="../../languages/go/">Go</a> · Direct</h2>
+ <div class="context"><h2><a href="../../matrix/?language=go">Go</a> · Direct</h2>
  <p>Direct · pgx 5.0.0 – 5.13.0</p>
  <p><b>Self-contained · No libpq</b></p></div>
  <details id="direct-pgx-cert" class="case"><summary><strong>pgx 5.13.0 · File paths<small>Certificate · URL only</small></strong><span class="state fresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Works</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
  <div class="detail">
  <div class="row"><span class="tag cert"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19H3V4h18v15h-2M7 8h10m-2 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m-5 3-1 5 3-2 3 2-1-5"/></svg>Certificate</span><a class="permalink" href="../../drivers/pgx/#direct-pgx-cert">Link to test</a></div>
- <p>I passed the same parsed configuration to both pgx.ConnectConfig calls.</p><p>PostgreSQL saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/pgx/#direct-pgx-trust">See the server CA test for this setup</a>.</p>
+ <p>I passed the same parsed configuration to both pgx.ConnectConfig calls.</p><p>Postgres saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/pgx/#direct-pgx-trust">See the server CA test for this setup</a>.</p>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L362-L371">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-pgx-cert</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -91,11 +91,11 @@
 <details id="direct-pgx-old-cert" class="case"><summary><strong>pgx 5.0.0–5.12.0 · Unchanged parsed config<small>Certificate · URL only</small></strong><span class="state warn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>Does not work</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
  <div class="detail">
  <div class="row"><span class="tag cert"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19H3V4h18v15h-2M7 8h10m-2 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m-5 3-1 5 3-2 3 2-1-5"/></svg>Certificate</span><a class="permalink" href="../../drivers/pgx/#direct-pgx-old-cert">Link to test</a></div>
- <p>I passed the same parsed configuration to both pgx.ConnectConfig calls.</p><p>PostgreSQL saw certificate 101 on both connections. Both certificates were valid, so a successful connection would hide this problem.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>See “pgx 5.12.0 · Reparse before connecting” in this guide for a setup that picked up the new key pair.</p><p>I kept the parsed configuration unchanged for each release. Tested versions include v5.0.0, v5.0.1, v5.0.2, v5.0.3, v5.0.4, v5.1.0, v5.1.1, v5.2.0, v5.3.0, v5.3.1, v5.4.0, v5.4.1, v5.4.2, v5.4.3, v5.5.0, v5.5.1, v5.5.2, v5.5.3, v5.5.4, v5.5.5, v5.6.0, v5.7.0, v5.7.1, v5.7.2, v5.7.3, v5.7.4, v5.7.5, v5.7.6, v5.8.0, v5.9.0, v5.9.1, v5.9.2, v5.10.0, v5.11.0, v5.12.0.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/pgx/#direct-pgx-old-trust">See the server CA test for this setup</a>.</p>
+ <p>I passed the same parsed configuration to both pgx.ConnectConfig calls.</p><p>Postgres saw certificate 101 on both connections. Both certificates were valid, so a successful connection would hide this problem.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>See “pgx 5.12.0 · Reparse before connecting” in this guide for a setup that picked up the new key pair.</p><p>I kept the parsed configuration unchanged for each release. Tested versions include v5.0.0, v5.0.1, v5.0.2, v5.0.3, v5.0.4, v5.1.0, v5.1.1, v5.2.0, v5.3.0, v5.3.1, v5.4.0, v5.4.1, v5.4.2, v5.4.3, v5.5.0, v5.5.1, v5.5.2, v5.5.3, v5.5.4, v5.5.5, v5.6.0, v5.7.0, v5.7.1, v5.7.2, v5.7.3, v5.7.4, v5.7.5, v5.7.6, v5.8.0, v5.9.0, v5.9.1, v5.9.2, v5.10.0, v5.11.0, v5.12.0.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/pgx/#direct-pgx-old-trust">See the server CA test for this setup</a>.</p>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L382-L391">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-pgx-old-cert</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -109,11 +109,11 @@
 <details id="direct-pgx-old-refresh" class="case"><summary><strong>pgx 5.12.0 · Reparse before connecting<small>Certificate · Code changes</small></strong><span class="state fresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Works</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
  <div class="detail">
  <div class="row"><span class="tag cert"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19H3V4h18v15h-2M7 8h10m-2 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m-5 3-1 5 3-2 3 2-1-5"/></svg>Certificate</span><a class="permalink" href="../../drivers/pgx/#direct-pgx-old-refresh">Link to test</a></div>
- <p>I reparsed the URL before each pgx.ConnectConfig call.</p><p>PostgreSQL saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/pgx/#direct-pgx-old-refresh-trust">See the server CA test for this setup</a>.</p>
+ <p>I reparsed the URL before each pgx.ConnectConfig call.</p><p>Postgres saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/pgx/#direct-pgx-old-refresh-trust">See the server CA test for this setup</a>.</p>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L402-L411">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-pgx-old-refresh</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -171,7 +171,7 @@ for i := 0; i &lt; 2; i++ {
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L422-L431">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-pgx-pass</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -179,7 +179,7 @@ for i := 0; i &lt; 2; i++ {
  <div class="jwt-test" id="direct-pgx-pass-jwt"><b>JWT-SVID as a password · Works</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1140-L1150">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-pgx-pass-jwt</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -209,7 +209,7 @@ for i := 0; i &lt; 2; i++ {
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L442-L451">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-pgx-password</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -217,7 +217,7 @@ for i := 0; i &lt; 2; i++ {
  <div class="jwt-test" id="direct-pgx-token"><b>JWT-SVID as a password · Works</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L462-L471">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-pgx-token</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -286,7 +286,7 @@ for i := 0; i &lt; 2; i++ {
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L764-L773">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-pgx-passfile</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -294,7 +294,7 @@ for i := 0; i &lt; 2; i++ {
  <div class="jwt-test" id="direct-pgx-passfile-jwt"><b>JWT-SVID as a password · Works</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1162-L1172">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-pgx-passfile-jwt</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -324,7 +324,7 @@ for i := 0; i &lt; 2; i++ {
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L3962-L3971">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-pgx-login</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -332,7 +332,7 @@ for i := 0; i &lt; 2; i++ {
  <div class="jwt-test" id="direct-pgx-login-jwt"><b>JWT-SVID as a password · Works</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L3983-L3993">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-pgx-login-jwt</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -401,7 +401,7 @@ for i := 0; i &lt; 2; i++ {
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2779-L2789">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-pgx-trust</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -419,7 +419,7 @@ for i := 0; i &lt; 2; i++ {
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2801-L2811">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-pgx-old-trust</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -437,7 +437,7 @@ for i := 0; i &lt; 2; i++ {
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2823-L2833">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-pgx-old-refresh-trust</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -495,7 +495,7 @@ for i := 0; i &lt; 2; i++ {
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L3640-L3649">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-pgx-trust-refresh</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -553,7 +553,7 @@ for i := 0; i &lt; 2; i++ {
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L4663-L4674">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-pgx-pass-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -584,7 +584,7 @@ for i := 0; i &lt; 2; i++ {
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L4687-L4698">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-pgx-password-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -654,7 +654,7 @@ for i := 0; i &lt; 2; i++ {
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L4907-L4918">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-pgx-passfile-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -685,7 +685,7 @@ for i := 0; i &lt; 2; i++ {
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L6828-L6840">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-pgx-login-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -749,17 +749,17 @@ for i := 0; i &lt; 2; i++ {
  <details class="program" data-source="program-go-main-go"><summary>Show test program</summary></details>
  </div></details></section>
 <section id="group-pooled-pgx" class="client-group">
- <div class="context"><h2><a href="../../languages/go/">Go</a> · pgxpool</h2>
+ <div class="context"><h2><a href="../../matrix/?language=go">Go</a> · pgxpool</h2>
  <p>Pooled · pgx 5.0.0 – 5.13.0</p>
  <p><b>Self-contained · No libpq</b> · I built this Go executable with CGO_ENABLED=0. The test still supplies credentials and the root CA as files.</p></div>
  <details id="pooled-pgx-cert" class="case"><summary><strong>pgx 5.13.0 · File paths<small>Certificate · URL only</small></strong><span class="state fresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Works</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
  <div class="detail">
  <div class="row"><span class="tag cert"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19H3V4h18v15h-2M7 8h10m-2 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m-5 3-1 5 3-2 3 2-1-5"/></svg>Certificate</span><a class="permalink" href="../../drivers/pgx/#pooled-pgx-cert">Link to test</a></div>
- <p>PostgreSQL saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/pgx/#pooled-pgx-trust">See the server CA test for this setup</a>.</p>
+ <p>Postgres saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/pgx/#pooled-pgx-trust">See the server CA test for this setup</a>.</p>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L352-L361">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L32-L34">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L32-L34">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-pgx-cert</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -773,11 +773,11 @@ for i := 0; i &lt; 2; i++ {
 <details id="pooled-pgx-old-cert" class="case"><summary><strong>pgx 5.0.0–5.12.0 · Unchanged parsed config<small>Certificate · URL only</small></strong><span class="state warn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>Does not work</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
  <div class="detail">
  <div class="row"><span class="tag cert"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19H3V4h18v15h-2M7 8h10m-2 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m-5 3-1 5 3-2 3 2-1-5"/></svg>Certificate</span><a class="permalink" href="../../drivers/pgx/#pooled-pgx-old-cert">Link to test</a></div>
- <p>PostgreSQL saw certificate 101 on both connections. Both certificates were valid, so a successful connection would hide this problem.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>See “pgx 5.12.0 · Reparse before connecting” in this guide for a setup that picked up the new key pair.</p><p>I kept the parsed configuration unchanged for each release. Tested versions include v5.0.0, v5.0.1, v5.0.2, v5.0.3, v5.0.4, v5.1.0, v5.1.1, v5.2.0, v5.3.0, v5.3.1, v5.4.0, v5.4.1, v5.4.2, v5.4.3, v5.5.0, v5.5.1, v5.5.2, v5.5.3, v5.5.4, v5.5.5, v5.6.0, v5.7.0, v5.7.1, v5.7.2, v5.7.3, v5.7.4, v5.7.5, v5.7.6, v5.8.0, v5.9.0, v5.9.1, v5.9.2, v5.10.0, v5.11.0, v5.12.0.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/pgx/#pooled-pgx-old-trust">See the server CA test for this setup</a>.</p>
+ <p>Postgres saw certificate 101 on both connections. Both certificates were valid, so a successful connection would hide this problem.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>See “pgx 5.12.0 · Reparse before connecting” in this guide for a setup that picked up the new key pair.</p><p>I kept the parsed configuration unchanged for each release. Tested versions include v5.0.0, v5.0.1, v5.0.2, v5.0.3, v5.0.4, v5.1.0, v5.1.1, v5.2.0, v5.3.0, v5.3.1, v5.4.0, v5.4.1, v5.4.2, v5.4.3, v5.5.0, v5.5.1, v5.5.2, v5.5.3, v5.5.4, v5.5.5, v5.6.0, v5.7.0, v5.7.1, v5.7.2, v5.7.3, v5.7.4, v5.7.5, v5.7.6, v5.8.0, v5.9.0, v5.9.1, v5.9.2, v5.10.0, v5.11.0, v5.12.0.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/pgx/#pooled-pgx-old-trust">See the server CA test for this setup</a>.</p>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L372-L381">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L32-L34">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L32-L34">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-pgx-old-cert</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -791,11 +791,11 @@ for i := 0; i &lt; 2; i++ {
 <details id="pooled-pgx-old-refresh" class="case"><summary><strong>pgx 5.12.0 · Reparse before connecting<small>Certificate · Code changes</small></strong><span class="state fresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Works</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
  <div class="detail">
  <div class="row"><span class="tag cert"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19H3V4h18v15h-2M7 8h10m-2 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m-5 3-1 5 3-2 3 2-1-5"/></svg>Certificate</span><a class="permalink" href="../../drivers/pgx/#pooled-pgx-old-refresh">Link to test</a></div>
- <p>PostgreSQL saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/pgx/#pooled-pgx-old-refresh-trust">See the server CA test for this setup</a>.</p>
+ <p>Postgres saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/pgx/#pooled-pgx-old-refresh-trust">See the server CA test for this setup</a>.</p>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L392-L401">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L135-L142">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L135-L142">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-pgx-old-refresh</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -824,11 +824,11 @@ defer pool.Close()</code></pre>
 <details id="pooled-pgx-pass" class="case"><summary><strong>pgx 5.13.0 · PGPASSFILE<small>Password · Configuration</small></strong><span class="state warn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>Does not work</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
  <div class="detail">
  <div class="row"><span class="tag password"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 13a6 6 0 1 0-3-3L2 19v3h4v-3h3v-3h2zM17 7h.1"/></svg>Password</span><a class="permalink" href="../../drivers/pgx/#pooled-pgx-pass">Link to test</a></div>
- <p>PostgreSQL rejected the second login with SQLSTATE 28P01. The original password was still in use.</p><p>The BeforeConnect callback worked in this version. File settings alone did not refresh the password in the running pool.</p><p>Set PGPASSFILE to the absolute path of the password file before launching the app. Leave the password out of the URL.</p><p>Use a password file with permissions 0600. The test line is 127.0.0.1:5432:postgres:app:VALUE with the new secret in place of VALUE. Match your actual host, port, database and role.</p><p>I tested this setup separately with HashiCorp Vault 1.21.4 and OpenBao 2.7.4. I got the same results with a 4,096-character password containing punctuation and a <a href='../../drivers/pgx/#pooled-pgx-pass-jwt'>signed JWT-SVID</a>.</p><p>For the long password, I escaped the colon and backslash in the password file. <a href='../../guide/#lengths'>Length and escaping results</a></p>
+ <p>Postgres rejected the second login with SQLSTATE 28P01. The original password was still in use.</p><p>The BeforeConnect callback worked in this version. File settings alone did not refresh the password in the running pool.</p><p>Set PGPASSFILE to the absolute path of the password file before launching the app. Leave the password out of the URL.</p><p>Use a password file with permissions 0600. The test line is 127.0.0.1:5432:postgres:app:VALUE with the new secret in place of VALUE. Match your actual host, port, database and role.</p><p>I tested this setup separately with HashiCorp Vault 1.21.4 and OpenBao 2.7.4. I got the same results with a 4,096-character password containing punctuation and a <a href='../../drivers/pgx/#pooled-pgx-pass-jwt'>signed JWT-SVID</a>.</p><p>For the long password, I escaped the colon and backslash in the password file. <a href='../../guide/#lengths'>Length and escaping results</a></p>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L412-L421">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L38-L39">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L38-L39">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-pgx-pass</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -836,7 +836,7 @@ defer pool.Close()</code></pre>
  <div class="jwt-test" id="pooled-pgx-pass-jwt"><b>JWT-SVID as a password · Auth failed</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1129-L1139">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L38-L39">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L38-L39">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-pgx-pass-jwt</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -866,7 +866,7 @@ defer pool.Close()</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L432-L441">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L159-L166">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L159-L166">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-pgx-password</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -874,7 +874,7 @@ defer pool.Close()</code></pre>
  <div class="jwt-test" id="pooled-pgx-token"><b>JWT-SVID as a password · Works</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L452-L461">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L159-L166">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L159-L166">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-pgx-token</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -914,11 +914,11 @@ defer pool.Close()</code></pre>
 <details id="pooled-pgx-passfile" class="case"><summary><strong>pgx 5.13.0 · passfile in the DSN<small>Password · URL only</small></strong><span class="state warn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>Does not work</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
  <div class="detail">
  <div class="row"><span class="tag password"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 13a6 6 0 1 0-3-3L2 19v3h4v-3h3v-3h2zM17 7h.1"/></svg>Password</span><a class="permalink" href="../../drivers/pgx/#pooled-pgx-passfile">Link to test</a></div>
- <p>PostgreSQL rejected the second login with SQLSTATE 28P01. The original password was still in use.</p><p>The BeforeConnect callback worked in this version. File settings alone did not refresh the password in the running pool.</p><p>Use a password file with permissions 0600. The test line is 127.0.0.1:5432:postgres:app:VALUE with the new secret in place of VALUE. Match your actual host, port, database and role.</p><p>I tested this setup separately with HashiCorp Vault 1.21.4 and OpenBao 2.7.4. I got the same results with a 4,096-character password containing punctuation and a <a href='../../drivers/pgx/#pooled-pgx-passfile-jwt'>signed JWT-SVID</a>.</p><p>For the long password, I escaped the colon and backslash in the password file. <a href='../../guide/#lengths'>Length and escaping results</a></p>
+ <p>Postgres rejected the second login with SQLSTATE 28P01. The original password was still in use.</p><p>The BeforeConnect callback worked in this version. File settings alone did not refresh the password in the running pool.</p><p>Use a password file with permissions 0600. The test line is 127.0.0.1:5432:postgres:app:VALUE with the new secret in place of VALUE. Match your actual host, port, database and role.</p><p>I tested this setup separately with HashiCorp Vault 1.21.4 and OpenBao 2.7.4. I got the same results with a 4,096-character password containing punctuation and a <a href='../../drivers/pgx/#pooled-pgx-passfile-jwt'>signed JWT-SVID</a>.</p><p>For the long password, I escaped the colon and backslash in the password file. <a href='../../guide/#lengths'>Length and escaping results</a></p>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L754-L763">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L44-L45">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L44-L45">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-pgx-passfile</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -926,7 +926,7 @@ defer pool.Close()</code></pre>
  <div class="jwt-test" id="pooled-pgx-passfile-jwt"><b>JWT-SVID as a password · Auth failed</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1151-L1161">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L44-L45">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L44-L45">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-pgx-passfile-jwt</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -956,7 +956,7 @@ defer pool.Close()</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L3952-L3961">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L148-L155">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L148-L155">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-pgx-login</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -964,7 +964,7 @@ defer pool.Close()</code></pre>
  <div class="jwt-test" id="pooled-pgx-login-jwt"><b>JWT-SVID as a password · Works</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L3972-L3982">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L148-L155">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L148-L155">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-pgx-login-jwt</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -1008,7 +1008,7 @@ defer pool.Close()</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2768-L2778">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L32-L34">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L32-L34">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-pgx-trust</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -1026,7 +1026,7 @@ defer pool.Close()</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2790-L2800">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L32-L34">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L32-L34">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-pgx-old-trust</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -1044,7 +1044,7 @@ defer pool.Close()</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2812-L2822">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L135-L142">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L135-L142">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-pgx-old-refresh-trust</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -1077,7 +1077,7 @@ defer pool.Close()</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L3630-L3639">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L135-L142">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L135-L142">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-pgx-trust-refresh</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -1110,7 +1110,7 @@ defer pool.Close()</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L4651-L4662">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L38-L39">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L38-L39">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-pgx-pass-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -1141,7 +1141,7 @@ defer pool.Close()</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L4675-L4686">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L159-L166">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L159-L166">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-pgx-password-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -1186,7 +1186,7 @@ defer pool.Close()</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L4895-L4906">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L44-L45">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L44-L45">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-pgx-passfile-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -1217,7 +1217,7 @@ defer pool.Close()</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L6815-L6827">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L148-L155">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go#L148-L155">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-pgx-login-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -1454,4 +1454,4 @@ func main() {
 		input.Scan()
 	}
 }</code></pre></template></article></main>
- <footer class="wrap"><a href="../../matrix/">Compatibility matrix</a><a href="../../drivers/">Drivers</a><a href="../../languages/">Languages</a><a href="../../guide/">Client guide</a><a href="../../testing/">How I test</a></footer></body></html>
+ <footer class="wrap"><a href="../../matrix/">Compatibility matrix</a><a href="../../drivers/">Drivers</a><a href="../../guide/">Setup guide</a><a href="../../testing/">How I test</a></footer></body></html>

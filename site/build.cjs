@@ -64,7 +64,7 @@ const types = {
   runtime: "Runtime only",
   native: "Native dependencies",
 };
-function clientLabel(c) {
+function dependencyLabel(c) {
   const kind = data.clients[c.group].kind;
   return kind === "libpq" ? types[kind] : types[kind] + " · No libpq";
 }
@@ -94,9 +94,9 @@ function tag(method) {
 }
 const outcome = {
   stale:
-    "PostgreSQL saw certificate 101 on both connections. Both certificates were valid, so a successful connection would hide this problem.",
+    "Postgres saw certificate 101 on both connections. Both certificates were valid, so a successful connection would hide this problem.",
   rejected:
-    "PostgreSQL rejected the second login with SQLSTATE 28P01. The original password was still in use.",
+    "Postgres rejected the second login with SQLSTATE 28P01. The original password was still in use.",
   untrusted:
     "TLS verification failed on the next connection after I replaced the server certificate and the client’s root CA file.",
 };
@@ -203,7 +203,7 @@ function explain(c) {
       fresh: "The next session used the newly issued username and password.",
       oldUser: "The next session used the original role. Its lease was still valid.",
       rejected:
-        "The client kept the old username and supplied the new password. PostgreSQL rejected that combination.",
+        "The client kept the old username and supplied the new password. Postgres rejected that combination.",
     };
     const dynamic = c.dynamic
       ? `<div class="jwt-test"><b>Dynamic login · ${statuses[c.dynamic]}</b><p>I repeated the test with two different logins from each issuer, HashiCorp Vault and OpenBao. ${both[c.dynamic]} <a href="@/guide/#roles">How I tested both fields</a></p></div>`
@@ -221,7 +221,7 @@ function explain(c) {
         ? `I supplied the new settings to ${call}. The next backend reported the new role.`
         : c.usernameOnly
           ? "I reused the startup settings. The second session kept the original role."
-          : "I paired the previous username with the new password. PostgreSQL rejected the login with SQLSTATE 28P01.";
+          : "I paired the previous username with the new password. Postgres rejected the login with SQLSTATE 28P01.";
     return `<p>${change} ${result} The first session kept its identity.</p>`;
   }
   if (c.passfile === "escaped-only") {
@@ -231,7 +231,7 @@ function explain(c) {
   const text =
     outcome[result] ||
     (c.method === "cert"
-      ? "PostgreSQL saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths."
+      ? "Postgres saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths."
       : c.method === "trust"
         ? "The new connection verified the server certificate with the replacement CA."
         : "The second backend authenticated with the replacement password. The role name stayed the same.");
@@ -333,7 +333,7 @@ function explain(c) {
     );
   if (c.method === "token")
     notes.push(
-      "I signed and validated a SPIFFE JWT-SVID locally, then used it as the SCRAM password. PostgreSQL did not evaluate its claims.",
+      "I signed and validated a SPIFFE JWT-SVID locally, then used it as the SCRAM password. Postgres did not evaluate its claims.",
     );
   if (c.method === "password")
     notes.push(
@@ -383,7 +383,7 @@ function reproduction(item) {
   return `<div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="${repo + item.definition}">Test definition ↗</a>
-      <a href="${repo + item.file + (item.sourceLines || "")}">Client source ↗</a>
+      <a href="${repo + item.file + (item.sourceLines || "")}">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh ${item.id}</code><button class="copy" aria-label="Copy test command" aria-live="polite">${icon("copy")}Copy</button></div>
@@ -478,7 +478,7 @@ function keywords(c) {
   return [
     [...new Set(c.code?.match(/[a-zA-Z_][.\w:]{4,}/g))].join(" "),
     aliases[lang],
-    clientLabel(c),
+    dependencyLabel(c),
     c.connection === "pooled" ? pool : "",
     versions,
     related[c.method],
@@ -509,6 +509,7 @@ const slug = (name) =>
 const driver = (c) => data.clients[c.group].driver;
 const language = (c) => data.groups[c.group][0];
 const drivers = [...new Set(matrixCases.map(driver))].sort(compare);
+const languageUrl = (lang) => "@/matrix/?language=" + slug(lang);
 const driverUrl = (c) => "@/drivers/" + slug(driver(c)) + "/";
 const caseUrl = (id) => driverUrl(byId.get(id)) + "#" + id;
 const rotation = (c) => slug(rotations[c.method]);
@@ -544,8 +545,8 @@ const filters = [
   )
   .join("");
 function table(rows) {
-  return `<div class="table" tabindex="0" role="region" aria-label="Scrollable rotation results"><table aria-label="PostgreSQL rotation compatibility">
- <thead><tr>${["Result", "Rotating", "Language", "Client", "Mode", "Setup", "Access"].map((label) => `<th scope="col"${label === "Language" ? ' aria-sort="ascending"' : ""}>${label}</th>`).join("")}</tr></thead>
+  return `<div class="table" tabindex="0" role="region" aria-label="Scrollable rotation results"><table aria-label="Postgres rotation compatibility">
+ <thead><tr>${["Result", "Rotating", "Language", "Driver", "Mode", "Setup", "Access"].map((label) => `<th scope="col"${label === "Language" ? ' aria-sort="ascending"' : ""}>${label}</th>`).join("")}</tr></thead>
  <tbody>${rows
    .map((c, i) => {
      const [lang, pool] = data.groups[c.group];
@@ -571,8 +572,8 @@ function table(rows) {
      return `<tr class="${classes}" data-group="${groupId(c)}" data-language="${slug(lang)}" data-driver="${slug(client)}" data-mode="${c.connection}" data-kind="${data.clients[c.group].kind}" data-rotation="${rotation(c)}" data-access="${c.access}" data-search="${esc(keywords(c))}">
  <td><a class="result" data-case="${c.id}" href="${caseUrl(c.id)}" aria-label="${works ? "Works" : "Does not work"} · ${label}">${works ? "✅" : "❌"}</a></td>
  <td><span class="tag ${c.method}">${methods[c.method]}</span></td>
- <td><a class="language" href="@/languages/${slug(lang)}/">${languageIcon(lang)}${lang}</a></td>
- <td><a href="${driverUrl(c)}">${esc(client)}</a><small class="dependency">${clientLabel(c)}</small></td>
+ <td><a class="language" href="${languageUrl(lang)}">${languageIcon(lang)}${lang}</a></td>
+ <td><a href="${driverUrl(c)}">${esc(client)}</a><small class="dependency">${dependencyLabel(c)}</small></td>
  <td title="${esc(title)}"><a class="mode" href="${driverUrl(c)}#group-${groupId(c)}">${esc(mode)}</a></td>
  <td class="setup"><a data-case="${c.id}" href="${caseUrl(c.id)}">${esc(c.name)}</a>${c.dynamic ? "<small>Dynamic login tested</small>" : ""}</td>
  <td>${levels[c.access]}</td></tr>`;
@@ -619,7 +620,7 @@ function writePage(route, title, description, content) {
   const body = route
     ? `<a href="#content" class="skip">Skip to content</a>
  ${header}${themeIcons}${name === "matrix" ? read("ink") : ""}<main id="content">${content}</main>
- <footer class="wrap"><a href="@/matrix/">Compatibility matrix</a><a href="@/drivers/">Drivers</a><a href="@/languages/">Languages</a><a href="@/guide/">Client guide</a><a href="@/testing/">How I test</a></footer>`
+ <footer class="wrap"><a href="@/matrix/">Compatibility matrix</a><a href="@/drivers/">Drivers</a><a href="@/guide/">Setup guide</a><a href="@/testing/">How I test</a></footer>`
     : read("ink") + `<main>${content}</main>`;
   const html = `<!doctype html>
 <html lang="en"><head>
@@ -638,9 +639,9 @@ function writePage(route, title, description, content) {
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="@/assets/mark.svg">
 ${read("theme")}
-<link rel="stylesheet" href="@/style.css?v=15">
+<link rel="stylesheet" href="@/style.css?v=16">
 <noscript><style>.copy,.program,#appearance{display:none}</style></noscript>
-<script defer src="@/app.js?v=12"></script>
+<script defer src="@/app.js?v=13"></script>
 </head><body data-route="${name}">${body}</body></html>\n`
     .replaceAll("href='@/", "href='" + prefix)
     .replaceAll('href="@/', 'href="' + prefix)
@@ -654,19 +655,19 @@ const { date, postgres, combinedCount } = data;
 writePage(
   "",
   "A Field Guide to Postgres Auth",
-  "Tested PostgreSQL client configurations for short-lived passwords, tokens, usernames and certificates. Explore cloud IAM, Vault, OpenBao and SPIFFE.",
+  "Tested Postgres driver configurations for short-lived passwords, tokens, usernames and certificates. Explore cloud IAM, Vault, OpenBao and SPIFFE.",
   read("poster"),
 );
 writePage(
   "matrix/",
-  "PostgreSQL credential rotation compatibility matrix",
-  `Compare ${count} direct and pooled PostgreSQL client tests across ${langs.length} languages. See which setups reload passwords, usernames, certificates and server CAs.`,
+  "Postgres credential rotation compatibility matrix",
+  `Compare ${count} direct and pooled Postgres driver tests across ${langs.length} languages. See which setups reload passwords, usernames, certificates and server CAs.`,
   template("matrix", {
     count,
     languages: langs.length,
     verified:
       icon("method") +
-      `<span>PostgreSQL ${postgres} · <time datetime="${date}">Tested ${date}</time> · How I test</span>`,
+      `<span>Postgres ${postgres} · <time datetime="${date}">Tested ${date}</time> · How I test</span>`,
     filters,
     search: icon("search"),
     table: table(matrixCases),
@@ -675,8 +676,8 @@ writePage(
 );
 writePage(
   "guide/",
-  "PostgreSQL client configuration for short-lived credentials",
-  "Configure PostgreSQL clients for cloud IAM tokens, SPIFFE JWT-SVIDs, Vault and OpenBao dynamic logins, password files and TLS certificate rotation.",
+  "Postgres driver configuration for short-lived credentials",
+  "Configure Postgres clients for cloud IAM tokens, SPIFFE JWT-SVIDs, Vault and OpenBao dynamic logins, password files and TLS certificate rotation.",
   template("guide", {
     lengths,
     boundaries,
@@ -688,8 +689,8 @@ writePage(
 );
 writePage(
   "testing/",
-  "How I test PostgreSQL client credential rotation",
-  "Reproduce the PostgreSQL connection tests. Check backend identity, authentication, server CA verification and client certificate serial numbers after rotation.",
+  "How I test Postgres client credential rotation",
+  "Reproduce the Postgres connection tests. Check backend identity, authentication, server CA verification and client certificate serial numbers after rotation.",
   template("testing", {
     count,
     date,
@@ -702,51 +703,44 @@ writePage(
   }),
 );
 
-function directory(section, names, key, heading, description) {
+function languageSection(lang) {
+  const rows = matrixCases.filter((c) => language(c) === lang);
+  const names = [...new Set(rows.map(driver))];
   const links = names
     .map((name) => {
-      const rows = matrixCases.filter((c) => key(c) === name);
-      const related = [...new Set(rows.map(section === "drivers" ? language : driver))];
-      return `<a href="@/${section}/${slug(name)}/"><strong>${esc(name)}</strong><span>${esc(related.join(" · "))}</span><small>${rows.length} tests →</small></a>`;
+      const tests = rows.filter((c) => driver(c) === name);
+      const first = tests[0];
+      // Shared drivers such as pgJDBC have a section for each language.
+      const shared = matrixCases.some((c) => driver(c) === name && language(c) !== lang);
+      const href = driverUrl(first) + (shared ? "#group-" + groupId(first) : "");
+      const modes = new Set(
+        tests.map((c) => {
+          const pool = data.groups[c.group][1];
+          return c.connection === "direct" ? "Direct" : pool === name ? "Pooled" : pool;
+        }),
+      );
+      return `<li><a href="${href}"><strong>${esc(name)}</strong><small>${esc([...modes].join(" · "))}</small></a></li>`;
     })
     .join("");
-  writePage(
-    section + "/",
-    heading,
-    description,
-    `<section class="wrap directory"><h1>${heading}</h1><p>${description}</p><div class="directory-list">${links}</div></section>`,
-  );
+  return `<section id="${slug(lang)}" class="driver-list">
+    <h2><a href="${languageUrl(lang)}"><span class="language">${languageIcon(lang)}${lang}</span><span>${rows.length} tests →</span></a></h2>
+    <ul>${links}</ul>
+  </section>`;
 }
-directory(
-  "drivers",
-  drivers,
-  driver,
-  "PostgreSQL drivers",
-  "Browse credential rotation results by driver. Each page includes tested versions, dependencies, configuration examples and commands to reproduce the tests.",
+writePage(
+  "drivers/",
+  "Postgres drivers by language",
+  `Find Postgres drivers and connection pools across ${langs.length} languages. See the tested versions, credential rotation results and setup examples.`,
+  `<section class="wrap directory"><h1>Postgres drivers <em>by language</em></h1>
+  <p>A driver is the library an application uses to connect to Postgres. Choose a driver for setup details or a language to see its results in the matrix.</p>
+  <label class="search" hidden><span>${icon("search")}</span><input type="search" id="find-driver" aria-label="Find a language, driver or pool" placeholder="Find a language, driver or pool"></label>
+  <div class="directory-list">${langs.map(languageSection).join("\n")}</div>
+  <p id="no-drivers" role="status" hidden>No matching languages, drivers or pools.</p></section>`,
 );
-directory(
-  "languages",
-  langs,
-  language,
-  "PostgreSQL clients by language",
-  "Find drivers and connection pools in your language. Compare how they handle a new password, username, client certificate or server CA.",
-);
-function overview(rows, field, name) {
+function overview(rows, name) {
   const works = rows.filter((c) => data.results[c.id] === "fresh").length;
-  return `<p>I tested ${rows.length} configurations on PostgreSQL ${postgres}. <strong>${works} worked</strong> and <strong>${rows.length - works} failed</strong> on the first login or after rotation. <a href="@/testing/">How I test</a></p>
- <a class="see-matrix" href="@/matrix/?${field}=${slug(name)}">Filter the matrix by ${esc(name)} →</a>`;
-}
-for (const lang of langs) {
-  const rows = matrixCases.filter((c) => language(c) === lang);
-  const list = [...new Set(rows.map(driver))].join(", ");
-  writePage(
-    `languages/${slug(lang)}/`,
-    `${lang} PostgreSQL clients and credential rotation`,
-    `Compare ${rows.length} credential rotation tests for ${lang} PostgreSQL clients including ${list}. Open a setup for code and results.`,
-    `<section class="wrap directory"><a class="back" href="@/languages/">← All languages</a>
- <h1>${esc(lang)} <em>PostgreSQL clients</em></h1>${overview(rows, "language", lang)}
- ${table(rows)}</section>`,
-  );
+  return `<p>I tested ${rows.length} configurations on Postgres ${postgres}. <strong>${works} worked</strong> and <strong>${rows.length - works} failed</strong> on the first login or after rotation. <a href="@/testing/">How I test</a></p>
+ <a class="see-matrix" href="@/matrix/?driver=${slug(name)}">Filter the matrix by ${esc(name)} →</a>`;
 }
 for (const name of drivers) {
   const rows = matrixCases.filter((c) => driver(c) === name);
@@ -762,9 +756,9 @@ for (const name of drivers) {
       id,
       title,
       section: `<section id="${id}" class="client-group">
- <div class="context"><h2><a href="@/languages/${slug(lang)}/">${lang}</a> · ${esc(mode)}</h2>
+ <div class="context"><h2><a href="${languageUrl(lang)}">${lang}</a> · ${esc(mode)}</h2>
  <p>${connections[first.connection]} · ${esc(versions)}</p>
- <p><b>${clientLabel(first)}</b>${first.connection === "pooled" ? " · " + esc(data.clients[first.group].note) : ""}</p></div>
+ <p><b>${dependencyLabel(first)}</b>${first.connection === "pooled" ? " · " + esc(data.clients[first.group].note.replace(/\bPostgreSQL\b(?!-)/g, "Postgres")) : ""}</p></div>
  ${cases.map((c) => testCard(c, programs)).join("\n")}</section>`,
     };
   });
@@ -778,10 +772,10 @@ for (const name of drivers) {
   const list = [...new Set(rows.map(language))].join(", ");
   writePage(
     `drivers/${slug(name)}/`,
-    `${name} credential rotation for PostgreSQL`,
-    `Explore ${rows.length} tested ${name} configurations for ${list}. Check how the next PostgreSQL connection handles rotated credentials and reproduce each result.`,
+    `${name} credential rotation for Postgres`,
+    `Explore ${rows.length} tested ${name} configurations for ${list}. Check how the next Postgres connection handles rotated credentials and reproduce each result.`,
     `<article class="wrap article driver"><a class="back" href="@/drivers/">← All drivers</a><h1>${esc(name)} <em>credential rotation</em></h1>
- ${overview(rows, "driver", name)}
+ ${overview(rows, name)}
  ${groups.length > 1 ? `<div class="jump-list">${links}</div>` : ""}
  ${groups.map((g) => g.section).join("\n")}${sources}</article>`,
   );

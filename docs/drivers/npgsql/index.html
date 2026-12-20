@@ -2,14 +2,14 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Npgsql credential rotation for PostgreSQL | Postgres Auth</title>
-<meta name="description" content="Explore 32 tested Npgsql configurations for C#, F#, Visual Basic. Check how the next PostgreSQL connection handles rotated credentials and reproduce each result.">
+<title>Npgsql credential rotation for Postgres | Postgres Auth</title>
+<meta name="description" content="Explore 32 tested Npgsql configurations for C#, F#, Visual Basic. Check how the next Postgres connection handles rotated credentials and reproduce each result.">
 <link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/drivers/npgsql/">
 <link rel="sitemap" type="application/xml" href="../../sitemap.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Postgres Auth">
-<meta property="og:title" content="Npgsql credential rotation for PostgreSQL">
-<meta property="og:description" content="Explore 32 tested Npgsql configurations for C#, F#, Visual Basic. Check how the next PostgreSQL connection handles rotated credentials and reproduce each result.">
+<meta property="og:title" content="Npgsql credential rotation for Postgres">
+<meta property="og:description" content="Explore 32 tested Npgsql configurations for C#, F#, Visual Basic. Check how the next Postgres connection handles rotated credentials and reproduce each result.">
 <meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/drivers/npgsql/">
 <meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -26,9 +26,9 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../../style.css?v=15">
+<link rel="stylesheet" href="../../style.css?v=16">
 <noscript><style>.copy,.program,#appearance{display:none}</style></noscript>
-<script defer src="../../app.js?v=12"></script>
+<script defer src="../../app.js?v=13"></script>
 </head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
@@ -40,7 +40,7 @@
         ><span class="wide-nav">Compatibility matrix</span><span class="short-nav">Matrix</span></a
       >
       <a aria-current="page" href="../../drivers/">Drivers</a>
-      <a href="../../guide/">Client guide</a>
+      <a href="../../guide/">Setup guide</a>
       <a href="../../testing/">How I test</a>
     </nav>
     <div class="actions">
@@ -63,21 +63,21 @@
   </div>
 </header>
 <template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><article class="wrap article driver"><a class="back" href="../../drivers/">← All drivers</a><h1>Npgsql <em>credential rotation</em></h1>
- <p>I tested 32 configurations on PostgreSQL 19.0. <strong>22 worked</strong> and <strong>10 failed</strong> on the first login or after rotation. <a href="../../testing/">How I test</a></p>
+ <p>I tested 32 configurations on Postgres 19.0. <strong>22 worked</strong> and <strong>10 failed</strong> on the first login or after rotation. <a href="../../testing/">How I test</a></p>
  <a class="see-matrix" href="../../matrix/?driver=npgsql">Filter the matrix by Npgsql →</a>
  <div class="jump-list"><a href="#group-direct-net">C# · Direct</a><a href="#group-pooled-net">C# · Pooled</a><a href="#group-direct-fs">F# · Direct</a><a href="#group-pooled-fs">F# · Pooled</a><a href="#group-direct-vb">Visual Basic · Direct</a><a href="#group-pooled-vb">Visual Basic · Pooled</a></div>
  <section id="group-direct-net" class="client-group">
- <div class="context"><h2><a href="../../languages/csharp/">C#</a> · Direct</h2>
+ <div class="context"><h2><a href="../../matrix/?language=csharp">C#</a> · Direct</h2>
  <p>Direct · Npgsql 10.0.4 · .NET 10</p>
  <p><b>Runtime only · No libpq</b></p></div>
  <details id="direct-net-cert" class="case"><summary><strong>SSL Certificate and SSL Key settings<small>Certificate · URL only</small></strong><span class="state fresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Works</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
  <div class="detail">
  <div class="row"><span class="tag cert"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19H3V4h18v15h-2M7 8h10m-2 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m-5 3-1 5 3-2 3 2-1-5"/></svg>Certificate</span><a class="permalink" href="../../drivers/npgsql/#direct-net-cert">Link to test</a></div>
- <p>I added Pooling=false to the Npgsql connection string.</p><p>PostgreSQL saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/npgsql/#direct-net-trust">See the server CA test for this setup</a>.</p>
+ <p>I added Pooling=false to the Npgsql connection string.</p><p>Postgres saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/npgsql/#direct-net-trust">See the server CA test for this setup</a>.</p>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L522-L531">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L17-L20">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L17-L20">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-net-cert</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -91,11 +91,11 @@
 <details id="direct-net-fixed" class="case"><summary><strong>In-memory X509Certificate2<small>Certificate · Code changes</small></strong><span class="state warn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>Does not work</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
  <div class="detail">
  <div class="row"><span class="tag cert"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19H3V4h18v15h-2M7 8h10m-2 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m-5 3-1 5 3-2 3 2-1-5"/></svg>Certificate</span><a class="permalink" href="../../drivers/npgsql/#direct-net-fixed">Link to test</a></div>
- <p>I added Pooling=false to the Npgsql connection string.</p><p>PostgreSQL saw certificate 101 on both connections. Both certificates were valid, so a successful connection would hide this problem.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>See “SSL Certificate and SSL Key settings” in this guide for a setup that picked up the new key pair.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/npgsql/#direct-net-fixed-trust">See the server CA test for this setup</a>.</p>
+ <p>I added Pooling=false to the Npgsql connection string.</p><p>Postgres saw certificate 101 on both connections. Both certificates were valid, so a successful connection would hide this problem.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>See “SSL Certificate and SSL Key settings” in this guide for a setup that picked up the new key pair.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/npgsql/#direct-net-fixed-trust">See the server CA test for this setup</a>.</p>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L542-L551">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L24-L30">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L24-L30">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-net-fixed</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -119,7 +119,7 @@ var pool = builder.Build();</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L562-L571">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L34-L36">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L34-L36">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-net-pass</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -127,7 +127,7 @@ var pool = builder.Build();</code></pre>
  <div class="jwt-test" id="direct-net-pass-jwt"><b>JWT-SVID as a password · Works</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L936-L945">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L34-L36">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L34-L36">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-net-pass-jwt</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -155,7 +155,7 @@ var pool = builder.Build();</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L582-L591">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L42-L47">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L42-L47">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-net-password</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -163,7 +163,7 @@ var pool = builder.Build();</code></pre>
  <div class="jwt-test" id="direct-net-token"><b>JWT-SVID as a password · Works</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L602-L611">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L42-L47">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L42-L47">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-net-token</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -197,7 +197,7 @@ var pool = builder.Build();</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2867-L2877">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L17-L20">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L17-L20">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-net-trust</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -215,7 +215,7 @@ var pool = builder.Build();</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2889-L2899">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L24-L30">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L24-L30">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-net-fixed-trust</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -239,7 +239,7 @@ var pool = builder.Build();</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L4735-L4746">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L34-L36">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L34-L36">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-net-pass-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -268,7 +268,7 @@ var pool = builder.Build();</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L4759-L4770">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L42-L47">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L42-L47">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-net-password-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -297,17 +297,17 @@ var pool = builder.Build();</code></pre>
  <details class="program" data-source="program-dotnet-program-cs"><summary>Show test program</summary></details>
  </div></details></section>
 <section id="group-pooled-net" class="client-group">
- <div class="context"><h2><a href="../../languages/csharp/">C#</a> · Pooled</h2>
+ <div class="context"><h2><a href="../../matrix/?language=csharp">C#</a> · Pooled</h2>
  <p>Pooled · Npgsql 10.0.4 · .NET 10</p>
  <p><b>Runtime only · No libpq</b> · .NET supplies the TLS stack. The application ships managed Npgsql assemblies.</p></div>
  <details id="pooled-net-cert" class="case"><summary><strong>SSL Certificate and SSL Key settings<small>Certificate · URL only</small></strong><span class="state fresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Works</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
  <div class="detail">
  <div class="row"><span class="tag cert"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19H3V4h18v15h-2M7 8h10m-2 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m-5 3-1 5 3-2 3 2-1-5"/></svg>Certificate</span><a class="permalink" href="../../drivers/npgsql/#pooled-net-cert">Link to test</a></div>
- <p>PostgreSQL saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/npgsql/#pooled-net-trust">See the server CA test for this setup</a>.</p>
+ <p>Postgres saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/npgsql/#pooled-net-trust">See the server CA test for this setup</a>.</p>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L512-L521">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L17-L20">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L17-L20">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-net-cert</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -321,11 +321,11 @@ var pool = builder.Build();</code></pre>
 <details id="pooled-net-fixed" class="case"><summary><strong>In-memory X509Certificate2<small>Certificate · Code changes</small></strong><span class="state warn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>Does not work</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
  <div class="detail">
  <div class="row"><span class="tag cert"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19H3V4h18v15h-2M7 8h10m-2 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m-5 3-1 5 3-2 3 2-1-5"/></svg>Certificate</span><a class="permalink" href="../../drivers/npgsql/#pooled-net-fixed">Link to test</a></div>
- <p>PostgreSQL saw certificate 101 on both connections. Both certificates were valid, so a successful connection would hide this problem.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>See “SSL Certificate and SSL Key settings” in this guide for a setup that picked up the new key pair.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/npgsql/#pooled-net-fixed-trust">See the server CA test for this setup</a>.</p>
+ <p>Postgres saw certificate 101 on both connections. Both certificates were valid, so a successful connection would hide this problem.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>See “SSL Certificate and SSL Key settings” in this guide for a setup that picked up the new key pair.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/npgsql/#pooled-net-fixed-trust">See the server CA test for this setup</a>.</p>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L532-L541">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L24-L30">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L24-L30">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-net-fixed</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -349,7 +349,7 @@ var pool = builder.Build();</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L552-L561">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L34-L36">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L34-L36">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-net-pass</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -357,7 +357,7 @@ var pool = builder.Build();</code></pre>
  <div class="jwt-test" id="pooled-net-pass-jwt"><b>JWT-SVID as a password · Works</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L926-L935">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L34-L36">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L34-L36">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-net-pass-jwt</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -385,7 +385,7 @@ var pool = builder.Build();</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L572-L581">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L42-L47">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L42-L47">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-net-password</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -393,7 +393,7 @@ var pool = builder.Build();</code></pre>
  <div class="jwt-test" id="pooled-net-token"><b>JWT-SVID as a password · Works</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L592-L601">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L42-L47">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L42-L47">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-net-token</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -427,7 +427,7 @@ var pool = builder.Build();</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2856-L2866">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L17-L20">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L17-L20">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-net-trust</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -445,7 +445,7 @@ var pool = builder.Build();</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2878-L2888">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L24-L30">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L24-L30">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-net-fixed-trust</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -469,7 +469,7 @@ var pool = builder.Build();</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L4723-L4734">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L34-L36">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L34-L36">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-net-pass-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -498,7 +498,7 @@ var pool = builder.Build();</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L4747-L4758">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L42-L47">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/dotnet/Program.cs#L42-L47">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-net-password-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -527,17 +527,17 @@ var pool = builder.Build();</code></pre>
  <details class="program" data-source="program-dotnet-program-cs"><summary>Show test program</summary></details>
  </div></details></section>
 <section id="group-direct-fs" class="client-group">
- <div class="context"><h2><a href="../../languages/fsharp/">F#</a> · Direct</h2>
+ <div class="context"><h2><a href="../../matrix/?language=fsharp">F#</a> · Direct</h2>
  <p>Direct · Npgsql 10.0.4 · .NET 10</p>
  <p><b>Runtime only · No libpq</b></p></div>
  <details id="direct-fs-cert" class="case"><summary><strong>Certificate and key paths<small>Certificate · URL only</small></strong><span class="state fresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Works</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
  <div class="detail">
  <div class="row"><span class="tag cert"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19H3V4h18v15h-2M7 8h10m-2 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m-5 3-1 5 3-2 3 2-1-5"/></svg>Certificate</span><a class="permalink" href="../../drivers/npgsql/#direct-fs-cert">Link to test</a></div>
- <p>I added Pooling=false to the Npgsql connection string.</p><p>PostgreSQL saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/npgsql/#direct-fs-trust">See the server CA test for this setup</a>.</p>
+ <p>I added Pooling=false to the Npgsql connection string.</p><p>Postgres saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/npgsql/#direct-fs-trust">See the server CA test for this setup</a>.</p>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1997-L2006">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.fs">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.fs">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-fs-cert</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -555,7 +555,7 @@ var pool = builder.Build();</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2017-L2026">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.fs">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.fs">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-fs-password</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -563,7 +563,7 @@ var pool = builder.Build();</code></pre>
  <div class="jwt-test" id="direct-fs-token"><b>JWT-SVID as a password · Works</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2037-L2046">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.fs">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.fs">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-fs-token</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -589,7 +589,7 @@ var pool = builder.Build();</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L3362-L3372">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.fs">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.fs">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-fs-trust</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -607,7 +607,7 @@ var pool = builder.Build();</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L6254-L6265">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.fs">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.fs">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-fs-password-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -628,17 +628,17 @@ var pool = builder.Build();</code></pre>
  <details class="program" data-source="program-extra-rotation-fs"><summary>Show test program</summary></details>
  </div></details></section>
 <section id="group-pooled-fs" class="client-group">
- <div class="context"><h2><a href="../../languages/fsharp/">F#</a> · Pooled</h2>
+ <div class="context"><h2><a href="../../matrix/?language=fsharp">F#</a> · Pooled</h2>
  <p>Pooled · Npgsql 10.0.4 · .NET 10</p>
  <p><b>Runtime only · No libpq</b> · .NET supplies the TLS stack. The application ships managed Npgsql assemblies.</p></div>
  <details id="pooled-fs-cert" class="case"><summary><strong>Certificate and key paths<small>Certificate · URL only</small></strong><span class="state fresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Works</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
  <div class="detail">
  <div class="row"><span class="tag cert"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19H3V4h18v15h-2M7 8h10m-2 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m-5 3-1 5 3-2 3 2-1-5"/></svg>Certificate</span><a class="permalink" href="../../drivers/npgsql/#pooled-fs-cert">Link to test</a></div>
- <p>PostgreSQL saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/npgsql/#pooled-fs-trust">See the server CA test for this setup</a>.</p>
+ <p>Postgres saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/npgsql/#pooled-fs-trust">See the server CA test for this setup</a>.</p>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1987-L1996">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.fs">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.fs">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-fs-cert</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -656,7 +656,7 @@ var pool = builder.Build();</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2007-L2016">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.fs">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.fs">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-fs-password</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -664,7 +664,7 @@ var pool = builder.Build();</code></pre>
  <div class="jwt-test" id="pooled-fs-token"><b>JWT-SVID as a password · Works</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2027-L2036">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.fs">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.fs">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-fs-token</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -690,7 +690,7 @@ var pool = builder.Build();</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L3351-L3361">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.fs">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.fs">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-fs-trust</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -708,7 +708,7 @@ var pool = builder.Build();</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L6242-L6253">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.fs">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.fs">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-fs-password-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -729,17 +729,17 @@ var pool = builder.Build();</code></pre>
  <details class="program" data-source="program-extra-rotation-fs"><summary>Show test program</summary></details>
  </div></details></section>
 <section id="group-direct-vb" class="client-group">
- <div class="context"><h2><a href="../../languages/visual-basic/">Visual Basic</a> · Direct</h2>
+ <div class="context"><h2><a href="../../matrix/?language=visual-basic">Visual Basic</a> · Direct</h2>
  <p>Direct · Npgsql 10.0.4 · .NET 10</p>
  <p><b>Runtime only · No libpq</b></p></div>
  <details id="direct-vb-cert" class="case"><summary><strong>Certificate and key paths<small>Certificate · URL only</small></strong><span class="state fresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Works</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
  <div class="detail">
  <div class="row"><span class="tag cert"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19H3V4h18v15h-2M7 8h10m-2 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m-5 3-1 5 3-2 3 2-1-5"/></svg>Certificate</span><a class="permalink" href="../../drivers/npgsql/#direct-vb-cert">Link to test</a></div>
- <p>I added Pooling=false to the Npgsql connection string.</p><p>PostgreSQL saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/npgsql/#direct-vb-trust">See the server CA test for this setup</a>.</p>
+ <p>I added Pooling=false to the Npgsql connection string.</p><p>Postgres saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/npgsql/#direct-vb-trust">See the server CA test for this setup</a>.</p>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2057-L2066">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-vb-cert</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -757,7 +757,7 @@ var pool = builder.Build();</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2077-L2086">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-vb-password</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -765,7 +765,7 @@ var pool = builder.Build();</code></pre>
  <div class="jwt-test" id="direct-vb-token"><b>JWT-SVID as a password · Works</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2097-L2106">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-vb-token</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -791,7 +791,7 @@ var pool = builder.Build();</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L3384-L3394">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-vb-trust</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -809,7 +809,7 @@ var pool = builder.Build();</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L6278-L6289">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh direct-vb-password-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -830,17 +830,17 @@ var pool = builder.Build();</code></pre>
  <details class="program" data-source="program-extra-rotation-vb"><summary>Show test program</summary></details>
  </div></details></section>
 <section id="group-pooled-vb" class="client-group">
- <div class="context"><h2><a href="../../languages/visual-basic/">Visual Basic</a> · Pooled</h2>
+ <div class="context"><h2><a href="../../matrix/?language=visual-basic">Visual Basic</a> · Pooled</h2>
  <p>Pooled · Npgsql 10.0.4 · .NET 10</p>
  <p><b>Runtime only · No libpq</b> · .NET supplies the TLS stack. The application ships managed Npgsql assemblies.</p></div>
  <details id="pooled-vb-cert" class="case"><summary><strong>Certificate and key paths<small>Certificate · URL only</small></strong><span class="state fresh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Works</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
  <div class="detail">
  <div class="row"><span class="tag cert"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19H3V4h18v15h-2M7 8h10m-2 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m-5 3-1 5 3-2 3 2-1-5"/></svg>Certificate</span><a class="permalink" href="../../drivers/npgsql/#pooled-vb-cert">Link to test</a></div>
- <p>PostgreSQL saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/npgsql/#pooled-vb-trust">See the server CA test for this setup</a>.</p>
+ <p>Postgres saw serial 101 on the first backend and 202 on the second. The certificate and private key changed at the same paths.</p><p>The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.</p><p>The server CA stayed fixed in this case. <a href="../../drivers/npgsql/#pooled-vb-trust">See the server CA test for this setup</a>.</p>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2047-L2056">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-vb-cert</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -858,7 +858,7 @@ var pool = builder.Build();</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2067-L2076">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-vb-password</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -866,7 +866,7 @@ var pool = builder.Build();</code></pre>
  <div class="jwt-test" id="pooled-vb-token"><b>JWT-SVID as a password · Works</b><div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2087-L2096">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-vb-token</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -892,7 +892,7 @@ var pool = builder.Build();</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L3373-L3383">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-vb-trust</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -910,7 +910,7 @@ var pool = builder.Build();</code></pre>
  <div class="reproduce">
       <div class="proof-links">
       <a class="definition" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L6266-L6277">Test definition ↗</a>
-      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Client source ↗</a>
+      <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Test source ↗</a>
       <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-one-case">Setup ↗</a>
       </div>
       <div class="replay"><code>bash tests/docker.sh pooled-vb-password-user</code><button class="copy" aria-label="Copy test command" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy</button></div>
@@ -1021,4 +1021,4 @@ Module Example
         End Using
     End Sub
 End Module</code></pre></template></article></main>
- <footer class="wrap"><a href="../../matrix/">Compatibility matrix</a><a href="../../drivers/">Drivers</a><a href="../../languages/">Languages</a><a href="../../guide/">Client guide</a><a href="../../testing/">How I test</a></footer></body></html>
+ <footer class="wrap"><a href="../../matrix/">Compatibility matrix</a><a href="../../drivers/">Drivers</a><a href="../../guide/">Setup guide</a><a href="../../testing/">How I test</a></footer></body></html>

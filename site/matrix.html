@@ -3,12 +3,12 @@
     <div class="intro">
       <h1 id="heading">Compatibility <em>matrix</em></h1>
       <p class="mission">
-        The empirical reference for PostgreSQL client credential rotation. I tested
+        The empirical reference for Postgres client credential rotation. I tested
         <strong>{{count}} configurations across {{languages}} languages</strong> on a live server.
       </p>
       <p>
         As security requirements tighten, I expect short-lived credentials to become standard for
-        database access. See what your client picks up on its next connection.
+        database access. See what your driver picks up on its next connection.
       </p>
       <a href="@/testing/" id="verified">{{verified}}</a>
     </div>
@@ -40,7 +40,7 @@
       >Sort by
       <select id="sort">
         <option value="language">Language</option>
-        <option value="client">Client</option>
+        <option value="driver">Driver</option>
         <option value="mode">Mode</option>
         <option value="rotation">Rotation</option>
         <option value="access">Access</option>

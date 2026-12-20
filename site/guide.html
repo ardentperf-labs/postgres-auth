@@ -1,6 +1,6 @@
-<section class="wrap article client-guide" id="clients">
+<section class="wrap article client-guide" id="setup">
   <a class="back" href="@/matrix/">← Compatibility matrix</a>
-  <h1>Client <em>configuration</em></h1>
+  <h1>Driver <em>configuration</em></h1>
   <p class="lead">
     Start with what changes on disk. Then check where your driver reads it and what the next
     physical connection sends.
@@ -13,14 +13,14 @@
   <h2 id="tokens">Cloud IAM and the next login</h2>
   <p>
     Borrowing an existing session can hide an expired credential. In a local test I expired a
-    PostgreSQL password with <code>VALID UNTIL</code>. The original session could still run a query.
-    A new login failed.
+    Postgres password with <code>VALID UNTIL</code>. The original session could still run a query. A
+    new login failed.
   </p>
   <p>
     Check when your driver reads its password. A
     <a href="{{test-pooled-node-token}}">Node.js password callback</a> read the replacement token. A
-    <a href="{{test-pooled-hikari-static-jwt}}">JDBC URL built at startup</a> kept the original. For an
-    application you can only configure, try the
+    <a href="{{test-pooled-hikari-static-jwt}}">JDBC URL built at startup</a> kept the original. For
+    an application you can only configure, try the
     <a href="{{test-pooled-hikari-pass-jwt}}">pgJDBC password file setup</a>.
   </p>
   <aside class="provider-notes" aria-label="Cloud provider documentation">
@@ -77,8 +77,8 @@
   </aside>
   <h2 id="spiffe">SPIFFE JWT-SVIDs as passwords</h2>
   <p>
-    I signed and validated a JWT-SVID locally, then set the signed string as the PostgreSQL role’s
-    SCRAM password. The client had to read the new string on the next connection. PostgreSQL did not
+    I signed and validated a JWT-SVID locally, then set the signed string as the Postgres role’s
+    SCRAM password. The client had to read the new string on the next connection. Postgres did not
     check the token’s claims or expiry.
   </p>
   <p>
@@ -90,8 +90,7 @@
   <h2 id="lengths">Can the whole value reach Postgres?</h2>
   <p>
     Test each input path. A terminal prompt, a URL parser and a password file can handle the same
-    string differently. I sent synthetic ASCII passwords over verified TLS to PostgreSQL’s password
-    authentication method.
+    string differently. I sent synthetic ASCII passwords to Postgres over verified TLS.
   </p>
   <div id="length-results">{{lengths}}</div>
   <p>
@@ -119,14 +118,14 @@
     >
     and
     <a href="https://www.postgresql.org/docs/current/libpq-envars.html"
-      >PostgreSQL’s warning about exposing secrets in the environment</a
+      >the Postgres warning about exposing secrets in the environment</a
     >.
   </p>
   <p>
     <a href="{{test-pooled-async-passfile-escaped}}">asyncpg 0.32.0</a> and
     <a href="{{test-pooled-sqlx-pass-escaped}}">SQLx 0.8.6</a> rejected the first login with
     libpq-style escapes in the password field. I repeated the test with a colon and a backslash
-    separately. Either escape triggered the failure. Both clients accepted the literal characters in
+    separately. Either escape triggered the failure. Both drivers accepted the literal characters in
     the last field. With that format, <a href="{{test-pooled-async-passfile}}">asyncpg</a> picked up
     the replacement. <a href="{{test-direct-sqlx-pass}}">SQLx</a> did so only in the direct test.
   </p>
@@ -165,9 +164,9 @@
   <p>
     I also tested a username change alone in every driver by giving two local roles the same
     password. A password file can supply a secret for a user the application already chose. With
-    <a href="{{test-pooled-hikari-pass-user}}">a fixed JDBC username</a>, the next session still used
-    that role. With <a href="{{test-pooled-hikari-service-user}}">a pgJDBC service file</a>, the new
-    session picked up the replacement username.
+    <a href="{{test-pooled-hikari-pass-user}}">a fixed JDBC username</a>, the next session still
+    used that role. With <a href="{{test-pooled-hikari-service-user}}">a pgJDBC service file</a>,
+    the new session picked up the replacement username.
   </p>
   <p>
     <a href="{{test-pooled-async-user-fixed}}">Reusing the original username</a> let the new login
@@ -231,7 +230,9 @@
     <a href="{{test-pooled-pgx-trust-refresh}}">Reparsing the configuration</a> before connecting
     worked.
   </p>
-  <a class="matrix-link" href="@/matrix/?rotation=certificate">Compare client certificate setups →</a>
+  <a class="matrix-link" href="@/matrix/?rotation=certificate"
+    >Compare client certificate setups →</a
+  >
   <a class="matrix-link" href="@/matrix/?rotation=server-ca">Compare server CA tests →</a>
   <h2 id="jdbc">Java pools with pgJDBC</h2>
   <p>
@@ -269,16 +270,17 @@
       >pgJDBC AuthenticationPlugin</a
     >
     returns a password. I registered it with <code>authenticationPluginClassName</code>. My
-    <a href="{{test-direct-jdbc-plugin}}">direct test</a> and all four pools picked up the replacement
-    password. With a <a href="{{test-pooled-hikari-plugin-user}}">fixed username</a>, the new password
-    from a dynamic login failed.
+    <a href="{{test-direct-jdbc-plugin}}">direct test</a> and all four pools picked up the
+    replacement password. With a <a href="{{test-pooled-hikari-plugin-user}}">fixed username</a>,
+    the new password from a dynamic login failed.
   </p>
   <p>
     For a new username and password together, I tested
-    <a href="{{test-pooled-hikari-provider-user}}">HikariCredentialsProvider</a> reading both fields on
-    demand and <a href="{{test-pooled-hikari-update-user}}">setCredentials()</a> after a file change.
-    Both worked on the next physical connection. For
-    <a href="{{test-direct-jdbc-login-user}}">DriverManager</a> I passed the current pair on each call.
+    <a href="{{test-pooled-hikari-provider-user}}">HikariCredentialsProvider</a> reading both fields
+    on demand and <a href="{{test-pooled-hikari-update-user}}">setCredentials()</a> after a file
+    change. Both worked on the next physical connection. For
+    <a href="{{test-direct-jdbc-login-user}}">DriverManager</a> I passed the current pair on each
+    call.
   </p>
-  <a class="matrix-link" href="@/languages/java/">Compare Java pools →</a>
+  <a class="matrix-link" href="@/matrix/?language=java&amp;mode=pooled">Compare Java pools →</a>
 </section>

@@ -23,6 +23,21 @@ if (theme) {
 preference.onchange = applyTheme;
 applyTheme();
 
+const findDriver = $("#find-driver");
+if (findDriver) {
+  const sections = [...document.querySelectorAll(".driver-list")];
+  findDriver.parentElement.hidden = false;
+  findDriver.oninput = () => {
+    const terms = findDriver.value.toLowerCase().trim().split(/\s+/);
+    for (const section of sections) {
+      const text = section.textContent.toLowerCase();
+      section.hidden = !terms.every((term) => text.includes(term));
+    }
+    $("#no-drivers").hidden = sections.some((section) => !section.hidden);
+  };
+  findDriver.oninput();
+}
+
 function openTest() {
   const target = document.getElementById(location.hash.slice(1));
   const card = target?.closest(".case");
@@ -109,7 +124,7 @@ function initializeMatrix() {
   );
   let result = "all";
   let sort = "language";
-  const columns = { rotation: 1, language: 2, client: 3, mode: 4, access: 6 };
+  const columns = { rotation: 1, language: 2, driver: 3, mode: 4, access: 6 };
   const compare = new Intl.Collator("en", { sensitivity: "base", numeric: true }).compare;
   function order() {
     const key = $("#sort").value;

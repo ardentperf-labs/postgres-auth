@@ -1,8 +1,8 @@
 # Postgres Auth
 
-[Compatibility matrix](https://ardentperf-labs.github.io/postgres-auth/matrix/) · [Client guide](https://ardentperf-labs.github.io/postgres-auth/guide/) · [Provider notes](PROVIDERS.md)
+[Compatibility matrix](https://ardentperf-labs.github.io/postgres-auth/matrix/) · [Setup guide](https://ardentperf-labs.github.io/postgres-auth/guide/) · [Provider notes](PROVIDERS.md)
 
-Does the next physical PostgreSQL connection use a replacement credential? I test one change at a time while the first session stays open. Each matrix row identifies the language, driver, connection type, setup, code access, rotation and result. Pooled rows name the in-process library. A direct call and a pool checkout are independent experiments.
+Does the next physical Postgres connection use a replacement credential? I test one change at a time while the first session stays open. Each matrix row identifies the language, driver, connection type, setup, code access, rotation and result. Pooled rows name the in-process library. A direct call and a pool checkout are independent experiments.
 
 The four rotations are client certificate and key, password, username and server CA. Tokens sent in the password field appear under Password. The guide distinguishes local tests from cloud service requirements. The driver filter separates libpq builds, self-contained binaries, runtime packages and drivers with other native dependencies.
 
@@ -19,7 +19,7 @@ bash tests/docker.sh pooled-async-path
 
 The first command that runs a test should report `stale`. The reused SSL context presents certificate 101 again. The second test should report `fresh` because the DSN file paths lead to certificate 202. A measured incompatibility is a passing regression test when it matches the recorded expectation.
 
-Select a client in the matrix to copy its command. **Test definition** links to the exact block in [cases.json](tests/cases.json). The ID prefix selects the connection type. **Client source** opens the program that makes the connections. For example, the Java client uses pgJDBC directly through DriverManager or through HikariCP, Commons DBCP 2, c3p0 or Tomcat JDBC Pool. The direct case runs once per setup.
+Select a setup in the matrix to copy its command. **Test definition** links to the exact block in [cases.json](tests/cases.json). The ID prefix selects the connection type. **Test source** opens the program that makes the connections. For example, the Java client uses pgJDBC directly through DriverManager or through HikariCP, Commons DBCP 2, c3p0 or Tomcat JDBC Pool. The direct case runs once per setup.
 
 To present a client certificate while logging in with SCRAM, use a password case with a matching certificate setup.
 
@@ -48,21 +48,21 @@ The last command checks replacement pools in [Spring](tests/reload/Refresh.java)
 TEST_JOBS=4 bash tests/docker.sh
 ```
 
-The [Dockerfile](Dockerfile) builds the clients and extracts PostgreSQL 19 and psql from the signed PGDG Ubuntu repository. Application drivers retain their own client libraries. The [wrapper](tests/docker.sh) runs the built image as an unprivileged user with networking restricted to loopback and removes the container on exit. The [scheduler](tests/suite.py) starts four workers by default. Adjust `TEST_JOBS` to suit available CPU and memory. Each worker runs sequentially on its own temporary server with its own roles, port and credential files. The separate [boundary tests](tests/handoff.py) use a dedicated cluster with additional authentication rules.
+The [Dockerfile](Dockerfile) builds the clients and extracts Postgres 19 and psql from the signed PGDG Ubuntu repository. Application drivers retain their own client libraries. The [wrapper](tests/docker.sh) runs the built image as an unprivileged user with networking restricted to loopback and removes the container on exit. The [scheduler](tests/suite.py) starts four workers by default. Adjust `TEST_JOBS` to suit available CPU and memory. Each worker runs sequentially on its own temporary server with its own roles, port and credential files. The separate [boundary tests](tests/handoff.py) use a dedicated cluster with additional authentication rules.
 
 A full successful run writes [individual results](tests/results.json), [combined results](tests/combined-results.json), [boundary results](tests/handoff-results.json) and the [static pages](docs/). Single-case runs leave these files alone. [The builder](tests/build.py) checks the source fingerprints, expected outcomes, linked JWT tests and combined measurements before rendering the site. GitHub Pages serves [docs](docs/) directly.
 
 ## Rebuild the site
 
-Edit the [templates and generator](site/), [stylesheet](docs/style.css) or [browser code](docs/app.js). With the Python test dependencies and Node.js installed, run `python tests/build.py` from the project root to regenerate the HTML and sitemap from recorded measurements. Commit the generated pages with the changes. The matrix, [driver directory](https://ardentperf-labs.github.io/postgres-auth/drivers/) and [language directory](https://ardentperf-labs.github.io/postgres-auth/languages/) work without JavaScript. The matrix saves interactive filters in its query string. Each test has a permanent link on its driver page.
+Edit the [templates and generator](site/), [stylesheet](docs/style.css) or [browser code](docs/app.js). With the Python test dependencies and Node.js installed, run `python tests/build.py` from the project root to regenerate the HTML and sitemap from recorded measurements. Commit the generated pages with the changes. The matrix and [drivers by language](https://ardentperf-labs.github.io/postgres-auth/drivers/) work without JavaScript. Language links open the matrix with a shareable filter such as [Java](https://ardentperf-labs.github.io/postgres-auth/matrix/?language=java). Interactive filtering requires JavaScript. Each test has a permanent link on its driver page.
 
-For native development on Ubuntu 26.04 x86-64, install the tools listed in the Dockerfile, use a Python virtual environment with [requirements.txt](tests/requirements.txt) and run `bash tests/check.sh` with the same arguments. The native script uses an installed PostgreSQL 19 or downloads the PGDG packages into the ignored test build directory.
+For native development on Ubuntu 26.04 x86-64, install the tools listed in the Dockerfile, use a Python virtual environment with [requirements.txt](tests/requirements.txt) and run `bash tests/check.sh` with the same arguments. The native script uses an installed Postgres 19 or downloads the PGDG packages into the ignored test build directory.
 
 ## What the checks establish
 
 - I hold the first connection open and verify successful second connections using a different backend PID and a start time after rotation. Pool retirement policies, partial writes and external poolers such as PgBouncer are outside scope.
 - Both client certificates remain valid. I compare their serial numbers in `pg_stat_ssl`. For server trust I change the server certificate to one signed by another CA. I require rejection with the old CA before testing replacement at the same path.
-- I check 4,096-character passwords containing punctuation, a locally signed SPIFFE JWT-SVID, and passwords from local HashiCorp Vault and OpenBao static roles. PostgreSQL treats the token as an opaque SCRAM password. The escaping controls stop when the initial login fails. Separate psql checks cover the prompt, password file and environment.
+- I check 4,096-character passwords containing punctuation, a locally signed SPIFFE JWT-SVID, and passwords from local HashiCorp Vault and OpenBao static roles. Postgres treats the token as an opaque SCRAM password. The escaping controls stop when the initial login fails. Separate psql checks cover the prompt, password file and environment.
 - I give two roles the same password to isolate a username change. For the setups marked “Dynamic login tested” I separately issue two real login pairs from each issuer, retain the first lease and check the second backend’s identity. The static username result stays separate from the dynamic pair measurement. I also test the old username with the new password.
 - I record only tested paths. Fortran and Emacs Lisp currently have direct tests only. NaviServer’s nsdbpg runs within its pool. The pg.zig version tested accepts a server CA and has no client key pair option. Its server CA test uses a fixed password. Zig also has a separate direct libpq test.
 - I inspect loaded libraries on Linux. A self-contained executable still needs the credential and CA files used in the test. I did not test AWS Lambda or hosted IAM authentication.

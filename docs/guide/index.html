@@ -2,14 +2,14 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PostgreSQL client configuration for short-lived credentials | Postgres Auth</title>
-<meta name="description" content="Configure PostgreSQL clients for cloud IAM tokens, SPIFFE JWT-SVIDs, Vault and OpenBao dynamic logins, password files and TLS certificate rotation.">
+<title>Postgres driver configuration for short-lived credentials | Postgres Auth</title>
+<meta name="description" content="Configure Postgres clients for cloud IAM tokens, SPIFFE JWT-SVIDs, Vault and OpenBao dynamic logins, password files and TLS certificate rotation.">
 <link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/guide/">
 <link rel="sitemap" type="application/xml" href="../sitemap.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Postgres Auth">
-<meta property="og:title" content="PostgreSQL client configuration for short-lived credentials">
-<meta property="og:description" content="Configure PostgreSQL clients for cloud IAM tokens, SPIFFE JWT-SVIDs, Vault and OpenBao dynamic logins, password files and TLS certificate rotation.">
+<meta property="og:title" content="Postgres driver configuration for short-lived credentials">
+<meta property="og:description" content="Configure Postgres clients for cloud IAM tokens, SPIFFE JWT-SVIDs, Vault and OpenBao dynamic logins, password files and TLS certificate rotation.">
 <meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/guide/">
 <meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -26,9 +26,9 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../style.css?v=15">
+<link rel="stylesheet" href="../style.css?v=16">
 <noscript><style>.copy,.program,#appearance{display:none}</style></noscript>
-<script defer src="../app.js?v=12"></script>
+<script defer src="../app.js?v=13"></script>
 </head><body data-route="guide"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
@@ -40,7 +40,7 @@
         ><span class="wide-nav">Compatibility matrix</span><span class="short-nav">Matrix</span></a
       >
       <a href="../drivers/">Drivers</a>
-      <a aria-current="page" href="../guide/">Client guide</a>
+      <a aria-current="page" href="../guide/">Setup guide</a>
       <a href="../testing/">How I test</a>
     </nav>
     <div class="actions">
@@ -62,9 +62,9 @@
     </div>
   </div>
 </header>
-<template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><section class="wrap article client-guide" id="clients">
+<template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><section class="wrap article client-guide" id="setup">
   <a class="back" href="../matrix/">← Compatibility matrix</a>
-  <h1>Client <em>configuration</em></h1>
+  <h1>Driver <em>configuration</em></h1>
   <p class="lead">
     Start with what changes on disk. Then check where your driver reads it and what the next
     physical connection sends.
@@ -77,14 +77,14 @@
   <h2 id="tokens">Cloud IAM and the next login</h2>
   <p>
     Borrowing an existing session can hide an expired credential. In a local test I expired a
-    PostgreSQL password with <code>VALID UNTIL</code>. The original session could still run a query.
-    A new login failed.
+    Postgres password with <code>VALID UNTIL</code>. The original session could still run a query. A
+    new login failed.
   </p>
   <p>
     Check when your driver reads its password. A
     <a href="../drivers/node-postgres/#pooled-node-token">Node.js password callback</a> read the replacement token. A
-    <a href="../drivers/pgjdbc/#pooled-hikari-static-jwt">JDBC URL built at startup</a> kept the original. For an
-    application you can only configure, try the
+    <a href="../drivers/pgjdbc/#pooled-hikari-static-jwt">JDBC URL built at startup</a> kept the original. For
+    an application you can only configure, try the
     <a href="../drivers/pgjdbc/#pooled-hikari-pass-jwt">pgJDBC password file setup</a>.
   </p>
   <aside class="provider-notes" aria-label="Cloud provider documentation">
@@ -141,8 +141,8 @@
   </aside>
   <h2 id="spiffe">SPIFFE JWT-SVIDs as passwords</h2>
   <p>
-    I signed and validated a JWT-SVID locally, then set the signed string as the PostgreSQL role’s
-    SCRAM password. The client had to read the new string on the next connection. PostgreSQL did not
+    I signed and validated a JWT-SVID locally, then set the signed string as the Postgres role’s
+    SCRAM password. The client had to read the new string on the next connection. Postgres did not
     check the token’s claims or expiry.
   </p>
   <p>
@@ -154,8 +154,7 @@
   <h2 id="lengths">Can the whole value reach Postgres?</h2>
   <p>
     Test each input path. A terminal prompt, a URL parser and a password file can handle the same
-    string differently. I sent synthetic ASCII passwords over verified TLS to PostgreSQL’s password
-    authentication method.
+    string differently. I sent synthetic ASCII passwords to Postgres over verified TLS.
   </p>
   <div id="length-results"><table aria-label="Tested ASCII password sizes in psql"><thead><tr><th scope="col">psql 19.0</th><th scope="col">Sizes accepted in characters</th></tr></thead><tbody><tr><th scope="row">Password prompt</th><td>100 · 101 · 1024 · 2048</td></tr><tr><th scope="row">PGPASSWORD</th><td>100 · 101 · 1024 · 2048 · 4096 · 8192</td></tr><tr><th scope="row">PGPASSFILE</th><td>100 · 101 · 1024 · 2048 · 4096 · 8192</td></tr></tbody></table></div>
   <p>
@@ -183,14 +182,14 @@
     >
     and
     <a href="https://www.postgresql.org/docs/current/libpq-envars.html"
-      >PostgreSQL’s warning about exposing secrets in the environment</a
+      >the Postgres warning about exposing secrets in the environment</a
     >.
   </p>
   <p>
     <a href="../drivers/asyncpg/#pooled-async-passfile-escaped">asyncpg 0.32.0</a> and
     <a href="../drivers/sqlx/#pooled-sqlx-pass-escaped">SQLx 0.8.6</a> rejected the first login with
     libpq-style escapes in the password field. I repeated the test with a colon and a backslash
-    separately. Either escape triggered the failure. Both clients accepted the literal characters in
+    separately. Either escape triggered the failure. Both drivers accepted the literal characters in
     the last field. With that format, <a href="../drivers/asyncpg/#pooled-async-passfile">asyncpg</a> picked up
     the replacement. <a href="../drivers/sqlx/#direct-sqlx-pass">SQLx</a> did so only in the direct test.
   </p>
@@ -229,9 +228,9 @@
   <p>
     I also tested a username change alone in every driver by giving two local roles the same
     password. A password file can supply a secret for a user the application already chose. With
-    <a href="../drivers/pgjdbc/#pooled-hikari-pass-user">a fixed JDBC username</a>, the next session still used
-    that role. With <a href="../drivers/pgjdbc/#pooled-hikari-service-user">a pgJDBC service file</a>, the new
-    session picked up the replacement username.
+    <a href="../drivers/pgjdbc/#pooled-hikari-pass-user">a fixed JDBC username</a>, the next session still
+    used that role. With <a href="../drivers/pgjdbc/#pooled-hikari-service-user">a pgJDBC service file</a>,
+    the new session picked up the replacement username.
   </p>
   <p>
     <a href="../drivers/asyncpg/#pooled-async-user-fixed">Reusing the original username</a> let the new login
@@ -295,7 +294,9 @@
     <a href="../drivers/pgx/#pooled-pgx-trust-refresh">Reparsing the configuration</a> before connecting
     worked.
   </p>
-  <a class="matrix-link" href="../matrix/?rotation=certificate">Compare client certificate setups →</a>
+  <a class="matrix-link" href="../matrix/?rotation=certificate"
+    >Compare client certificate setups →</a
+  >
   <a class="matrix-link" href="../matrix/?rotation=server-ca">Compare server CA tests →</a>
   <h2 id="jdbc">Java pools with pgJDBC</h2>
   <p>
@@ -333,18 +334,19 @@
       >pgJDBC AuthenticationPlugin</a
     >
     returns a password. I registered it with <code>authenticationPluginClassName</code>. My
-    <a href="../drivers/pgjdbc/#direct-jdbc-plugin">direct test</a> and all four pools picked up the replacement
-    password. With a <a href="../drivers/pgjdbc/#pooled-hikari-plugin-user">fixed username</a>, the new password
-    from a dynamic login failed.
+    <a href="../drivers/pgjdbc/#direct-jdbc-plugin">direct test</a> and all four pools picked up the
+    replacement password. With a <a href="../drivers/pgjdbc/#pooled-hikari-plugin-user">fixed username</a>,
+    the new password from a dynamic login failed.
   </p>
   <p>
     For a new username and password together, I tested
-    <a href="../drivers/pgjdbc/#pooled-hikari-provider-user">HikariCredentialsProvider</a> reading both fields on
-    demand and <a href="../drivers/pgjdbc/#pooled-hikari-update-user">setCredentials()</a> after a file change.
-    Both worked on the next physical connection. For
-    <a href="../drivers/pgjdbc/#direct-jdbc-login-user">DriverManager</a> I passed the current pair on each call.
+    <a href="../drivers/pgjdbc/#pooled-hikari-provider-user">HikariCredentialsProvider</a> reading both fields
+    on demand and <a href="../drivers/pgjdbc/#pooled-hikari-update-user">setCredentials()</a> after a file
+    change. Both worked on the next physical connection. For
+    <a href="../drivers/pgjdbc/#direct-jdbc-login-user">DriverManager</a> I passed the current pair on each
+    call.
   </p>
-  <a class="matrix-link" href="../languages/java/">Compare Java pools →</a>
+  <a class="matrix-link" href="../matrix/?language=java&amp;mode=pooled">Compare Java pools →</a>
 </section>
 </main>
- <footer class="wrap"><a href="../matrix/">Compatibility matrix</a><a href="../drivers/">Drivers</a><a href="../languages/">Languages</a><a href="../guide/">Client guide</a><a href="../testing/">How I test</a></footer></body></html>
+ <footer class="wrap"><a href="../matrix/">Compatibility matrix</a><a href="../drivers/">Drivers</a><a href="../guide/">Setup guide</a><a href="../testing/">How I test</a></footer></body></html>

@@ -1,7 +1,7 @@
 <section class="wrap article" id="testing">
   <h1>How I test</h1>
   <p>
-    On {{date}} I tested {{count}} configurations on Linux with PostgreSQL {{postgres}} from PGDG.
+    On {{date}} I tested {{count}} configurations on Linux with Postgres {{postgres}} from PGDG.
     Each row covers a single connection type and rotation. Open a row for the exact test definition,
     source and Docker command.
   </p>
@@ -18,9 +18,9 @@
     measurement for that setup.
   </p>
   <p>
-    Parallel workers have separate temporary PostgreSQL servers and files. Each worker runs its
-    cases in sequence so a server CA change cannot affect another test. I test new connections,
-    leaving session retirement and changes during a file write out of scope.
+    Parallel workers have separate temporary Postgres servers and files. Each worker runs its cases
+    in sequence so a server CA change cannot affect another test. I test new connections, leaving
+    session retirement and changes during a file write out of scope.
   </p>
   <p>
     “Works” means the new connection used the replacement credential or verified the new server
@@ -30,11 +30,12 @@
   <h2>Client credentials tested together</h2>
   <p>
     I also tested {{combinedCount}} combinations of a login and a client key pair, counting pgx
-    versions separately. I rotated one credential at a time. PostgreSQL observed the certificate
+    versions separately. I rotated one credential at a time. Postgres observed the certificate
     during TLS and authenticated the login with SCRAM. Open a
-    <a href="@/matrix/?rotation=password">password setup</a> and select “Compare certificate, password and
-    username” for the three results. I omitted setups where the first login failed or the client had
-    no key pair setting. <a href="{{repo}}combined-results.json">Read the measurements ↗</a>
+    <a href="@/matrix/?rotation=password">password setup</a> and select “Compare certificate,
+    password and username” for the three results. I omitted setups where the first login failed or
+    the client had no key pair setting.
+    <a href="{{repo}}combined-results.json">Read the measurements ↗</a>
   </p>
   <h2>Client certificates</h2>
   <p>
@@ -54,7 +55,8 @@
   <p>
     I repeated each test with the new CA file at the original path. A fresh control connection
     verified the new chain. I then checked whether a new connection from the running pool or direct
-    client could verify it too. <a href="@/matrix/?rotation=server-ca">Compare Server CA results →</a>
+    client could verify it too.
+    <a href="@/matrix/?rotation=server-ca">Compare Server CA results →</a>
   </p>
   <p id="psql">
     In psql {{psql}} I ran <code>\connect -</code> in the same process. Keeping the old CA caused a
@@ -64,28 +66,28 @@
   <h2>Passwords</h2>
   <p>
     For each standard password setup, I rotated the password using HashiCorp Vault and OpenBao
-    separately. Each local server rotated a PostgreSQL static role. My test harness wrote the new
+    separately. Each local server rotated a Postgres static role. My test harness wrote the new
     credential to disk. I also made control connections to verify that the old value failed and the
     new one worked.
   </p>
   <p>
     I also use 4,096-character passwords with URL delimiters, colons and backslashes. The
-    <a href="@/guide/#lengths">file escaping controls for asyncpg and SQLx</a> failed at the first login. I
-    checked each file independently with libpq.
+    <a href="@/guide/#lengths">file escaping controls for asyncpg and SQLx</a> failed at the first
+    login. I checked each file independently with libpq.
   </p>
   <h2>Usernames</h2>
   <p>
     I gave two local roles the same password and changed just the username. I checked
     pg_stat_activity.usename on both sessions or queried current_user directly. For
-    <a href="@/guide/#roles">dynamic roles</a> I requested two different logins from each issuer and checked
-    the role reported by each backend. I tested both a matched pair and the previous username with
-    the new password.
+    <a href="@/guide/#roles">dynamic roles</a> I requested two different logins from each issuer and
+    checked the role reported by each backend. I tested both a matched pair and the previous
+    username with the new password.
   </p>
   <h2>Tokens in the password field</h2>
   <p>
     For token cases I signed a short-lived JWT-SVID with a local test key and verified the
     signature, SPIFFE identity and audience using go-spiffe. I set the token as the role’s SCRAM
-    password. PostgreSQL checked the password. I did not test SPIRE delivery, server-side JWT
+    password. Postgres checked the password. I did not test SPIRE delivery, server-side JWT
     verification, expiry enforcement or cloud IAM.
   </p>
   <h2 id="dependencies">Driver dependencies</h2>
@@ -110,7 +112,7 @@
     <a href="{{repo}}run.py">Read the test harness ↗</a> ·
     <a
       href="https://www.postgresql.org/message-id/flat/CAPGgoKq0t9p4O5eQfdwV1Jnv%3D0bpw4KsJ6_U98CAGbGr-Ero%2BQ%40mail.gmail.com"
-      >PostgreSQL discussion that inspired this project ↗</a
+      >Postgres discussion that inspired this project ↗</a
     >
   </p>
 </section>
