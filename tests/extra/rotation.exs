@@ -8,11 +8,18 @@ Application.put_env(:postgrex, :type_server_reap_after, 180_000, persistent: tru
 defmodule Worker do
   def start_link(_) do
     tls = [verify: :verify_peer, server_name_indication: ~c"localhost", cacertfile: ~c"root.crt"]
-    auth = if System.get_env("METHOD") == "cert" do
+    cert = System.get_env("METHOD") == "cert"
+    tls = if cert || System.get_env("KEYPAIR") do
       if System.get_env("CLEAR_PEM") == "yes", do: :ssl.clear_pem_cache()
-      [username: "reader", ssl: tls ++ [certfile: ~c"client.crt", keyfile: ~c"client.key"]]
+      tls ++ [certfile: ~c"client.crt", keyfile: ~c"client.key"]
     else
-      [username: "app", password: String.trim_trailing(File.read!("secret")), ssl: tls]
+      tls
+    end
+    auth = if cert do
+      [username: "reader", ssl: tls]
+    else
+      [user, password, ""] = String.split(File.read!("login"), "\n")
+      [username: user, password: password, ssl: tls]
     end
     Postgrex.start_link([hostname: "127.0.0.1", database: "postgres",
       port: String.to_integer(System.fetch_env!("TEST_PORT"))] ++ auth)

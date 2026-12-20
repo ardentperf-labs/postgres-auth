@@ -3,6 +3,16 @@ const { readFileSync } = require('node:fs')
 const { createInterface } = require('node:readline')
 const [mode, port] = process.argv.slice(2)
 let options
+const keypair = process.env.KEYPAIR
+const files = '&sslcert=client.crt&sslkey=client.key'
+const fixed = keypair?.endsWith('-fixed') ? {
+  cert: readFileSync('client.crt'), key: readFileSync('client.key'),
+} : undefined
+function loginTLS() {
+  const ca = readFileSync('root.crt')
+  if (!keypair || fixed) return { ca, ...fixed }
+  return { ca, cert: readFileSync('client.crt'), key: readFileSync('client.key') }
+}
 if (mode === 'node-path') {
   // snippet node-path
   options = {
@@ -34,6 +44,17 @@ if (mode === 'node-path') {
       '?sslmode=verify-full&sslrootcert=root.crt',
   }
   // end
+} else if (mode === 'node-login') {
+  // snippet node-login
+  class LoginClient extends Client {
+    constructor() {
+      const [user, password] = readFileSync('login', 'utf8').split('\n')
+      super({host: '127.0.0.1', port, database: 'postgres', user, password,
+        ssl: loginTLS()})
+    }
+  }
+  options = { Client: LoginClient }
+  // end
 } else {
   // snippet node-secret
   options = {
@@ -47,13 +68,29 @@ if (mode === 'node-path') {
   // end
 }
 
+if (keypair && mode !== 'node-login') {
+  if (mode === 'node-password' && !fixed) {
+    class KeyClient extends Client {
+      constructor() {
+        super({ ...options, ssl: loginTLS() })
+      }
+    }
+    options.Client = KeyClient
+  } else if (fixed) {
+    delete options.connectionString
+    Object.assign(options, { host: '127.0.0.1', port, database: 'postgres', user: 'app', ssl: loginTLS() })
+  } else {
+    options.connectionString = `postgresql://app@127.0.0.1:${port}/postgres?sslmode=verify-full&sslrootcert=root.crt` + files
+  }
+}
+
 async function main() {
   const lines = createInterface({ input: process.stdin })
   const input = lines[Symbol.asyncIterator]()
   const pool = process.env.DIRECT === 'yes' ? null : new Pool(options)
   const clients = []
   for (let i = 0; i < 2; i++) {
-    const client = pool ? await pool.connect() : new Client(options)
+    const client = pool ? await pool.connect() : options.Client ? new options.Client() : new Client(options)
     if (!pool) await client.connect()
     clients.push(client)
     console.log(

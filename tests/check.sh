@@ -2,6 +2,8 @@
 # With a case ID, build its client and run that pooled/direct pair only.
 set -euo pipefail
 cd "$(dirname "$0")"
+combined=false
+if [[ ${1:-} == --combined ]]; then combined=true; shift; fi
 runner=all
 method=all
 if (( $# )); then
@@ -32,7 +34,7 @@ esac
 case "$runner" in
   all|go|oldgo)
     (cd go && export CGO_ENABLED=0 && go build -p 3 -o bin/current . && go build -p 3 -modfile=previous.mod -o bin/previous .)
-    if [[ $runner == all || $1 == pgx-old-cert || $1 == pgx-old-trust ]]; then bash go/earlier.sh; fi ;;
+    if [[ $runner == all || $1 == pgx-old-cert || $1 == pgx-old-trust || $combined == true && $runner == go ]]; then bash go/earlier.sh; fi ;;
 esac
 case "$runner" in
   all|diesel)
@@ -63,8 +65,12 @@ esac
 case "$runner" in
   all|julia|dart) bash extra/sdks.sh ;;
 esac
+if $combined; then
+  python run.py --combined "$@"
+  exit
+fi
 case "$runner" in
-  all) python run.py; python handoff.py; python build.py ;;
+  all) python suite.py; python handoff.py; python build.py ;;
   handoff) python handoff.py "$1" ;;
   *) python run.py "$1" ;;
 esac

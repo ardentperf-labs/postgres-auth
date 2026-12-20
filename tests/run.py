@@ -14,6 +14,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from urllib.parse import quote
 
 import languages
 import psycopg
@@ -132,10 +133,11 @@ def prepare():
     )
     Path("data/pg_hba.conf").write_text("""local all admin trust
 hostssl postgres reader 127.0.0.1/32 cert
-hostssl postgres app,manager 127.0.0.1/32 scram-sha-256
+hostssl postgres app,manager,next_app 127.0.0.1/32 scram-sha-256
 """)
     with Path("data/postgresql.conf").open("a") as config:
         config.write(f"""
+log_line_prefix = '%e '
 listen_addresses = '127.0.0.1'
 port = {port}
 unix_socket_directories = '{Path.cwd()}'
@@ -192,9 +194,37 @@ def long_password(punctuation):
     return value
 
 
+def publish(path, text):
+    Path("secret.tmp").write_text(text)
+    replace("secret.tmp", path)
+
+
 def rotate(stage, method, issue, literal=False):
-    for ext in ["crt", "key", "pk8"]:
-        replace(stage + "." + ext, "client." + ext)
+    if stage == "a" or method == "cert":
+        for ext in ["crt", "key", "pk8"]:
+            replace(stage + "." + ext, "client." + ext)
+    user = "app"
+    if method == "username":
+        if stage == "a":
+            pwd = long_password(":\\")
+            admin.execute(
+                sql.SQL("ALTER ROLE next_app PASSWORD {}").format(sql.Literal(pwd))
+            )
+            # Both identities stay valid. A successful old login must be observable.
+            for role in ("app", "next_app"):
+                with psycopg.connect(
+                    host="127.0.0.1",
+                    port=port,
+                    dbname="postgres",
+                    user=role,
+                    password=pwd,
+                    sslmode="verify-full",
+                    sslrootcert="root.crt",
+                ) as c:
+                    assert c.execute("select current_user").fetchone() == (role,)
+        else:
+            user = "next_app"
+            pwd = Path("secret").read_text().rstrip("\n")
     if method in ("password", "token"):
         if method == "token":
             pwd = token()
@@ -222,11 +252,18 @@ def rotate(stage, method, issue, literal=False):
                 assert "password authentication failed" in str(exc)
             with psycopg.connect(password=pwd, **params):
                 pass
-        Path("secret.tmp").write_text(pwd + "\n")
-        replace("secret.tmp", "secret")
+    if method in ("password", "token", "username"):
+        publish("secret", pwd + "\n")
+        publish("login.json", json.dumps({"user": user, "password": pwd}))
+        publish("login", f"{user}\n{pwd}\n")
+        publish("pg_service.conf", f"[rotation]\nuser={user}\n")
         escaped = pwd if literal else pwd.replace("\\", "\\\\").replace(":", "\\:")
-        Path("secret.tmp").write_text(f"127.0.0.1:{port}:postgres:app:{escaped}\n")
-        replace("secret.tmp", "pgpass")
+        # Keep a matching entry for the old user as a control.
+        roles = [user, "app"] if user != "app" else [user]
+        publish(
+            "pgpass",
+            "".join(f"127.0.0.1:{port}:postgres:{role}:{escaped}\n" for role in roles),
+        )
 
 
 def reload_server(name, ca, keep_root=False):
@@ -257,6 +294,12 @@ def read(p):
     if not result:
         raise RuntimeError("driver exited early")
     return result
+
+
+def identity(pid):
+    return admin.execute(
+        "select usename from pg_stat_activity where pid=%s", (int(pid),)
+    ).fetchone()[0]
 
 
 def observe(pid):
@@ -298,22 +341,49 @@ def trust_result(p, offset):
     raise RuntimeError("No backend or certificate verification error: " + error[:800])
 
 
-def check(case, issue=None, binary=None, direct=False, keep_root=False):
-    method = case["method"]
-    cert = method in ("cert", "trust")
+def check(
+    case,
+    issue=None,
+    binary=None,
+    direct=False,
+    keep_root=False,
+    keypair=None,
+    axis=None,
+):
+    method = axis or case["method"]
+    cert = method in ("cert", "trust") or bool(keypair)
+    first_role = "reader" if cert and not keypair else "app"
     literal = case.get("passfile") == "literal"
-    rotate("a", method, issue, literal)
+    setup = "password" if keypair and method == "cert" else method
+    rotate("a", setup, issue, literal)
     cmd = ([binary] if binary else commands[case["runner"]]) + [
         case.get("mode", case["id"]),
         str(port),
     ]
-    env = {k: v for k, v in os.environ.items() if not k.startswith("PG")}
+    env = {
+        k: v for k, v in os.environ.items() if not k.startswith("PG") and k != "KEYPAIR"
+    }
     env.update(HOME=os.getcwd(), DIRECT="yes" if direct else "no")
-    if case["access"] == "config":
+    if case.get("service"):
+        env.update(PGSERVICEFILE=str(Path("pg_service.conf").resolve()))
+    if case["access"] == "config" or case.get("service"):
         env.update(PGPASSFILE=str(Path("pgpass").resolve()))
     if case["runner"] in languages.commands:
         cmd = commands[case["runner"]]
         env.update(languages.settings(case, port, direct))
+    if case.get("startup"):
+        password = Path("secret").read_text().rstrip("\n")
+        if case["group"] == "dart":
+            env["DATABASE_URL"] = env["DATABASE_URL"].replace(
+                "password=VALUE", "password=" + quote(password, safe="")
+            )
+        else:
+            env["PGPASSWORD"] = password
+            env.pop("PGPASSFILE", None)
+    if keypair:
+        env["KEYPAIR"] = keypair["id"]
+        if case["runner"] in languages.commands:
+            languages.add_keypair(case, keypair, env)
     trust = method == "trust"
     if case.get("passfile") == "escaped-only":
         # Confirm the password itself works and the same file works in libpq.
@@ -343,11 +413,12 @@ def check(case, issue=None, binary=None, direct=False, keep_root=False):
             stdout=sp.PIPE,
             text=True,
             env=env,
-            stderr=errors if trust else None,
+            stderr=errors if trust or case.get("startup") else None,
         )
     try:
         first = read(p)
         assert observe(first) == (101 if cert else None)
+        assert identity(first) == first_role
         mapped = Path(f"/proc/{p.pid}/maps").read_text()
         libpq = bool(re.search(r"/libpq(?:-[^/ ]+)?\.so(?:\.|\s)", mapped))
         kind = clients[case["group"]]["kind"]
@@ -360,10 +431,24 @@ def check(case, issue=None, binary=None, direct=False, keep_root=False):
             offset = Path("pg.log").stat().st_size
         else:
             rotate("b", method, issue, literal)
+        login_offset = Path("pg.log").stat().st_size
         after = admin.execute("select clock_timestamp()").fetchone()[0]
         p.stdin.write("next\n")
         p.stdin.flush()
-        second = trust_result(p, offset) if trust else read(p)
+        try:
+            second = trust_result(p, offset) if trust else read(p)
+        except RuntimeError:
+            # The URL-only examples surface login errors by exiting. Require
+            # PostgreSQL's SQLSTATE for this attempt, after the control probes.
+            if case.get("startup") and method in ("password", "token"):
+                with open("pg.log") as log:
+                    log.seek(login_offset)
+                    if (
+                        '28P01 FATAL:  password authentication failed for user "app"'
+                        in log.read()
+                    ):
+                        return "rejected"
+            raise
         if trust and second == "untrusted":
             return second
         assert observe(first) == (101 if cert else None)
@@ -382,11 +467,19 @@ def check(case, issue=None, binary=None, direct=False, keep_root=False):
             assert started >= after, "second backend opened before rotation completed"
             serial = observe(second)
             assert serial in ([101, 202] if cert else [None])
-            if method == "trust":
+            if keypair and method != "cert":
+                assert serial == 101
+            if method == "username":
+                assert identity(first) == "app"
+                role = identity(second)
+                assert role in ("app", "next_app")
+                outcome = "fresh" if role == "next_app" else "oldUser"
+            elif method == "trust":
                 assert serial == 101
                 outcome = "fresh"
             else:
-                outcome = "stale" if serial == 101 else "fresh"
+                assert identity(second) == first_role
+                outcome = "stale" if method == "cert" and serial == 101 else "fresh"
         p.stdin.write("done\n")
         p.stdin.flush()
         assert p.wait(timeout=10) == 0
@@ -411,12 +504,62 @@ commands = {
     "go": [str(HERE / "go/bin/current")],
     "oldgo": [str(HERE / "go/bin/previous")],
 }
+
+
+def combinations(cases, selected):
+    """Run each usable password setup with each client keypair setup of that driver."""
+    pairs = {}
+    for login in selected:
+        if login["method"] != "password" or login.get("passfile") == "escaped-only":
+            continue
+        for key in cases:
+            if key["group"] != login["group"] or key["method"] != "cert":
+                continue
+            variants = {None: None}
+            if key["id"] == "pgx-old-cert":
+                variants = {
+                    v: HERE / "go/bin" / v
+                    for v in (HERE / "go/earlier.txt").read_text().splitlines()
+                }
+                variants["v5.12.0"] = HERE / "go/bin/previous"
+            elif key["runner"] == "oldgo":
+                variants = {"v5.12.0": HERE / "go/bin/previous"}
+            for version, binary in variants.items():
+                label = "+".join(filter(None, [login["id"], key["id"], version]))
+                pairs[label] = {}
+                for axis in ("cert", "password", "username"):
+                    print(label, axis, end=" ", flush=True)
+                    results = []
+                    for direct in (False, True):
+                        value = check(
+                            login,
+                            issue=lambda: long_password(":\\"),
+                            direct=direct,
+                            binary=binary,
+                            keypair=key,
+                            axis=axis,
+                        )
+                        results.append(value)
+                        print(value, end=" ", flush=True)
+                    print(flush=True)
+                    pairs[label][axis] = results
+    return pairs
+
+
 if __name__ == "__main__":
     cases = [
         c
         for c in json.loads((HERE / "cases.json").read_text())
         if c["runner"] != "handoff"
     ]
+    output = None
+    if "--out" in sys.argv:
+        index = sys.argv.index("--out")
+        output = Path(sys.argv[index + 1]).resolve()
+        del sys.argv[index : index + 2]
+    mixed = "--combined" in sys.argv
+    if mixed:
+        sys.argv.remove("--combined")
     with tempfile.TemporaryDirectory() as tmp:
         os.chdir(tmp)
         os.umask(0o077)
@@ -435,6 +578,7 @@ if __name__ == "__main__":
                 )
                 admin.execute("CREATE ROLE reader LOGIN")
                 admin.execute("CREATE ROLE app LOGIN")
+                admin.execute("CREATE ROLE next_app LOGIN")
                 admin.execute("CREATE ROLE manager LOGIN CREATEROLE")
                 admin.execute("GRANT app TO manager WITH ADMIN OPTION")
                 selected = [
@@ -446,6 +590,22 @@ if __name__ == "__main__":
                     or c["id"] in sys.argv[1:]
                 ]
                 assert selected
+                if mixed:
+                    pairs = combinations(cases, selected)
+                    assert pairs
+                    if output or not sys.argv[1:]:
+                        (output or HERE / "combined-results.json").write_text(
+                            json.dumps(
+                                {
+                                    "fingerprint": fingerprint(),
+                                    "postgres": postgres_version,
+                                    "results": pairs,
+                                },
+                                indent=2,
+                            )
+                            + "\n"
+                        )
+                    sys.exit(0)
                 results = {}
                 observations = {}
 
@@ -492,7 +652,12 @@ if __name__ == "__main__":
                             record(case, version, binary=HERE / "go/bin" / version)
                         record(case, "v5.12.0")
                     else:
-                        record(case, "JWT-SVID" if case["method"] == "token" else "TLS")
+                        record(
+                            case,
+                            {"token": "JWT-SVID", "username": "PostgreSQL"}.get(
+                                case["method"], "TLS"
+                            ),
+                        )
                 passwords = [
                     c
                     for c in selected
@@ -503,7 +668,7 @@ if __name__ == "__main__":
                         with static_role(binary, admin, port) as issue:
                             for case in passwords:
                                 record(case, name, issue=issue)
-                if len(results) == len(cases):
+                if output or len(results) == len(cases):
                     report = {
                         "observations": observations,
                         "direct": direct_results,
@@ -513,7 +678,7 @@ if __name__ == "__main__":
                         "date": str(datetime.date.today()),
                         "results": results,
                     }
-                    (HERE / "results.json").write_text(
+                    (output or HERE / "results.json").write_text(
                         json.dumps(report, indent=2) + "\n"
                     )
         finally:

@@ -34,6 +34,9 @@ def connection(case, port):
     cert = case["method"] in ("cert", "trust")
     user = "reader" if cert else "app"
     root = "sslmode=verify-full&sslrootcert=root.crt"
+    if case.get("service"):
+        scheme = "jdbc:postgresql" if case["style"] == "jdbc" else "postgresql"
+        return f"{scheme}://127.0.0.1:{port}/postgres?service=rotation&{root}"
     if case["style"] == "jdbc":
         return f"jdbc:postgresql://127.0.0.1:{port}/postgres?user={user}&{root}" + (
             "&sslcert=client.crt&sslkey=client.pk8" if cert else ""
@@ -47,11 +50,31 @@ def connection(case, port):
                 else "Passfile=pgpass"
             )
         )
+    if case.get("startup"):
+        url = f"postgresql://app@127.0.0.1:{port}/postgres?{root}"
+        return url + (
+            "&password=VALUE&max_connection_count=2" if case["group"] == "dart" else ""
+        )
     if case["group"] == "dart":
         return f"postgresql://reader@127.0.0.1:{port}/postgres?{root}&sslcert=client.crt&sslkey=client.key&max_connection_count=2"
     return f"postgresql://{user}@127.0.0.1:{port}/postgres?{root}" + (
         "&sslcert=client.crt&sslkey=client.key" if cert else "&passfile=pgpass"
     )
+
+
+def add_keypair(case, keypair, env):
+    style = case["style"]
+    if keypair["id"] == "dart-reload":
+        env["RELOAD"] = "yes"
+    if style == "env":
+        env.update(PGSSLCERT="client.crt", PGSSLKEY="client.key")
+    elif style == "net":
+        env["DATABASE_URL"] += ";SSL Certificate=client.crt;SSL Key=client.key"
+    elif style == "worker":
+        env["CLEAR_PEM"] = keypair.get("clear", "no")
+    elif style != "login":
+        key = "client.pk8" if style == "jdbc" else "client.key"
+        env["DATABASE_URL"] += "&sslcert=client.crt&sslkey=" + key
 
 
 def settings(case, port, direct):
@@ -62,6 +85,8 @@ def settings(case, port, direct):
         "ERL_FLAGS": "+S 2:2",
         "SSL_CERT_FILE": str(Path("root.crt").absolute()),
     }
+    if case.get("startup"):
+        env["STARTUP"] = "yes"
     if case["style"] == "net" and direct:
         env["DATABASE_URL"] += ";Pooling=false"
     env.update(
@@ -84,6 +109,18 @@ def settings(case, port, direct):
             env.update(PGUSER="reader", PGSSLCERT="client.crt", PGSSLKEY="client.key")
         else:
             env.update(PGUSER="app", PGPASSFILE=str(Path("pgpass").absolute()))
+    if case.get("service"):
+        if case["group"] == "ruby":
+            env["PGSERVICE"] = "rotation"
+        env.update(
+            PGSERVICEFILE=str(Path("pg_service.conf").absolute()),
+            PGPASSFILE=str(Path("pgpass").absolute()),
+        )
+        if case["style"] == "env":
+            env.pop("PGUSER")
+            env["PGSERVICE"] = "rotation"
+    if case["group"] == "lisp":
+        env["XDG_CACHE_HOME"] = str(BIN / "cache")
     return env
 
 

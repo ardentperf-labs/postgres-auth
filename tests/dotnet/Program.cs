@@ -3,6 +3,14 @@ using System.Security.Cryptography.X509Certificates;
 
 string mode = args[0], port = args[1];
 var extra = Environment.GetEnvironmentVariable("DIRECT") == "yes" ? ";Pooling=false" : "";
+var keypair = Environment.GetEnvironmentVariable("KEYPAIR");
+if (keypair == "net-cert") extra += ";SSL Certificate=client.crt;SSL Key=client.key";
+void ConfigureKey(NpgsqlDataSourceBuilder builder) {
+    if (keypair != "net-fixed") return;
+    var fixedPair = X509Certificate2.CreateFromPemFile("client.crt", "client.key");
+    builder.UseSslClientAuthenticationOptionsCallback(options =>
+        options.ClientCertificates = new X509CertificateCollection { fixedPair });
+}
 NpgsqlDataSource pool;
 if (mode == "net-cert") {
     // snippet net-cert
@@ -23,10 +31,12 @@ if (mode == "net-cert") {
     // end
 } else if (mode is "net-pass" or "net-pass-jwt") {
     // snippet net-pass
-    pool = NpgsqlDataSource.Create(
+    var builder = new NpgsqlDataSourceBuilder(
         $"Host=127.0.0.1;Port={port};Database=postgres;Username=app;" +
         "SSL Mode=VerifyFull;Root Certificate=root.crt;Passfile=pgpass" + extra);
     // end
+    ConfigureKey(builder);
+    pool = builder.Build();
 } else {
     // snippet net-secret
     var builder = new NpgsqlDataSourceBuilder(
@@ -35,8 +45,9 @@ if (mode == "net-cert") {
     builder.UsePasswordProvider(
         _ => File.ReadAllText("secret").TrimEnd(),
         async (_, ct) => (await File.ReadAllTextAsync("secret", ct)).TrimEnd());
-    pool = builder.Build();
     // end
+    ConfigureKey(builder);
+    pool = builder.Build();
 }
 
 await using (pool) {

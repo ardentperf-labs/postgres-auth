@@ -272,7 +272,7 @@ function render() {
     : /server trust|server ca|sslrootcert|root ca/i.test(q)
       ? "Looking for a change to the server’s certificate authority? <a href='#trust'>See server CA tests</a>."
       : /vault|openbao|dynamic/i.test(q) || $("#method").value === "username"
-        ? "Username tests cover asyncpg. I tested a new username alone and <a href='#roles'>new username and password pairs</a>."
+        ? "I checked the username on both connections for every driver. I also tested <a href='#roles'>dynamic login pairs with asyncpg</a>."
         : /\b(aws|amazon|rds|aurora|google|gcp|alloydb|cloud|azure|entra|iam|spiffe|svid|token|jwt)\b/i.test(
               q,
             )
@@ -337,13 +337,23 @@ const outcome = {
 };
 function directTest(c) {
   const g = c.group;
+  if (g === "dart" && c.startup)
+    return "I reused the startup URL for each Connection.openFromUrl call.";
+  if (g === "dart" && c.style === "login")
+    return "I read a new Endpoint for each Connection.open call.";
+  if (g === "crystal" && c.style === "login")
+    return "I constructed each PG::Connection from the login file.";
+  if (["node", "ts"].includes(g) && (c.mode || c.id) === "node-login")
+    return "I constructed a new LoginClient for each connection.";
   if (g === "pgx") {
-    if (data.results[c.id] === "rejected")
-      return "pgx.Connect parsed the URL again and picked up the new password. The pool kept its parsed configuration.";
+    if (["pgx-pass", "pgx-passfile"].includes(c.mode || c.id))
+      return "pgx.Connect parsed the URL for each connection. The pool kept its parsed configuration.";
     if (c.id.includes("refresh")) return "I reparsed the URL before each pgx.ConnectConfig call.";
     if (c.method === "cert" || c.method === "trust")
       return "I passed the same parsed configuration to both pgx.ConnectConfig calls.";
-    return "I read the secret file before each pgx.ConnectConfig call.";
+    return (c.mode || c.id) === "pgx-login"
+      ? "I read the username and password before each pgx.ConnectConfig call."
+      : "I read the secret file before each pgx.ConnectConfig call.";
   }
   if (g === "sqlx")
     return (c.mode || c.id) === "sqlx-fixed"
@@ -380,7 +390,41 @@ function directTest(c) {
     ? "I used " + api + " for each connection."
     : "I opened each connection with the driver, bypassing the pool.";
 }
+function loginSource(c) {
+  if (c.service) {
+    const env = c.group === "ruby" || c.style === "env" ? " I also set PGSERVICE=rotation." : "";
+    return (
+      "I set PGSERVICEFILE and PGPASSFILE to absolute paths. The service file contains a [rotation] section with user=app on the next line. The password file supplies the matching secret." +
+      env
+    );
+  }
+  if (c.startup)
+    return c.group === "dart"
+      ? "I URL-encoded the password in place of VALUE at startup. I removed the pool size parameter for direct connections."
+      : "I set PGPASSWORD once before starting the process.";
+  if (
+    c.style === "login" ||
+    c.style === "worker" ||
+    ((c.mode || c.id).endsWith("-login") && c.group !== "async")
+  )
+    return "The file named login contains the username on the first line and the password on the second. I replaced both lines in a single file rename.";
+  if (c.group === "async" && c.code.includes("login.json"))
+    return "The file login.json contains user and password fields.";
+  return "";
+}
 function explain(c) {
+  if (c.usernameOnly && c.file !== "handoff.py") {
+    const changed = c.service
+      ? "I changed the service entry to user=next_app and added the matching password file entry."
+      : loginSource(c) && !c.startup
+        ? "I replaced app with next_app in the login file."
+        : "I published next_app in the login file and listed it first in the password file. I left the application’s configured username and the original password entry in place.";
+    const outcome =
+      data.results[c.id] === "fresh"
+        ? "Both new sessions used next_app."
+        : "Both new sessions still used app. This setup kept the original username.";
+    return `<p>${loginSource(c)} ${changed}</p><p>Both roles had the same 4,096-character password. I checked pg_stat_activity.usename on each backend. ${outcome} The first session stayed connected as app.</p><p>Direct connection · ${directTest(c)}</p>`;
+  }
   if (c.usernameOnly) {
     return `<p>I gave two roles the same password and changed only the username in login.json. I checked current_user on both backends.</p><p>${data.results[c.id] === "fresh" ? "I read the new username before calling pool.set_connect_args() and asyncpg.connect(). Both new connections used the new role." : "I supplied the startup settings again. Both logins succeeded, but the second session still used the old role."} The original session kept its identity.</p>`;
   }
@@ -440,6 +484,8 @@ function explain(c) {
         "See “" + fix.name + "” in this guide for a setup that picked up the new key pair.",
       );
   }
+  const source = ["password", "token"].includes(c.method) && loginSource(c);
+  if (source) notes.push(source);
   if (c.id.includes("-static"))
     notes.push(
       "I URL-encoded the startup secret in place of VALUE. The URL stayed unchanged after the file rotated. The same pool passed when I omitted the password and set PGPASSFILE in the process environment.",
@@ -453,25 +499,22 @@ function explain(c) {
     notes.push(
       "This test covered only the PGPASSFILE approach to password rotation. Certificate paths did reload in a separate test.",
     );
-  if (
-    ["password", "token"].includes(c.method) &&
-    c.access === "code" &&
-    (!c.style || c.style === "worker")
-  )
+  if (["password", "token"].includes(c.method) && c.access === "code" && !source && !c.style)
     notes.push(
       "The secret file contains a single value followed by a newline. Replace it before opening the next connection.",
     );
-  if (c.group === "dead")
+  if (c.group === "dead" && ["cert", "trust"].includes(c.method))
     notes.push(
       "The test uses native-tls with a PKCS#8 PEM private key. The manager receives a tokio-postgres configuration with SSL required.",
     );
 
-  if (c.access === "config")
+  if (c.access === "config" && !source)
     notes.push(
       "Set PGPASSFILE to the absolute path of the password file before launching the app. Leave the password out of the URL.",
     );
   if (
-    c.access === "config" ||
+    (c.access === "config" && !c.startup) ||
+    c.service ||
     /passfile=pgpass/i.test(c.url || c.dsn || "") ||
     (c.style === "env" && ["password", "token"].includes(c.method))
   )
@@ -515,6 +558,7 @@ function explain(c) {
     );
   else if (
     c.method === "password" &&
+    !c.startup &&
     (c.access === "config" || c.style === "env" || /passfile=pgpass/i.test(c.url || c.dsn || ""))
   )
     notes.push(
@@ -547,6 +591,53 @@ function reproduction(item) {
       <div class="replay"><code>bash tests/check.sh ${item.id}</code><button class="copy" aria-label="Copy test command" aria-live="polite">${icon("copy")}Copy</button></div>
     </div>`;
 }
+function combinedTests(c) {
+  if (c.method === "cert") {
+    const logins = authCases.filter((row) => row.combined?.[c.id]);
+    return `<p>Also tested with a login · ${logins.map((row) => `<a href="#case/${row.id}">${row.name}</a>`).join(" · ")}</p>`;
+  }
+  const login = c.usernameOnly ? byId.get(c.id.replace(/-user$/, "")) : c;
+  if (!login?.combined) return "";
+  const details = {
+    pgx: "With pgx 5.13.0 I called pgx.Connect for each direct password file test. For the earlier releases I reused the parsed configuration in both modes, except in the 5.12.0 reparse test.",
+    sqlx: "With preloaded PEM bytes I reused the same PgConnectOptions for both direct calls. With file paths I passed the URL again. Only the latter picked up the new password directly.",
+    dart:
+      login.style === "login"
+        ? "The selector reads a new Endpoint for each connection. I compared a fixed SecurityContext with a new one per connection."
+        : "",
+    node: "For login callbacks I loaded the key pair in a custom Client constructor or reused buffers read at startup.",
+    ts: "For login callbacks I loaded the key pair in a custom Client constructor or reused buffers read at startup.",
+  }[login.group];
+  const rows = Object.entries(login.combined)
+    .map(([cert, axes]) => {
+      const tls = byId.get(cert);
+      const label =
+        ["node", "ts"].includes(c.group) &&
+        !["node-pass", "ts-pass"].includes(login.id) &&
+        cert.endsWith("-path")
+          ? "Read key pair in the Client constructor"
+          : c.group === "dart" && c.style === "login" && cert === "dart-cert"
+            ? "Fixed SecurityContext with Pool.withSelector"
+            : tls.name;
+      return `<table><caption><a href="${repo + tls.definition}">${label} ↗</a></caption>
+    <thead><tr><th scope="col">Rotation</th><th scope="col">Pooled</th><th scope="col">Direct</th></tr></thead><tbody>
+    ${Object.entries(axes)
+      .map(
+        ([axis, results]) =>
+          `<tr><th scope="row">${methods[axis]}</th>${results.map((value) => `<td class="${value === "fresh" ? "ok" : "failed"}">${statuses[value]}</td>`).join("")}</tr>`,
+      )
+      .join("")}</tbody></table>`;
+    })
+    .join("");
+  return `<button class="combined-toggle" aria-expanded="false" aria-controls="mixed-${c.id}">Compare all three rotations with a client certificate</button>
+    <div class="combined" id="mixed-${c.id}" hidden>
+    <p>I presented the certificate during TLS and used SCRAM for login. I changed one credential per run. The other two stayed fixed.</p>
+    ${details && !["node-pass", "ts-pass"].includes(login.id) ? `<p>${details}</p>` : ""}
+    ${rows}
+    <div class="proof-links"><a href="${repo + login.definition}">Login definition ↗</a><a href="${repo}run.py">Combined test ↗</a><a href="${repo}combined-results.json">Recorded results ↗</a></div>
+    <div class="replay"><code>bash tests/check.sh --combined ${login.id}</code><button class="copy" aria-label="Copy combined test command" aria-live="polite">${icon("copy")}Copy</button></div>
+    </div>`;
+}
 function show(c) {
   const [lang, name, versions] = data.groups[c.group];
   document.title = name + " · " + c.name + " | Postgres Auth";
@@ -563,6 +654,7 @@ function show(c) {
           `<details ${item === c ? "open" : ""}><summary><strong>${item.name}<small>${methods[item.method]} · ${levels[item.access]}</small></strong><span class="pair"><span>Pooled ${badge(item)}</span><span>Direct ${badge(item, "direct")}</span></span>${icon("down")}</summary>
       <div class="detail">${reproduction(item)}${explain(item)}
       ${item.jwt ? `<div class="jwt-test"><b>JWT-SVID as a password</b>${reproduction(byId.get(item.jwt))}</div>` : ""}
+      ${combinedTests(item)}
       ${item.env ? block("Test environment", item.env) : ""}
       ${block(item.url ? "Connection string" : item.style ? "Test program" : "Pooled test excerpt", item.url || item.code)}
       ${!item.env && data.programs?.[item.file] ? `<button class="source-toggle" aria-expanded="false" aria-controls="source-${item.id}">Show both tests</button><div id="source-${item.id}" hidden></div>` : ""}
@@ -571,6 +663,13 @@ function show(c) {
       .join("") +
     '<p class="muted">Replace the local test paths, host, port and role with your own settings. <a href="#testing">How I test</a></p>';
   $(".close").onclick = closeGuide;
+  for (const button of dialog.querySelectorAll(".combined-toggle")) {
+    button.onclick = () => {
+      const target = button.nextElementSibling;
+      target.hidden = !target.hidden;
+      button.setAttribute("aria-expanded", !target.hidden);
+    };
+  }
   for (const button of dialog.querySelectorAll(".source-toggle")) {
     button.onclick = () => {
       const target = button.nextElementSibling;
@@ -579,13 +678,13 @@ function show(c) {
       button.setAttribute("aria-expanded", !target.hidden);
       button.textContent = target.hidden ? "Show both tests" : "Hide test program";
       const args =
-        item.method === "username"
+        item.file === "handoff.py"
           ? ""
           : item.style
             ? " Pass the connection string in DATABASE_URL."
             : ` The program arguments are ${item.mode || item.id} and the port number.`;
       const mode =
-        item.method === "username"
+        item.file === "handoff.py"
           ? "The test runs the pool and direct client separately."
           : item.style === "net"
             ? "Append Pooling=false to the connection string for the direct test."
@@ -632,15 +731,17 @@ dialog.onclick = (e) => {
   if (e.target === dialog) closeGuide();
 };
 $("#testing").innerHTML = `<h1>How I test</h1>
-<p>On ${data.date} I tested ${authCases.length} credential configurations and ${trustCases.length} server CA setups against a temporary PostgreSQL ${data.postgres} cluster on Linux. Each example starts with an application that already knows how to connect. A separate process replaces the files.</p>
+<p>On ${data.date} I ran ${authCases.length} credential tests and ${trustCases.length} server CA setups against a temporary PostgreSQL ${data.postgres} cluster on Linux. Each example starts with an application that already knows how to connect. A separate process replaces the files.</p>
 <h2>Pooled and direct connections</h2>
 <p>For the pooled test I borrow a connection, record its backend PID and keep it checked out. After replacing the files, I borrow a second connection from the same pool. For a successful login I check that the new PID differs and the backend started after rotation. I also confirm the first connection is still open.</p><p>I repeat the rotation in a separate run using the driver directly, with the first session still open. I identify tests that use an application-managed list of idle connections in the driver notes. A result for that list applies only to the application’s connection factory. These tests cover new connections only. I did not test when pools retire existing sessions or what happens midway through a file update.</p>
 <p>“Works” means I observed the replacement credential. “Does not work” includes a stale certificate or username, a rejected login or a failed TLS check. I label failures on the first login separately. Select Differences only to see where the two modes diverged.</p>
+<h2>All three rotations</h2><p>I tested each login setup that could connect with each client certificate setup for that driver. Across ${Object.keys(data.groups).length} client and pool combinations, that gave me ${data.combinedCount} configurations counting pgx versions separately. For each one I ran six tests. I rotated the certificate, the password and the username separately, in pooled and direct mode. PostgreSQL observed the client certificate during TLS and authenticated the login with SCRAM.</p>
+<p>In 38 of the 43 client groups, at least one setup passed all six checks. The tested <a href="#case/pq-pass-user">Go lib/pq</a>, <a href="#case/sqlx-pass-user">SQLx</a> and Npgsql setups in <a href="#case/net-pass-user">C#</a>, <a href="#case/fs-password-user">F#</a> and <a href="#case/vb-password-user">Visual Basic</a> kept the startup username. These results apply to the configurations shown.</p><p>Open a <a href="#matrix/password">password setup</a> and choose “Compare all three rotations” to see the results together. Two file escaping controls failed on the first login, so no second connection was possible. <a href="${repo}combined-results.json">Read the measurements ↗</a></p>
 <h2>Client certificates</h2><p>Both certificates identify the same role by common name. I replace the certificate and private key at the same paths and check the client serial in pg_stat_ssl. A change from 101 to 202 proves the new pair was used. Seeing 101 twice means the client kept the old certificate. The server and its CA stay fixed during these tests. </p><h2>Server CA rotation</h2><p>In <a href="#trust">separate tests</a> I keep the client identity fixed, switch the server to a certificate signed by another CA and replace the trusted root at the original path. A fresh control connection verifies the new chain. In another run, I require the same client to reject the new server with the original root. I check for an explicit certificate error or TLS alert. A generic connection failure cannot pass this test.</p>
 <p id="psql">In psql ${data.handoff.psql} I ran <code>\\connect -</code> in the same process. Keeping the old CA caused a certificate error. Replacing the CA file let psql connect to a new backend. <a href="${repo + data.handoff.trustSource}">Read the psql test ↗</a></p>
-<h2>Passwords</h2><p>For each standard password setup, I tested both pooled and direct connections against HashiCorp Vault and OpenBao. Each local server rotated a PostgreSQL static role. My test harness wrote the new credential into a password file or a single-line secret file. I also made control connections to verify that the old value failed and the new one worked.</p>
+<h2>Passwords</h2><p>For each standard password setup, I tested both pooled and direct connections against HashiCorp Vault and OpenBao. Each local server rotated a PostgreSQL static role. My test harness wrote the new credential to disk. I also made control connections to verify that the old value failed and the new one worked.</p>
 <p>I also use 4,096-character passwords with URL delimiters, colons and backslashes. Two <a href="#lengths">file escaping tests</a> failed at the first login. I checked each file independently with libpq.</p>
-<h2>Usernames</h2><p>I gave two local roles the same password and changed just the username. I checked current_user on the old and new sessions. For <a href="#roles">dynamic roles</a> I requested two different logins from each issuer and checked the role reported by each backend. I tested both a matched pair and the previous username with the new password.</p>
+<h2>Usernames</h2><p>I gave two local roles the same password and changed just the username. I checked pg_stat_activity.usename on both sessions or queried current_user directly. For <a href="#roles">dynamic roles</a> I requested two different logins from each issuer and checked the role reported by each backend. I tested both a matched pair and the previous username with the new password.</p>
 <h2>Tokens in the password field</h2><p>For token cases I signed a short-lived JWT-SVID with a local test key and verified the signature, SPIFFE identity and audience using go-spiffe. I set the token as the role’s SCRAM password. PostgreSQL checked the password. I did not test SPIRE delivery, server-side JWT verification, expiry enforcement or cloud IAM.</p>
 <h2 id="dependencies">Driver dependencies</h2>
 <p>I checked the running Linux clients for loaded libpq libraries. “Uses libpq” includes bundled copies. “Self-contained” means I ran a statically linked executable. “Runtime only” means the driver ran on its language runtime with its package dependencies and no separate native database driver. “Native dependencies” covers compiled extensions or system libraries such as OpenSSL, without libpq.</p>

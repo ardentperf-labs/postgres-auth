@@ -1,0 +1,3534 @@
+{
+  "fingerprint": "3586d18c27519b453ec9d41de3cedd05ea7dcfaa7d7a35e1e9cef8e2c915206a",
+  "postgres": "18.7",
+  "results": {
+    "psy-password+psy-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "node-pass+node-path": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "node-pass+node-fixed": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "net-password+net-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "net-password+net-fixed": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "ts-pass+ts-path": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "ts-pass+ts-fixed": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "r-password+r-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "cpp-password+cpp-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "clojure-password+clojure-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "fortran-password+fortran-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "dart-login+dart-cert": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "dart-login+dart-reload": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "ts-login+ts-path": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "ts-login+ts-fixed": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "psy-service+psy-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "php-service+php-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "haskell-service+haskell-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "scala-service+scala-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "zig-service+zig-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "hikari-pass+hikari-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "node-password+node-path": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "node-password+node-fixed": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "diesel-pass+diesel-path": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "ts-password+ts-path": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "ts-password+ts-fixed": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "tcl-password+tcl-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "swift-password+swift-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "fs-password+fs-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pascal-password+pascal-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "crystal-login+crystal-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "crystal-startup+crystal-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "hikari-service+hikari-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "lua-service+lua-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "c-service+c-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "groovy-service+groovy-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "julia-service+julia-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "hikari-static+hikari-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "rejected",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.0.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.0.1": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.0.2": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.0.3": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.0.4": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.1.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.1.1": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.2.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.3.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.3.1": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.4.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.4.1": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.4.2": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.4.3": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.5.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.5.1": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.5.2": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.5.3": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.5.4": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.5.5": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.6.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.7.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.7.1": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.7.2": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.7.3": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.7.4": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.7.5": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.7.6": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.8.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.9.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.9.1": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.9.2": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.10.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.11.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-cert+v5.12.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-pass+pgx-old-refresh+v5.12.0": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "async-passfile+async-path": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "async-passfile+async-fixed": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "ruby-password+ruby-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "elisp-password+elisp-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "nim-password+nim-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "vb-password+vb-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "zig-password+zig-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "dead-login+dead-fresh": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "dead-login+dead-fixed": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "dart-startup+dart-cert": {
+      "cert": [
+        "stale",
+        "fresh"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "dart-startup+dart-reload": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "dbcp-service+dbcp-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "r-service+r-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "cpp-service+cpp-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "clojure-service+clojure-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "psy2-service+psy2-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "dbcp-pass+dbcp-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.0.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.0.1": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.0.2": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.0.3": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.0.4": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.1.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.1.1": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.2.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.3.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.3.1": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.4.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.4.1": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.4.2": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.4.3": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.5.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.5.1": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.5.2": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.5.3": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.5.4": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.5.5": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.6.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.7.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.7.1": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.7.2": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.7.3": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.7.4": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.7.5": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.7.6": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.8.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.9.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.9.1": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.9.2": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.10.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.11.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-cert+v5.12.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-password+pgx-old-refresh+v5.12.0": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "rejected",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.0.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.0.1": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.0.2": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.0.3": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.0.4": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.1.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.1.1": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.2.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.3.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.3.1": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.4.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.4.1": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.4.2": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.4.3": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.5.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.5.1": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.5.2": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.5.3": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.5.4": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.5.5": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.6.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.7.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.7.1": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.7.2": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.7.3": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.7.4": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.7.5": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.7.6": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.8.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.9.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.9.1": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.9.2": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.10.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.11.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-cert+v5.12.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-passfile+pgx-old-refresh+v5.12.0": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "perl-password+perl-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "ocaml-password+ocaml-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "kotlin-password+kotlin-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "erl-password+erl-cert": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "erl-password+erl-clear": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "julia-password+julia-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pg8000-login+pg8000-fresh": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pg8000-login+pg8000-fixed": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "async-login+async-path": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "async-login+async-fixed": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "diesel-service+diesel-path": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "tcl-service+tcl-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "swift-service+swift-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "d-service+d-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "dbcp-static+dbcp-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pq-pass+pq-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "sqlx-pass+sqlx-path": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "rejected",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "sqlx-pass+sqlx-fixed": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "php-password+php-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "haskell-password+haskell-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "scala-password+scala-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "ex-password+ex-cert": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "ex-password+ex-clear": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "psy2-password+psy2-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pgx-login+pgx-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.0.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.0.1": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.0.2": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.0.3": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.0.4": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.1.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.1.1": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.2.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.3.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.3.1": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.4.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.4.1": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.4.2": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.4.3": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.5.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.5.1": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.5.2": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.5.3": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.5.4": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.5.5": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.6.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.7.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.7.1": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.7.2": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.7.3": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.7.4": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.7.5": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.7.6": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.8.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.9.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.9.1": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.9.2": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.10.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.11.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-cert+v5.12.0": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pgx-login+pgx-old-refresh+v5.12.0": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "async-startup+async-path": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "async-startup+async-fixed": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "rejected",
+        "rejected"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "ruby-service+ruby-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "elisp-service+elisp-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "nim-service+nim-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "fortran-service+fortran-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "async-password+async-path": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "async-password+async-fixed": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "net-pass+net-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "net-pass+net-fixed": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pg8000-password+pg8000-fresh": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "pg8000-password+pg8000-fixed": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "lua-password+lua-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "c-password+c-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "groovy-password+groovy-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "d-password+d-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "lisp-login+lisp-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "node-login+node-path": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "node-login+node-fixed": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "async-reuse+async-path": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "async-reuse+async-fixed": {
+      "cert": [
+        "stale",
+        "stale"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "oldUser",
+        "oldUser"
+      ]
+    },
+    "perl-service+perl-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "ocaml-service+ocaml-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "kotlin-service+kotlin-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    },
+    "pascal-service+pascal-cert": {
+      "cert": [
+        "fresh",
+        "fresh"
+      ],
+      "password": [
+        "fresh",
+        "fresh"
+      ],
+      "username": [
+        "fresh",
+        "fresh"
+      ]
+    }
+  }
+}

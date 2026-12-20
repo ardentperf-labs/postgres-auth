@@ -21,9 +21,9 @@
         );
       } catch {}
     </script>
-    <link rel="stylesheet" href="style.css?v=7" />
-    <script defer src="data.js?v=5"></script>
-    <script defer src="app.js?v=5"></script>
+    <link rel="stylesheet" href="style.css?v=8" />
+    <script defer src="data.js?v=6"></script>
+    <script defer src="app.js?v=6"></script>
   </head>
   <body data-route="home">
     <a href="#content" class="skip">Skip to content</a>
@@ -253,7 +253,7 @@
           PostgreSQL did not check the token’s claims or expiry.
         </p>
         <p>
-          In all 47 matching setups, the JWT-SVID and a rotating password produced the same result.
+          In all 87 matching setups, the JWT-SVID and a rotating password produced the same result.
           Open a password setup for the separate JWT test and its source.
         </p>
         <a class="matrix-link" href="#matrix/password">Compare password setups →</a>
@@ -328,7 +328,13 @@
           >.
         </p>
         <p>
-          To isolate the username, I also gave two local roles the same password.
+          I also tested a username change alone in every driver by giving two local roles the same
+          password. A password file can supply a secret for a user the application already chose.
+          With <a href="#case/hikari-pass-user">a fixed JDBC username</a>, the next session still
+          used that role. With <a href="#case/hikari-service-user">a pgJDBC service file</a>, the
+          new session picked up the replacement username.
+        </p>
+        <p>
           <a href="#case/async-user-fixed">Reusing the original username</a> let the new login
           succeed under the old role.
           <a href="#case/async-user-update">Reloading the username</a> switched roles.

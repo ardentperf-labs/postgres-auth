@@ -2,13 +2,18 @@
 (let ((*standard-output* *error-output*))
   (asdf:load-system :cl+ssl)
   (asdf:load-system :postmodern))
-(let ((cl-postgres:*ssl-certificate-file* "client.crt")
-      (cl-postgres:*ssl-key-file* "client.key")
-      (held nil))
+(let* ((cert (equal (uiop:getenv "METHOD") "cert"))
+       (pair (or cert (uiop:getenv "KEYPAIR")))
+       (cl-postgres:*ssl-certificate-file* (and pair "client.crt"))
+       (cl-postgres:*ssl-key-file* (and pair "client.key"))
+       (held nil))
   (dotimes (n 2)
-    (let ((postmodern:*database*
-           (postmodern:connect "postgres" "reader" "" "localhost"
-             :port (parse-integer (uiop:getenv "PGPORT"))
+    (let* ((login (unless cert (uiop:read-file-lines "login")))
+           (user (if cert "reader" (first login)))
+           (password (if cert "" (second login)))
+           (postmodern:*database*
+           (postmodern:connect "postgres" user password "localhost"
+             :port (parse-integer (uiop:getenv "TEST_PORT"))
              :use-ssl :full :pooled-p (not (equal "yes" (uiop:getenv "DIRECT"))))))
       (push postmodern:*database* held)
       (format t "~a~%" (postmodern:query "select pg_backend_pid()" :single))

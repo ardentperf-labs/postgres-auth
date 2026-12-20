@@ -199,7 +199,7 @@ def check(browser):
     page.wait_for_selector(".table table")
     cases = page.evaluate("authCases")
     trust = page.evaluate("trustCases")
-    assert len(trust) == 56 and len(cases) == 108
+    assert len(trust) == 56 and len(cases) == 235
     assert page.locator("#method option").all_text_contents() == [
         "All rotations",
         "Certificate",
@@ -207,6 +207,19 @@ def check(browser):
         "Username",
     ]
     assert {c["group"] for c in trust} == set(page.evaluate("Object.keys(data.groups)"))
+    groups = set(page.evaluate("Object.keys(data.groups)"))
+    for axis in ("password", "username", "cert"):
+        assert {c["group"] for c in cases if c["method"] == axis} == groups
+    assert page.evaluate("data.combinedCount") == 252
+    all_six = {
+        c["group"]
+        for c in cases
+        for combo in c.get("combined", {}).values()
+        if all(outcomes == ["fresh", "fresh"] for outcomes in combo.values())
+    }
+    assert len(all_six) == 38 and groups - all_six == {"net", "fs", "vb", "sqlx", "pq"}
+    assert page.evaluate("""Array.from(document.querySelectorAll('#testing a[href^="#case/"]'))
+      .every(a=>data.cases.some(c=>a.hash==='#case/'+c.id))""")
     assert page.locator(".table .trust,.table .token").count() == 0
     total = page.evaluate("Object.keys(data.groups).length")
     assert page.locator(".table tbody tr").count() == len(cases)
@@ -288,7 +301,7 @@ def check(browser):
     assert page.locator(".table tbody tr").count() == 2
     assert page.locator(".table tbody .warn").count() == 4
     page.select_option("#access", "nocode")
-    assert page.locator(".table tbody tr").count() == 4
+    assert page.locator(".table tbody tr").count() == 6
     page.click("#clear")
     assert page.locator(".table tbody tr").count() == len(cases)
     audit(page)
@@ -351,6 +364,39 @@ def check(browser):
         expected = case.get("url", case["code"])
         assert page.locator("details[open] pre code").last.text_content() == expected
         assert page.locator("details[open] .pair .state").count() == 2
+        if "combined" in case:
+            panel = page.locator("details[open] .combined")
+            page.locator("details[open] .combined-toggle").click()
+            assert panel.is_visible()
+            assert panel.locator("table").count() == len(case["combined"])
+            assert panel.locator("tbody tr").count() == 3 * len(case["combined"])
+            expected_rows = [
+                v
+                for measurements in case["combined"].values()
+                for pair in measurements.values()
+                for v in pair
+            ]
+            assert panel.locator("td").all_text_contents() == page.evaluate(
+                "values=>values.map(v=>statuses[v])", expected_rows
+            )
+            assert (
+                panel.locator(".replay code").text_content()
+                == "bash tests/check.sh --combined " + case["id"]
+            )
+            if case["id"] == "pgx-pass":
+                page.set_viewport_size({"width": 320, "height": 800})
+                check_width(page)
+                audit(page)
+                panel.locator("button.copy").click()
+                page.wait_for_selector(
+                    'details[open] .combined button.copy:text("Copied!")'
+                )
+                assert (
+                    page.evaluate("navigator.clipboard.readText()")
+                    == "bash tests/check.sh --combined pgx-pass"
+                )
+            page.locator("details[open] .combined-toggle").click()
+            assert not panel.is_visible()
         if "env" in case:
             assert (
                 page.locator("details[open] pre code").first.text_content()
@@ -395,10 +441,10 @@ def check(browser):
     assert page.evaluate("""Array.from(document.querySelectorAll('#clients a[href^="#case/"]'))
       .every(a=>data.cases.some(c=>a.hash==='#case/'+c.id))""")
     for method, count in [
-        ("long", 49),
-        ("username", 4),
+        ("long", 89),
+        ("username", 91),
         ("cert", 55),
-        ("password", 49),
+        ("password", 89),
     ]:
         page.click(f'.matrix-link[href="#matrix/{method}"]')
         page.wait_for_function(
@@ -428,7 +474,7 @@ def check(browser):
     page.wait_for_selector("#testing h1")
     check_width(page)
     audit(page)
-    for legacy, count in [("dynamic", 2), ("token", 47), ("trust", 56)]:
+    for legacy, count in [("dynamic", 2), ("token", 87), ("trust", 56)]:
         page.goto(INDEX + "#matrix/" + legacy)
         page.wait_for_function(
             "n=>document.querySelectorAll('.table tbody tr').length===n", arg=count

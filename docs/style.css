@@ -1590,3 +1590,56 @@ body[data-route="home"] :is(header, footer, .skip) {
     grid-column: 1/-1;
   }
 }
+
+.combined-toggle {
+  display: block;
+  text-align: left;
+  white-space: normal;
+  line-height: 1.5;
+  padding: 10px 12px;
+  width: 100%;
+  margin: 16px 0;
+  color: var(--teal);
+  background: var(--hero);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.combined-toggle::before {
+  content: "+ ";
+}
+.combined-toggle[aria-expanded="true"]::before {
+  content: "− ";
+}
+.combined table {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+  margin: 0 0 18px;
+}
+.combined caption {
+  text-align: left;
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+.combined :is(td, th) {
+  width: auto;
+  padding: 8px 3px;
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.combined thead {
+  box-shadow: none;
+  z-index: auto;
+}
+.combined tbody th {
+  background: transparent;
+}
+.combined .ok {
+  color: var(--teal);
+}
+.combined .failed {
+  font-weight: 650;
+}

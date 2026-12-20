@@ -17,6 +17,7 @@ def fingerprint():
         ],
         "check.sh",
         "run.py",
+        "suite.py",
         "go/earlier.sh",
         "go/earlier.txt",
         "providers/main.go",

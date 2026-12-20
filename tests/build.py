@@ -148,16 +148,23 @@ def environment(case):
     env = languages.settings(case, 5432, False)
     keys = {
         "worker": ["METHOD", "TEST_PORT", "CLEAR_PEM"],
+        "login": ["METHOD", "TEST_PORT"],
         "env": [k for k in env if k.startswith("PG")],
         "code": ["DATABASE_URL"],
     }.get(case["style"], [])
     if case["group"] == "lisp":
-        keys = ["PGPORT", "SSL_CERT_FILE"]
-    if case["group"] == "dart":
-        keys.append("RELOAD")
+        keys = ["METHOD", "TEST_PORT", "SSL_CERT_FILE"]
+    if case["group"] == "dart" and "RELOAD" in env:
+        keys.extend(["METHOD", "RELOAD"])
+    if case.get("service"):
+        keys.extend(
+            k
+            for k in ("PGSERVICE", "PGSERVICEFILE", "PGPASSFILE")
+            if k in env and k not in keys
+        )
     values = ["export DIRECT=no  # Set to yes for the direct test"]
     for key in keys:
-        if key in ("PGPASSFILE", "SSL_CERT_FILE"):
+        if key in ("PGPASSFILE", "SSL_CERT_FILE", "PGSERVICEFILE"):
             value = '"$PWD/' + Path(env[key]).name + '"'
         else:
             value = shlex.quote(env[key])
@@ -201,14 +208,31 @@ for case in cases:
         assert case["url"].endswith("&password=VALUE")
     elif case["access"] != "code":
         case["url"] = connection_string(code)
-    if key.startswith("dead-"):
+    if key == "dead-login":
+        code = "\n\n".join(
+            [
+                excerpt(source, "dead-tls"),
+                code,
+                excerpt(source, "dead-login-manager"),
+                "let manager = Manager::from_connect(cfg, login, Default::default());",
+            ]
+        )
+    elif key.startswith("dead-"):
         parts = [excerpt(source, "dead-tls")]
         if key == "dead-fresh":
             parts.append(code)
             code = excerpt(source, "dead-manager")
         parts.append("let manager = " + code + ";")
         code = "\n\n".join(parts)
-    if key in ("pgx-refresh", "pgx-secret"):
+    if key == "async-settings":
+        mode = case.get("mode", case["id"])
+        code = (
+            f'case = "{mode}"\ndirect = False\nshared = ssl.create_default_context(cafile="root.crt")\n'
+            + code
+            + "\n"
+            + excerpt(source, "async-reload")
+        )
+    if key in ("pgx-refresh", "pgx-secret", "pgx-login"):
         dsn = excerpt(source, "go-path" if key == "pgx-refresh" else "go-pass").replace(
             "dsn =", "dsn :="
         )
@@ -222,12 +246,23 @@ for case in cases:
             + excerpt(source, "pool")
         )
     if case["group"] in ("node", "ts") and case["access"] == "code":
-        code = "const " + code + "\nconst pool = new Pool(options)"
+        if key == "node-login":
+            code = code.replace(
+                "ssl: loginTLS()", "ssl: { ca: readFileSync('root.crt') }"
+            ).replace("options = { Client", "const options = { Client")
+        else:
+            code = "const " + code
+        code += "\nconst pool = new Pool(options)"
     if case["group"] == "net":
         code = code.replace(" + extra", "").replace(
             "pool = builder.Build()", "var pool = builder.Build()"
         )
+        if key == "net-secret":
+            code += "\nvar pool = builder.Build();"
     if case["group"] == "pg8000":
+        code = code.replace(
+            "login_context()", 'ssl.create_default_context(cafile="root.crt")'
+        )
         code = code.replace("None if direct else ", "")
     case["code"] = code
 # These tests require a pair of short-lived database users instead of the
@@ -293,7 +328,14 @@ assert len(cases) == len(definitions) == len({c["id"] for c in cases})
 # One password row covers the same client setup with three credential sources.
 # Keep separate test IDs and refuse to merge differing outcomes.
 def setup(c):
-    return c["group"], c["access"], c.get("url"), c["code"]
+    return (
+        c["group"],
+        c["access"],
+        c.get("url"),
+        c["code"],
+        c.get("service"),
+        c.get("startup"),
+    )
 
 
 tokens = {setup(c): c for c in cases if c["method"] == "token"}
@@ -308,7 +350,62 @@ for c in cases:
         assert report[mode][jwt["id"]] == report[mode][c["id"]]
     c["jwt"] = jwt["id"]
 assert not tokens
-assert {c["group"] for c in cases if c["method"] == "trust"} == set(groups)
+for method in ("trust", "cert", "password", "username", "token"):
+    assert {c["group"] for c in cases if c["method"] == method} == set(groups), method
+
+# Link each combined experiment to the two definitions that select it. Only
+# collapse the historical releases when every measured outcome agrees.
+combined = json.loads((base / "combined-results.json").read_text())
+assert (
+    combined["fingerprint"] == fingerprint()
+    and combined["postgres"] == report["postgres"]
+)
+measured = combined["results"]
+report["combinedCount"] = len(measured)
+by_id = {c["id"]: c for c in cases}
+for login in cases:
+    if not login.get("jwt"):
+        continue
+    key = login["id"]
+    user = by_id[key + "-user"]
+    assert user["method"] == "username" and user["group"] == login["group"]
+    assert set(report["observations"][key]) >= {"4096 :\\", *handoff.ISSUERS.values()}
+    login["combined"] = {}
+    for tls in cases:
+        if tls["group"] != login["group"] or tls["method"] != "cert":
+            continue
+        cert = tls["id"]
+        versions = [""]
+        if cert == "pgx-old-cert":
+            versions = (base / "go/earlier.txt").read_text().splitlines() + ["v5.12.0"]
+        elif cert == "pgx-old-refresh":
+            versions = ["v5.12.0"]
+        for version in versions:
+            label = "+".join(filter(None, [key, cert, version]))
+            observed = measured.pop(label)
+            # Compare independent runs. Reusing parsed options changes the
+            # direct path for these setups, so pin their measured differences.
+            expected = {
+                axis: [report[m][case_id] for m in ("results", "direct")]
+                for axis, case_id in (
+                    ("cert", cert),
+                    ("password", key),
+                    ("username", user["id"]),
+                )
+            }
+            if key in ("pgx-pass", "pgx-passfile") and cert.startswith("pgx-old"):
+                expected["password"] = [
+                    "fresh" if cert == "pgx-old-refresh" else "rejected"
+                ] * 2
+            if key == "sqlx-pass" and cert == "sqlx-fixed":
+                expected["password"] = ["rejected", "rejected"]
+            if key == "dart-login" and cert == "dart-cert":
+                expected["cert"] = ["stale", "stale"]
+            assert observed == expected, (label, observed, expected)
+            assert login["combined"].setdefault(cert, observed) == observed, label
+    assert login["combined"]
+assert not measured
+
 out = base.parent / "docs/data.js"
 out.write_text(
     "const data = "

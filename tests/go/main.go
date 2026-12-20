@@ -33,7 +33,7 @@ func main() {
 		"?sslmode=verify-full&sslrootcert=root.crt" +
 		"&sslcert=client.crt&sslkey=client.key"
 	// end
-	if strings.Contains(mode, "pass") || strings.Contains(mode, "token") {
+	if mode == "pgx-login" || strings.Contains(mode, "pass") || strings.Contains(mode, "token") {
 		// snippet go-pass
 		dsn = "postgresql://app@127.0.0.1:" + port + "/postgres" +
 			"?sslmode=verify-full&sslrootcert=root.crt"
@@ -44,6 +44,9 @@ func main() {
 		dsn = "postgresql://app@127.0.0.1:" + port + "/postgres" +
 			"?sslmode=verify-full&sslrootcert=root.crt&passfile=pgpass"
 		// end
+	}
+	if os.Getenv("KEYPAIR") != "" {
+		dsn += "&sslcert=client.crt&sslkey=client.key"
 	}
 	if strings.HasPrefix(mode, "pq-") {
 		if os.Getenv("DIRECT") == "yes" {
@@ -86,9 +89,14 @@ func main() {
 		cfg, err := pgx.ParseConfig(dsn)
 		check(err)
 		for i := 0; i < 2; i++ {
-			if strings.Contains(mode, "refresh") {
+			if strings.Contains(mode, "refresh") || os.Getenv("KEYPAIR") == "pgx-old-refresh" {
 				cfg, err = pgx.ParseConfig(dsn)
 				check(err)
+			}
+			if mode == "pgx-login" {
+				data, err := os.ReadFile("login")
+				check(err)
+				cfg.User, cfg.Password, _ = strings.Cut(strings.TrimSuffix(string(data), "\n"), "\n")
 			}
 			if mode == "pgx-token" || mode == "pgx-password" {
 				data, err := os.ReadFile("secret")
@@ -96,7 +104,7 @@ func main() {
 				cfg.Password = strings.TrimSuffix(string(data), "\n")
 			}
 			var c *pgx.Conn
-			if mode == "pgx-pass" || mode == "pgx-passfile" {
+			if (mode == "pgx-pass" || mode == "pgx-passfile") && os.Getenv("KEYPAIR") != "pgx-old-cert" {
 				c, err = pgx.Connect(ctx, dsn)
 			} else {
 				c, err = pgx.ConnectConfig(ctx, cfg)
@@ -122,7 +130,7 @@ func main() {
 	cfg, err := pgxpool.ParseConfig(dsn)
 	check(err)
 	// end
-	if strings.Contains(mode, "refresh") {
+	if strings.Contains(mode, "refresh") || os.Getenv("KEYPAIR") == "pgx-old-refresh" {
 		// snippet pgx-refresh
 		cfg.BeforeConnect = func(ctx context.Context, c *pgx.ConnConfig) error {
 			latest, err := pgx.ParseConfig(dsn)
@@ -130,6 +138,19 @@ func main() {
 				return err
 			}
 			*c = *latest
+			return nil
+		}
+		// end
+	}
+	refresh := cfg.BeforeConnect
+	if mode == "pgx-login" {
+		// snippet pgx-login
+		cfg.BeforeConnect = func(ctx context.Context, c *pgx.ConnConfig) error {
+			data, err := os.ReadFile("login")
+			if err != nil {
+				return err
+			}
+			c.User, c.Password, _ = strings.Cut(strings.TrimSuffix(string(data), "\n"), "\n")
 			return nil
 		}
 		// end
@@ -144,6 +165,15 @@ func main() {
 			return nil
 		}
 		// end
+	}
+	if refresh != nil && (mode == "pgx-login" || mode == "pgx-password") {
+		login := cfg.BeforeConnect
+		cfg.BeforeConnect = func(ctx context.Context, c *pgx.ConnConfig) error {
+			if err := refresh(ctx, c); err != nil {
+				return err
+			}
+			return login(ctx, c)
+		}
 	}
 	// snippet pool
 	pool, err := pgxpool.NewWithConfig(ctx, cfg)

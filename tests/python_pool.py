@@ -1,4 +1,5 @@
 import asyncio
+import json
 import os
 import ssl
 import sys
@@ -15,7 +16,120 @@ query = "select pg_backend_pid()"
 direct = os.environ["DIRECT"] == "yes"
 
 
+keypair = os.getenv("KEYPAIR")
+paths = "&sslcert=client.crt&sslkey=client.key" if keypair else ""
+shared = ssl.create_default_context(cafile="root.crt")
+if keypair and keypair.endswith("-fixed"):
+    shared.load_cert_chain("client.crt", "client.key")
+
+
+def login_context():
+    if keypair != "pg8000-fresh":
+        return shared
+    ctx = ssl.create_default_context(cafile="root.crt")
+    ctx.load_cert_chain("client.crt", "client.key")
+    return ctx
+
+
 async def test_async():
+    if case in ("async-login", "async-startup", "async-reuse"):
+        # snippet async-settings
+        def settings():
+            return dict(
+                host="127.0.0.1",
+                port=port,
+                database="postgres",
+                ssl=shared,
+                **json.loads(Path("login.json").read_text()),
+            )
+
+        startup = settings()
+        # end
+        if keypair == "async-path":
+
+            def settings():
+                return dict(
+                    dsn=f"postgresql://127.0.0.1:{port}/postgres?sslmode=verify-full&sslrootcert=root.crt"
+                    + paths,
+                    **json.loads(Path("login.json").read_text()),
+                )
+
+            startup = settings()
+        # snippet async-reload
+        pool = (
+            None
+            if direct
+            else await asyncpg.create_pool(**startup, min_size=0, max_size=2)
+        )
+        first = await asyncpg.connect(**startup) if direct else await pool.acquire()
+        print(await first.fetchval(query), flush=True)
+        input()
+        options = startup if case == "async-startup" else settings()
+        if case == "async-reuse":
+            options["user"] = startup["user"]
+        if pool:
+            pool.set_connect_args(**options)
+        # end
+        try:
+            second = (
+                await asyncpg.connect(**options) if direct else await pool.acquire()
+            )
+        except asyncpg.InvalidPasswordError as exc:
+            assert exc.sqlstate == "28P01"
+            print("rejected", flush=True)
+            input()
+        else:
+            print(await second.fetchval(query), flush=True)
+            input()
+            if pool:
+                await pool.release(second)
+            else:
+                await second.close()
+        if pool:
+            await pool.release(first)
+            await pool.close()
+        else:
+            await first.close()
+        return
+    if keypair:
+        # Keep the password source unchanged as the TLS configuration varies.
+        opts = {
+            "host": "127.0.0.1",
+            "port": port,
+            "user": "app",
+            "database": "postgres",
+        }
+        if keypair == "async-fixed":
+            opts["ssl"] = shared
+        else:
+            opts = {
+                "dsn": f"postgresql://app@127.0.0.1:{port}/postgres?sslmode=verify-full&sslrootcert=root.crt"
+                + paths
+            }
+        if case == "async-passfile":
+            opts["passfile"] = "pgpass"
+        else:
+            opts["password"] = lambda: Path("secret").read_text().rstrip("\n")
+        pool = (
+            None
+            if direct
+            else await asyncpg.create_pool(**opts, min_size=0, max_size=2)
+        )
+        held = []
+        for _ in range(2):
+            c = await asyncpg.connect(**opts) if direct else await pool.acquire()
+            held.append(c)
+            print(await c.fetchval(query), flush=True)
+            input()
+        for c in held:
+            if pool:
+                await pool.release(c)
+            else:
+                await c.close()
+        if pool:
+            await pool.close()
+        return
+
     if direct:
         ctx = ssl.create_default_context(cafile="root.crt")
         if case == "async-fixed":
@@ -117,6 +231,13 @@ elif case.startswith("psy"):
             "&sslcert=client.crt&sslkey=client.key"
         )
         # end
+    elif case == "psy-service":
+        # snippet psy-service
+        dsn = (
+            f"postgresql://127.0.0.1:{port}/postgres"
+            "?service=rotation&sslmode=verify-full&sslrootcert=root.crt"
+        )
+        # end
     else:
         # snippet psy-password
         dsn = (
@@ -125,6 +246,7 @@ elif case.startswith("psy"):
             "&passfile=pgpass"
         )
         # end
+    dsn += paths
     if direct:
         import psycopg
 
@@ -160,6 +282,21 @@ else:
 
         pool = None if direct else QueuePool(connect, pool_size=2)
         # end
+    elif case == "pg8000-login":
+        # snippet pg8000-login
+        def connect():
+            user, password = Path("login").read_text().splitlines()
+            return pg8000.dbapi.connect(
+                host="127.0.0.1",
+                port=port,
+                database="postgres",
+                user=user,
+                password=password,
+                ssl_context=login_context(),
+            )
+
+        pool = None if direct else QueuePool(connect, pool_size=2)
+        # end
     elif case in ("pg8000-password", "pg8000-token"):
         # snippet pg8000-secret
         def connect():
@@ -168,7 +305,7 @@ else:
                 port=port,
                 database="postgres",
                 user="app",
-                ssl_context=ssl.create_default_context(cafile="root.crt"),
+                ssl_context=login_context(),
                 password=Path("secret").read_text().rstrip("\n"),
             )
 

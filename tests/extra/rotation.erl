@@ -4,16 +4,22 @@
 start_link(_) ->
     TLS = [{verify,verify_peer}, {server_name_indication,"localhost"},
            {cacertfile,"root.crt"}],
-    {User, Password, Options} = case os:getenv("METHOD") of
-        "cert" ->
+    Cert = os:getenv("METHOD") == "cert",
+    Options = case Cert orelse os:getenv("KEYPAIR") /= false of
+        true ->
             case os:getenv("CLEAR_PEM") of
                 "yes" -> ssl:clear_pem_cache();
                 _ -> ok
             end,
-            {"reader", "", [{certfile,"client.crt"}, {keyfile,"client.key"} | TLS]};
-        _ ->
-            {ok, Data} = file:read_file("secret"),
-            {"app", string:trim(binary_to_list(Data)), TLS}
+            [{certfile,"client.crt"}, {keyfile,"client.key"} | TLS];
+        false -> TLS
+    end,
+    {User, Password} = case Cert of
+        true -> {"reader", ""};
+        false ->
+            {ok, Data} = file:read_file("login"),
+            [Role, Secret, ""] = string:split(binary_to_list(Data), "\n", all),
+            {Role, Secret}
     end,
     epgsql:connect("127.0.0.1", User, Password,
         [{port,list_to_integer(os:getenv("TEST_PORT"))},

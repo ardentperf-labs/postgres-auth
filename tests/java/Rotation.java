@@ -22,6 +22,11 @@ class Rotation {
                 + "?user=reader&sslmode=verify-full&sslrootcert=root.crt"
                 + "&sslcert=client.crt&sslkey=client.pk8";
             // end
+        } else if(args[0].endsWith("service")) {
+            // snippet jdbc-service
+            url = "jdbc:postgresql://127.0.0.1:" + port + "/postgres"
+                + "?service=rotation&sslmode=verify-full&sslrootcert=root.crt";
+            // end
         } else if(args[0].endsWith("static")) {
             // snippet jdbc-static
             url = "jdbc:postgresql://127.0.0.1:" + port + "/postgres"
@@ -35,6 +40,8 @@ class Rotation {
                 + "?user=app&sslmode=verify-full&sslrootcert=root.crt";
             // end
         }
+        if (System.getenv("KEYPAIR") != null)
+            url += "&sslcert=client.crt&sslkey=client.pk8";
         DataSource pool;
         if ("yes".equals(System.getenv("DIRECT"))) {
             pool = null;
