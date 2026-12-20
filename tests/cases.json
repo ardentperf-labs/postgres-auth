@@ -1,0 +1,192 @@
+[
+  {
+    "group": "psy",
+    "runner": "python",
+    "id": "psy-cert",
+    "method": "cert",
+    "access": "url",
+    "name": "Certificate and key paths",
+    "expect": "fresh",
+    "snippet": "psy-cert"
+  },
+  {
+    "group": "psy",
+    "runner": "python",
+    "id": "psy-password",
+    "method": "password",
+    "access": "url",
+    "name": "Password file in the DSN",
+    "expect": "fresh",
+    "snippet": "psy-password"
+  },
+  {
+    "group": "hikari",
+    "runner": "java",
+    "id": "hikari-cert",
+    "method": "cert",
+    "access": "url",
+    "name": "Client files in the JDBC URL",
+    "expect": "fresh",
+    "snippet": "jdbc-cert"
+  },
+  {
+    "group": "hikari",
+    "runner": "java",
+    "id": "hikari-pass",
+    "method": "password",
+    "access": "config",
+    "name": "PGPASSFILE and a passwordless URL",
+    "expect": "fresh",
+    "snippet": "jdbc-pass"
+  },
+  {
+    "group": "hikari",
+    "runner": "java",
+    "id": "hikari-static",
+    "method": "password",
+    "access": "url",
+    "name": "Password embedded at startup",
+    "expect": "rejected",
+    "snippet": "jdbc-static"
+  },
+  {
+    "group": "dbcp",
+    "runner": "java",
+    "id": "dbcp-cert",
+    "method": "cert",
+    "access": "url",
+    "name": "Client files in the JDBC URL",
+    "expect": "fresh",
+    "snippet": "jdbc-cert"
+  },
+  {
+    "group": "dbcp",
+    "runner": "java",
+    "id": "dbcp-pass",
+    "method": "password",
+    "access": "config",
+    "name": "PGPASSFILE and a passwordless URL",
+    "expect": "fresh",
+    "snippet": "jdbc-pass"
+  },
+  {
+    "group": "dbcp",
+    "runner": "java",
+    "id": "dbcp-static",
+    "method": "password",
+    "access": "url",
+    "name": "Password embedded at startup",
+    "expect": "rejected",
+    "snippet": "jdbc-static"
+  },
+  {
+    "group": "async",
+    "runner": "python",
+    "id": "async-path",
+    "method": "cert",
+    "access": "url",
+    "name": "File paths in the DSN",
+    "expect": "fresh",
+    "snippet": "async-path"
+  },
+  {
+    "group": "async",
+    "runner": "python",
+    "id": "async-fixed",
+    "method": "cert",
+    "access": "code",
+    "name": "Reused SSLContext",
+    "expect": "stale",
+    "snippet": "async-fixed"
+  },
+  {
+    "group": "async",
+    "runner": "python",
+    "id": "async-password",
+    "method": "password",
+    "access": "code",
+    "name": "Read the secret in a callback",
+    "expect": "fresh",
+    "snippet": "async-secret"
+  },
+  {
+    "group": "async",
+    "runner": "python",
+    "id": "async-token",
+    "method": "token",
+    "access": "code",
+    "name": "Read the secret in a callback",
+    "expect": "fresh",
+    "snippet": "async-secret"
+  },
+  {
+    "group": "pg8000",
+    "runner": "python",
+    "id": "pg8000-fresh",
+    "method": "cert",
+    "access": "code",
+    "name": "New SSLContext per connection",
+    "expect": "fresh",
+    "snippet": "pg8000-fresh"
+  },
+  {
+    "group": "pg8000",
+    "runner": "python",
+    "id": "pg8000-fixed",
+    "method": "cert",
+    "access": "code",
+    "name": "Shared SSLContext",
+    "expect": "stale",
+    "snippet": "pg8000-fixed"
+  },
+  {
+    "group": "node",
+    "runner": "node",
+    "id": "node-path",
+    "method": "cert",
+    "access": "url",
+    "name": "Paths in the connection string",
+    "expect": "fresh",
+    "snippet": "node-path"
+  },
+  {
+    "group": "node",
+    "runner": "node",
+    "id": "node-fixed",
+    "method": "cert",
+    "access": "code",
+    "name": "Preloaded certificate buffers",
+    "expect": "stale",
+    "snippet": "node-fixed"
+  },
+  {
+    "group": "node",
+    "runner": "node",
+    "id": "node-pass",
+    "method": "password",
+    "access": "config",
+    "name": "PGPASSFILE with no inline password",
+    "expect": "fresh",
+    "snippet": "node-pass"
+  },
+  {
+    "group": "node",
+    "runner": "node",
+    "id": "node-password",
+    "method": "password",
+    "access": "code",
+    "name": "Password function reading a file",
+    "expect": "fresh",
+    "snippet": "node-secret"
+  },
+  {
+    "group": "node",
+    "runner": "node",
+    "id": "node-token",
+    "method": "token",
+    "access": "code",
+    "name": "Password function reading a file",
+    "expect": "fresh",
+    "snippet": "node-secret"
+  }
+]

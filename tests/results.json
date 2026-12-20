@@ -1,0 +1,25 @@
+{
+  "postgres": "18.7",
+  "date": "2026-12-20",
+  "results": {
+    "psy-cert": "fresh",
+    "psy-password": "fresh",
+    "hikari-cert": "fresh",
+    "hikari-pass": "fresh",
+    "hikari-static": "rejected",
+    "dbcp-cert": "fresh",
+    "dbcp-pass": "fresh",
+    "dbcp-static": "rejected",
+    "async-path": "fresh",
+    "async-fixed": "stale",
+    "async-password": "fresh",
+    "async-token": "fresh",
+    "pg8000-fresh": "fresh",
+    "pg8000-fixed": "stale",
+    "node-path": "fresh",
+    "node-fixed": "stale",
+    "node-pass": "fresh",
+    "node-password": "fresh",
+    "node-token": "fresh"
+  }
+}

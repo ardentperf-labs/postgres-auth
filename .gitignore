@@ -1,0 +1,8 @@
+tests/java/lib/
+*.class
+**/target/
+**/node_modules/
+**/bin/
+**/obj/
+__pycache__/
+.venv/
