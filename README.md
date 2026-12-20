@@ -1,6 +1,6 @@
 # Postgres Auth
 
-[Postgres Auth](https://ardentperf-labs.github.io/postgres-auth/) · [Compatibility matrix](https://ardentperf-labs.github.io/postgres-auth/#matrix) · [Server CA rotation](https://ardentperf-labs.github.io/postgres-auth/#matrix/trust) · [Client guide](https://ardentperf-labs.github.io/postgres-auth/#clients) · [Provider notes](PROVIDERS.md) · [Examples](https://ardentperf-labs.github.io/postgres-auth/#examples) · [How I test](https://ardentperf-labs.github.io/postgres-auth/#testing)
+[Postgres Auth](https://ardentperf-labs.github.io/postgres-auth/) · [Compatibility matrix](https://ardentperf-labs.github.io/postgres-auth/#matrix) · [Server CA rotation](https://ardentperf-labs.github.io/postgres-auth/#matrix/trust) · [Client guide](https://ardentperf-labs.github.io/postgres-auth/#clients) · [Provider notes](PROVIDERS.md) · [How I test](https://ardentperf-labs.github.io/postgres-auth/#testing)
 
 Does the next physical Postgres connection use a replacement credential? I compare an existing pool with direct client calls in a separate run. In each run the first session stays open while the credentials change on disk. The matrix lists both successes and failures. By default, the matrix groups rows by language, then pool or driver, then rotation. Choose **Sort by** to change the order. **Both work** requires success in both modes. **Any failure** includes a failure in either mode.
 
@@ -14,7 +14,7 @@ Every result applies to the listed client, version and settings. Several languag
 
 ## Reproduce one case
 
-Open a setup in the matrix. **Test definition** highlights the exact record in [cases.json](tests/cases.json). **Client source** opens the program. Copy the command below the links to build and run that case in both connection modes.
+Select a pool or driver in the matrix to open its guide. **Test definition** highlights the exact record in [cases.json](tests/cases.json). **Client source** opens the program. Copy the command below the links to build and run that case in both connection modes.
 
 Use a non-root Linux x86-64 account with Python 3.14, PostgreSQL 18 server and client tools, OpenSSL, and the runtime for your chosen client. Run from the repository root. For example, this reproduces the asyncpg test with a reused TLS context.
 

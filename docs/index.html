@@ -21,9 +21,9 @@
         );
       } catch {}
     </script>
-    <link rel="stylesheet" href="style.css?v=12" />
+    <link rel="stylesheet" href="style.css?v=13" />
     <script defer src="data.js?v=7"></script>
-    <script defer src="app.js?v=8"></script>
+    <script defer src="app.js?v=9"></script>
   </head>
   <body data-route="home">
     <a href="#content" class="skip">Skip to content</a>
@@ -38,7 +38,6 @@
             ><span class="short-nav">Matrix</span></a
           >
           <a href="#clients">Client guide</a>
-          <a href="#examples">Examples</a>
           <a href="#testing">How I test</a>
         </nav>
         <div class="actions">
@@ -111,7 +110,10 @@
         <div class="wrap">
           <div class="intro">
             <h1 id="heading">Compatibility <em>matrix</em></h1>
-            <p id="summary"></p>
+            <p>
+              Compare pooled and direct connections when a client certificate, password, username or
+              server CA changes. Tokens use the password field.
+            </p>
             <a href="#testing" id="verified"></a>
           </div>
           <img
@@ -152,7 +154,7 @@
             <button data-outcome="works" aria-pressed="false">Both work <span></span></button>
             <button data-outcome="fails" aria-pressed="false">Any failure <span></span></button>
           </div>
-          <span id="count" role="status"></span>
+          <span id="count" role="status" class="sr-only"></span>
           <button id="clear" class="reset" hidden>Clear filters</button>
           <a id="packing" href="#dependencies">Driver dependencies</a>
         </div>
@@ -385,6 +387,6 @@
       ><a href="https://github.com/ardentperf-labs">ardentperf-labs ↗</a>
     </footer>
     <dialog aria-labelledby="title"><div class="panel"></div></dialog>
-    <noscript>Enable JavaScript to browse examples or read the test programs on GitHub.</noscript>
+    <noscript>Enable JavaScript to use the matrix or read the test programs on GitHub.</noscript>
   </body>
 </html>

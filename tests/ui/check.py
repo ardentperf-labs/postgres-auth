@@ -257,7 +257,12 @@ def check(browser):
       .every(a=>data.cases.some(c=>a.hash==='#case/'+c.id))""")
     assert page.locator(".table .token").count() == 0
     assert page.locator(".table .trust").count() == len(trust)
-    total = page.evaluate("Object.keys(data.groups).length")
+    assert page.locator("nav a").evaluate_all("links => links.map(a => a.hash)") == [
+        "#matrix",
+        "#clients",
+        "#testing",
+    ]
+    assert page.locator("#count").inner_text() == f"{len(cases)} configurations"
     assert page.locator(".table tbody tr").count() == len(cases)
     assert page.locator("nav [aria-current]").get_attribute("href") == "#matrix"
     assert page.locator(".table th").all_text_contents() == [
@@ -545,32 +550,9 @@ def check(browser):
         page.click("#clear")
         page.click('nav a[href="#clients"]')
         page.wait_for_selector("#clients h1")
-    page.click('nav a[href="#examples"]')
-    page.wait_for_selector(".card")
-    assert page.locator(".card").count() == total
-    assert page.locator(".card .tag.trust").count() == total
-    page.select_option("#method", "trust")
-    assert page.locator(".card .tag").count() == total
-    assert page.evaluate("""[...document.querySelectorAll('.card')].every(card=>{
-        const row = byId.get(card.hash.split('/')[1]);
-        return row.method==='trust' && card.querySelector('p').innerText.includes(row.name);
-    })""")
-    page.locator(".card").first.click()
-    page.wait_for_selector("dialog[open]")
-    assert "Server CA" in page.locator("details[open] summary").inner_text()
-    page.keyboard.press("Escape")
-    page.click("#clear")
-    check_width(page)
-    audit(page)
-    for width in (320, 375, 390, 700, 701, 740, 768, 900, 1081, 1151, 1440):
-        page.set_viewport_size({"width": width, "height": 800})
-        check_width(page)
-        assert page.evaluate("""[...document.querySelectorAll('.top')].every(top=>{
-          const title=top.querySelector('h2').getBoundingClientRect()
-          return top.firstElementChild.getBoundingClientRect().right<=title.left &&
-            title.right<=top.lastElementChild.getBoundingClientRect().left &&
-            top.lastElementChild.getBoundingClientRect().width>=18
-        })"""), width
+    page.click('nav a[href="#matrix"]')
+    page.wait_for_selector(".table table")
+    assert page.locator(".table tbody tr").count() == len(cases)
     page.set_viewport_size({"width": 320, "height": 800})
     page.click('nav a[href="#testing"]')
     page.wait_for_selector("#testing h1")
@@ -587,14 +569,14 @@ def check(browser):
     page.wait_for_selector("dialog[open]")
     assert "JWT-SVID" in page.locator("details[open]").inner_text()
     page.keyboard.press("Escape")
-    page.goto(INDEX + "#guide/pgx-trust")
+    page.goto(INDEX + "#case/pgx-trust")
     page.wait_for_selector("dialog[open]")
     assert page.locator("details[open] summary .warn").count() == 2
     assert "TLS verification failed" in page.locator("details[open]").inner_text()
     assert not re.search(r"\bwe\b", page.locator("body").text_content(), re.IGNORECASE)
     assert not errors, errors
     print(
-        f"Checked {total} guides, {len(linked)} linked tests, clipboard, filters, theme, mobile touch scrolling, responsive layout and axe."
+        f"Checked {len(groups)} guides, {len(linked)} linked tests, clipboard, filters, theme, mobile touch scrolling, responsive layout and axe."
     )
 
 

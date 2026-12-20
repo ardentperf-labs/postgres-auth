@@ -117,8 +117,6 @@ nav,
 #filters,
 label,
 .tag,
-.tags,
-.top,
 footer,
 .row,
 summary,
@@ -410,14 +408,6 @@ h2 {
   font-weight: 620;
   letter-spacing: -0.045em;
 }
-#count {
-  font-size: 14px;
-  font-weight: 650;
-  padding: 2px 10px;
-  border-radius: 20px;
-  background: var(--green);
-  color: var(--teal);
-}
 #filters {
   margin-left: auto;
   gap: 10px;
@@ -446,12 +436,6 @@ button.copy {
   border-color: var(--teal);
   background: var(--green);
 }
-#list {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-}
-.card,
 details,
 .table {
   background: var(--surface);
@@ -459,64 +443,13 @@ details,
   border-radius: 14px;
   box-shadow: var(--shadow);
 }
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 17px;
-  padding: 23px;
-  transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
-}
-.card:hover {
-  border-color: var(--teal);
-  box-shadow: 0 4px 16px #1843370e;
-  color: var(--ink);
-}
-.top {
-  gap: 14px;
-}
-.top img {
-  width: 43px;
-  height: 43px;
-  object-fit: contain;
-}
 .dark img[alt="Rust"] {
   filter: invert(1);
 }
-.top > svg {
-  margin-left: auto;
-  color: var(--teal);
-}
-.top small,
 .muted,
-.card p,
 .article p,
 footer {
   color: var(--muted);
-}
-.top small {
-  font-size: 14px;
-  font-weight: 520;
-}
-.top h2 {
-  font-size: 21px;
-  letter-spacing: -0.035em;
-  line-height: 1.25;
-}
-.card p {
-  font-size: 15px;
-  line-height: 1.56;
-  margin-bottom: 3px;
-}
-.tags {
-  gap: 7px;
-  flex-wrap: wrap;
-  margin-top: auto;
-}
-.tags:has(.tag:nth-child(4)) {
-  display: grid;
-  grid-template-columns: repeat(2, max-content);
 }
 .tag,
 .state {
@@ -557,9 +490,6 @@ footer.wrap {
   padding: 24px 0;
   font-size: 14px;
   flex-wrap: wrap;
-}
-#list > div {
-  grid-column: 1/-1;
 }
 .table {
   overflow-x: auto;
@@ -776,9 +706,6 @@ tbody tr:last-child td {
   nav {
     gap: 22px;
   }
-  #list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   #filters {
     gap: 8px;
   }
@@ -886,14 +813,6 @@ tbody tr:last-child td {
     margin-bottom: 12px;
     gap: 9px;
   }
-  #list {
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-  .card {
-    padding: 19px;
-    gap: 14px;
-  }
   #filters {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -926,9 +845,6 @@ tbody tr:last-child td {
   }
   #outcomes {
     order: 4;
-  }
-  #count {
-    order: 5;
   }
   #clear {
     order: 6;
@@ -1001,16 +917,6 @@ tbody tr:last-child td {
   #outcomes button {
     gap: 3px;
     padding: 7px 4px;
-  }
-  .top {
-    gap: 8px;
-  }
-  .top img {
-    width: 32px;
-    height: 32px;
-  }
-  .top h2 {
-    font-size: 18px;
   }
 }
 
@@ -1111,8 +1017,6 @@ nav {
   gap: clamp(16px, 2vw, 30px);
 }
 .intro,
-.top > div,
-.top h2,
 .panel h2,
 summary strong,
 .article h1,
@@ -1120,18 +1024,8 @@ summary strong,
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.elephant,
-.top > img,
-.top > svg,
-.top > .monogram {
+.elephant {
   flex-shrink: 0;
-}
-.top > .monogram {
-  width: 40px;
-  height: 40px;
-}
-.top > div {
-  flex: 1;
 }
 .article.client-guide {
   max-width: 810px;

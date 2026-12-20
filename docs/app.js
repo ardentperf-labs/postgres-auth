@@ -6,7 +6,6 @@ const symbols = {
     "M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0",
   dark: "M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10",
   search: "M17 17l4 4M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0",
-  arrow: "M4 12h16m-7-7 7 7-7 7",
   down: "m6 9 6 6 6-6",
   close: "M5 5l14 14M5 19 19 5",
   language: "m7 7-5 5 5 5m10 0 5-5-5-5M14 4l-4 16",
@@ -141,12 +140,7 @@ function badge(c, type = "results") {
 function tag(method) {
   return `<span class="tag ${method}">${icon(method === "token" ? "password" : method, 15)}${methods[method]}</span>`;
 }
-function cardHeading(group, arrow = true) {
-  const [lang, name] = data.groups[group];
-  return `<div class="top">${languageIcon(lang)}<div><small>${lang}</small><h2>${name}</h2></div>${arrow ? icon("arrow", 21) : ""}</div>`;
-}
-let matrix = true,
-  outcomeFilter = "all";
+let outcomeFilter = "all";
 const sortOrder = $("#sort");
 const columns = {
   language: "Language",
@@ -218,7 +212,6 @@ function positionHeader() {
 window.addEventListener("scroll", positionHeader, { passive: true });
 function render() {
   const previousOffset = $(".table")?.scrollLeft || 0;
-  sortOrder.parentNode.hidden = !matrix;
   const terms = search.value
     .toLowerCase()
     .trim()
@@ -288,9 +281,8 @@ function render() {
     button.querySelector("span").textContent = totals[button.dataset.outcome];
     button.setAttribute("aria-pressed", button.dataset.outcome === outcomeFilter);
   }
-  const groups = Object.keys(data.groups).filter((g) => matches.some((c) => c.group === g));
-  $("#count").textContent = matrix ? matches.length + " configurations" : groups.length + " guides";
-  $("#count").classList.toggle("sr-only", matrix);
+  $("#count").textContent =
+    matches.length + (matches.length === 1 ? " configuration" : " configurations");
   const q = search.value;
   const note =
     $("#method").value === "trust" || /server trust|server ca|sslrootcert|root ca/i.test(q)
@@ -308,24 +300,10 @@ function render() {
   $("#scope").innerHTML = note;
   $("#clear").hidden =
     !search.value && !filters.some(([key]) => $("#" + key).value) && outcomeFilter === "all";
-  $("#offset-note").hidden = !matrix || !matches.length;
-  $("#list").innerHTML = !matches.length
-    ? `<div>No matching configurations. <button class="reset">Clear search and filters</button></div>`
-    : matrix
-      ? table(matches)
-      : groups
-          .map((g) => {
-            const items = matches.filter((c) => c.group === g);
-            const tags = Object.keys(rotations).filter((method) =>
-              items.some((item) => item.method === method),
-            );
-            const description = $("#method").value
-              ? items.map((item) => item.name).join(" · ")
-              : data.groups[g][3];
-            return `<a class="card" href="#guide/${items[0].id}">${cardHeading(g)}
-        <p>${description}</p><div class="tags">${tags.map(tag).join("")}${items.every((c) => data.results[c.id] !== "fresh" && data.direct[c.id] !== "fresh") ? badge(items[0]) : ""}</div></a>`;
-          })
-          .join("");
+  $("#offset-note").hidden = !matches.length;
+  $("#list").innerHTML = matches.length
+    ? table(matches)
+    : `<div>No matching configurations. <button class="reset">Clear search and filters</button></div>`;
   if ($(".table")) {
     $(".table").scrollLeft = previousOffset;
     positionHeader();
@@ -733,7 +711,6 @@ function show(c) {
   dialog.scrollTop = 0;
 }
 function listHash() {
-  if (!matrix) return "#examples";
   const method = $("#method").value;
   return method ? "#matrix/" + method : "#matrix";
 }
@@ -742,7 +719,7 @@ function closeGuide() {
   const link =
     document.activeElement.hash === location.hash
       ? document.activeElement
-      : $('.card[href="' + location.hash + '"],td a[href="' + location.hash + '"]');
+      : $('td a[href="' + location.hash + '"]');
   history.replaceState(null, "", listHash());
   document.title = $("#heading").textContent + " | Postgres Auth";
   if (link) link.focus({ preventScroll: true });
@@ -801,7 +778,7 @@ $("#boundary-tests").innerHTML = Object.entries(data.handoff.sources)
   .join("");
 function route() {
   const [, page, id] = location.hash.match(/^#(\w+)(?:\/(.+))?$/) || [];
-  const c = ["case", "guide"].includes(page) && byId.get(id);
+  const c = page === "case" && byId.get(id);
   if (page === "content") {
     $("#content").focus();
     return;
@@ -817,14 +794,6 @@ function route() {
     "certificates",
     "jdbc",
   ].includes(page);
-  const previousMatrix = matrix;
-  matrix = page !== "examples" && page !== "guide";
-  $("#heading").innerHTML = matrix
-    ? "Compatibility <em>matrix</em>"
-    : "Connection <em>examples</em>";
-  $("#summary").textContent = matrix
-    ? "Compare pooled and direct connections when a client certificate, password, username or server CA changes. Tokens use the password field."
-    : "Find tested settings and code for rotating client certificates, passwords, usernames and server CAs.";
   document.title =
     (clients ? "Client guide" : testing ? "How I test" : $("#heading").textContent) +
     " | Postgres Auth";
@@ -834,15 +803,12 @@ function route() {
   $("#clients").hidden = !clients;
   $("#testing").hidden = !testing;
   for (const a of document.querySelectorAll("nav a")) {
-    if (
-      !home &&
-      a.hash === (clients ? "#clients" : testing ? "#testing" : matrix ? "#matrix" : "#examples")
-    )
+    if (!home && a.hash === (clients ? "#clients" : testing ? "#testing" : "#matrix"))
       a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   }
   if (c) {
-    if (previousMatrix !== matrix || !$("#list").childElementCount) render();
+    if (!$("#list").childElementCount) render();
     show(c);
   } else {
     const returningToList = dialog.open && location.hash === listHash();
@@ -862,7 +828,7 @@ function route() {
   document.body.dataset.route = page || "home";
 }
 $("#filters").onchange = (event) => {
-  if (matrix && event.target.id === "method") history.replaceState(null, "", listHash());
+  if (event.target.id === "method") history.replaceState(null, "", listHash());
   filterChanged();
 };
 search.oninput = render;
