@@ -31,7 +31,7 @@ def add(
 
 
 def connection(case, port):
-    cert = case["method"] == "cert"
+    cert = case["method"] in ("cert", "trust")
     user = "reader" if cert else "app"
     root = "sslmode=verify-full&sslrootcert=root.crt"
     if case["style"] == "jdbc":
@@ -64,8 +64,11 @@ def settings(case, port, direct):
     }
     if case["style"] == "net" and direct:
         env["DATABASE_URL"] += ";Pooling=false"
-    env.update(METHOD=case["method"], CLEAR_PEM=case.get("clear", "no"))
-    if case["id"] == "dart-reload":
+    env.update(
+        METHOD="cert" if case["method"] == "trust" else case["method"],
+        CLEAR_PEM=case.get("clear", "no"),
+    )
+    if case.get("mode", case["id"]) == "dart-reload":
         env["RELOAD"] = "yes"
     if case["group"] == "dart" and direct:
         env["DATABASE_URL"] = env["DATABASE_URL"].split("&max_")[0]
@@ -77,7 +80,7 @@ def settings(case, port, direct):
             PGSSLMODE="verify-full",
             PGSSLROOTCERT="root.crt",
         )
-        if case["method"] == "cert":
+        if case["method"] in ("cert", "trust"):
             env.update(PGUSER="reader", PGSSLCERT="client.crt", PGSSLKEY="client.key")
         else:
             env.update(PGUSER="app", PGPASSFILE=str(Path("pgpass").absolute()))

@@ -99,7 +99,21 @@ def check(browser):
     assert (
         page.locator("#home").is_visible() and not page.locator(".library").is_visible()
     )
+    assert not page.locator("header").is_visible()
+    assert not page.locator("footer").is_visible()
     audit(page)
+    page.emulate_media(color_scheme="dark", reduced_motion="reduce")
+    assert page.evaluate(
+        "document.querySelector('#home').getAnimations({subtree:true}).length === 0"
+    )
+    audit(page)
+    page.emulate_media(color_scheme="light", reduced_motion="no-preference")
+    for anchor in ("tokens", "roles", "spiffe"):
+        page.click(f'.use-cases a[href="#{anchor}"]')
+        page.wait_for_selector("#clients")
+        assert page.locator("#" + anchor).is_visible()
+        page.click("a.brand")
+        page.wait_for_selector("#home")
     for width in (
         320,
         360,
@@ -136,14 +150,24 @@ def check(browser):
         page.wait_for_selector("#home")
     page.click(".explore")
     page.wait_for_selector(".table table")
-    cases = page.evaluate("data.cases")
+    cases = page.evaluate("authCases")
+    trust = page.evaluate("trustCases")
+    assert len(trust) == 56 and len(cases) == 108
+    assert page.locator("#method option").all_text_contents() == [
+        "All rotations",
+        "Certificate",
+        "Password",
+        "Username",
+    ]
+    assert {c["group"] for c in trust} == set(page.evaluate("Object.keys(data.groups)"))
+    assert page.locator(".table .trust,.table .token").count() == 0
     total = page.evaluate("Object.keys(data.groups).length")
     assert page.locator(".table tbody tr").count() == len(cases)
     assert page.locator("nav [aria-current]").get_attribute("href") == "#matrix"
     assert page.locator(".table th").all_text_contents() == [
         "Language",
         "Pool / driver",
-        "Method",
+        "Rotating",
         "Setup",
         "Access",
         "Pooled",
@@ -173,7 +197,7 @@ def check(browser):
         for outcome, status in [("fails", "warn"), ("works", "fresh")]:
             page.click(f'button[data-outcome="{outcome}"]')
             expected = page.evaluate(
-                "([mode,fresh])=>Object.values(data[mode]).filter(s=>(s==='fresh')===fresh).length",
+                "([mode,fresh])=>authCases.filter(c=>(data[mode][c.id]==='fresh')===fresh).length",
                 [mode, status == "fresh"],
             )
             assert page.locator(".table tbody tr").count() == expected > 0
@@ -183,7 +207,7 @@ def check(browser):
     assert (
         page.locator(".table tbody tr").count()
         == page.evaluate(
-            "data.cases.filter(c=>data.results[c.id]!==data.direct[c.id]).length"
+            "authCases.filter(c=>data.results[c.id]!==data.direct[c.id]).length"
         )
         > 0
     )
@@ -193,7 +217,7 @@ def check(browser):
         assert (
             page.locator(".table tbody tr").count()
             == page.evaluate(
-                """kind=>data.cases.filter(c=>{
+                """kind=>authCases.filter(c=>{
             const k=data.clients[c.group].kind
             return kind==='independent'?k!=='libpq':k===kind
         }).length""",
@@ -206,7 +230,7 @@ def check(browser):
     assert page.locator("#scope").is_visible()
     for provider in ("AWS IAM", "Azure Entra", "Google Cloud SQL"):
         page.fill("#search", provider)
-        assert page.locator("#scope a").get_attribute("href") == "#tokens"
+        assert page.locator("#scope a").last.get_attribute("href") == "#tokens"
         assert page.locator(".table tbody tr").count() > 0
     page.fill("#search", "Vault dynamic")
     assert page.locator(".table tbody tr").count() == 2
@@ -227,11 +251,36 @@ def check(browser):
         check_width(page)
     audit(page)
     catalog = (HERE.parent / "cases.json").read_text().splitlines()
-    assert len(cases) == len(json.loads("\n".join(catalog)))
-    for i, case in enumerate(cases):
+    all_cases = json.loads("\n".join(catalog))
+    linked = set()
+    for i, case in enumerate(cases + trust):
+        if i == len(cases):
+            page.click("#trust-link")
+            page.wait_for_selector(".table .trust")
+            assert page.locator("#method").is_hidden()
+            assert page.locator(".table tbody tr").count() == len(trust)
+            assert page.locator(".table .trust").count() == len(trust)
+            audit(page)
+            page.check("#different")
+            assert page.locator(".table tbody tr").count() == 1
+            page.click("#clear")
         page.click(f'a[href="#case/{case["id"]}"]')
         page.wait_for_selector("dialog[open]")
-        link = page.locator("details[open] .definition").get_attribute("href")
+        link = page.locator("details[open] .definition").first.get_attribute("href")
+        linked.add(case["id"])
+        if "jwt" in case:
+            jwt = page.locator("details[open] .jwt-test")
+            line = jwt.locator(".definition").get_attribute("href").split("#L")[1]
+            a, b = map(int, line.split("-L"))
+            assert (
+                json.loads("\n".join(catalog[a - 1 : b]).rstrip(","))["id"]
+                == case["jwt"]
+            )
+            assert (
+                jwt.locator("code").text_content()
+                == "bash tests/check.sh " + case["jwt"]
+            )
+            linked.add(case["jwt"])
         match = re.fullmatch(
             r"https://github.com/ardentperf-labs/postgres-auth/blob/[^/]+/tests/cases.json#L(\d+)-L(\d+)",
             link,
@@ -249,7 +298,7 @@ def check(browser):
             .endswith("/tests/" + path + case.get("sourceLines", ""))
         )
         assert (
-            page.locator("details[open] .replay code").text_content()
+            page.locator("details[open] .replay code").first.text_content()
             == "bash tests/check.sh " + case["id"]
         )
         expected = case.get("url", case["code"])
@@ -288,16 +337,26 @@ def check(browser):
         page.keyboard.press("Escape")
         page.wait_for_selector("dialog", state="hidden")
         assert page.evaluate("document.activeElement.hash") == "#case/" + case["id"]
+    assert linked == {c["id"] for c in all_cases}
+    page.click("#trust-link")
+    page.wait_for_selector(".table .cert")
+    assert page.locator(".table tbody tr").count() == len(cases)
     page.click('nav a[href="#clients"]')
     page.wait_for_selector("#clients h1")
     check_width(page)
     audit(page)
     assert page.evaluate("""Array.from(document.querySelectorAll('#clients a[href^="#case/"]'))
       .every(a=>data.cases.some(c=>a.hash==='#case/'+c.id))""")
-    for method, count in [("long", 9), ("dynamic", 2), ("cert", 55), ("token", 47)]:
+    for method, count in [
+        ("long", 49),
+        ("username", 4),
+        ("cert", 55),
+        ("password", 49),
+    ]:
         page.click(f'.matrix-link[href="#matrix/{method}"]')
         page.wait_for_function(
-            "v=>document.querySelector('#method').value===v", arg=method
+            "v=>document.querySelector('#method').value===v",
+            arg="password" if method == "long" else method,
         )
         assert page.locator(".table tbody tr").count() == count
         page.click("#clear")
@@ -322,6 +381,19 @@ def check(browser):
     page.wait_for_selector("#testing h1")
     check_width(page)
     audit(page)
+    for legacy, count in [("dynamic", 2), ("token", 47), ("trust", 56)]:
+        page.goto(INDEX + "#matrix/" + legacy)
+        page.wait_for_function(
+            "n=>document.querySelectorAll('.table tbody tr').length===n", arg=count
+        )
+    page.click('#scope a[href="#psql"]')
+    page.wait_for_selector("#psql")
+    assert page.locator("#psql code").inner_text() == r"\connect -"
+    assert "handoff.py#L" in page.locator("#psql a").get_attribute("href")
+    page.goto(INDEX + "#case/node-token")
+    page.wait_for_selector("dialog[open]")
+    assert "JWT-SVID" in page.locator("details[open]").inner_text()
+    page.keyboard.press("Escape")
     page.goto(INDEX + "#guide/pgx-trust")
     page.wait_for_selector("dialog[open]")
     assert page.locator("details[open] summary .warn").count() == 2
@@ -329,7 +401,7 @@ def check(browser):
     assert not re.search(r"\bwe\b", page.locator("body").text_content(), re.IGNORECASE)
     assert not errors, errors
     print(
-        f"Checked {total} guides, {len(cases)} cases, clipboard, filters, theme, mobile touch scrolling, responsive layout and axe."
+        f"Checked {total} guides, {len(linked)} linked tests, clipboard, filters, theme, mobile touch scrolling, responsive layout and axe."
     )
 
 

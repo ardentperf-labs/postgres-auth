@@ -1,8 +1,12 @@
 {
   "date": "2026-12-20",
   "postgres": "18.7",
-  "fingerprint": "9be0de4d40b0c1b37e19871c30c9118bafa868f8cb0643c5a72681efe018d3ff",
+  "fingerprint": "dd62c3fab9c273a088f686ac2a4fc934dc428e2b6a2cdb964f72c83b86c9efd2",
   "psql": "18.7",
+  "trust": {
+    "originalRoot": "untrusted",
+    "replacementRoot": "fresh"
+  },
   "lengths": {
     "100": {
       "environment": true,
@@ -75,6 +79,16 @@
     "net-pass": [
       "fresh",
       "fresh"
+    ]
+  },
+  "username": {
+    "async-user-update": [
+      "fresh",
+      "fresh"
+    ],
+    "async-user-fixed": [
+      "oldUser",
+      "oldUser"
     ]
   },
   "dynamic": {

@@ -153,10 +153,11 @@ def replace(source, dest):
     os.replace("next", dest)
 
 
-def server_files(name, ca):
+def server_files(name, ca, keep_root=False):
     replace(name + ".key", "live.key")
     replace(name + ".crt", "live.crt")
-    replace(ca + ".crt", "root.crt")
+    if not keep_root:
+        replace(ca + ".crt", "root.crt")
 
 
 def token():
@@ -182,7 +183,16 @@ def token():
     return signed.decode()
 
 
-def rotate(stage, method, issue):
+def long_password(punctuation):
+    # Include URL delimiters, JWT alphabet characters and pgpass metacharacters.
+    special = ".-_@/?#&+%=" + punctuation + "Z"
+    value = special + secrets.token_urlsafe(3072)[2 * len(special) :] + special
+    assert len(value) == 4096
+    admin.execute(sql.SQL("ALTER ROLE app PASSWORD {}").format(sql.Literal(value)))
+    return value
+
+
+def rotate(stage, method, issue, literal=False):
     for ext in ["crt", "key", "pk8"]:
         replace(stage + "." + ext, "client." + ext)
     if method in ("password", "token"):
@@ -193,7 +203,7 @@ def rotate(stage, method, issue):
             )
         else:
             pwd = issue()
-        assert not any(ch in pwd for ch in "\\:\r\n")
+        assert not any(ch in pwd for ch in "\r\n")
         if stage == "b":
             old = Path("secret").read_text().strip()
             assert old != pwd
@@ -214,14 +224,13 @@ def rotate(stage, method, issue):
                 pass
         Path("secret.tmp").write_text(pwd + "\n")
         replace("secret.tmp", "secret")
-        Path("secret.tmp").write_text(f"127.0.0.1:{port}:postgres:app:{pwd}\n")
+        escaped = pwd if literal else pwd.replace("\\", "\\\\").replace(":", "\\:")
+        Path("secret.tmp").write_text(f"127.0.0.1:{port}:postgres:app:{escaped}\n")
         replace("secret.tmp", "pgpass")
-    if method == "trust" and stage == "b":
-        reload_server("alternate", "other")
 
 
-def reload_server(name, ca):
-    server_files(name, ca)
+def reload_server(name, ca, keep_root=False):
+    server_files(name, ca, keep_root)
     before = admin.execute("select pg_conf_load_time()").fetchone()[0]
     admin.execute("select pg_reload_conf()")
     for _ in range(100):
@@ -233,7 +242,7 @@ def reload_server(name, ca):
                 user="reader",
                 dbname="postgres",
                 sslmode="verify-full",
-                sslrootcert="root.crt",
+                sslrootcert=ca + ".crt",
                 sslcert="client.crt",
                 sslkey="client.key",
             ):
@@ -258,10 +267,42 @@ def observe(pid):
     return int(row[1]) if row[1] else None
 
 
-def check(case, issue=None, binary=None, direct=False):
+def trust_result(p, offset):
+    """Wait for a backend or an explicit certificate error, even if a pool retries."""
+    with open("pg.log") as log:
+        log.seek(offset)
+        for attempt in range(500):
+            ready = select.select([p.stdout], [], [], 0.02)[0]
+            line = p.stdout.readline().strip() if ready else ""
+            if line == "untrusted" or (line.isdigit() and int(line) > 0):
+                return line
+            # Some clients send a TLS alert, others only report a local error.
+            if re.search(r"alert (unknown ca|certificate unknown)", log.read()):
+                return "untrusted"
+            error = Path("tls-errors").read_text(errors="replace")
+            if re.search(
+                r"CERTIFICATE_VERIFY_FAILED|unable to verify the first certificate|"
+                r"certificate signed by unknown authority|SSL verify error: 20|"
+                r"Bad server certificate|The remote certificate was rejected",
+                error,
+                re.IGNORECASE,
+            ):
+                return "untrusted"
+            if ready and not line:
+                if attempt < 12:
+                    time.sleep(0.02)
+                    continue
+                raise RuntimeError(
+                    "Client exited without a certificate error: " + error[-800:]
+                )
+    raise RuntimeError("No backend or certificate verification error: " + error[:800])
+
+
+def check(case, issue=None, binary=None, direct=False, keep_root=False):
     method = case["method"]
     cert = method in ("cert", "trust")
-    rotate("a", method, issue)
+    literal = case.get("passfile") == "literal"
+    rotate("a", method, issue, literal)
     cmd = ([binary] if binary else commands[case["runner"]]) + [
         case.get("mode", case["id"]),
         str(port),
@@ -273,7 +314,37 @@ def check(case, issue=None, binary=None, direct=False):
     if case["runner"] in languages.commands:
         cmd = commands[case["runner"]]
         env.update(languages.settings(case, port, direct))
-    p = sp.Popen(cmd, stdin=sp.PIPE, stdout=sp.PIPE, text=True, env=env)
+    trust = method == "trust"
+    if case.get("passfile") == "escaped-only":
+        # Confirm the password itself works and the same file works in libpq.
+        with psycopg.connect(
+            host="127.0.0.1",
+            port=port,
+            user="app",
+            dbname="postgres",
+            passfile="pgpass",
+            sslmode="verify-full",
+            sslrootcert="root.crt",
+        ):
+            pass
+        result = sp.run(
+            cmd, check=False, env=env, capture_output=True, text=True, timeout=10
+        )
+        assert result.returncode and not result.stdout
+        assert 'password authentication failed for user "app"' in result.stderr or (
+            'code: "28P01"' in result.stderr
+            and "password authentication failed" in result.stderr
+        ), result.stderr[:400]
+        return "initial"
+    with open("tls-errors", "w") as errors:
+        p = sp.Popen(
+            cmd,
+            stdin=sp.PIPE,
+            stdout=sp.PIPE,
+            text=True,
+            env=env,
+            stderr=errors if trust else None,
+        )
     try:
         first = read(p)
         assert observe(first) == (101 if cert else None)
@@ -283,15 +354,21 @@ def check(case, issue=None, binary=None, direct=False):
         assert libpq == (kind == "libpq"), (case["id"], libpq)
         if kind == "standalone":
             assert ".so" not in mapped
-        rotate("b", method, issue)
+        if trust:
+            # Keep the client key pair unchanged. Only the server CA rotates.
+            reload_server("alternate", "other", keep_root)
+            offset = Path("pg.log").stat().st_size
+        else:
+            rotate("b", method, issue, literal)
         after = admin.execute("select clock_timestamp()").fetchone()[0]
         p.stdin.write("next\n")
         p.stdin.flush()
-        second = read(p)
+        second = trust_result(p, offset) if trust else read(p)
+        if trust and second == "untrusted":
+            return second
         assert observe(first) == (101 if cert else None)
-        if second in ("rejected", "untrusted"):
+        if second == "rejected":
             assert (method, second) in [
-                ("trust", "untrusted"),
                 ("password", "rejected"),
                 ("token", "rejected"),
             ]
@@ -305,7 +382,11 @@ def check(case, issue=None, binary=None, direct=False):
             assert started >= after, "second backend opened before rotation completed"
             serial = observe(second)
             assert serial in ([101, 202] if cert else [None])
-            outcome = "stale" if serial == 101 else "fresh"
+            if method == "trust":
+                assert serial == 101
+                outcome = "fresh"
+            else:
+                outcome = "stale" if serial == 101 else "fresh"
         p.stdin.write("done\n")
         p.stdin.flush()
         assert p.wait(timeout=10) == 0
@@ -371,15 +452,22 @@ if __name__ == "__main__":
                 direct_results = {}
                 direct_observations = {}
 
+                def measure(case, direct=False, **kwargs):
+                    if case["method"] == "trust":
+                        # The same program must reject this server with the old CA.
+                        control = check(case, direct=direct, keep_root=True, **kwargs)
+                        assert control == "untrusted", (case["id"], direct, control)
+                    return check(case, direct=direct, **kwargs)
+
                 def record(case, label, **kwargs):
                     print(case["id"], label, end=" ", flush=True)
-                    result = check(case, **kwargs)
+                    result = measure(case, **kwargs)
                     print(result, flush=True)
                     assert result == case["expect"], case
                     results[case["id"]] = result
                     observations.setdefault(case["id"], {})[label] = result
                     print(case["id"], label, "direct", end=" ", flush=True)
-                    direct = check(case, direct=True, **kwargs)
+                    direct = measure(case, direct=True, **kwargs)
                     print(direct, flush=True)
                     assert direct == case.get("directExpect", case["expect"]), case
                     direct_results[case["id"]] = direct
@@ -387,8 +475,17 @@ if __name__ == "__main__":
 
                 for case in selected:
                     if case["method"] == "password":
+                        marks = [":\\"]
+                        if "passfile" in case:
+                            marks.extend([":", "\\"])
+                        for mark in marks:
+                            record(
+                                case,
+                                "4096 " + mark,
+                                issue=lambda mark=mark: long_password(mark),
+                            )
                         continue
-                    if case["id"] == "pgx-old-cert":
+                    if case["id"] in ("pgx-old-cert", "pgx-old-trust"):
                         for version in (
                             (HERE / "go/earlier.txt").read_text().splitlines()
                         ):
@@ -396,7 +493,11 @@ if __name__ == "__main__":
                         record(case, "v5.12.0")
                     else:
                         record(case, "JWT-SVID" if case["method"] == "token" else "TLS")
-                passwords = [c for c in selected if c["method"] == "password"]
+                passwords = [
+                    c
+                    for c in selected
+                    if c["method"] == "password" and c.get("passfile") != "escaped-only"
+                ]
                 if passwords:
                     for binary, name in ISSUERS.items():
                         with static_role(binary, admin, port) as issue:

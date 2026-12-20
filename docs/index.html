@@ -6,7 +6,7 @@
     <title>Postgres Auth | Credential rotation for Postgres clients</title>
     <meta
       name="description"
-      content="Find locally tested pooled and direct PostgreSQL connections for rotating passwords, client certificates and tokens across languages and drivers."
+      content="Find locally tested pooled and direct PostgreSQL connections for rotating client certificates, passwords, tokens and usernames across languages and drivers."
     />
     <link rel="icon" href="assets/mark.svg" />
     <script>
@@ -21,11 +21,11 @@
         );
       } catch {}
     </script>
-    <link rel="stylesheet" href="style.css?v=3" />
-    <script defer src="data.js?v=3"></script>
-    <script defer src="app.js?v=3"></script>
+    <link rel="stylesheet" href="style.css?v=4" />
+    <script defer src="data.js?v=4"></script>
+    <script defer src="app.js?v=4"></script>
   </head>
-  <body>
+  <body data-route="home">
     <a href="#content" class="skip">Skip to content</a>
     <header>
       <div class="wrap bar">
@@ -65,12 +65,9 @@
         <div class="cover">
           <div class="wrap spread">
             <div class="pitch">
-              <a class="tested" href="#testing"></a>
-              <h1 id="welcome">Will your app<br /><em>reconnect?</em></h1>
-              <p>
-                Compare how Postgres clients and pools handle rotating passwords, tokens and
-                certificates.
-              </p>
+              <div class="imprint">A field guide to</div>
+              <h1 id="welcome">Postgres<br /><em>Auth</em></h1>
+              <p>Will your app reconnect when its certificate, password or username changes?</p>
               <a class="explore" href="#matrix"
                 >Explore the matrix
                 <svg
@@ -86,19 +83,31 @@
                 >
                   <path d="M3 12h17m-7-7 7 7-7 7" /></svg
               ></a>
+              <div class="use-cases" aria-label="Credential examples">
+                <a href="#tokens">Cloud IAM</a>
+                <a href="#roles">Vault dynamic credentials</a>
+                <a href="#spiffe">SPIFFE</a>
+              </div>
             </div>
-            <img
-              class="cover-art"
-              src="assets/elephant.webp"
-              width="1536"
-              height="1024"
-              alt="An elephant holding a golden key"
-              fetchpriority="high"
-            />
+            <div class="engraving">
+              <div class="sun" aria-hidden="true"></div>
+              <div class="sparks" aria-hidden="true">✦</div>
+              <img
+                class="cover-art"
+                src="assets/elephant.webp"
+                width="1536"
+                height="1024"
+                alt="An elephant holding a golden key"
+                fetchpriority="high"
+              />
+            </div>
           </div>
         </div>
         <div class="wrap quick-start">
-          <h2>Browse by language</h2>
+          <div class="browse">
+            <h2>Browse by language</h2>
+            <a class="tested" href="#testing"></a>
+          </div>
           <div id="shortcuts"></div>
         </div>
       </section>
@@ -107,10 +116,13 @@
           <div class="intro">
             <h1 id="heading">Compatibility <em>matrix</em></h1>
             <p id="summary">
-              Will your Postgres client pick up a new password, token or certificate? Compare pooled
-              and direct connections.
+              Compare pooled and direct connections after rotating a certificate, password or
+              username.
             </p>
-            <div class="evidence"><a href="#testing" id="verified"></a></div>
+            <div class="evidence">
+              <a href="#testing" id="verified"></a
+              ><a id="trust-link" href="#trust">Server CA tests →</a>
+            </div>
           </div>
           <img class="elephant" src="assets/elephant.webp" alt="" width="1536" height="1024" />
         </div>
@@ -160,10 +172,11 @@
           physical connection sends.
         </p>
         <div class="jump-list">
-          <a href="#tokens">IAM tokens</a><a href="#lengths">Length &amp; escaping</a>
-          <a href="#roles">Vault &amp; OpenBao</a><a href="#certificates">Certificates</a>
+          <a href="#tokens">Cloud IAM</a><a href="#spiffe">SPIFFE</a
+          ><a href="#lengths">Length &amp; escaping</a> <a href="#roles">Vault &amp; OpenBao</a
+          ><a href="#certificates">Certificates</a><a href="#trust">Server CA tests</a>
         </div>
-        <h2 id="tokens">Will the next login use a fresh token?</h2>
+        <h2 id="tokens">Cloud IAM and the next login</h2>
         <p>
           Borrowing an existing session can hide an expired credential. In a local test I expired a
           PostgreSQL password with <code>VALID UNTIL</code>. The original session could still run a
@@ -233,7 +246,17 @@
             >Compare token lifetimes, limits and TLS guidance ↗</a
           >
         </aside>
-        <a class="matrix-link" href="#matrix/token">Compare token setups →</a>
+        <h2 id="spiffe">SPIFFE JWT-SVIDs as passwords</h2>
+        <p>
+          I signed and validated a JWT-SVID locally, then set the signed string as the PostgreSQL
+          role’s SCRAM password. The client had to read the new string on the next connection.
+          PostgreSQL did not check the token’s claims or expiry.
+        </p>
+        <p>
+          In all 47 matching setups, the JWT-SVID and a rotating password produced the same result.
+          Open a password setup for the separate JWT test and its source.
+        </p>
+        <a class="matrix-link" href="#matrix/password">Compare password setups →</a>
         <h2 id="lengths">Can the whole value reach Postgres?</h2>
         <p>
           Test each input path. A terminal prompt, a URL parser and a password file can handle the
@@ -247,12 +270,11 @@
           skipped larger prompt inputs to avoid measuring the terminal’s line limit.
         </p>
         <p>
-          I also rotated <strong>4,096-character passwords</strong> with SCRAM in nine client
-          configurations. All nine accepted the first login. SQLx with
-          <code>PGPASSFILE</code> failed on the second pooled login. The direct connection worked,
-          as it did with the shorter password.
+          I tested <strong>4,096-character passwords</strong> with SCRAM in every password setup.
+          The strings included <code>.-_:@/?#&amp;+%=</code> and a backslash. I tested the same
+          inputs through each pool and directly through the driver.
         </p>
-        <a class="matrix-link" href="#matrix/long">See the nine long-password tests →</a>
+        <a class="matrix-link" href="#matrix/long">See long-password results →</a>
         <h3>Keep punctuation intact</h3>
         <p>
           I tested a password containing <code>:@/?#&amp;+%=</code> and a backslash. Passing the
@@ -272,6 +294,15 @@
           <a href="https://www.postgresql.org/docs/current/libpq-envars.html"
             >PostgreSQL’s warning about exposing secrets in the environment</a
           >.
+        </p>
+        <p>
+          <a href="#case/async-passfile-escaped">asyncpg 0.32.0</a> and
+          <a href="#case/sqlx-pass-escaped">SQLx 0.8.6</a> rejected the first login with libpq-style
+          escapes in the password field. I repeated the test with a colon and a backslash
+          separately. Either escape triggered the failure. Both clients accepted the literal
+          characters in the last field. With that format,
+          <a href="#case/async-passfile">asyncpg</a> picked up the replacement.
+          <a href="#case/sqlx-pass">SQLx</a> did so only in the direct test.
         </p>
         <div class="proof-links" id="boundary-tests"></div>
         <h2 id="roles">Does the username change too?</h2>
@@ -296,7 +327,13 @@
             >when it renews or fetches a replacement</a
           >.
         </p>
-        <a class="matrix-link" href="#matrix/dynamic">Compare both dynamic role tests →</a>
+        <p>
+          To isolate the username, I also gave two local roles the same password.
+          <a href="#case/async-user-fixed">Reusing the original username</a> let the new login
+          succeed under the old role.
+          <a href="#case/async-user-update">Reloading the username</a> switched roles.
+        </p>
+        <a class="matrix-link" href="#matrix/username">Compare username tests →</a>
         <h2 id="certificates">Which TLS files changed?</h2>
         <p>
           <strong>Client identity.</strong> A successful login can use the old certificate. I kept
@@ -312,6 +349,7 @@
           worked.
         </p>
         <a class="matrix-link" href="#matrix/cert">Compare certificate setups →</a>
+        <a class="matrix-link" href="#trust">Compare server CA tests →</a>
       </section>
       <section id="testing" class="wrap article" hidden></section>
     </main>

@@ -32,7 +32,7 @@ esac
 case "$runner" in
   all|go|oldgo)
     (cd go && export CGO_ENABLED=0 && go build -p 3 -o bin/current . && go build -p 3 -modfile=previous.mod -o bin/previous .)
-    if [[ $runner == all || $1 == pgx-old-cert ]]; then bash go/earlier.sh; fi ;;
+    if [[ $runner == all || $1 == pgx-old-cert || $1 == pgx-old-trust ]]; then bash go/earlier.sh; fi ;;
 esac
 case "$runner" in
   all|diesel)
@@ -46,7 +46,7 @@ case "$runner" in
 esac
 case "$method" in
   token) (cd providers && go build -p 3 -o bin/verify-svid .) ;;
-  all|password|dynamic) bash providers/setup.sh ;;
+  all|password|username) bash providers/setup.sh ;;
 esac
 case "$runner" in
   all|elisp|crystal|erl|ex) bash extra/deps.sh "$runner" ;;

@@ -15,7 +15,8 @@ const symbols = {
   access: "M3 6h8m4 0h6M3 18h3m4 0h11M3 12h12m4 0h2M11 4h4v4h-4zm4 6h4v4h-4zm-9 6h4v4H6z",
   cert: "M5 19H3V4h18v15h-2M7 8h10m-2 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m-5 3-1 5 3-2 3 2-1-5",
   password: "M14 13a6 6 0 1 0-3-3L2 19v3h4v-3h3v-3h2zM17 7h.1",
-  token: "m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10",
+  username: "M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0",
+  trust: "m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10",
   copy: "M9 9h12v12H9zM5 15H3V3h12v2",
   fresh: "m4 12 5 5L20 6",
   warn: "M12 4v10m0 5v1",
@@ -44,13 +45,16 @@ preference.onchange = applyTheme;
 applyTheme();
 $(".search span").innerHTML = icon("search", 22);
 
-const methods = {
-  cert: "Certificates",
-  password: "Passwords",
-  token: "Tokens",
-  dynamic: "Dynamic roles",
-  trust: "Server trust",
+const rotations = {
+  cert: "Certificate",
+  password: "Password",
+  username: "Username",
 };
+const methods = { ...rotations, trust: "Server CA", token: "Password · JWT-SVID" };
+const authCases = data.cases.filter((c) => Object.hasOwn(rotations, c.method));
+const trustCases = data.cases.filter((c) => c.method === "trust");
+const byId = new Map(data.cases.map((c) => [c.id, c]));
+let trustPage = false;
 const levels = { url: "URL only", config: "Configuration", code: "Code changes" };
 const logos = {
   Python: "python",
@@ -85,11 +89,7 @@ $("#verified").innerHTML =
   icon("method") + `${langs.length} languages · PostgreSQL ${data.postgres} · Tested ${data.date}`;
 const filters = [
   ["language", "All languages", Object.fromEntries(langs.map((l) => [l, l]))],
-  [
-    "method",
-    "All auth methods",
-    Object.fromEntries([...Object.entries(methods), ["long", "4,096 characters"]]),
-  ],
+  ["method", "All rotations", rotations],
   ["client", "All drivers", { independent: "No libpq", ...types }],
   ["access", "Code access", { nocode: "No code changes", url: "URL only", code: "Code changes" }],
 ];
@@ -129,6 +129,8 @@ const statuses = {
   stale: "Old certificate",
   rejected: "Auth failed",
   untrusted: "Trust failed",
+  initial: "First login failed",
+  oldUser: "Old username",
 };
 function badge(c, type = "results") {
   const result = data[type][c.id],
@@ -136,7 +138,7 @@ function badge(c, type = "results") {
   return `<span class="state ${style}">${icon(style === "fresh" ? "fresh" : "close", 15)}${style === "fresh" ? "Works" : "Does not work"}</span>`;
 }
 function tag(method) {
-  return `<span class="tag ${method}">${icon(method, 15)}${methods[method]}</span>`;
+  return `<span class="tag ${method}">${icon(method === "token" ? "password" : method, 15)}${methods[method]}</span>`;
 }
 function cardHeading(group, arrow = true) {
   const [lang, name] = data.groups[group];
@@ -145,7 +147,7 @@ function cardHeading(group, arrow = true) {
 let matrix = true,
   outcomeFilter = "all";
 const priorities = ["Rust", "Go", "Java", "JavaScript", "TypeScript", "Python"];
-$(".tested").innerHTML = icon("method", 18) + `${data.cases.length} tested configurations`;
+$(".tested").innerHTML = icon("method", 18) + `${authCases.length} tested configurations`;
 $("#shortcuts").innerHTML =
   priorities
     .map(
@@ -167,8 +169,8 @@ function table(rows) {
       order.indexOf(data.groups[a.group][0]) - order.indexOf(data.groups[b.group][0]) ||
       data.groups[a.group][1].localeCompare(data.groups[b.group][1]),
   );
-  return `<div class="table" tabindex="0" role="region" aria-label="Scrollable rotation results"><table aria-label="Credential rotation compatibility">
-    <thead><tr>${["Language", "Pool / driver", "Method", "Setup", "Access", "Pooled", "Direct"].map((label) => `<th scope="col">${label}</th>`).join("")}</tr></thead>
+  return `<div class="table" tabindex="0" role="region" aria-label="Scrollable rotation results"><table aria-label="${trustPage ? "Server CA rotation" : "Credential rotation compatibility"}">
+    <thead><tr>${["Language", "Pool / driver", "Rotating", "Setup", "Access", "Pooled", "Direct"].map((label) => `<th scope="col">${label}</th>`).join("")}</tr></thead>
     <tbody>${rows
       .map((c) => {
         const [lang, name] = data.groups[c.group];
@@ -206,15 +208,19 @@ function render() {
     .trim()
     .replace(/\bno libpq\b/g, "without-libpq")
     .split(/\s+/);
-  const candidates = data.cases.filter((c) => {
+  const candidates = (trustPage ? trustCases : authCases).filter((c) => {
     const [lang, ...rest] = data.groups[c.group];
     const related = {
-      password: "vault hashicorp openbao scram rotation",
-      token:
-        "jwt spiffe jwt-svid scram rotation aws amazon iam rds aurora google cloud sql gcp alloydb azure entra",
-      dynamic: "vault hashicorp openbao dynamic roles username password pair lease",
+      password:
+        "4096 4,096 long password length special characters punctuation scram " +
+        (c.jwt
+          ? "vault hashicorp openbao token jwt spiffe jwt-svid aws amazon iam rds aurora google cloud sql gcp alloydb azure entra"
+          : "escaped colon backslash"),
+      username: c.usernameOnly
+        ? "username"
+        : "vault hashicorp openbao dynamic roles username pair lease",
       cert: "mtls tls ssl client certificate key pair rotation",
-      trust: "root ca bundle tls",
+      trust: "server trust root ca bundle tls sslrootcert",
     };
     const aliases = {
       "C#": "csharp .net dotnet",
@@ -233,7 +239,7 @@ function render() {
       c.name,
       c.code,
       related[c.method],
-      data.handoff.clients[c.id] ? "4096 4,096 long password length" : "",
+      c.jwt,
       c.id,
       methods[c.method],
       levels[c.access],
@@ -246,10 +252,7 @@ function render() {
       (!different || data.results[c.id] !== data.direct[c.id]) &&
       (!client || (client === "independent" ? kind !== "libpq" : kind === client)) &&
       (!$("#language").value || $("#language").value === lang) &&
-      (!$("#method").value ||
-        ($("#method").value === "long"
-          ? !!data.handoff.clients[c.id]
-          : $("#method").value === c.method)) &&
+      (!$("#method").value || $("#method").value === c.method) &&
       (!access || (access === "nocode" ? c.access !== "code" : c.access === access)) &&
       terms.every((term) =>
         term === "libpq"
@@ -273,16 +276,19 @@ function render() {
   $("#count").textContent = matrix ? matches.length + " configurations" : groups.length + " guides";
   $("#count").classList.toggle("sr-only", matrix);
   const q = search.value;
-  const note =
-    $("#method").value === "long"
-      ? "I rotated 4,096-character passwords in these setups. See the <a href='#lengths'>length tests</a>."
-      : /vault|openbao|dynamic/i.test(q) || $("#method").value === "dynamic"
-        ? "Compare fixed usernames with <a href='#roles'>dynamic Vault and OpenBao roles</a>."
-        : /\b(aws|amazon|rds|aurora|google|gcp|alloydb|cloud|azure|entra|iam|spiffe|svid)\b/i.test(
+  const note = trustPage
+    ? `I kept the client key pair fixed. Each setup also rejected the new server with the old CA. <a href='#testing'>How I test</a> · <a href='#psql'>psql results</a>`
+    : /server trust|server ca|sslrootcert|root ca/i.test(q)
+      ? "Looking for a change to the server’s certificate authority? <a href='#trust'>See server CA tests</a>."
+      : /vault|openbao|dynamic/i.test(q) || $("#method").value === "username"
+        ? "Username tests cover asyncpg. I tested a new username alone and <a href='#roles'>new username and password pairs</a>."
+        : /\b(aws|amazon|rds|aurora|google|gcp|alloydb|cloud|azure|entra|iam|spiffe|svid|token|jwt)\b/i.test(
               q,
-            ) || $("#method").value === "token"
-          ? "These local tests use a JWT-SVID as a password. See <a href='#tokens'>AWS, Google Cloud and Azure client requirements</a> for cloud IAM."
-          : "";
+            )
+          ? "I tested a local <a href='#spiffe'>JWT-SVID</a> as a password. See <a href='#tokens'>cloud IAM requirements</a> separately."
+          : $("#method").value === "password" || /4,?096|long password/.test(q)
+            ? "I used 4,096-character passwords with punctuation. See <a href='#lengths'>length and escaping tests</a> and <a href='#spiffe'>JWT-SVID results</a>."
+            : "";
   $("#scope").hidden = !note;
   $("#scope").innerHTML = note;
   $("#clear").hidden =
@@ -301,7 +307,7 @@ function render() {
             const items = matches.filter((c) => c.group === g);
             const tags = [...new Set(items.map((c) => c.method))];
             const filtered = !$("#clear").hidden;
-            return `<a class="card" href="#guide/${filtered ? items[0].id : data.cases.find((c) => c.group === g).id}">${cardHeading(g)}
+            return `<a class="card" href="#guide/${filtered ? items[0].id : authCases.find((c) => c.group === g).id}">${cardHeading(g)}
         <p>${data.groups[g][3]}</p><div class="tags">${tags.map(tag).join("")}${items.every((c) => results[c.id] !== "fresh") ? badge(items[0], type) : ""}</div></a>`;
           })
           .join("");
@@ -320,11 +326,11 @@ $("#outcomes").onclick = (event) => {
 };
 $("#different").onchange = render;
 $("#connection").onchange = render;
-function reset(method = "", language = "") {
+function reset(method = "", language = "", query = "") {
   $("#different").checked = false;
   $("#connection").value = "results";
   outcomeFilter = "all";
-  search.value = "";
+  search.value = query;
   for (const s of document.querySelectorAll("#filters select")) s.value = "";
   if (typeof method === "string") $("#method").value = method;
   $("#language").value = language;
@@ -336,7 +342,7 @@ const outcome = {
   rejected:
     "PostgreSQL rejected the second login with SQLSTATE 28P01. The original password was still in use.",
   untrusted:
-    "TLS verification failed after the server and root file moved to the new CA. The existing parsed configuration still trusted the original CA.",
+    "TLS verification failed on the next connection after I replaced the server certificate and the client’s root CA file.",
 };
 function directTest(c) {
   const g = c.group;
@@ -349,11 +355,11 @@ function directTest(c) {
     return "I read the secret file before each pgx.ConnectConfig call.";
   }
   if (g === "sqlx")
-    return c.id === "sqlx-fixed"
+    return (c.mode || c.id) === "sqlx-fixed"
       ? "I reused the preloaded options with PgConnection::connect_with."
       : "I passed the URL to PgConnection::connect for each connection.";
   if (g === "dart")
-    return c.id === "dart-cert"
+    return (c.mode || c.id) === "dart-cert"
       ? "Connection.openFromUrl read the new files. I omitted the pool size parameter from the direct URL."
       : "I passed a new SecurityContext to Connection.open.";
   if (g === "ex")
@@ -384,11 +390,17 @@ function directTest(c) {
     : "I opened each connection with the driver, bypassing the pool.";
 }
 function explain(c) {
-  if (c.method === "dynamic") {
+  if (c.usernameOnly) {
+    return `<p>I gave two roles the same password and changed only the username in login.json. I checked current_user on both backends.</p><p>${data.results[c.id] === "fresh" ? "I read the new username before calling pool.set_connect_args() and asyncpg.connect(). Both new connections used the new role." : "I supplied the startup settings again. Both logins succeeded, but the second session still used the old role."} The original session kept its identity.</p>`;
+  }
+  if (c.method === "username") {
     const issuers = Object.keys(data.observations[c.id]).join(" and ");
     return `<p>I requested two separate database logins from each issuer, ${issuers}. The username and password changed together in login.json.</p><p>${data.results[c.id] === "fresh" ? "After pool.set_connect_args(), the next backend reported the new role. The first session kept its original role. A direct connection also used the new role." : "I paired the new password with the previous username. Both the pool and the direct connection failed with SQLSTATE 28P01. The first session still worked."}</p><p>In this excerpt, first is the checked-out connection. I used asyncpg.connect(**options) for the direct test.</p>`;
   }
 
+  if (c.passfile === "escaped-only") {
+    return `<p>Both first logins failed with libpq-style escapes, before rotation could begin. I tested 4,096 characters with a colon, a backslash and then both. The same files worked with libpq.</p><p>For this version, putting the literal characters in the last field allowed the first login. <a href="#case/${c.mode}">See the rotation result with literal characters</a>.</p>`;
+  }
   const result = data.results[c.id];
   const text =
     outcome[result] ||
@@ -403,12 +415,22 @@ function explain(c) {
       directTest(c) +
       (sameResult
         ? " The outcome was the same."
-        : " The second connection used the new credential."),
+        : c.method === "trust"
+          ? " The new connection trusted the replacement CA."
+          : " The second connection used the new credential."),
   ];
-  if (data.handoff.clients[c.id])
+  if (c.method === "trust") {
     notes.push(
-      'I repeated both tests with 4,096-character passwords and got the same results. <a href="#lengths">Length and escaping tests</a>',
+      "I changed the server certificate and replaced root.crt at the same path. The client certificate and key stayed fixed. In a separate run, this setup rejected the new server when I kept the old CA file.",
     );
+    if (result === "untrusted") {
+      const fix =
+        c.group === "pgx"
+          ? byId.get(c.id === "pgx-trust" ? "pgx-trust-refresh" : "pgx-old-refresh-trust")
+          : trustCases.find((t) => t.group === c.group && data.results[t.id] === "fresh");
+      if (fix) notes.push(`<a href="#case/${fix.id}">See a working setup · ${fix.name}</a>`);
+    }
+  }
   if (c.method === "cert" && !["hikari", "dbcp", "dead"].includes(c.group) && c.style !== "jdbc") {
     notes.push(
       "The test used a PEM certificate in client.crt, a PEM private key in client.key and a CA certificate in root.crt.",
@@ -429,12 +451,9 @@ function explain(c) {
   }
   if (c.id.includes("-static"))
     notes.push(
-      "I used the startup secret in place of VALUE. The URL stayed unchanged after the file rotated. The same pool passed when I omitted the password and set PGPASSFILE in the process environment.",
+      "I URL-encoded the startup secret in place of VALUE. The URL stayed unchanged after the file rotated. The same pool passed when I omitted the password and set PGPASSFILE in the process environment.",
     );
-  if (c.id === "pgx-trust")
-    notes.push(
-      "Reparsing in BeforeConnect worked in the same pool. The client key pair alone can rotate with the original file paths in 5.13.0.",
-    );
+
   if (c.group === "pgx" && result === "rejected")
     notes.push(
       "The BeforeConnect callback worked in this version. File settings alone did not refresh the password in the running pool.",
@@ -463,7 +482,7 @@ function explain(c) {
   if (
     c.access === "config" ||
     /passfile=pgpass/i.test(c.url || c.dsn || "") ||
-    (c.style === "env" && c.method !== "cert")
+    (c.style === "env" && ["password", "token"].includes(c.method))
   )
     notes.push(
       "Use a password file with permissions 0600. The test line is 127.0.0.1:5432:postgres:app:VALUE with the new secret in place of VALUE. Match your actual host, port, database and role.",
@@ -472,7 +491,10 @@ function explain(c) {
     notes.push(
       "This pg release emitted a deprecation warning for pgpass. The password callback also passed.",
     );
-  if (c.method === "cert" && (c.style === "jdbc" || ["hikari", "dbcp"].includes(c.group)))
+  if (
+    ["cert", "trust"].includes(c.method) &&
+    (c.style === "jdbc" || ["hikari", "dbcp"].includes(c.group))
+  )
     notes.push(
       "The test used the default pgJDBC SSL factory with a PEM certificate and an unencrypted PKCS#8 key in DER format.",
     );
@@ -487,19 +509,38 @@ function explain(c) {
   if (c.method === "password")
     notes.push(
       "I tested this setup separately with " +
-        Object.keys(data.observations[c.id]).join(" and ") +
-        ". Both rotated the password for the same database role.",
+        Object.keys(data.observations[c.id])
+          .filter((k) => !k.startsWith("4096"))
+          .join(" and ") +
+        ". I got the same results with a 4,096-character password containing punctuation and a <a href='#case/" +
+        c.jwt +
+        "'>signed JWT-SVID</a>.",
     );
-  if (c.id === "pgx-old-cert")
+  if (c.passfile === "literal")
+    notes.push(
+      "I wrote the colon and backslash literally in the password field for this client. <a href='#case/" +
+        c.id +
+        "-escaped'>Using libpq escapes failed</a>.",
+    );
+  else if (
+    c.method === "password" &&
+    (c.access === "config" || c.style === "env" || /passfile=pgpass/i.test(c.url || c.dsn || ""))
+  )
+    notes.push(
+      "For the long password, I escaped the colon and backslash in the password file. <a href='#lengths'>Length and escaping results</a>",
+    );
+  if (["pgx-old-cert", "pgx-old-trust"].includes(c.id))
     notes.push(
       "I kept the parsed configuration unchanged for each release. Tested versions include " +
         Object.keys(data.observations[c.id]).join(", ") +
         ".",
     );
-  if (c.method === "cert" && c.group === "pgx")
+  if (c.method === "cert") {
+    const equivalent = trustCases.find((t) => t.group === c.group && t.mode === (c.mode || c.id));
     notes.push(
-      "The server trust chain stayed fixed in this case. See the separate server trust tests.",
+      `The server CA stayed fixed in this case. <a href="#case/${equivalent.id}">See the server CA test for this setup</a>.`,
     );
+  }
   return ["Pooled connection · " + text, ...notes].map((t) => `<p>${t}</p>`).join("");
 }
 function block(title, content) {
@@ -523,13 +564,14 @@ function show(c) {
     <h2 id="title">${name}</h2><p class="muted">${lang} · ${versions}</p>
     <p class="client-info"><b>${clientLabel(c)}</b> · ${data.clients[c.group].note}</p>
     <p>I tested the next physical connection twice, once through the running pool and once directly through the driver.</p>` +
-    data.cases
+    (trustPage ? trustCases : [...authCases, ...(c.method === "token" ? [c] : [])])
       .filter((item) => item.group === c.group)
       .sort((a, b) => Number(b === c) - Number(a === c))
       .map(
         (item) =>
           `<details ${item === c ? "open" : ""}><summary><strong>${item.name}<small>${methods[item.method]} · ${levels[item.access]}</small></strong><span class="pair"><span>Pooled ${badge(item)}</span><span>Direct ${badge(item, "direct")}</span></span>${icon("down")}</summary>
       <div class="detail">${reproduction(item)}${explain(item)}
+      ${item.jwt ? `<div class="jwt-test"><b>JWT-SVID as a password</b>${reproduction(byId.get(item.jwt))}</div>` : ""}
       ${item.env ? block("Test environment", item.env) : ""}
       ${block(item.url ? "Connection string" : item.style ? "Test program" : "Pooled test excerpt", item.url || item.code)}
       ${!item.env && data.programs?.[item.file] ? `<button class="source-toggle" aria-expanded="false" aria-controls="source-${item.id}">Show both tests</button><div id="source-${item.id}" hidden></div>` : ""}
@@ -546,13 +588,13 @@ function show(c) {
       button.setAttribute("aria-expanded", !target.hidden);
       button.textContent = target.hidden ? "Show both tests" : "Hide test program";
       const args =
-        item.method === "dynamic"
+        item.method === "username"
           ? ""
           : item.style
             ? " Pass the connection string in DATABASE_URL."
             : ` The program arguments are ${item.mode || item.id} and the port number.`;
       const mode =
-        item.method === "dynamic"
+        item.method === "username"
           ? "The test runs the pool and direct client separately."
           : item.style === "net"
             ? "Append Pooling=false to the connection string for the direct test."
@@ -586,7 +628,7 @@ function closeGuide() {
     document.activeElement.hash === location.hash
       ? document.activeElement
       : $('.card[href="' + location.hash + '"],td a[href="' + location.hash + '"]');
-  history.replaceState(null, "", matrix ? "#matrix" : "#examples");
+  history.replaceState(null, "", trustPage ? "#trust" : matrix ? "#matrix" : "#examples");
   document.title = $("#heading").textContent + " | Postgres Auth";
   if (link) link.focus({ preventScroll: true });
   else render();
@@ -599,14 +641,16 @@ dialog.onclick = (e) => {
   if (e.target === dialog) closeGuide();
 };
 $("#testing").innerHTML = `<h1>How I test</h1>
-<p>On ${data.date} I tested ${data.cases.length} configurations against a temporary PostgreSQL ${data.postgres} cluster on Linux. Each example starts with an application that already knows how to connect. A separate process replaces the files.</p>
+<p>On ${data.date} I tested ${authCases.length} credential configurations and ${trustCases.length} server CA setups against a temporary PostgreSQL ${data.postgres} cluster on Linux. Each example starts with an application that already knows how to connect. A separate process replaces the files.</p>
 <h2>Pooled and direct connections</h2>
 <p>For the pooled test I borrow a connection, record its backend PID and keep it checked out. After replacing the files, I borrow a second connection from the same pool. For a successful login I check that the new PID differs and the backend started after rotation. I also confirm the first connection is still open.</p><p>I repeat the rotation in a separate run using the driver directly, with the first session still open. I identify tests that use an application-managed list of idle connections in the driver notes. A result for that list applies only to the application’s connection factory. These tests cover new connections only. I did not test when pools retire existing sessions or what happens midway through a file update.</p>
-<p>“Works” means I observed the replacement credential. “Does not work” means the second connection used an old certificate, failed authentication or failed server verification. Select Differences only to see where the two modes diverged.</p>
-<h2>Client certificates</h2><p>Both certificates identify the same role by common name. I replace the certificate and private key at the same paths and check the client serial in pg_stat_ssl. A change from 101 to 202 proves the new pair was used. Seeing 101 twice means the client kept the old certificate. The server and its CA stay fixed during these tests. In separate pgx trust tests I also change the server certificate, its CA and the client’s root file. I verify the new chain with a fresh control connection before trying the running pool.</p>
-<h2>Passwords and SPIFFE JWT-SVIDs</h2><p>For each fixed-username password setup, I tested both pooled and direct connections against HashiCorp Vault and OpenBao. Each local server rotated a PostgreSQL static role. My test harness wrote the new credential into a password file or a single-line secret file. I also made control connections to verify that the old value failed and the new one worked.</p>
-<p>For <a href="#roles">dynamic roles</a> I requested two different logins from each issuer and checked the role reported by each backend. I tested both a matched pair and the previous username with the new password.</p>
-<p>For token cases I signed a short-lived JWT-SVID with a local test key and verified the signature, SPIFFE identity and audience using go-spiffe. I set the token as the role’s SCRAM password. PostgreSQL checked the password. I did not test SPIRE delivery, server-side JWT verification, expiry enforcement or cloud IAM.</p>
+<p>“Works” means I observed the replacement credential. “Does not work” includes a stale certificate or username, a rejected login or a failed TLS check. I label failures on the first login separately. Select Differences only to see where the two modes diverged.</p>
+<h2>Client certificates</h2><p>Both certificates identify the same role by common name. I replace the certificate and private key at the same paths and check the client serial in pg_stat_ssl. A change from 101 to 202 proves the new pair was used. Seeing 101 twice means the client kept the old certificate. The server and its CA stay fixed during these tests. </p><h2>Server CA rotation</h2><p>In <a href="#trust">separate tests</a> I keep the client identity fixed, switch the server to a certificate signed by another CA and replace the trusted root at the original path. A fresh control connection verifies the new chain. In another run, I require the same client to reject the new server with the original root. I check for an explicit certificate error or TLS alert. A generic connection failure cannot pass this test.</p>
+<p id="psql">In psql ${data.handoff.psql} I ran <code>\\connect -</code> in the same process. Keeping the old CA caused a certificate error. Replacing the CA file let psql connect to a new backend. <a href="${repo + data.handoff.trustSource}">Read the psql test ↗</a></p>
+<h2>Passwords</h2><p>For each standard password setup, I tested both pooled and direct connections against HashiCorp Vault and OpenBao. Each local server rotated a PostgreSQL static role. My test harness wrote the new credential into a password file or a single-line secret file. I also made control connections to verify that the old value failed and the new one worked.</p>
+<p>I also use 4,096-character passwords with URL delimiters, colons and backslashes. Two <a href="#lengths">file escaping tests</a> failed at the first login. I checked each file independently with libpq.</p>
+<h2>Usernames</h2><p>I gave two local roles the same password and changed just the username. I checked current_user on the old and new sessions. For <a href="#roles">dynamic roles</a> I requested two different logins from each issuer and checked the role reported by each backend. I tested both a matched pair and the previous username with the new password.</p>
+<h2>Tokens in the password field</h2><p>For token cases I signed a short-lived JWT-SVID with a local test key and verified the signature, SPIFFE identity and audience using go-spiffe. I set the token as the role’s SCRAM password. PostgreSQL checked the password. I did not test SPIRE delivery, server-side JWT verification, expiry enforcement or cloud IAM.</p>
 <h2 id="dependencies">Driver dependencies</h2>
 <p>I checked the running Linux clients for loaded libpq libraries. “Uses libpq” includes bundled copies. “Self-contained” means I ran a statically linked executable. “Runtime only” means the driver ran on its language runtime with its package dependencies and no separate native database driver. “Native dependencies” covers compiled extensions or system libraries such as OpenSSL, without libpq.</p>
 <p>For AWS Lambda or a constrained container, filter by the packaging you can deploy. I tested locally on Linux x86-64. I did not run these builds in Lambda.</p>
@@ -629,22 +673,34 @@ $("#boundary-tests").innerHTML = Object.entries(data.handoff.sources)
   .join("");
 function route() {
   const [, page, id] = location.hash.match(/^#(\w+)(?:\/(.+))?$/) || [];
-  const c = ["case", "guide"].includes(page) && data.cases.find((item) => item.id === id);
+  const c = ["case", "guide"].includes(page) && byId.get(id);
   if (page === "content") {
     $("#content").focus();
     return;
   }
   const home = !page || page === "home";
-  const testing = page === "testing" || page === "dependencies";
-  const clients = ["clients", "tokens", "roles", "lengths", "certificates"].includes(page);
-  const previousMatrix = matrix;
-  matrix = page !== "examples" && page !== "guide";
-  $("#heading").innerHTML = matrix
-    ? "Compatibility <em>matrix</em>"
-    : "Connection <em>examples</em>";
-  $("#summary").textContent = matrix
-    ? "Will your Postgres client pick up a new password, token or certificate? Compare pooled and direct connections."
-    : "Connect to Postgres with short-lived credentials, rotating passwords, and authentication tokens.";
+  const testing = page === "testing" || page === "dependencies" || page === "psql";
+  const clients = ["clients", "tokens", "spiffe", "roles", "lengths", "certificates"].includes(
+    page,
+  );
+  const previousMatrix = matrix,
+    previousTrust = trustPage;
+  trustPage = page === "trust" || (page === "matrix" && id === "trust") || c?.method === "trust";
+  matrix = trustPage || (page !== "examples" && page !== "guide");
+  $("#method").parentNode.hidden = trustPage;
+  $("#method").disabled = trustPage;
+  $("#trust-link").href = trustPage ? "#matrix" : "#trust";
+  $("#trust-link").textContent = trustPage ? "← Credential matrix" : "Server CA tests →";
+  $("#heading").innerHTML = trustPage
+    ? "Server <em>CA rotation</em>"
+    : matrix
+      ? "Compatibility <em>matrix</em>"
+      : "Connection <em>examples</em>";
+  $("#summary").textContent = trustPage
+    ? "When the server switches certificate authorities, will a new connection use the replacement CA file?"
+    : matrix
+      ? "Compare pooled and direct connections after rotating a certificate, password or username. Tokens use the password field."
+      : "Find tested settings and code for rotating client certificates, passwords and usernames.";
   document.title =
     (clients ? "Client guide" : testing ? "How I test" : $("#heading").textContent) +
     " | Postgres Auth";
@@ -656,26 +712,39 @@ function route() {
   for (const a of document.querySelectorAll("nav a")) {
     if (
       !home &&
-      a.hash === (clients ? "#clients" : testing ? "#testing" : matrix ? "#matrix" : "#examples")
+      a.hash ===
+        (clients || trustPage
+          ? "#clients"
+          : testing
+            ? "#testing"
+            : matrix
+              ? "#matrix"
+              : "#examples")
     )
       a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   }
   if (c) {
-    if (previousMatrix !== matrix || !$("#list").childElementCount) render();
+    if (previousTrust !== trustPage) reset();
+    else if (previousMatrix !== matrix || !$("#list").childElementCount) render();
     show(c);
   } else {
     dialog.close();
     if (page === "language" && langs.includes(id)) {
       reset("", id);
-    } else if (page === "matrix" && (Object.hasOwn(methods, id) || id === "long")) reset(id);
+    } else if (page === "matrix" && Object.hasOwn(rotations, id)) reset(id);
+    else if (page === "matrix" && id === "token") reset("password", "", "JWT");
+    else if (page === "matrix" && id === "long") reset("password", "", "4096");
+    else if (page === "matrix" && id === "dynamic") reset("username", "", "dynamic");
+    else if (previousTrust !== trustPage || page === "trust") reset();
     else if (
       page === "matrix" &&
       (document.body.dataset.route === "home" || document.body.dataset.route === "language")
     )
       reset();
     else if (!home && !clients && !testing) render();
-    if (page === "dependencies" || (clients && page !== "clients")) $("#" + page).scrollIntoView();
+    if ((testing && page !== "testing") || (clients && page !== "clients"))
+      $("#" + page).scrollIntoView();
     else window.scrollTo(0, 0);
   }
   document.body.dataset.route = page || "home";

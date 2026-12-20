@@ -196,7 +196,7 @@ for case in cases:
     case["sourceLines"] = f"#L{first}-L{first + len(code.splitlines()) - 1}"
     if key == "jdbc-static":
         case["url"] = (
-            connection_string(code.split(" + java.nio.file.Files")[0]) + "VALUE"
+            connection_string(code.split(" + java.net.URLEncoder")[0]) + "VALUE"
         )
         assert case["url"].endswith("&password=VALUE")
     elif case["access"] != "code":
@@ -237,15 +237,22 @@ assert extra.pop("fingerprint") == handoff.digest(), "Rerun tests/handoff.py"
 assert extra["postgres"] == report["postgres"]
 assert set(extra["dynamic"]) == set(handoff.ISSUERS.values())
 assert set(extra["clients"]) == set(handoff.CASES)
+assert extra["trust"] == {"originalRoot": "untrusted", "replacementRoot": "fresh"}
+lines, start = inspect.getsourcelines(handoff.psql_trust)
+extra["trustSource"] = f"handoff.py#L{start}-L{start + len(lines) - 1}"
 extra["sources"] = {}
 for label, first, last in [
     ("psql", handoff.psql, handoff.sizes),
     ("Expiry and escaping", handoff.new_logins, handoff.new_logins),
-    ("4,096 characters", handoff.long_passwords, handoff.long_passwords),
+    ("4,096 hex characters", handoff.long_passwords, handoff.long_passwords),
 ]:
     start = inspect.getsourcelines(first)[1]
     lines, end = inspect.getsourcelines(last)
     extra["sources"][label] = f"handoff.py#L{start}-L{end + len(lines) - 1}"
+lines, start = inspect.getsourcelines(handoff.r.long_password)
+extra["sources"]["4,096 with punctuation"] = (
+    f"run.py#L{start}-L{start + len(lines) - 1}"
+)
 for key, pair in extra["clients"].items():
     assert pair == [report["results"][key], report["direct"][key]]
 for case in definitions:
@@ -258,20 +265,50 @@ for case in definitions:
     for index, (result, observations) in enumerate(
         [("results", "observations"), ("direct", "directObservations")]
     ):
-        measured = {
-            issuer: values[key][index] for issuer, values in extra["dynamic"].items()
-        }
+        if case.get("usernameOnly"):
+            measured = {"PostgreSQL": extra["username"][key][index]}
+        else:
+            measured = {
+                issuer: values[key][index]
+                for issuer, values in extra["dynamic"].items()
+            }
         assert set(measured.values()) == {expected}
         report[observations][key] = measured
         report[result][key] = next(iter(measured.values()))
     source = (base / "handoff.py").read_text()
-    code = "\n\n".join(excerpt(source, part) for part in ["settings", name, "reload"])
+    parts = (
+        ["settings", "startup", name, "reload"]
+        if name == "fixed"
+        else ["settings", name, "reload"]
+    )
+    code = "\n\n".join(excerpt(source, part) for part in parts)
     lines, start = inspect.getsourcelines(handoff.dynamic)
     case.update(
         file="handoff.py", code=code, sourceLines=f"#L{start}-L{start + len(lines) - 1}"
     )
     cases.append(case)
 assert len(cases) == len(definitions) == len({c["id"] for c in cases})
+
+
+# One password row covers the same client setup with three credential sources.
+# Keep separate test IDs and refuse to merge differing outcomes.
+def setup(c):
+    return c["group"], c["access"], c.get("url"), c["code"]
+
+
+tokens = {setup(c): c for c in cases if c["method"] == "token"}
+for c in cases:
+    if c["method"] != "password":
+        continue
+    assert any(label.startswith("4096 ") for label in report["observations"][c["id"]])
+    if c.get("passfile") == "escaped-only":
+        continue
+    jwt = tokens.pop(setup(c))
+    for mode in ("results", "direct"):
+        assert report[mode][jwt["id"]] == report[mode][c["id"]]
+    c["jwt"] = jwt["id"]
+assert not tokens
+assert {c["group"] for c in cases if c["method"] == "trust"} == set(groups)
 out = base.parent / "docs/data.js"
 out.write_text(
     "const data = "

@@ -108,6 +108,39 @@ def psql(source, value):
     return False
 
 
+def psql_trust():
+    """Reconnect inside one psql process with and without the replacement CA."""
+    r.admin.execute("CREATE ROLE reader LOGIN")
+    r.rotate("a", "trust", None)
+    dsn = (
+        f"postgresql://reader@127.0.0.1:{r.port}/postgres?sslmode=verify-full"
+        "&sslrootcert=root.crt&sslcert=client.crt&sslkey=client.key"
+    )
+    for keep_root in (True, False):
+        with sp.Popen(
+            [r.BIN / "psql", "-XAtqw", "-d", dsn],
+            text=True,
+            stdin=sp.PIPE,
+            stdout=sp.PIPE,
+            stderr=sp.PIPE,
+        ) as p:
+            p.stdin.write("select pg_backend_pid();\n")
+            p.stdin.flush()
+            first = r.read(p)
+            assert r.observe(first) == 101
+            r.reload_server("alternate", "other", keep_root)
+            output, error = p.communicate(
+                "\\connect -\nselect pg_backend_pid();\n", timeout=10
+            )
+            if keep_root:
+                assert p.returncode and "certificate verify failed" in error, error
+            else:
+                assert p.returncode == 0 and output.strip().isdigit(), error
+                assert output.strip() != first
+            r.reload_server("server", "ca")
+    return {"originalRoot": "untrusted", "replacementRoot": "fresh"}
+
+
 def sizes():
     results = {}
     for length in LENGTHS:
@@ -173,9 +206,20 @@ def configure_dynamic(api):
     )
 
 
-async def dynamic(api, direct, mismatch):
+async def dynamic(api, direct, mode):
+    # Isolate username rotation by giving two local roles the same password.
+    if api is None:
+        users = iter(["alpha", "beta"])
+        shared = secrets.token_hex(32)
+        for user in ("alpha", "beta"):
+            password(shared, user)
+
     def issue():
-        secret = api("database/creds/app")
+        secret = (
+            api("database/creds/app")
+            if api
+            else {"username": next(users), "password": shared}
+        )
         record = {"user": secret["username"], "password": secret["password"]}
         Path("next.json").write_text(json.dumps(record))
         os.replace("next.json", "login.json")
@@ -201,12 +245,24 @@ async def dynamic(api, direct, mismatch):
         if direct
         else await asyncpg.create_pool(**settings(), min_size=0, max_size=2)
     )
-    first = await asyncpg.connect(**settings()) if direct else await pool.acquire()
+    # snippet startup
+    startup = settings()
+    # end
+    first = await asyncpg.connect(**startup) if direct else await pool.acquire()
     try:
         assert await first.fetchval("select current_user") == a["user"]
         b = issue()
-        assert a["user"] != b["user"] and a["password"] != b["password"]
-        if mismatch:
+        assert a["user"] != b["user"]
+        assert (a["password"] == b["password"]) == (api is None)
+        if mode == "fixed":
+            # snippet fixed
+            options = startup
+            # end
+        elif mode == "update":
+            # snippet update
+            options = settings()
+            # end
+        elif mode == "wrong":
             # snippet wrong
             options = settings()
             options["user"] = await first.fetchval("select current_user")
@@ -224,15 +280,16 @@ async def dynamic(api, direct, mismatch):
                 second = await pool.acquire()
                 # end
         except asyncpg.InvalidPasswordError as exc:
-            assert mismatch and exc.sqlstate == "28P01"
+            assert mode == "wrong" and exc.sqlstate == "28P01"
             assert await first.fetchval("select current_user") == a["user"]
             return "rejected"
         try:
-            assert not mismatch
+            assert mode != "wrong"
             assert first.get_server_pid() != second.get_server_pid()
-            assert await second.fetchval("select current_user") == b["user"]
+            actual = await second.fetchval("select current_user")
+            assert actual in (a["user"], b["user"])
             assert await first.fetchval("select current_user") == a["user"]
-            return "fresh"
+            return "fresh" if actual == b["user"] else "oldUser"
         finally:
             if direct:
                 await second.close()
@@ -251,7 +308,9 @@ def main():
     dynamic_cases = {c["id"]: c for c in definitions if c["runner"] == "handoff"}
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "case", nargs="?", choices=["lengths", "login", "clients", *dynamic_cases]
+        "case",
+        nargs="?",
+        choices=["trust", "lengths", "login", "clients", *dynamic_cases],
     )
     selected = parser.parse_args().case
     with tempfile.TemporaryDirectory() as tmp:
@@ -273,6 +332,8 @@ def main():
             ) as db:
                 r.admin = db
                 for cmd in (
+                    "CREATE ROLE alpha LOGIN",
+                    "CREATE ROLE beta LOGIN",
                     "CREATE ROLE wire LOGIN",
                     "CREATE ROLE app LOGIN",
                     "CREATE ROLE manager LOGIN CREATEROLE",
@@ -289,6 +350,7 @@ def main():
                     ).split()[2],
                 }
                 for key, test in [
+                    ("trust", psql_trust),
                     ("lengths", sizes),
                     ("login", new_logins),
                     ("clients", long_passwords),
@@ -296,18 +358,32 @@ def main():
                     if selected in (None, key):
                         results[key] = test()
                         print(key, "verified")
-                if selected is None or selected in dynamic_cases:
+                results["username"] = {}
+                for key, case in dynamic_cases.items():
+                    if not case.get("usernameOnly") or (selected and key != selected):
+                        continue
+                    pair = [
+                        asyncio.run(dynamic(None, d, case["snippet"]))
+                        for d in (False, True)
+                    ]
+                    print(key, pair, flush=True)
+                    assert pair == [case["expect"]] * 2
+                    results["username"][key] = pair
+                if selected is None or (
+                    selected in dynamic_cases and selected not in results["username"]
+                ):
                     results["dynamic"] = {}
                     for binary, name in ISSUERS.items():
                         with database_api(binary, db, r.port) as api:
                             configure_dynamic(api)
                             results["dynamic"][name] = {}
                             for key, case in dynamic_cases.items():
-                                if selected and key != selected:
+                                if case.get("usernameOnly") or (
+                                    selected and key != selected
+                                ):
                                     continue
-                                mismatch = case["snippet"] == "wrong"
                                 pair = [
-                                    asyncio.run(dynamic(api, direct, mismatch))
+                                    asyncio.run(dynamic(api, direct, case["snippet"]))
                                     for direct in (False, True)
                                 ]
                                 print(key, name, "pooled", pair[0], "direct", pair[1])

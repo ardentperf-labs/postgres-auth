@@ -26,8 +26,8 @@ class Rotation {
             // snippet jdbc-static
             url = "jdbc:postgresql://127.0.0.1:" + port + "/postgres"
                 + "?user=app&sslmode=verify-full&sslrootcert=root.crt"
-                + "&password=" + java.nio.file.Files.readString(
-                    java.nio.file.Path.of("secret")).strip();
+                + "&password=" + java.net.URLEncoder.encode(java.nio.file.Files.readString(
+                    java.nio.file.Path.of("secret")).strip(), java.nio.charset.StandardCharsets.UTF_8);
             // end
         } else {
             // snippet jdbc-pass
