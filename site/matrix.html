@@ -1,25 +1,9 @@
-<div class="hero">
-  <div class="wrap">
-    <div class="intro">
-      <h1 id="heading">Compatibility <em>matrix</em></h1>
-      <p class="mission">
-        The empirical reference for Postgres client credential rotation. I tested
-        <strong>{{count}} configurations across {{languages}} languages</strong> on a live server.
-      </p>
-      <p>
-        As security requirements tighten, I expect short-lived credentials to become standard for
-        database access. See what your driver picks up on its next connection.
-      </p>
-      <a href="@/testing/" id="verified">{{verified}}</a>
-    </div>
-    <img
-      class="elephant"
-      src="@/assets/elephant-engraving.webp"
-      alt=""
-      width="1536"
-      height="1024"
-    />
-  </div>
+<div class="wrap article client-guide matrix-intro">
+  <h1 id="heading">Compatibility matrix</h1>
+  <p class="lead">Compare <a href="@/testing/">{{count}} rotation tests</a> across
+    {{drivers}} driver pages on Postgres {{postgres}}.</p>
+  <p><strong>Interface</strong> shows how the app supplies credentials, for example through a
+    connection string or a <a href="@/testing/#app-credentials">callback</a> the pool runs before login.</p>
 </div>
 <section class="wrap library" aria-labelledby="heading">
   <div class="tools" hidden>
@@ -28,8 +12,8 @@
       <input
         id="search"
         type="search"
-        aria-label="Search languages, pools and drivers"
-        placeholder="Search the matrix…"
+        aria-label="Search drivers, pools and settings"
+        placeholder="Search settings…"
         aria-keyshortcuts="/"
       /><kbd>/</kbd>
     </label>
@@ -39,27 +23,29 @@
     <label class="sort-order"
       >Sort by
       <select id="sort">
-        <option value="language">Language</option>
         <option value="driver">Driver</option>
         <option value="mode">Mode</option>
         <option value="rotation">Rotation</option>
-        <option value="access">Access</option>
+        <option value="interface">Interface</option>
+        <option value="delivery">Delivery</option>
+        <option value="source">Source</option>
       </select>
     </label>
     <div id="outcomes" role="group" aria-label="Rotation result">
       <button data-outcome="all" aria-pressed="true">All <span></span></button>
-      <button data-outcome="works" aria-pressed="false">Works <span></span></button>
-      <button data-outcome="fails" aria-pressed="false">Does not work <span></span></button>
+      <button data-outcome="works" aria-pressed="false">Automatic rotation <span></span></button>
+      <button data-outcome="fails" aria-pressed="false">{{manualOutcome}} <span></span></button>
     </div>
     <span id="count" role="status" class="sr-only"></span>
     <button id="clear" class="reset">Clear filters</button>
-    <a id="packing" href="@/testing/#dependencies">Driver dependencies</a>
+    <a id="packing" href="@/testing/#dependencies">Test method</a>
     <button class="share" data-share aria-live="polite">Copy link</button>
   </div>
   <p class="matrix-key">
-    <strong>Rotating</strong> shows what the test harness replaced. <strong>Setup</strong> shows how
-    the application gets the credential. <strong>Result</strong> shows whether the next connection
-    used the replacement.
+    <strong>✓ Automatic rotation</strong> means the next physical connection used the replacement.
+    <strong>✕ {{manualOutcome}}</strong> means the app must
+    <a href="@/guide/#live-reload">reload its database settings or restart</a>.
+    Files passed <a href="@/guide/#setup">by reference</a> can still be cached.
   </p>
   <p id="scope" hidden></p>
   <div id="offset-note">Scroll sideways to compare all columns →</div>

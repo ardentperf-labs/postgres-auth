@@ -1,0 +1,49 @@
+{
+  "postgres": "19.0",
+  "date": "2026-12-27",
+  "fingerprint": "45deaf77c745ee1bcbcb18a5f9e1a56669972e36c65d02f505c93bd87b755723",
+  "cases": [
+    {
+      "id": "provider-net-password",
+      "group": "net",
+      "method": "password",
+      "interface": "UsePasswordProvider",
+      "setting": "builder.UsePasswordProvider(getPassword, getPasswordAsync);",
+      "note": "The password callback supplies only a password. The data source keeps its original username.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "result": "fresh"
+    },
+    {
+      "id": "provider-net-username",
+      "group": "net",
+      "method": "username",
+      "interface": "UsePasswordProvider",
+      "setting": "builder.UsePasswordProvider(getPassword, getPasswordAsync);",
+      "note": "The password callback supplies only a password. The data source keeps its original username.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "result": "oldUser"
+    },
+    {
+      "id": "provider-net-cert",
+      "group": "net",
+      "method": "cert",
+      "interface": "UseSslClientAuthenticationOptionsCallback",
+      "setting": "builder.UseSslClientAuthenticationOptionsCallback(options =>\n    options.ClientCertificates = CurrentCertificates());",
+      "note": "Supply a new certificate collection for each TLS handshake.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "result": "fresh"
+    }
+  ]
+}

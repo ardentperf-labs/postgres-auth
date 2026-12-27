@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust · tokio-postgres credential rotation | Postgres Auth</title>
+<meta name="description" content="Connection settings, credential file formats, rotation results, reload and restart options and maximum password lengths for Rust · tokio-postgres.">
+<link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/drivers/rust-tokio-postgres/">
+<link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Postgres Auth">
+<meta property="og:title" content="Rust · tokio-postgres credential rotation">
+<meta property="og:description" content="Connection settings, credential file formats, rotation results, reload and restart options and maximum password lengths for Rust · tokio-postgres.">
+<meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/drivers/rust-tokio-postgres/">
+<meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/mark.svg">
+<script>
+  try {
+    const root = document.documentElement;
+    const theme = localStorage.theme || "system";
+    root.dataset.theme = theme;
+    root.classList.toggle(
+      "dark",
+      theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme:dark)").matches),
+    );
+  } catch {}
+</script>
+
+<link rel="stylesheet" href="../../style.css?v=28">
+<noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
+<script defer src="../../app.js?v=21"></script>
+</head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
+ <header>
+  <div class="wrap bar">
+    <a class="brand" href="../../"
+      ><img src="../../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
+    >
+    <nav aria-label="Primary">
+      <a href="../../guide/">Guide</a>
+      <a href="../../providers/">Providers</a>
+      <a href="../../helpers/">Helpers</a>
+      <a aria-current="page" href="../../drivers/">Drivers</a>
+      <a href="../../matrix/">Matrix</a>
+      <a href="../../testing/">Testing</a>
+    </nav>
+    <div class="actions">
+      <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
+        ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path
+            d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.23 1.84 1.23 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.3c0 .32.22.7.82.58A12 12 0 0 0 12 0Z"
+          /></svg
+        ><span>GitHub</span></a
+      >
+      <label id="appearance"
+        ><span id="theme-icon"></span
+        ><select id="theme" aria-label="Color theme">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select></label
+      >
+    </div>
+  </div>
+</header>
+<template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><article class="wrap article client-guide driver-page">
+  <div class="row">
+    <a class="back" href="../../matrix/?driver=rust-tokio-postgres">← Filter the matrix</a>
+    <a class="back" href="../../drivers/">All drivers</a>
+  </div>
+  <h1><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true"><em>Rust</em> · tokio-postgres</h1>
+  <p class="lead">deadpool-postgres 0.14.2 · tokio-postgres 0.7.19 · bb8-postgres 0.9.0 · mobc-postgres 0.9.0</p>
+  <div class="jump-list"><a href="#interfaces">Interfaces</a><a href="#escaping">Escaping</a><a href="#lengths">Password length</a><a href="#live-reload">Live reload</a><a href="#app-credentials">App credentials</a></div>
+  <h2 id="rotation">Rotation results</h2>
+  <div id="observations">
+    <div class="mode-picker" role="group" aria-label="Connection mode" hidden>
+      <label><select aria-label="Connection mode"><option value="">All connection modes</option><option value="direct">Direct</option><option value="bb8-postgres">bb8-postgres</option><option value="deadpool-postgres">deadpool-postgres</option><option value="mobc-postgres">mobc-postgres</option></select></label>
+      <button type="button" value="" aria-pressed="true">All</button>
+      <button type="button" value="direct" aria-pressed="false">Direct</button><button type="button" value="bb8-postgres" aria-pressed="false">bb8-postgres</button><button type="button" value="deadpool-postgres" aria-pressed="false">deadpool-postgres</button><button type="button" value="mobc-postgres" aria-pressed="false">mobc-postgres</button>
+    </div>
+    <section class="result-field"><h3 id="certificate">Certificate</h3><div class="trial-group" data-label="Direct · deadpool-postgres"><details id="direct-dead-fixed" class="observation" data-mode="direct">
+   <summary><span>TLS connector<small><span class="trial-mode">Direct</span>TLS object</small></span><span class="state warn">Restart/reload required</span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection presented serial 101 again. The replacement was 202. </p>
+    <pre><code>The app loads TLS material into a reusable object at startup.</code></pre>
+    <div class="proof-links"><a href="#direct-dead-fixed">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/rust/src/main.rs">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L602-L614">Definition ↗</a><time>2026-12-20</time></div>
+    <div class="replay"><code>bash tests/docker.sh direct-dead-fixed</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="pooled-dead-fixed" class="observation" data-mode="deadpool-postgres">
+   <summary><span>TLS connector<small><span class="trial-mode">deadpool-postgres</span>TLS object</small></span><span class="state warn">Restart/reload required</span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection presented serial 101 again. The replacement was 202. </p>
+    <pre><code>The app loads TLS material into a reusable object at startup.</code></pre>
+    <div class="proof-links"><a href="#pooled-dead-fixed">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/rust/src/main.rs">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L602-L614">Definition ↗</a><time>2026-12-20</time></div>
+    <div class="replay"><code>bash tests/docker.sh pooled-dead-fixed</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div><div class="trial-group" data-label="bb8-postgres"><details id="native-bb8-cert" class="observation" data-mode="bb8-postgres">
+   <summary><span>Fixed TLS identity<small><span class="trial-mode">bb8-postgres</span>PostgresConnectionManager::new</small></span><span class="state warn">Restart/reload required</span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection presented serial 101 again. The replacement was 202. The TLS connector keeps the parsed client identity after the files change.</p>
+    <pre><code>TlsConnector::builder().identity(initial_identity)
+PostgresConnectionManager::new(config, tls)</code></pre>
+    <div class="proof-links"><a href="#native-bb8-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/rust/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/rust/src/main.rs">Client ↗</a><time>2026-12-27</time></div>
+    <div class="replay"><code>python tests/extensions/rust/check.py</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div><div class="trial-group" data-label="mobc-postgres"><details id="native-mobc-cert" class="observation" data-mode="mobc-postgres">
+   <summary><span>Fixed TLS identity<small><span class="trial-mode">mobc-postgres</span>PgConnectionManager::new</small></span><span class="state warn">Restart/reload required</span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection presented serial 101 again. The replacement was 202. The TLS connector keeps the parsed client identity after the files change.</p>
+    <pre><code>TlsConnector::builder().identity(initial_identity)
+PgConnectionManager::new(config, tls)</code></pre>
+    <div class="proof-links"><a href="#native-mobc-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/rust/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/rust/src/main.rs">Client ↗</a><time>2026-12-27</time></div>
+    <div class="replay"><code>python tests/extensions/rust/check.py</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div></section><section class="result-field"><h3 id="password">Password</h3><div class="trial-group" data-label="bb8-postgres"><details id="native-bb8-password" class="observation" data-mode="bb8-postgres">
+   <summary><span>Fixed password<small><span class="trial-mode">bb8-postgres</span>PostgresConnectionManager::new</small></span><span class="state warn">Restart/reload required</span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The next login was rejected after password rotation. The manager keeps the initial password. tokio-postgres has no passfile lookup.</p>
+    <pre><code>config.password(initial_password)
+PostgresConnectionManager::new(config, tls)</code></pre>
+    <div class="proof-links"><a href="#native-bb8-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/rust/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/rust/src/main.rs">Client ↗</a><time>2026-12-27</time></div>
+    <div class="replay"><code>python tests/extensions/rust/check.py</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div><div class="trial-group" data-label="mobc-postgres"><details id="native-mobc-password" class="observation" data-mode="mobc-postgres">
+   <summary><span>Fixed password<small><span class="trial-mode">mobc-postgres</span>PgConnectionManager::new</small></span><span class="state warn">Restart/reload required</span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The next login was rejected after password rotation. The manager keeps the initial password. tokio-postgres has no passfile lookup.</p>
+    <pre><code>config.password(initial_password)
+PgConnectionManager::new(config, tls)</code></pre>
+    <div class="proof-links"><a href="#native-mobc-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/rust/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/rust/src/main.rs">Client ↗</a><time>2026-12-27</time></div>
+    <div class="replay"><code>python tests/extensions/rust/check.py</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div></section><section class="result-field"><h3 id="username">Username</h3><div class="trial-group" data-label="bb8-postgres"><details id="native-bb8-username" class="observation" data-mode="bb8-postgres">
+   <summary><span>Fixed username<small><span class="trial-mode">bb8-postgres</span>PostgresConnectionManager::new</small></span><span class="state warn">Restart/reload required</span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. The manager keeps the initial username after the provider publishes a new one.</p>
+    <pre><code>config.user(&quot;app&quot;)
+PostgresConnectionManager::new(config, tls)</code></pre>
+    <div class="proof-links"><a href="#native-bb8-username">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/rust/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/rust/src/main.rs">Client ↗</a><time>2026-12-27</time></div>
+    <div class="replay"><code>python tests/extensions/rust/check.py</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div><div class="trial-group" data-label="mobc-postgres"><details id="native-mobc-username" class="observation" data-mode="mobc-postgres">
+   <summary><span>Fixed username<small><span class="trial-mode">mobc-postgres</span>PgConnectionManager::new</small></span><span class="state warn">Restart/reload required</span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. The manager keeps the initial username after the provider publishes a new one.</p>
+    <pre><code>config.user(&quot;app&quot;)
+PgConnectionManager::new(config, tls)</code></pre>
+    <div class="proof-links"><a href="#native-mobc-username">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/rust/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/rust/src/main.rs">Client ↗</a><time>2026-12-27</time></div>
+    <div class="replay"><code>python tests/extensions/rust/check.py</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div></section><section class="result-field"><h3 id="server-ca">Server CA</h3><div class="trial-group" data-label="Direct · deadpool-postgres"><details id="direct-dead-fixed-trust" class="observation" data-mode="direct">
+   <summary><span>TLS connector<small><span class="trial-mode">Direct</span>TLS object</small></span><span class="state warn">Restart/reload required</span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> TLS verification failed after the server changed signer and the client received the new root. </p>
+    <pre><code>The app loads TLS material into a reusable object at startup.</code></pre>
+    <div class="proof-links"><a href="#direct-dead-fixed-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/rust/src/main.rs">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L602-L614">Definition ↗</a><time>2026-12-20</time></div>
+    <div class="replay"><code>bash tests/docker.sh direct-dead-fixed-trust</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="pooled-dead-fixed-trust" class="observation" data-mode="deadpool-postgres">
+   <summary><span>TLS connector<small><span class="trial-mode">deadpool-postgres</span>TLS object</small></span><span class="state warn">Restart/reload required</span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> TLS verification failed after the server changed signer and the client received the new root. </p>
+    <pre><code>The app loads TLS material into a reusable object at startup.</code></pre>
+    <div class="proof-links"><a href="#pooled-dead-fixed-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/rust/src/main.rs">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L602-L614">Definition ↗</a><time>2026-12-20</time></div>
+    <div class="replay"><code>bash tests/docker.sh pooled-dead-fixed-trust</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div></section>
+
+  </div>
+  <h2 id="interfaces">Connection interfaces</h2>
+  <p><code>tokio_postgres::Config.connect</code> · <code>PostgresConnectionManager::new</code> · <code>PgConnectionManager::new</code></p>
+
+  <dl class="choices"><dt>TLS object<small>Fields</small></dt><dd><div>By value · <a href="#direct-dead-fixed">TLS connector</a></div></dd><dt>PostgresConnectionManager::new<small>Fields</small></dt><dd><div>By value · <a href="#native-bb8-cert">Fixed TLS identity</a>, <a href="#native-bb8-password">Fixed password</a>, <a href="#native-bb8-username">Fixed username</a></div></dd><dt>PgConnectionManager::new<small>Fields</small></dt><dd><div>By value · <a href="#native-mobc-cert">Fixed TLS identity</a>, <a href="#native-mobc-password">Fixed password</a>, <a href="#native-mobc-username">Fixed username</a></div></dd></dl>
+
+  <h2 id="escaping">Quoting and escaping</h2>
+  <p>Pass the original password, such as <code>a:b\c</code>, unchanged in the
+      <a href="#lengths">password field</a>. Any quoting belongs to the app’s own configuration file.</p>
+  <h2 id="lengths">Maximum password length</h2>
+  <div class="sizes"><div class="limit-group"><strong>≥ 1,048,576 bytes</strong><dl><dt>Fixed password</dt><dd><a data-measurement="native-bb8-password" href="#native-bb8-password">bb8-postgres</a> · <a data-measurement="native-mobc-password" href="#native-mobc-password">mobc-postgres</a></dd></dl></div>
+    <p class="size-note">≥ marks the largest size tested successfully. <a href="../../testing/#lengths">How I measured length</a></p>
+    <details class="length-replay"><summary>Measurements and test commands</summary>
+      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-20</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/rust/results.json">Additional pools · rust</a></div>
+        <div class="replay"><code>python tests/extensions/rust/check.py</code><button class="copy">Copy command</button></div>
+      </div>
+    </details></div>
+  <section class="reload">
+    <h2 id="live-reload">Live reload</h2>
+    <p>A cloned connector kept the
+          <a href="#pooled-dead-fixed">client identity</a> and
+          <a href="#pooled-dead-fixed-trust">CA</a> it loaded at startup.
+          For a direct connection, use <code>config.connect(Reload)</code>.</p>
+        <p>For deadpool, use <code>Manager::new(config, Reload)</code>.
+          The <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/rust/src/main.rs">tested Reload implementation</a>
+          implements <code>MakeTlsConnect</code> and builds a connector from the current files for each new socket.</p>
+  </section>
+  <section class="app-providers"><h2 id="app-credentials">App-supplied credentials</h2>
+    <p>These tests show whether your code can supply a fresh username, password or certificate
+      each time the pool opens a new connection.
+      <a href="../../matrix/?controls=application-code&amp;driver=rust-tokio-postgres">Compare results</a></p>
+    <section class="app-pool"><h3>bb8-postgres</h3><div class="app-config">
+        <code>bb8::Manage<wbr>Connection::connect</code>
+        <div class="app-fields"><a id="provider-bb8-username" href="#provider-bb8-username" data-outcome="fresh" class="app-field fresh" aria-label="bb8-postgres · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="provider-bb8-password" href="#provider-bb8-password" data-outcome="fresh" class="app-field fresh" aria-label="bb8-postgres · Password · Refreshed">✓ Password<small>Refreshed</small></a><a id="provider-bb8-cert" href="#provider-bb8-cert" data-outcome="fresh" class="app-field fresh" aria-label="bb8-postgres · Certificate · Refreshed">✓ Certificate<small>Refreshed</small></a></div>
+        <p>The pool calls the custom manager on each physical connection.</p>
+        <details class="length-replay"><summary>Example</summary>
+        <pre><code>impl bb8::ManageConnection for ReloadBb8</code></pre>
+        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/rust/src/main.rs">Tested code ↗</a></div></details>
+      </div></section><section class="app-pool"><h3>mobc-postgres</h3><div class="app-config">
+        <code>mobc::Manager::connect</code>
+        <div class="app-fields"><a id="provider-mobc-username" href="#provider-mobc-username" data-outcome="fresh" class="app-field fresh" aria-label="mobc-postgres · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="provider-mobc-password" href="#provider-mobc-password" data-outcome="fresh" class="app-field fresh" aria-label="mobc-postgres · Password · Refreshed">✓ Password<small>Refreshed</small></a><a id="provider-mobc-cert" href="#provider-mobc-cert" data-outcome="fresh" class="app-field fresh" aria-label="mobc-postgres · Certificate · Refreshed">✓ Certificate<small>Refreshed</small></a></div>
+        <p>The pool calls the custom manager on each physical connection.</p>
+        <details class="length-replay"><summary>Example</summary>
+        <pre><code>impl mobc::Manager for ReloadMobc</code></pre>
+        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/rust/src/main.rs">Tested code ↗</a></div></details>
+      </div></section><section class="app-pool"><h3>deadpool-postgres</h3><div class="app-config">
+        <code>deadpool_postgres::Connect::connect</code>
+        <div class="app-fields"><a id="provider-dead-username" href="#provider-dead-username" data-outcome="fresh" class="app-field fresh" aria-label="deadpool-postgres · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="provider-dead-password" href="#provider-dead-password" data-outcome="fresh" class="app-field fresh" aria-label="deadpool-postgres · Password · Refreshed">✓ Password<small>Refreshed</small></a><a id="provider-dead-cert" href="#provider-dead-cert" data-outcome="fresh" class="app-field fresh" aria-label="deadpool-postgres · Certificate · Refreshed">✓ Certificate<small>Refreshed</small></a></div>
+        <p>The connector callback builds credentials and TLS options for each physical connection.</p>
+        <details class="length-replay"><summary>Example</summary>
+        <pre><code>Manager::from_connect(config, ReloadDeadpool(provider), Default::default())</code></pre>
+        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/rust/src/main.rs">Tested code ↗</a></div></details>
+      </div></section>
+    <details class="length-replay"><summary>Tests and source code</summary>
+      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/rust/check.py">bb8-postgres · mobc-postgres · deadpool-postgres tests ↗</a>
+        <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/rust/results.json">Results · 2026-12-27</a>
+        <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/README.md">Setup ↗</a></div>
+        <div class="replay"><code>python tests/extensions/rust/check.py</code><button class="copy">Copy command</button></div></div>
+    </details>
+  </section>
+  <div class="proof-links">
+    <a href="../../guide/#live-reload">Restart or reload</a>
+    <a href="../../helpers/#delivery">Helper design requirements</a>
+    <a href="../../testing/#reconnect">How I test rotation</a>
+    <button class="share" data-share>Copy link</button>
+  </div>
+</article>
+</main>
+ <footer class="wrap"><a href="../../guide/">Setup guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a href="../../drivers/">Drivers</a><a href="../../matrix/">Compatibility matrix</a><a href="../../testing/">How I test</a></footer></body></html>

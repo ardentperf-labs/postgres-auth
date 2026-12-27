@@ -1,88 +1,66 @@
-# Postgres Auth
+# A Field Guide to Postgres Auth
 
-[Compatibility matrix](https://ardentperf-labs.github.io/postgres-auth/matrix/) · [Setup guide](https://ardentperf-labs.github.io/postgres-auth/guide/) · [Provider notes](PROVIDERS.md)
+[Setup guide](https://ardentperf-labs.github.io/postgres-auth/guide/) · [Providers](https://ardentperf-labs.github.io/postgres-auth/providers/) · [Helpers](https://ardentperf-labs.github.io/postgres-auth/helpers/) · [Drivers](https://ardentperf-labs.github.io/postgres-auth/drivers/) · [Compatibility matrix](https://ardentperf-labs.github.io/postgres-auth/matrix/) · [Research plan](RESEARCH.md)
 
-Does the next physical Postgres connection use a replacement credential? I test one change at a time while the first session stays open. Each matrix row identifies the language, driver, connection type, setup, code access, rotation and result. Pooled rows name the in-process library. A direct call and a pool checkout are independent experiments.
+Can an existing app use a replacement Postgres credential without changing its code? Most apps read their configuration once at startup. A credential helper runs separately and refreshes credentials on disk. What matters is what the driver receives for each field, when it reads it and whether a pool changes that behavior.
 
-The four rotations are client certificate and key, password, username and server CA. Tokens sent in the password field appear under Password. The guide distinguishes local tests from cloud service requirements. The driver filter separates libpq builds, self-contained binaries, runtime packages and drivers with other native dependencies.
+* **By value** means the app passes a resolved credential. Separate arguments, a password embedded in a URL and an already loaded TLS object all have this property.
+* **By reference** means the driver receives or discovers a file path. A named service such as `service=orders` can supply both fields from one file. A connection string such as `user=orders_api passfile=/run/db/pgpass` combines a username by value with a password by reference. A driver can cache either one.
 
-## Reproduce one case
+First identify the connection interface and settings exposed by the product. Check which inline fields you can omit, which take precedence, and which files the driver opens. Each language and driver shares a page across connection modes. It contains the tested inputs, examples, measurements and first-login password limits.
 
-Use Docker with Linux x86-64 containers. The first build downloads compilers and client packages for the complete matrix and produces a roughly 20 GB image, with additional space needed for the build cache. Later runs reuse the layers. No existing database or cloud credentials are required.
+See the measured precedence rules for [Java pgJDBC](https://ardentperf-labs.github.io/postgres-auth/drivers/java-pgjdbc/#precedence), [Go pgx](https://ardentperf-labs.github.io/postgres-auth/drivers/go-pgx/#precedence), [Go lib/pq](https://ardentperf-labs.github.io/postgres-auth/drivers/go-lib-pq/#precedence) and [Python psycopg](https://ardentperf-labs.github.io/postgres-auth/drivers/python-psycopg/#precedence). Each rule links to the inputs that competed. Other pages document role selection where tested.
+
+In the matrix, choose your pool under **All modes**. Under **All app inputs**, select [Settings only](https://ardentperf-labs.github.io/postgres-auth/matrix/?controls=settings) for an existing application or [Application code](https://ardentperf-labs.github.io/postgres-auth/matrix/?controls=application-code) to see what you can change in code. The **Interface** column names the setting or function. Choose [Callbacks only](https://ardentperf-labs.github.io/postgres-auth/matrix/?interface=callbacks) to see where a pool can ask the app for credentials before login.
+
+The matrix shows two possible outcomes after a successful first login.
+
+| Result | Meaning |
+| --- | --- |
+| ✅ Automatic rotation | A new physical connection used the replacement in the running process. |
+| ❌ Restart/reload required | The next login used old settings or failed. Reload the database settings if the app supports it, or restart with the updated settings. |
+
+Borrowing an existing connection proves nothing about a new login. An invalid file or a stale inline override can still prevent login after a restart. First-login failures appear on driver pages separately. Untested combinations receive no verdict.
+
+Driver pages cover live reload where application code can help, including [changing an Npgsql username](https://ardentperf-labs.github.io/postgres-auth/drivers/csharp-npgsql/#live-reload) and [refreshing a Spring data source](https://ardentperf-labs.github.io/postgres-auth/drivers/java-pgjdbc/#live-reload). The [reload tests](https://ardentperf-labs.github.io/postgres-auth/testing/#live-reload) stay separate from native rotation. Run `bash tests/docker.sh --live` to check the [login and TLS examples](tests/live/results.json) and `bash tests/docker.sh --replace` to check pool replacement with Vault and OpenBao.
+
+## Two starting points
+
+* [Java with Vault or OpenBao](https://ardentperf-labs.github.io/postgres-auth/guide/#roles) uses a named service in a JDBC URL. The service alone supplied both fields in local pgJDBC and HikariCP tests. Separate tests used a service and matching password file with real login pairs from Vault and OpenBao. Keeping both leases valid exposes a cached username even when login succeeds.
+* [Go with SPIFFE Helper](https://ardentperf-labs.github.io/postgres-auth/guide/#spiffe) covers X.509 and JWT-SVID delivery through pgx, pgxpool and Go’s database/sql pool with pgx or lib/pq. The pgx tests compare passing a DSN to `sql.Open` with passing parsed settings to `stdlib.OpenDB`. The [fixture](tests/native/workload/) serves a local Workload API to SPIFFE Helper 0.12.4 in one-shot mode. The app gets certificate paths or a password file formatted by the test fixture. Postgres checks the certificate common name or uses SCRAM on the signed JWT string. The experiment excludes SPIRE issuance, daemon renewal timing, database-side JWT validation and hosted IAM.
+
+See the [provider notes](PROVIDERS.md) for additional constraints. The helper formats, escapes and publishes the credentials. The tests reconnect after all replacements are complete. A rename replaces a single file atomically. Multi-file transitions need separate testing.
+
+## Reproduce the tests
+
+Use Docker with Linux x86-64 containers. The first build downloads pinned toolchains and clients and produces a roughly 20 GB image plus build cache. Tests run as an unprivileged user with networking restricted to loopback. No cloud account or existing database is required.
 
 ```sh
-git clone https://github.com/ardentperf-labs/postgres-auth.git
-cd postgres-auth
-bash tests/docker.sh direct-async-fixed
-bash tests/docker.sh pooled-async-path
-```
+# Native Go, pgJDBC, psycopg and Python pool checks, one cluster per suite
+TEST_JOBS=2 bash tests/docker.sh --native
 
-The first command that runs a test should report `stale`. The reused SSL context presents certificate 101 again. The second test should report `fresh` because the DSN file paths lead to certificate 202. A measured incompatibility is a passing regression test when it matches the recorded expectation.
-
-Select a setup in the matrix to copy its command. **Test definition** links to the setup in [cases.json](tests/cases.json). The fields above its `cases` list apply to every entry in that list. Each entry gives the exact case ID, rotation and expected result. The ID prefix selects the connection type. **Test source** opens the program that makes the connections. For example, the Java client uses pgJDBC directly through DriverManager or through HikariCP, Commons DBCP 2, c3p0 or Tomcat JDBC Pool. The direct case runs once per setup.
-
-To present a client certificate while logging in with SCRAM, use a password case with a matching certificate setup.
-
-```sh
-bash tests/docker.sh --combined pooled-pgx-pass
-```
-
-This pairs the login with each tested certificate configuration for that driver and connection type. Each run changes only one of certificate, password or username. For pgx the program also exercises the historical versions in [earlier.txt](tests/go/earlier.txt).
-
-## Password length at first login
-
-```sh
+# Selected measurements from the wider driver catalog
+bash tests/docker.sh pooled-hikari-service-user
+bash tests/docker.sh pooled-pgx-pass
 bash tests/docker.sh --lengths pooled-pgx-pass
-TEST_JOBS=4 bash tests/docker.sh --lengths
-```
 
-The first command checks a single password setup. The second runs every direct and pooled password row and updates [the measurements](tests/length-results.json). Run `python tests/build.py` to regenerate the site after a length-only run.
-
-[The length test](tests/lengths.py) starts a fresh client for each size. It uses the same input path as the rotation test, with unreserved ASCII characters to separate size from escaping. I check the authenticated role and TLS session on the server. A pass at 1 MiB is a lower bound. On a rejection I narrow the interval to adjacent sizes, repeat both and check a rejected SCRAM password with a control connection. On a timeout I try smaller inputs and report only the largest success. File metadata, URL encoding, process limits and deadlines can change the result. A first login with a large password does not establish that the client can reload one.
-
-## Dynamic logins and replacement pools
-
-```sh
-bash tests/docker.sh direct-jdbc-plugin-user
-bash tests/docker.sh pooled-hikari-provider-user
-bash tests/docker.sh pooled-hikari-update-user
-bash tests/docker.sh --replace
-```
-
-The first three commands each isolate a username change and then repeat the experiment with new username and password pairs from Vault and OpenBao. The pgJDBC password plugin keeps the original username. The HikariCP provider reads both fields, and the explicit update calls `setCredentials()` after the file change.
-
-The last command checks replacement pools in [Spring](tests/reload/Refresh.java), [Java](tests/reload/Replace.java), [Go](tests/reload/replace.go) and Npgsql with [C#](tests/reload/Reload.cs), [F#](tests/reload/Reload.fs) and [Visual Basic](tests/reload/Reload.vb). It signals the client after publishing a new file. It does not wait for a framework lease event. Replacement is outside the matrix because the original pool is retired.
-
-## Run the full suite
-
-```sh
+# Regenerate the base reports and site using recorded pool extension results
 TEST_JOBS=4 bash tests/docker.sh
 ```
 
-The [Dockerfile](Dockerfile) builds the clients and extracts Postgres 19 and psql from the signed PGDG Ubuntu repository. Application drivers retain their own client libraries. The [wrapper](tests/docker.sh) runs the built image as an unprivileged user with networking restricted to loopback and removes the container on exit.
+The [native checks](tests/native_checks.py) run two suites at a time by default, up to four with `TEST_JOBS=4`. The [Python pool tests](tests/native/pools/check.py) cover SQLAlchemy’s synchronous and asynchronous pools, psycopg’s AsyncConnectionPool and psycopg2’s SimpleConnectionPool. The [broader scheduler](tests/suite.py) defaults to four in Docker. Reduce `TEST_JOBS` to limit memory or CPU use. A measured incompatibility passes a regression check when it matches the expected observation. Running one catalog case leaves the reports intact. The `--native` option replaces [native-results.json](tests/native-results.json) after all four suites pass. Rebuild the pages after changing a report.
 
-The [scheduler](tests/suite.py) distributes password lengths across four workers by default, then does the same for the rotation tests. Adjust `TEST_JOBS` to suit available CPU and memory. Each worker runs its cases sequentially on one [temporary Postgres server](tests/run.py) with its own roles, port and credential files. The scheduler checks for duplicate and missing results as it merges the workers’ reports in memory. The [boundary tests](tests/handoff.py) use a separate server with an additional authentication rule for psql.
+The broader [catalog](tests/cases.json) and raw reports retain historical experiments for reproducibility. The [inventory](tests/inventory.py) selects static connection inputs, default lookups and startup snapshots. Settings-only tests exclude application rereads and pool changes. Replacing a pool is covered separately under live reload. [Password sizes](tests/length-results.json) measure the entire first-login path. A lower bound is the largest accepted sample when the limit is unknown.
 
-A full successful run writes [individual results](tests/results.json), [combined results](tests/combined-results.json), [boundary results](tests/handoff-results.json), [password lengths](tests/length-results.json) and the [static pages](docs/). Single-case runs leave these files alone. [The builder](tests/build.py) checks the source fingerprints, expected outcomes, password sizes and combined measurements before rendering the site. GitHub Pages serves [docs](docs/) directly.
+The [additional pool suites](tests/extensions/README.md) run locally. After preparing their dependencies, run `TEST_JOBS=2 python tests/extensions/check.py` and then `python tests/build.py`. The Docker site build validates and includes the recorded extension results.
 
-## Rebuild the site
+For local runs use the toolchains in the [Dockerfile](Dockerfile), a Python virtual environment with [requirements.txt](tests/requirements.txt), Postgres 19, OpenSSL, Go and the JDK. On the supported Ubuntu system, `bash tests/pgdg.sh` and `bash tests/java/deps.sh` prepare the database binaries and jars. Run `python tests/native_checks.py` or the individual command on a driver page. The Go probe builds its pinned dependencies on first use.
 
-Edit the [templates and generator](site/), [stylesheet](docs/style.css) or [browser code](docs/app.js). With the Python test dependencies and Node.js installed, run `python tests/build.py` from the project root to regenerate the HTML and sitemap from recorded measurements. Commit the generated pages with the changes. The matrix and individual test pages work without JavaScript. Language links open the matrix with a shareable filter such as [Java](https://ardentperf-labs.github.io/postgres-auth/matrix/?language=java). Interactive filtering requires JavaScript. Each row links to a standalone page such as [the pgxpool password test](https://ardentperf-labs.github.io/postgres-auth/c/pooled-pgx-pass/).
+To reproduce the [Spring Boot configuration test](tests/spring/application.properties), use JDK 21 and Maven, run `bash tests/providers/setup.sh` and then `python tests/spring/check.py`. This separate test posts to the local Actuator refresh endpoint with and without `spring.cloud.refresh.extra-refreshable=dataSource`. It checks the role on a new backend while both logins remain valid.
 
-For native development on Ubuntu 26.04 x86-64, install the tools listed in the Dockerfile, use a Python virtual environment with [requirements.txt](tests/requirements.txt) and run `bash tests/check.sh` to build the clients and run the same full suite as Docker. Once the clients are compiled, use `bash tests/check.sh --lengths` for password lengths alone, optionally followed by password case IDs. The native script uses an installed Postgres 19 or downloads the PGDG packages into the ignored test build directory.
+## Rebuild and test the site
 
-## What the checks establish
-
-- I hold the first connection open and verify successful second connections using a different backend PID and a start time after rotation. Pool retirement policies, partial writes and external poolers such as PgBouncer are outside scope.
-- Both client certificates remain valid. I compare their serial numbers in `pg_stat_ssl`. For server trust I change the server certificate to one signed by another CA. I require rejection with the old CA before testing replacement at the same path.
-- I check 4,096-character passwords containing punctuation and passwords from local HashiCorp Vault and OpenBao static roles. In an [earlier comparison](https://github.com/ardentperf-labs/postgres-auth/blob/0b491a26f503e8c282a95ff5e5f73efb81d400ed/tests/results.json), a locally signed SPIFFE JWT-SVID used as a SCRAM password gave the same result in all 191 paired setups. I kept the long password test because it also exercises escaping. The escaping controls stop when the initial login fails. Separate psql checks cover the prompt, password file and environment.
-- I give two roles the same password to isolate a username change. I update the login files and keep both roles valid. A username supplied in a connection string or process environment stays there unless the application changes it. For the setups marked “Dynamic login tested” I separately issue two real login pairs from each issuer, retain the first lease and check the second backend’s identity. The static username result stays separate from the dynamic pair measurement. I also test the old username with the new password.
-- I record only tested paths. Fortran and Emacs Lisp currently have direct tests only. NaviServer’s nsdbpg runs within its pool. The pg.zig version tested accepts a server CA and has no client key pair option. Its server CA test reads the password from the secret file once at startup. Zig also has a separate direct libpq test.
-- I inspect loaded libraries on Linux. A self-contained executable still needs the credential and CA files used in the test. I did not test AWS Lambda or hosted IAM authentication.
-
-## Test the website
-
-With the Python environment active, run the following commands from the repository root.
+With the Python dependencies and Node.js installed, run `python tests/build.py` from the repository root. It validates the recorded measurements and source fingerprints, then renders [the templates](site/) into [docs](docs/). GitHub Pages serves that directory directly. Keep the generated pages and sitemap with your changes.
 
 ```sh
 python -m pip install playwright==1.66.1
@@ -92,10 +70,10 @@ python tests/ui/check.py
 python tests/ui/webkit.py
 ```
 
-The browser checks verify that every GitHub definition points to its matching case ID. They exercise the full-screen poster, keyboard and touch entry, filters, deep links, keyboard navigation, clipboard contents, theme preferences, touch scrolling across mobile viewport height changes, small and large screens and automated accessibility checks with axe-core. Chromium uses simulated touch input. The WebKit check also verifies the horizontal offset after a vertical scroll, browser height change and round trip through a test page at three phone widths.
+The checks crawl the static pages with scripts disabled, match results to source data, and exercise filter links, keyboard and touch input, deep links, clipboard, themes, accessibility and mobile scroll restoration. Playwright routes the site locally.
 
-## Contribute another example
+## Contribute a driver or interface
 
-Register a client in [languages.py](tests/languages.py) or [clients.py](tests/clients.py) and add an executable example. Put common settings in one setup and list each supported path explicitly. The [catalog loader](tests/catalog.py) rejects duplicate IDs and conflicting fields. It never creates a pooled case from a direct one. Use an established in-process library for pooled cases. Add dependencies to the native setup and Docker build, include the files in [the fingerprint](tests/evidence.py) and rerun the full suite and browser checks before updating the matrix.
+Follow the [research plan](RESEARCH.md). Record the actual connect call, accepted settings, defaults, omissions and precedence. Hold a session open while forcing another physical connection. Test direct and pooled modes independently. Include an executable client, exact versions, test definitions, source fingerprints and first-login size measurements. Update the inventory, run the relevant suites and regenerate the site.
 
-The hero illustration was generated for this project. The poster links to the matrix across its full area. Its lettering is stored as SVG outlines. To regenerate it, install `fonttools[woff]` and run [assets/lettering.py](assets/lettering.py) before generating the pages. [The result glyphs](assets/results.py) use the same Python dependencies and provide a fallback for devices without an emoji font. The site bundles DM Sans and Source Serif 4 via Fontsource and language icons from Devicon. Their license notices are in [docs/assets](docs/assets/).
+The hero illustration was generated for the project. The full-screen poster opens the setup guide. Its lettering and the fallback result glyphs come from [lettering.py](assets/lettering.py) and [results.py](assets/results.py) using `fonttools[woff]`. The site bundles DM Sans and Source Serif 4 via Fontsource and language icons from Devicon. License notices are in [docs/assets](docs/assets/).

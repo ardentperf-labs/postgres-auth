@@ -1,0 +1,142 @@
+<figure class="rotation-flow">
+  <svg role="img" aria-labelledby="rotation-title" aria-describedby="rotation-description">
+    <title id="rotation-title">Can the app use new credentials without a restart?</title>
+    <desc id="rotation-description">If the app can give its driver a file path or service name,
+      pass the credential by reference. If a new connection uses the updated login, rotation is
+      automatic. Otherwise, or if the app cannot pass a reference, check whether it can reload
+      the database login while running. If it can, use live reload. If it cannot, restart the app.</desc>
+    <style>
+      .rotation-flow {
+        max-width: 760px;
+        margin: clamp(22px, 3vw, 36px) auto;
+        text-align: center;
+      }
+      .rotation-flow > svg {
+        display: block;
+        width: 100%;
+        aspect-ratio: 720 / 348;
+        margin: auto;
+        text-anchor: middle;
+        fill: var(--ink);
+        font-size: 15px;
+        font-weight: 500;
+      }
+      .rotation-flow .compact { display: none }
+      .rotation-flow rect { fill: var(--surface); stroke: var(--muted); rx: 9px }
+      .rotation-flow .reference { fill: var(--blue); stroke: var(--sky) }
+      .rotation-flow .automatic, .rotation-flow .reload { fill: var(--green); stroke: var(--teal) }
+      .rotation-flow .restart { fill: var(--gold); stroke: var(--amber) }
+      .rotation-flow .answer { font-weight: 650 }
+      .rotation-flow .branch { fill: var(--muted); font-size: 13px; font-weight: 600 }
+      .rotation-flow path {
+        stroke: var(--muted);
+        stroke-width: 1.5;
+        fill: none;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+      .rotation-flow .arrows { marker-end: url(#rotation-tip) }
+      @media (max-width: 660px) {
+        .rotation-flow > svg { aspect-ratio: 312 / 390; max-width: 374px; font-size: 13.5px }
+        .rotation-flow .wide { display: none }
+        .rotation-flow .compact { display: block }
+        .rotation-flow .branch { font-size: 12px }
+      }
+    </style>
+    <defs>
+      <marker id="rotation-tip" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" refX="8" refY="5" orient="auto">
+        <path d="M1 1L8 5L1 9"/>
+      </marker>
+    </defs>
+    <svg class="wide" viewBox="0 0 720 348">
+      <rect x="170" y="3" width="380" height="58"/>
+      <text x="360" y="27">Can you give the driver a file path</text>
+      <text x="360" y="48">or a service name?</text>
+      <rect class="reference" x="54" y="107" width="190" height="40"/>
+      <text class="answer" x="149" y="132">Pass by reference</text>
+
+      <rect x="17" y="177" width="264" height="64"/>
+      <text x="149" y="204">Does a new connection</text>
+      <text x="149" y="225">use the updated login?</text>
+      <rect x="390" y="177" width="294" height="64"/>
+      <text x="537" y="204">Can the app reload its database</text>
+      <text x="537" y="225">login while running?</text>
+
+      <g class="arrows">
+        <path d="M258 67V75Q258 82 251 82H156Q149 82 149 89V101"/>
+        <path d="M462 67V75Q462 82 469 82H530Q537 82 537 89V171"/>
+        <path d="M149 153V171"/>
+        <path d="M287 209H384"/>
+        <path d="M149 247V291"/>
+        <path d="M472 247V256Q472 263 465 263H451Q444 263 444 270V291"/>
+        <path d="M630 247V291"/>
+      </g>
+      <g class="branch">
+        <text x="127" y="96">Yes</text>
+        <text x="556" y="96">No</text>
+        <text x="335" y="199">No</text>
+        <text x="170" y="274">Yes</text>
+        <text x="465" y="283">Yes</text>
+        <text x="649" y="274">No</text>
+      </g>
+      <g class="answer">
+        <rect class="automatic" x="54" y="297" width="190" height="48"/>
+        <text x="149" y="326">Automatic rotation</text>
+        <rect class="reload" x="362" y="297" width="164" height="48"/>
+        <text x="444" y="326">Live reload</text>
+        <rect class="restart" x="548" y="297" width="164" height="48"/>
+        <text x="630" y="326">Restart the app</text>
+      </g>
+    </svg>
+    <svg class="compact" viewBox="0 0 312 390">
+      <rect x="2" y="2" width="308" height="56"/>
+      <text x="156" y="25">Can you give the driver a file path</text>
+      <text x="156" y="44">or a service name?</text>
+      <rect class="reference" x="2" y="104" width="132" height="52"/>
+      <g class="answer">
+        <text x="68" y="125">Pass by</text>
+        <text x="68" y="144">reference</text>
+      </g>
+
+      <rect x="2" y="186" width="132" height="92"/>
+      <text x="68" y="208">Does a new</text>
+      <text x="68" y="227">connection use</text>
+      <text x="68" y="246">the updated</text>
+      <text x="68" y="265">login?</text>
+      <rect x="178" y="186" width="132" height="92"/>
+      <text x="244" y="208">Can the app</text>
+      <text x="244" y="227">reload its</text>
+      <text x="244" y="246">database login</text>
+      <text x="244" y="265">while running?</text>
+
+      <g class="arrows">
+        <path d="M112 64V72Q112 79 105 79H75Q68 79 68 86V98"/>
+        <path d="M200 64V72Q200 79 207 79H237Q244 79 244 86V180"/>
+        <path d="M68 162V180"/>
+        <path d="M140 232H172"/>
+        <path d="M68 284V327"/>
+        <path d="M215 284V293Q215 300 208 300H179Q172 300 172 307V327"/>
+        <path d="M267 284V327"/>
+      </g>
+      <g class="branch">
+        <text x="48" y="93">Yes</text>
+        <text x="262" y="93">No</text>
+        <text x="156" y="223">No</text>
+        <text x="88" y="310">Yes</text>
+        <text x="192" y="319">Yes</text>
+        <text x="285" y="310">No</text>
+      </g>
+      <g class="answer">
+        <rect class="automatic" x="9" y="333" width="118" height="55"/>
+        <text x="68" y="356">Automatic</text>
+        <text x="68" y="375">rotation</text>
+        <rect class="reload" x="134" y="333" width="76" height="55"/>
+        <text x="172" y="356">Live</text>
+        <text x="172" y="375">reload</text>
+        <rect class="restart" x="217" y="333" width="93" height="55"/>
+        <text x="264" y="356">Restart</text>
+        <text x="264" y="375">the app</text>
+      </g>
+    </svg>
+  </svg>
+</figure>

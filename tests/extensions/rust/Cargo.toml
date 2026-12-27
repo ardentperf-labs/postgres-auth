@@ -1,0 +1,27 @@
+[package]
+name = "postgres-auth-rust-extensions"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1"
+async-trait = "0.1"
+bb8-postgres = "0.9"
+deadpool-postgres = "0.14"
+diesel = { version = "2.3", features = ["postgres", "r2d2"], default-features = false }
+mobc-postgres = "0.9"
+native-tls = "0.2"
+postgres-native-tls = "0.5"
+sqlx = { version = "0.8", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls-ring-webpki"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync"] }
+tokio-postgres = "0.7"
+
+[profile.dev]
+debug = 0
+
+# Keep the large-password SCRAM probes within the fixture's read timeout.
+[profile.dev.package.sha2]
+opt-level = 3
+
+[profile.dev.package.postgres-protocol]
+opt-level = 3

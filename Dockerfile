@@ -23,6 +23,14 @@ RUN cd tests/go && export CGO_ENABLED=0 && go build -p 2 -o bin/current . && \
 COPY --chown=ubuntu:ubuntu tests/providers/ tests/providers/
 RUN bash tests/providers/setup.sh
 
+FROM go-tests AS native-go
+COPY --chown=ubuntu:ubuntu tests/native/workload/ tests/native/workload/
+RUN cd tests/native/workload && export CGO_ENABLED=0 GOMAXPROCS=2 && \
+    go build -mod=readonly -o /tmp/agents/workload . && \
+    go build -mod=readonly -o /tmp/agents/spiffe-helper github.com/spiffe/spiffe-helper/cmd/spiffe-helper
+COPY --chown=ubuntu:ubuntu tests/native/go/probe.go tests/native/go/
+RUN cd tests/go && CGO_ENABLED=0 go build -p 2 -mod=readonly -o /tmp/agents/native ../native/go/probe.go
+
 FROM toolchains AS swift-tests
 COPY --chown=ubuntu:ubuntu tests/pools/swift/ tests/pools/swift/
 RUN swift build --package-path tests/pools/swift --disable-automatic-resolution -j 2
@@ -59,7 +67,31 @@ RUN --network=none XDG_CACHE_HOME="$PWD/tests/extra/bin/cache" sbcl --non-intera
     --eval '(require :asdf)' --eval '(asdf:load-system :cl+ssl)' --eval '(asdf:load-system :postmodern)' \
     >/tmp/load.log 2>&1 && rm /tmp/load.log || { tail -100 /tmp/load.log; exit 1; }
 COPY --chown=ubuntu:ubuntu docs/assets/*.svg docs/assets/
+COPY --from=native-go --chown=ubuntu:ubuntu /tmp/agents/ tests/go/bin/
+COPY --chown=ubuntu:ubuntu tests/native/ tests/native/
+COPY --chown=ubuntu:ubuntu tests/extensions/ tests/extensions/
+COPY --chown=ubuntu:ubuntu tests/spring/ tests/spring/
+COPY --chown=ubuntu:ubuntu tests/live/ tests/live/
 COPY --chown=ubuntu:ubuntu tests/*.py tests/*.json tests/*.sh tests/
 COPY --chown=ubuntu:ubuntu site/ site/
 ENV PREBUILT=1 TEST_JOBS=4
-ENTRYPOINT ["bash","tests/check.sh"]
+ENTRYPOINT ["bash","tests/docker-entry.sh"]
+
+# Reuse the native clients' pinned dependencies without replacing those clients.
+FROM swift-tests AS live-swift
+COPY --chown=ubuntu:ubuntu tests/live/main.swift tests/pools/swift/Sources/Probe/main.swift
+RUN --network=none swift build --package-path tests/pools/swift --disable-automatic-resolution -j 2
+
+FROM go-tests AS live-go
+COPY --chown=ubuntu:ubuntu tests/live/*.go tests/live/
+RUN --network=none cd tests/go && export CGO_ENABLED=0 && \
+    go build -mod=readonly -p 2 -o /tmp/pgx ../live/pgx.go && \
+    go build -mod=readonly -p 2 -o /tmp/pq ../live/pq.go
+
+FROM runner AS live-tests
+COPY --from=live-swift --chown=ubuntu:ubuntu /home/ubuntu/postgres-auth/tests/pools/swift/.build/debug/Probe tests/live/bin/nio
+COPY --from=live-go --chown=ubuntu:ubuntu /tmp/pgx /tmp/pq tests/live/bin/
+RUN --network=none bash tests/live/build.sh
+ENTRYPOINT ["python","tests/live/check.py"]
+
+FROM runner AS default

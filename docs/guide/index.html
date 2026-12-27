@@ -2,14 +2,14 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Postgres driver configuration for short-lived credentials | Postgres Auth</title>
-<meta name="description" content="Configure Postgres clients for cloud IAM tokens, SPIFFE JWT-SVIDs, Vault and OpenBao dynamic logins, password files and TLS certificate rotation.">
+<title>Rotate Postgres credentials | Postgres Auth</title>
+<meta name="description" content="Configure an existing Postgres app to use rotating credentials. Choose between automatic rotation, live reload and restarts.">
 <link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/guide/">
 <link rel="sitemap" type="application/xml" href="../sitemap.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Postgres Auth">
-<meta property="og:title" content="Postgres driver configuration for short-lived credentials">
-<meta property="og:description" content="Configure Postgres clients for cloud IAM tokens, SPIFFE JWT-SVIDs, Vault and OpenBao dynamic logins, password files and TLS certificate rotation.">
+<meta property="og:title" content="Rotate Postgres credentials">
+<meta property="og:description" content="Configure an existing Postgres app to use rotating credentials. Choose between automatic rotation, live reload and restarts.">
 <meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/guide/">
 <meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -26,9 +26,9 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../style.css?v=17">
+<link rel="stylesheet" href="../style.css?v=28">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../app.js?v=14"></script>
+<script defer src="../app.js?v=21"></script>
 </head><body data-route="guide"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
@@ -36,11 +36,12 @@
       ><img src="../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
     >
     <nav aria-label="Primary">
-      <a href="../matrix/"
-        ><span class="wide-nav">Compatibility matrix</span><span class="short-nav">Matrix</span></a
-      >
-      <a aria-current="page" href="../guide/">Setup guide</a>
-      <a href="../testing/">How I test</a>
+      <a aria-current="page" href="../guide/">Guide</a>
+      <a href="../providers/">Providers</a>
+      <a href="../helpers/">Helpers</a>
+      <a href="../drivers/">Drivers</a>
+      <a href="../matrix/">Matrix</a>
+      <a href="../testing/">Testing</a>
     </nav>
     <div class="actions">
       <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
@@ -61,314 +62,527 @@
     </div>
   </div>
 </header>
-<template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><section class="wrap article client-guide" id="setup">
-  <a class="back" href="../matrix/">← Compatibility matrix</a>
-  <h1>Driver <em>configuration</em></h1>
-  <p class="lead">
-    Start with what changes on disk. Then check where your driver reads it and what the next
-    physical connection sends.
-  </p>
+<template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><article class="wrap article client-guide">
+  <h1>Rotate Postgres credentials</h1>
+  <p class="lead">A <a href="../helpers/">credential helper</a> is a separate process that keeps
+    your database credentials up to date in local files.</p>
+  <p>Can your app pick up changes without new code or a restart?
+    <a href="../drivers/">Find a driver</a> or see the <a href="../matrix/">compatibility matrix</a>.</p>
   <div class="jump-list">
-    <a href="#tokens">Cloud IAM</a><a href="#spiffe">SPIFFE</a
-    ><a href="#lengths">Length &amp; escaping</a> <a href="#roles">Vault &amp; OpenBao</a
-    ><a href="#certificates">Certificates</a><a href="#jdbc">Java pools</a>
+    <a href="#overview">How it works</a><a href="#setup">Passing credentials</a>
+    <a href="#decision">Rotation strategy</a><a href="#controls">Configuration</a>
+    <a href="#examples">Examples</a>
   </div>
-  <h2 id="tokens">Cloud IAM and the next login</h2>
-  <p>
-    Borrowing an existing session can hide an expired credential. In a local test I expired a
-    Postgres password with <code>VALID UNTIL</code>. The original session could still run a query. A
-    new login failed.
-  </p>
-  <p>
-    Check when your driver reads its password. A
-    <a href="../c/pooled-node-password/">Node.js password callback</a> read the replacement
-    password. A <a href="../c/pooled-hikari-static/">JDBC URL built at startup</a> kept the
-    original. For an application you can only configure, try the
-    <a href="../c/pooled-hikari-pass/">pgJDBC password file setup</a>.
-  </p>
-  <aside class="provider-notes" aria-label="Cloud provider documentation">
-    <h3>Check your provider’s requirements</h3>
-    <p>
-      I tested password rotation against local Postgres. Cloud IAM authentication is outside these
-      tests. Use the provider docs to check how your app obtains and renews the token.
-    </p>
-    <dl>
-      <dt>AWS</dt>
-      <dd>
-        Does the signed hostname match the endpoint? Are the signing credentials still valid? Check
-        token size and expiry for
-        <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html"
-          >RDS</a
-        >
-        or
-        <a
-          href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/UsingWithRDS.IAMDBAuth.html"
-          >Aurora</a
-        >. Check
-        <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy-connecting.html"
-          >RDS Proxy</a
-        >
-        separately.
-      </dd>
-      <dt>Google Cloud</dt>
-      <dd>
-        Who refreshes the token, your app or a connector? Check the service account username, TLS
-        and login limits for
-        <a href="https://docs.cloud.google.com/sql/docs/postgres/iam-authentication">Cloud SQL</a>
-        and the
-        <a href="https://docs.cloud.google.com/alloydb/docs/connect-iam"
-          >AlloyDB login instructions</a
-        >.
-      </dd>
-      <dt>Azure</dt>
-      <dd>
-        Check the
-        <a
-          href="https://learn.microsoft.com/en-us/azure/postgresql/security/security-entra-configure"
-          >Entra resource and exact role name</a
-        >. Use the expiry returned for your
-        <a
-          href="https://learn.microsoft.com/en-us/azure/postgresql/security/security-entra-concepts"
-          >identity type</a
-        >
-        when planning a refresh.
-      </dd>
-    </dl>
-    <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/PROVIDERS.md"
-      >Compare token lifetimes, limits and TLS guidance ↗</a
-    >
+  <aside class="provider-notes" role="note" aria-labelledby="human-identity">
+    <strong id="human-identity" style="display: block; margin-bottom: 6px; font-size: 18px">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="var(--sky)" stroke-width="2" stroke-linecap="round" style="vertical-align: -0.15em">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M12 11v5m0-9v.2"/>
+      </svg>
+      Human identity
+    </strong>
+    This guide doesn’t cover how people sign in to Postgres.
+    They typically use an SSO provider such as Microsoft Entra ID or Google.
+    With a <a href="https://www.postgresql.org/docs/current/oauth-validators.html">server-side validator</a>,
+    they can connect directly to Postgres 18+ using
+    <a href="https://www.postgresql.org/docs/current/auth-oauth.html">OAuth 2.0 access tokens</a>
+    from compatible providers. <a href="https://openbao.org/docs/auth/jwt/">OpenBao</a> or
+    <a href="https://developer.hashicorp.com/vault/docs/auth/jwt">Vault</a> can also issue database
+    credentials after an OpenID Connect (OIDC) sign-in.
   </aside>
-  <h2 id="spiffe">SPIFFE JWT-SVIDs as passwords</h2>
-  <p>
-    If your application passes a token in the password field, look up the corresponding password
-    setup. The client has to supply the replacement string on the next physical connection.
-  </p>
-  <p>
-    In an
-    <a
-      href="https://github.com/ardentperf-labs/postgres-auth/blob/0b491a26f503e8c282a95ff5e5f73efb81d400ed/tests/results.json"
-      >earlier comparison</a
-    >, I tested a locally signed JWT-SVID and a 4,096-character password in 191 matching setups. All
-    171 successes and 20 failures matched. I kept the long password test because it also exercises
-    punctuation and escaping.
-  </p>
-  <p>
-    Postgres treated the signed string as a SCRAM password. It did not check the token’s claims or
-    expiry. <a href="../testing/#tokens">How I tested tokens</a>
-  </p>
-  <a class="matrix-link" href="../matrix/?rotation=password">Compare password setups →</a>
-  <h2 id="lengths">How long can a password be?</h2>
-  <p>
-    I tested the first physical login for each direct and pooled password setup. A client can accept
-    a long password at startup and still fail to pick up a replacement.
-    <a href="../testing/#lengths">How I measured length</a>
-  </p>
-  <p>Of <a href="../matrix/?rotation=password">195 password setups</a>, <strong>180 accepted 1,048,576 bytes</strong> (1 MiB), the largest input I tried. Here are the setups that stopped earlier. The ≥ sign means “at least.” Each maximum applies only to the input path and settings shown.</p>
-    <ul><li><strong>16,383 bytes max</strong> (example file reader)<br>Zig · pg.zig (<a href="../c/direct-pgzig-startup/#length" aria-label="Zig · pg.zig · direct">direct</a> · <a href="../c/pooled-pgzig-startup/#length" aria-label="Zig · pg.zig · pooled">pooled</a>)</li><li><strong>65,506 bytes max</strong> (password file)<br>Go lib/pq (<a href="../c/direct-pq-pass/#length" aria-label="Go lib/pq · direct">direct</a> · <a href="../c/pooled-pq-pass/#length" aria-label="Go lib/pq · pooled">pooled</a>)<br>Go · pgx 5.13.0 · PGPASSFILE (<a href="../c/direct-pgx-pass/#length" aria-label="Go · pgx 5.13.0 · PGPASSFILE · direct">direct</a> · <a href="../c/pooled-pgx-pass/#length" aria-label="Go · pgx 5.13.0 · PGPASSFILE · pooled">pooled</a>)<br>Go · pgx 5.13.0 · passfile in the DSN (<a href="../c/direct-pgx-passfile/#length" aria-label="Go · pgx 5.13.0 · passfile in the DSN · direct">direct</a> · <a href="../c/pooled-pgx-passfile/#length" aria-label="Go · pgx 5.13.0 · passfile in the DSN · pooled">pooled</a>)</li><li><strong>≥ 65,536 bytes</strong> (larger input timed out)<br>Erlang · epgsql (<a href="../c/pooled-erl-password/#length" aria-label="Erlang · epgsql · pooled">pooled</a>)</li><li><strong>130,943 bytes max</strong> (process environment)<br>Dart · postgres (<a href="../c/pooled-dart-startup/#length" aria-label="Dart · postgres · pooled">pooled</a>)</li><li><strong>130,966 bytes max</strong> (process environment)<br>Dart · postgres (<a href="../c/direct-dart-startup/#length" aria-label="Dart · postgres · direct">direct</a>)</li><li><strong>131,060 bytes max</strong> (process environment)<br>Crystal · crystal-pg (<a href="../c/direct-crystal-startup/#length" aria-label="Crystal · crystal-pg · direct">direct</a> · <a href="../c/pooled-crystal-startup/#length" aria-label="Crystal · crystal-pg · pooled">pooled</a>)</li><li><strong>≥ 524,288 bytes</strong> (larger input timed out)<br>Rust · tokio-postgres (<a href="../c/direct-dead-login/#length" aria-label="Rust · tokio-postgres · direct">direct</a> · <a href="../c/pooled-dead-login/#length" aria-label="Rust · tokio-postgres · pooled">pooled</a>)</li></ul>
-  <a class="matrix-link" href="../matrix/?q=measured+maximum&amp;rotation=password"
-    >Compare setups with a measured maximum →</a
-  >
-  <h3>psql prompt, environment and file</h3>
-  <p>
-    Test each input path. A terminal prompt, a URL parser and a password file can handle the same
-    string differently. I sent synthetic ASCII passwords to Postgres over verified TLS.
-  </p>
-  <div id="length-results"><table aria-label="Tested ASCII password sizes in psql"><thead><tr><th scope="col">psql 19.0</th><th scope="col">Sizes accepted in characters</th></tr></thead><tbody><tr><th scope="row">Password prompt</th><td>100 · 101 · 1024 · 2048</td></tr><tr><th scope="row">PGPASSWORD</th><td>100 · 101 · 1024 · 2048 · 4096 · 8192</td></tr><tr><th scope="row">PGPASSFILE</th><td>100 · 101 · 1024 · 2048 · 4096 · 8192</td></tr></tbody></table></div>
-  <p>
-    Sending only the first 1,024 characters of a 2,048-character password failed. These separate
-    psql checks sampled specific sizes on Linux. For the prompt I used a pseudo-terminal. I skipped
-    larger prompt inputs to avoid measuring the terminal’s line limit.
-  </p>
-  <p>
-    I tested <strong>4,096-character passwords</strong> with SCRAM in every password setup. The
-    strings included <code>.-_:@/?#&amp;+%=</code> and a backslash. Each result covers one
-    connection type.
-  </p>
-  <a class="matrix-link" href="../matrix/?rotation=password">See long-password results →</a>
-  <h3>Keep punctuation intact</h3>
-  <p>
-    I tested a password containing <code>:@/?#&amp;+%=</code> and a backslash. Passing the value
-    directly to psycopg worked, as did percent-encoding it once in the URI password field. In a
-    <a href="https://www.postgresql.org/docs/current/libpq-pgpass.html">libpq password file</a>
-    I escaped colons and backslashes with a backslash and used permissions <code>0600</code>.
-  </p>
-  <p>
-    For a CLI login, check the
-    <a href="https://docs.cloud.google.com/sql/docs/postgres/iam-logins"
-      >Cloud SQL prompt warning</a
-    >
-    and
-    <a href="https://www.postgresql.org/docs/current/libpq-envars.html"
-      >the Postgres warning about exposing secrets in the environment</a
-    >.
-  </p>
-  <p>
-    <a href="../c/pooled-async-passfile-escaped/">asyncpg 0.32.0</a> and
-    <a href="../c/pooled-sqlx-pass-escaped/">SQLx 0.8.6</a> rejected the first login with
-    libpq-style escapes in the password field. I repeated the test with a colon and a backslash
-    separately. Either escape triggered the failure. Both drivers accepted the literal characters in
-    the last field. With that format, <a href="../c/pooled-async-passfile/">asyncpg</a> picked up
-    the replacement. <a href="../c/direct-sqlx-pass/">SQLx</a> did so only in the direct test.
-  </p>
-  <div class="proof-links" id="boundary-tests"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/handoff.py#L31-L138">psql test ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/handoff.py#L141-L158">Expiry and escaping test ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/run.py#L191-L196">4,096 with punctuation test ↗</a></div>
-  <h2 id="roles">Does the username change too?</h2>
-  <p>
-    With a static role, I rotated the password for the same user. With
-    <a href="https://developer.hashicorp.com/vault/docs/secrets/databases/postgresql"
-      >dynamic roles</a
-    >, I requested a second credential from each local issuer, HashiCorp Vault and OpenBao. Both
-    returned a new username and password. I verified the change and checked the role on the new
-    backend. In <span id="dynamic-count">90</span> setups I ran this alongside the
-    isolated username change. <span id="dynamic-outcomes">With both fields changed, 80 setups connected as the new role, 3 kept the old role and 7 failed authentication.</span> Search for
-    “dynamic” in the matrix and open a row to see both measurements.
-  </p>
-  <p>
-    <a href="../c/pooled-async-dynamic-wrong/">Using the old username with the new password</a>
-    failed in asyncpg. I replaced a single JSON file with both fields and passed the new settings to
-    <a href="../c/pooled-async-dynamic-together/"><code>pool.set_connect_args()</code></a
-    >. The next session reported the new role in <code>current_user</code>. The first session kept
-    its original role.
-  </p>
-  <p>
-    Distinguish
-    <a href="https://developer.hashicorp.com/vault/docs/concepts/lease">renewing a lease</a>
-    from requesting another credential. If an agent writes the file, check
-    <a href="https://developer.hashicorp.com/vault/docs/agent-and-proxy/agent/template"
-      >when it renews or fetches a replacement</a
-    >. A
-    <a href="https://developer.hashicorp.com/vault/docs/agent-and-proxy/proxy/caching"
-      >caching proxy</a
-    >
-    can return the earlier response. I checked that both fields actually changed before evaluating
-    each dynamic login.
-  </p>
-  <p>
-    I also tested a username change alone in every driver by giving two local roles the same
-    password. A password file can supply a secret for a user the application already chose. With
-    <a href="../c/pooled-hikari-pass-user/">the username in the JDBC URL</a>, the next session
-    still used that role. With
-    <a href="../c/pooled-hikari-service-user/">a pgJDBC service file</a>, the new session picked
-    up the replacement username.
-  </p>
-  <p>
-    <a href="../c/pooled-async-user-fixed/">Reusing the username read at startup</a> let the new
-    login succeed under the old role.
-    <a href="../c/pooled-async-user-update/">Reloading the username</a> switched roles.
-  </p>
-  <a class="matrix-link" href="../matrix/?rotation=username">Compare username tests →</a>
-  <h3>What if the pool cannot reload a login?</h3>
-  <p>
-    HashiCorp’s
-    <a href="https://developer.hashicorp.com/vault/tutorials/app-integration/spring-reload-secrets"
-      >Spring tutorial</a
-    >
-    refreshes the data source after a lease event. Its
-    <a href="https://github.com/hashicorp/hello-vault-go/blob/main/sample-app/database.go"
-      >Go example</a
-    >
-    opens and checks a replacement pool.
-  </p>
-  <p>
-    With each issuer, a new pool connected as the new role in my tests of Spring Cloud RefreshScope
-    with HikariCP, explicit HikariCP, DBCP 2 and Tomcat replacements, Go’s database/sql with lib/pq,
-    and Npgsql in C#, F# and Visual Basic. I signaled the file change directly. These tests cover
-    pool replacement, so I report them separately from the matrix. I did not test lease timers,
-    framework event delivery or a GraalVM build.
-  </p>
-  <div class="proof-links">
-    <a id="replacement-source" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/handoff.py#L258-L304">Test definition ↗</a>
-    <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/reload/Refresh.java"
-      >Spring ↗</a
-    >
-    <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/reload/Replace.java"
-      >Java ↗</a
-    >
-    <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/reload/replace.go"
-      >Go ↗</a
-    >
-    <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/reload/Reload.cs"
-      >C# ↗</a
-    >
-    <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/reload/Reload.fs"
-      >F# ↗</a
-    >
-    <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/reload/Reload.vb"
-      >Visual Basic ↗</a
-    >
+  <h2 id="overview">How it works</h2>
+  <p>Applications connect to Postgres using a <strong>workload identity</strong> (not a human identity).
+    For example, a username like <code>orders_api</code>.</p>
+  <svg class="architecture" role="img" aria-labelledby="architecture-title" aria-describedby="architecture-description">
+  <title id="architecture-title">Postgres credentials with direct or pooled connections</title>
+  <desc id="architecture-description">The credential helper, local files and application process share a server,
+    VM, container or Kubernetes pod. The helper gets fresh credentials from an external provider
+    and updates the files. The app either passes a file path to its driver or reads the file
+    and passes the value. The app can ask the driver directly or use a connection pool.
+    The pool reuses open connections and asks the driver to open new ones when needed.
+    The driver authenticates with PostgreSQL when opening a new connection.</desc>
+  <style>
+    .architecture {
+      display: block;
+      width: 100%;
+      max-width: 780px;
+      aspect-ratio: 728 / 506;
+      margin: clamp(22px, 3vw, 36px) auto 0;
+      fill: var(--ink);
+      stroke-linejoin: round;
+      stroke-linecap: round;
+      text-anchor: middle;
+      font-size: 14px;
+      font-weight: 650;
+    }
+    .architecture .compact { display: none }
+    .architecture .boundary { font-size: 12.5px; letter-spacing: 1px }
+    .architecture .note { font-size: 13px; font-weight: 500; fill: var(--muted) }
+    .architecture .delivery { fill: var(--sky) }
+    .architecture .connection { fill: var(--teal) }
+    .architecture .host {
+      fill: var(--surface);
+      stroke: var(--muted);
+      stroke-dasharray: 6 4;
+    }
+    .architecture .process { fill: var(--bg); stroke: var(--line); stroke-width: 1.5 }
+    .architecture .helper-node { fill: var(--blue); stroke: var(--sky) }
+    .architecture .file-node { fill: var(--bg); stroke: var(--muted) }
+    .architecture .app-node { fill: var(--green); stroke: var(--teal) }
+    .architecture .flow { fill: none; stroke-width: 1.6 }
+    .architecture .write { stroke: var(--sky); marker-end: url(#write-tip) }
+    .architecture .read { stroke: var(--muted); marker-end: url(#read-tip) }
+    .architecture .connect { stroke: var(--teal); marker-end: url(#connect-tip) }
+    .architecture .pool-node { fill: var(--purple); stroke: var(--violet); stroke-width: 1.3; stroke-dasharray: 5 4 }
+    .architecture .pool-flow { stroke: var(--violet); marker-end: url(#pool-tip) }
+    .architecture .pool-label { fill: var(--violet) }
+    .architecture .who { font-weight: 650; fill: var(--ink) }
+    @media (max-width: 700px) {
+      .architecture { aspect-ratio: 312 / 677; max-width: 354px }
+      .architecture .wide { display: none }
+      .architecture .compact { display: block }
+      .architecture .boundary { font-size: 11.5px; letter-spacing: .5px }
+      .architecture .note { font-size: 12px }
+    }
+  </style>
+  <defs>
+    <marker id="write-tip" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" refX="8" refY="5" orient="auto">
+      <path d="M1 1L8 5L1 9" fill="none" stroke="var(--sky)" stroke-width="1.6"/>
+    </marker>
+    <marker id="read-tip" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" refX="8" refY="5" orient="auto">
+      <path d="M1 1L8 5L1 9" fill="none" stroke="var(--muted)" stroke-width="1.6"/>
+    </marker>
+    <marker id="connect-tip" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" refX="8" refY="5" orient="auto">
+      <path d="M1 1L8 5L1 9" fill="none" stroke="var(--teal)" stroke-width="1.6"/>
+    </marker>
+    <marker id="pool-tip" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" refX="8" refY="5" orient="auto">
+      <path d="M1 1L8 5L1 9" fill="none" stroke="var(--violet)" stroke-width="1.6"/>
+    </marker>
+    <g id="pool-icon" stroke="var(--violet)" stroke-width="1.6" fill="var(--surface)">
+      <path d="M-10-8H10M-10 0H10M-10 8H10"/>
+      <circle cx="-10" cy="-8" r="2.4"/><circle cx="10" cy="-8" r="2.4"/>
+      <circle cx="-10" cy="0" r="2.4"/><circle cx="10" cy="0" r="2.4"/>
+      <circle cx="-10" cy="8" r="2.4"/><circle cx="10" cy="8" r="2.4"/>
+    </g>
+    <g id="provider-icon" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.5">
+      <path d="M-9 8H-14a8 8 0 0 1-1-16A12 12 0 0 1 8-9a9 9 0 0 1 7 17H9"/>
+      <path d="M0-5Q4-2 9-2V4Q9 11 0 15Q-9 11-9 4V-2Q-4-2 0-5Z" fill="var(--blue)" stroke="var(--sky)"/>
+      <path d="M-4 4l3 3 5-6" fill="none" stroke="var(--sky)" stroke-width="1.9"/>
+    </g>
+    <g id="helper-icon" fill="none" stroke="var(--sky)" stroke-width="1.6">
+      <rect x="-17" y="-13" width="34" height="26" rx="4" fill="var(--surface)"/>
+      <path d="M-17-6h34M-12-9.5h.2m4 0h.2m4 0h.2M-10-1l4 4-4 4M-1 7h9"/>
+    </g>
+    <g id="files-icon" stroke="var(--muted)" stroke-width="1.4" fill="var(--surface)">
+      <path d="M-15-11h16L9-3v20h-24Z" fill="var(--bg)"/>
+      <path d="M-10-16H7l8 8v20h-25Z"/>
+      <path d="M7-16v8h8" fill="var(--bg)"/>
+      <path d="M-4-3H9M-4 2H9M-4 7H3" stroke="var(--sky)" stroke-width="1.6"/>
+    </g>
+    <g id="database-icon" fill="var(--green)" stroke="var(--teal)" stroke-width="1.5">
+      <path d="M-21-13v25a21 6 0 0 0 42 0v-25Z"/>
+      <path d="M-21-5a21 6 0 0 0 42 0M-21 3a21 6 0 0 0 42 0" fill="none"/>
+      <ellipse cy="-13" rx="21" ry="6" fill="var(--surface)"/>
+    </g>
+    <path id="driver-icon" stroke="var(--teal)" stroke-width="1.7" fill="none"
+      d="M-6-12v6m12-6v6M-11-5h22M-8-5v4a8 8 0 0 0 16 0v-4M0 7v5"/>
+    <path id="app-icon" stroke="var(--teal)" stroke-width="1.7" fill="none"
+      d="M-8-6l-6 6 6 6M8-6l6 6-6 6M3-9l-6 18"/>
+  </defs>
+  <svg class="wide" viewBox="0 0 728 506">
+    <rect class="host" x="248" y="2" width="478" height="502" rx="12"/>
+    <text class="boundary" x="487" y="28">SERVER, VM, CONTAINER, OR POD</text>
+    <use href="#provider-icon" x="64" y="79"/>
+    <text x="64" y="114">Credential</text>
+    <text x="64" y="134">provider</text>
+    <path class="flow write" d="M118 94H272"/>
+    <text class="note delivery" x="180" y="81">Fresh credentials</text>
+    <rect class="helper-node" x="282" y="45" width="156" height="98" rx="9"/>
+    <use href="#helper-icon" x="360" y="75"/>
+    <text x="360" y="108">Credential helper</text>
+    <text class="note" x="360" y="127">Separate process</text>
+    <path class="flow write" d="M448 94H526"/>
+    <text class="note delivery" x="487" y="81">Updates</text>
+    <rect class="file-node" x="536" y="45" width="156" height="98" rx="9"/>
+    <use href="#files-icon" x="614" y="75"/>
+    <text x="614" y="108">Local files</text>
+    <text class="note" x="614" y="127">Stable paths</text>
+    <rect class="process" x="264" y="244" width="446" height="242" rx="9"/>
+    <text class="boundary connection" x="487" y="268">APPLICATION PROCESS</text>
+    <path class="flow read" d="M590 152V173Q590 180 583 180H367Q360 180 360 187V273"/>
+    <path class="flow read" d="M614 152V273"/>
+    <g class="note">
+      <text class="who" x="416" y="207">By reference</text>
+      <text x="416" y="225">Driver reads</text>
+      <text x="487" y="215">or</text>
+      <text class="who" x="558" y="207">By value</text>
+      <text x="558" y="225">App reads</text>
+    </g>
+    <rect class="app-node" x="282" y="280" width="156" height="74" rx="9"/>
+    <use href="#driver-icon" x="360" y="303"/>
+    <text x="360" y="334">Postgres driver</text>
+    <rect class="app-node" x="536" y="280" width="156" height="74" rx="9"/>
+    <use href="#app-icon" x="614" y="303"/>
+    <text x="614" y="334">App code</text>
+    <path class="flow connect" d="M526 317H448"/>
+    <text class="note connection" x="487" y="305">Direct</text>
+    <path class="flow pool-flow" d="M614 363V396"/>
+    <path class="flow pool-flow" d="M360 396V363"/>
+    <text class="note pool-label" x="374" y="384" text-anchor="start">Open if needed</text>
+    <text class="note pool-label" x="600" y="384" text-anchor="end">Borrow</text>
+    <rect class="pool-node" x="322" y="405" width="330" height="64" rx="9"/>
+    <use href="#pool-icon" x="382" y="437"/>
+    <text x="411" y="433" text-anchor="start">Connection pool (optional)</text>
+    <text class="note" x="411" y="453" text-anchor="start">Reuses open connections</text>
+    <path class="flow connect" d="M272 317H118"/>
+    <text class="note connection" x="180" y="304">New connection</text>
+    <use href="#database-icon" x="64" y="299"/>
+    <text x="64" y="340">PostgreSQL</text>
+  </svg>
+  <svg class="compact" viewBox="0 0 312 677">
+    <rect class="host" x="2" y="77" width="308" height="519" rx="12"/>
+    <text class="boundary" x="173" y="102">SERVER, VM, CONTAINER, OR POD</text>
+    <use href="#provider-icon" x="67" y="22"/>
+    <text x="103" y="27" text-anchor="start">Credential provider</text>
+    <path class="flow write" d="M47 45V118"/>
+    <text class="note delivery" x="64" y="62" text-anchor="start">Fresh credentials</text>
+    <rect class="helper-node" x="22" y="125" width="268" height="56" rx="9"/>
+    <use href="#helper-icon" x="67" y="153"/>
+    <text x="103" y="150" text-anchor="start">Credential helper</text>
+    <text class="note" x="103" y="168" text-anchor="start">Separate process</text>
+    <path class="flow write" d="M47 188V212"/>
+    <text class="note delivery" x="64" y="205" text-anchor="start">Updates</text>
+    <rect class="file-node" x="22" y="219" width="268" height="56" rx="9"/>
+    <use href="#files-icon" x="67" y="247"/>
+    <text x="103" y="244" text-anchor="start">Local files</text>
+    <text class="note" x="103" y="262" text-anchor="start">Stable paths</text>
+    <rect class="process" x="12" y="355" width="288" height="226" rx="9"/>
+    <text class="boundary connection" x="156" y="378">APPLICATION PROCESS</text>
+    <path class="flow read" d="M156 282V291Q156 298 149 298H60Q53 298 53 305V381"/>
+    <path class="flow read" d="M156 291Q156 298 163 298H252Q259 298 259 305V381"/>
+    <g class="note">
+      <text class="who" x="101" y="320">By reference</text>
+      <text x="101" y="337">Driver reads</text>
+      <text x="156" y="328">or</text>
+      <text class="who" x="211" y="320">By value</text>
+      <text x="211" y="337">App reads</text>
+    </g>
+    <rect class="app-node" x="22" y="389" width="98" height="70" rx="9"/>
+    <use href="#driver-icon" x="71" y="412"/>
+    <text x="71" y="442">DB driver</text>
+    <rect class="app-node" x="192" y="389" width="98" height="70" rx="9"/>
+    <use href="#app-icon" x="241" y="412"/>
+    <text x="241" y="442">App code</text>
+    <path class="flow connect" d="M184 430H128"/>
+    <text class="note connection" x="156" y="418">Direct</text>
+    <path class="flow pool-flow" d="M259 467V499"/>
+    <path class="flow pool-flow" d="M88 499V467"/>
+    <text class="note pool-label" x="97" y="487" text-anchor="start">Open if needed</text>
+    <text class="note pool-label" x="250" y="487" text-anchor="end">Borrow</text>
+    <rect class="pool-node" x="61" y="507" width="229" height="61" rx="9"/>
+    <use href="#pool-icon" x="86" y="538"/>
+    <text x="109" y="534" font-size="13" text-anchor="start">Connection pool (optional)</text>
+    <text class="note" x="109" y="552" text-anchor="start">Reuses open connections</text>
+    <path class="flow connect" d="M41 467V621"/>
+    <text class="note connection" x="60" y="615" text-anchor="start">New connection</text>
+    <use href="#database-icon" x="41" y="650"/>
+    <text x="78" y="655" text-anchor="start">PostgreSQL</text>
+  </svg>
+</svg>
+
+  <h2 id="setup">Passing credentials</h2>
+  <p>Most apps read their settings once at startup. The driver connects the app to
+    Postgres. Some drivers check the file every time they connect.</p>
+  <div class="compare-inputs">
+    <section>
+      <h3>Pass by value</h3>
+      <code>user=orders_api password=VALUE</code>
+      <p>The app gives the driver a username and password. To pick up changes,
+        the app must reread its settings.</p>
+    </section>
+    <section>
+      <h3>Pass by reference</h3>
+      <code>service=orders</code>
+      <p>The app gives the driver a service name. If the driver rereads the
+        <a href="#named-service">service file</a> at each login, both the username and password can rotate.</p>
+    </section>
   </div>
-  <p>Reproduce with <code>bash tests/docker.sh --replace</code>.</p>
-  <h2 id="certificates">Which TLS files changed?</h2>
-  <p>
-    <strong>Client identity.</strong> A successful login can use the old certificate. I kept both
-    certificates valid and checked their serial numbers in <code>pg_stat_ssl</code>. With
-    <a href="../c/pooled-async-path/">asyncpg file paths</a> the serial changed from 101 to 202.
-    With a <a href="../c/pooled-async-fixed/">reused SSLContext</a> it stayed at 101.
-  </p>
-  <p>
-    <strong>Server CA.</strong> The client must verify the server certificate against a trusted
-    certificate authority (CA). When the server switched to a different CA, I replaced the client’s
-    CA file at the same path. The client kept its original certificate and key.
-    <a href="../c/pooled-pgx-trust/">pgx 5.13.0</a> retained the old root bundle.
-    <a href="../c/pooled-pgx-trust-refresh/">Reparsing the configuration</a> before connecting
-    worked.
-  </p>
-  <a class="matrix-link" href="../matrix/?rotation=certificate"
-    >Compare client certificate setups →</a
-  >
-  <a class="matrix-link" href="../matrix/?rotation=server-ca">Compare server CA tests →</a>
-  <h2 id="jdbc">Java pools with pgJDBC</h2>
-  <p>
-    I tested HikariCP, Commons DBCP 2, c3p0 and Tomcat JDBC Pool with pgJDBC 42.7.15. I kept the
-    pool running and compared its next physical connection with a direct
-    <code>DriverManager.getConnection</code> call using the same URL. I set c3p0 and Tomcat to start
-    with no idle connections so the second request had to open a new one.
-  </p>
-  <p>
-    <strong>URL only.</strong> All four pools picked up replacement
-    <a href="../c/pooled-c3p0-cert/">client certificate and key files</a> and a
-    <a href="../c/pooled-tomcat-trust/">new server CA</a> at the same paths. A
-    <a href="../c/pooled-tomcat-static/">password in the startup URL</a> failed after rotation.
-    When I changed the login files and left
-    <a href="../c/pooled-dbcp-static-user/">the username in the startup URL</a> unchanged, the
-    next session used the original role.
-  </p>
-  <p>
-    <strong>Environment settings available.</strong> I left the password out of the URL and set
-    <a href="../c/pooled-c3p0-pass/"><code>PGPASSFILE</code></a
-    >. For username changes I used
-    <a href="../c/pooled-tomcat-service-user/"
-      ><code>service=rotation</code> with <code>PGSERVICEFILE</code></a
-    >
-    and a matching password file entry. Both setups worked with all four pools and with
-    <a href="../c/direct-jdbc-service-user/">direct pgJDBC connections</a>.
-  </p>
-  <h3>Do I need a Java callback?</h3>
-  <p>
-    For the file settings above, I didn’t need one. When I supplied credentials in code, the
-    callback’s return type mattered.
-  </p>
-  <p>
-    The
-    <a
-      href="https://jdbc.postgresql.org/documentation/publicapi/org/postgresql/plugin/AuthenticationPlugin.html"
-      >pgJDBC AuthenticationPlugin</a
-    >
-    returns a password. I registered it with <code>authenticationPluginClassName</code>. My
-    <a href="../c/direct-jdbc-plugin/">direct test</a> and all four pools picked up the
-    replacement password. I read
-    <a href="../c/pooled-hikari-plugin-user/">the username once at startup</a> and put it in the
-    JDBC URL. When both fields changed, the plugin paired the new password with the username from
-    that URL. Postgres rejected the login.
-  </p>
-  <p>
-    For a new username and password together, I tested
-    <a href="../c/pooled-hikari-provider-user/">HikariCredentialsProvider</a> reading both fields
-    on demand and <a href="../c/pooled-hikari-update-user/">setCredentials()</a> after a file
-    change. Both worked on the next physical connection. For
-    <a href="../c/direct-jdbc-login-user/">DriverManager</a> I passed the current pair on each
-    call.
-  </p>
-  <a class="matrix-link" href="../matrix/?language=java&amp;mode=pooled">Compare Java pools →</a>
-</section>
+
+  <h2 id="decision">Choosing a rotation strategy</h2>
+  <p>Most rotations keep the same username. In the <a href="../providers/">setups listed here</a>,
+    only dynamic database roles and alternating users change it.</p>
+  <figure class="rotation-flow">
+  <svg role="img" aria-labelledby="rotation-title" aria-describedby="rotation-description">
+    <title id="rotation-title">Can the app use new credentials without a restart?</title>
+    <desc id="rotation-description">If the app can give its driver a file path or service name,
+      pass the credential by reference. If a new connection uses the updated login, rotation is
+      automatic. Otherwise, or if the app cannot pass a reference, check whether it can reload
+      the database login while running. If it can, use live reload. If it cannot, restart the app.</desc>
+    <style>
+      .rotation-flow {
+        max-width: 760px;
+        margin: clamp(22px, 3vw, 36px) auto;
+        text-align: center;
+      }
+      .rotation-flow > svg {
+        display: block;
+        width: 100%;
+        aspect-ratio: 720 / 348;
+        margin: auto;
+        text-anchor: middle;
+        fill: var(--ink);
+        font-size: 15px;
+        font-weight: 500;
+      }
+      .rotation-flow .compact { display: none }
+      .rotation-flow rect { fill: var(--surface); stroke: var(--muted); rx: 9px }
+      .rotation-flow .reference { fill: var(--blue); stroke: var(--sky) }
+      .rotation-flow .automatic, .rotation-flow .reload { fill: var(--green); stroke: var(--teal) }
+      .rotation-flow .restart { fill: var(--gold); stroke: var(--amber) }
+      .rotation-flow .answer { font-weight: 650 }
+      .rotation-flow .branch { fill: var(--muted); font-size: 13px; font-weight: 600 }
+      .rotation-flow path {
+        stroke: var(--muted);
+        stroke-width: 1.5;
+        fill: none;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+      .rotation-flow .arrows { marker-end: url(#rotation-tip) }
+      @media (max-width: 660px) {
+        .rotation-flow > svg { aspect-ratio: 312 / 390; max-width: 374px; font-size: 13.5px }
+        .rotation-flow .wide { display: none }
+        .rotation-flow .compact { display: block }
+        .rotation-flow .branch { font-size: 12px }
+      }
+    </style>
+    <defs>
+      <marker id="rotation-tip" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" refX="8" refY="5" orient="auto">
+        <path d="M1 1L8 5L1 9"/>
+      </marker>
+    </defs>
+    <svg class="wide" viewBox="0 0 720 348">
+      <rect x="170" y="3" width="380" height="58"/>
+      <text x="360" y="27">Can you give the driver a file path</text>
+      <text x="360" y="48">or a service name?</text>
+      <rect class="reference" x="54" y="107" width="190" height="40"/>
+      <text class="answer" x="149" y="132">Pass by reference</text>
+
+      <rect x="17" y="177" width="264" height="64"/>
+      <text x="149" y="204">Does a new connection</text>
+      <text x="149" y="225">use the updated login?</text>
+      <rect x="390" y="177" width="294" height="64"/>
+      <text x="537" y="204">Can the app reload its database</text>
+      <text x="537" y="225">login while running?</text>
+
+      <g class="arrows">
+        <path d="M258 67V75Q258 82 251 82H156Q149 82 149 89V101"/>
+        <path d="M462 67V75Q462 82 469 82H530Q537 82 537 89V171"/>
+        <path d="M149 153V171"/>
+        <path d="M287 209H384"/>
+        <path d="M149 247V291"/>
+        <path d="M472 247V256Q472 263 465 263H451Q444 263 444 270V291"/>
+        <path d="M630 247V291"/>
+      </g>
+      <g class="branch">
+        <text x="127" y="96">Yes</text>
+        <text x="556" y="96">No</text>
+        <text x="335" y="199">No</text>
+        <text x="170" y="274">Yes</text>
+        <text x="465" y="283">Yes</text>
+        <text x="649" y="274">No</text>
+      </g>
+      <g class="answer">
+        <rect class="automatic" x="54" y="297" width="190" height="48"/>
+        <text x="149" y="326">Automatic rotation</text>
+        <rect class="reload" x="362" y="297" width="164" height="48"/>
+        <text x="444" y="326">Live reload</text>
+        <rect class="restart" x="548" y="297" width="164" height="48"/>
+        <text x="630" y="326">Restart the app</text>
+      </g>
+    </svg>
+    <svg class="compact" viewBox="0 0 312 390">
+      <rect x="2" y="2" width="308" height="56"/>
+      <text x="156" y="25">Can you give the driver a file path</text>
+      <text x="156" y="44">or a service name?</text>
+      <rect class="reference" x="2" y="104" width="132" height="52"/>
+      <g class="answer">
+        <text x="68" y="125">Pass by</text>
+        <text x="68" y="144">reference</text>
+      </g>
+
+      <rect x="2" y="186" width="132" height="92"/>
+      <text x="68" y="208">Does a new</text>
+      <text x="68" y="227">connection use</text>
+      <text x="68" y="246">the updated</text>
+      <text x="68" y="265">login?</text>
+      <rect x="178" y="186" width="132" height="92"/>
+      <text x="244" y="208">Can the app</text>
+      <text x="244" y="227">reload its</text>
+      <text x="244" y="246">database login</text>
+      <text x="244" y="265">while running?</text>
+
+      <g class="arrows">
+        <path d="M112 64V72Q112 79 105 79H75Q68 79 68 86V98"/>
+        <path d="M200 64V72Q200 79 207 79H237Q244 79 244 86V180"/>
+        <path d="M68 162V180"/>
+        <path d="M140 232H172"/>
+        <path d="M68 284V327"/>
+        <path d="M215 284V293Q215 300 208 300H179Q172 300 172 307V327"/>
+        <path d="M267 284V327"/>
+      </g>
+      <g class="branch">
+        <text x="48" y="93">Yes</text>
+        <text x="262" y="93">No</text>
+        <text x="156" y="223">No</text>
+        <text x="88" y="310">Yes</text>
+        <text x="192" y="319">Yes</text>
+        <text x="285" y="310">No</text>
+      </g>
+      <g class="answer">
+        <rect class="automatic" x="9" y="333" width="118" height="55"/>
+        <text x="68" y="356">Automatic</text>
+        <text x="68" y="375">rotation</text>
+        <rect class="reload" x="134" y="333" width="76" height="55"/>
+        <text x="172" y="356">Live</text>
+        <text x="172" y="375">reload</text>
+        <rect class="restart" x="217" y="333" width="93" height="55"/>
+        <text x="264" y="356">Restart</text>
+        <text x="264" y="375">the app</text>
+      </g>
+    </svg>
+  </svg>
+</figure>
+
+  <p id="verify"><strong>Automatic rotation</strong> means the driver uses the new credentials
+    on its next connection. With a pool, make sure the app
+    <a href="../testing/#reconnect">opens a new connection</a> instead of reusing an old one.</p>
+  <p id="live-reload"><strong>Restart/reload required</strong> in the matrix means the driver or pool
+    didn’t pick up the change on its own. If your app supports <a href="../testing/#live-reload">live reload</a>
+    for database logins, it can apply the new settings while running. Otherwise, restart the app.</p>
+  <p>Restarting constantly is impractical.
+    <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html">RDS IAM tokens</a>
+    last <strong>15 minutes</strong>.
+    <a href="https://spiffe.io/docs/latest/deploying/spire_server/">SPIFFE JWT-SVIDs issued by SPIRE</a>
+    last <strong>5 minutes</strong> by default. Tokens this short-lived work best with
+    automatic rotation or live reload.</p>
+  <p>If your app needs a restart to pick up new credentials, choose a
+    <a href="../providers/">provider</a> such as OpenBao or Vault that lets you match credential
+    lifetimes to your maintenance schedule. With a weekly maintenance window, consider rotating
+    <strong>every two to four weeks</strong>.
+    Leave time to retry before the old credentials expire.</p>
+
+  <h2 id="controls">Configuring your application</h2>
+  <p>In the <a href="../matrix/">matrix</a>, select your driver and the field that changes.
+    Choose your pool by name if your app reuses connections.
+    Otherwise, choose <strong>Direct</strong>. If you can’t change the app’s code, choose
+    <strong>Settings only</strong> under <strong>All app inputs</strong>.</p>
+  <p id="lengths">Check your <a href="../drivers/">driver’s page</a> for password length limits
+    and how the helper should write special characters.</p>
+  <dl class="choices">
+    <dt id="named-service">Raw connection string</dt>
+    <dd>If the driver supports named services, pass <code>service=orders</code> in a
+      <a href="https://www.postgresql.org/docs/current/libpq-pgservice.html">libpq connection string</a>
+      or as a query parameter in a <a href="#roles">pgJDBC URL</a>.
+      Put <code>user</code> and <code>password</code> under <code>[orders]</code> in
+      <code>~/.pg_service.conf</code>. Omit both from the app.
+      In psycopg, <a href="../drivers/python-psycopg/#psy-native-service-direct">direct</a> and
+      <a href="../drivers/python-psycopg/#psy-native-service-pooled">pooled</a> connections picked up the new user
+      unless the app <a href="../drivers/python-psycopg/#psy-native-service-dsn-pooled">supplied its own</a>.</dd>
+    <dt>Password file</dt>
+    <dd>If only the password changes, a connection string like
+      <code>user=orders_api passfile=/run/db/pgpass</code> can keep the username in the app.
+      Remove any <a href="../drivers/java-pgjdbc/#precedence">password that overrides the file</a>.</dd>
+    <dt>Username and password</dt>
+    <dd>If both are required, update the app’s settings and
+      <a href="#live-reload">reload or restart</a>. If the password is optional,
+      omit it to let the driver look for a password file. Sending an empty string
+      <a href="../drivers/java-pgjdbc/#jdbc-native-blank">blocked lookup in pgJDBC</a> but
+      <a href="../drivers/python-psycopg/#psy-native-blank-pooled">worked in psycopg</a>.</dd>
+    <dt>Environment</dt>
+    <dd>If supported, set <code>PGPASSFILE</code> to the file path or use
+      the default password file for the account running the app. Remove <code>PGPASSWORD</code> if it
+      <a href="../drivers/go-pgx/#go-direct-environment">overrides the file</a>.</dd>
+    <dt>TLS certificates</dt>
+    <dd>Give the driver paths to the client certificate and key.
+      Test changes to the server’s certificate authority (CA) separately.</dd>
+  </dl>
+
+  <h2 id="examples">Examples</h2>
+  <h3 id="roles">Java with Vault or OpenBao</h3>
+  <p>Set the JDBC URL once. Leave the username and password out of the app’s settings.</p>
+  <pre><code>jdbc:postgresql://db.example.com:5432/orders?service=orders&amp;sslmode=verify-full&amp;sslrootcert=/run/db/root.crt</code></pre>
+  <p>Have the <a href="../helpers/#delivery">helper</a> write the exact
+    <a href="https://developer.hashicorp.com/vault/api-docs/secret/databases/postgresql#username_template">generated username</a>
+    and password to one file in the Java user’s home directory. Replace <code>VALUE</code>
+    with the issued password. To use a different path, set <code>PGSERVICEFILE</code>.</p>
+  <pre><code># ~/.pg_service.conf
+[orders]
+user=orders_api_42
+password=VALUE</code></pre>
+  <p>Replace the whole file when the login changes. In local tests,
+    <a href="../drivers/java-pgjdbc/#jdbc-native-service-user">pgJDBC</a> and
+    <a href="../drivers/java-pgjdbc/#jdbc-native-hikari-service-user">HikariCP</a> both picked up the new pair.
+    A <a href="../drivers/java-pgjdbc/#pooled-hikari-pass-user">username set in the URL</a> stayed fixed.</p>
+  <p>Already using a password file? Keep only <code>user</code> in the service and put the
+    <a href="../drivers/java-pgjdbc/#escaping">escaped password</a> in the matching entry.
+    This <a href="../drivers/java-pgjdbc/#pooled-hikari-service-user">two-file setup</a> worked with Vault and OpenBao.
+    <a href="../helpers/#delivery">Publish the password entry first</a>.</p>
+
+  <h3 id="spiffe">Go with SPIFFE Helper</h3>
+  <p>Here the workload <code>spiffe://example.org/ns/prod/sa/orders-api</code>
+    can log in as <code>orders_api</code>. That Postgres role stays the same
+    when the certificate or token changes.</p>
+  <p>Give <a href="../helpers/#spiffe">SPIFFE Helper</a> access to the Workload API socket
+    and a directory the app can read. Adjust the paths and token audience for your setup.</p>
+  <pre><code># helper.conf
+agent_address = "/tmp/spire-agent/public/api.sock"
+cert_dir = "/run/db"
+daemon_mode = true
+svid_file_name = "svid.pem"
+svid_key_file_name = "svid_key.pem"
+svid_bundle_file_name = "svid_bundle.pem"
+jwt_svids = [{jwt_audience="postgres", jwt_svid_file_name="jwt_svid.token"}]</code></pre>
+  <h4>Client certificate (X.509-SVID)</h4>
+  <p>Point the app at the helper’s certificate and key. Put the CA that verifies
+    the database server in <code>server-ca.pem</code>.</p>
+  <pre><code>host=db.example.com port=5432 dbname=orders user=orders_api
+sslmode=verify-full sslrootcert=/run/db/server-ca.pem
+sslcert=/run/db/svid.pem sslkey=/run/db/svid_key.pem</code></pre>
+  <p>Postgres must trust the issuer and match the certificate’s
+    <a href="https://www.postgresql.org/docs/current/auth-pg-hba-conf.html">common name or distinguished name</a>
+    to <code>orders_api</code>. A SPIFFE URI alone won’t work. Check the certificate because
+    <a href="https://spiffe.io/docs/latest/spiffe-specs/x509-svid/">the subject can be empty</a>.</p>
+  <p>With pgx 5.13.0, both <a href="../drivers/go-pgx/#go-pool-cert">pgxpool</a> and
+    <a href="../drivers/go-pgx/#go-sql-cert">database/sql</a> used the new client certificate.
+    For a new server CA, <a href="../drivers/go-pgx/#go-sql-trust">sql.Open</a> reread the file
+    while <a href="../drivers/go-pgx/#pooled-pgx-trust">pgxpool</a> kept the old CA.</p>
+
+  <h4>Signed token (JWT-SVID)</h4>
+  <p>Use this only if the server or gateway accepts a token as the password,
+    <a href="https://spiffe.io/docs/latest/spiffe-specs/jwt-svid/">validates the token</a>
+    and maps the identity to a database user. If the server requires OAuth, use an OAuth client.</p>
+  <p><a href="https://github.com/spiffe/spiffe-helper/blob/v0.12.4/README.md">SPIFFE Helper</a>
+    writes a raw token. Each time it changes, a separate formatting step must
+    replace <code>JWT_SVID</code> in the password file with the new token.</p>
+  <pre><code># Go lib/pq with database/sql
+host=db.example.com port=5432 dbname=orders user=orders_api
+sslmode=verify-full sslrootcert=/run/db/server-ca.pem
+
+PGPASSFILE=/run/db/pgpass
+
+# pgpass
+db.example.com:5432:orders:orders_api:JWT_SVID</code></pre>
+  <p>With <code>database/sql</code>, <a href="../drivers/go-lib-pq/#go-pq-jwt">lib/pq</a> and
+    <a href="../drivers/go-pgx/#go-sql-jwt">sql.Open("pgx", dsn)</a> read the new token.
+    For pgx, set <code>passfile=/run/db/pgpass</code> in the DSN.
+    <a href="../drivers/go-pgx/#go-direct-jwt">pgx.Connect</a> also reread it.
+    <a href="../drivers/go-pgx/#go-opendb-jwt">stdlib.OpenDB</a> with parsed settings
+    and <a href="../drivers/go-pgx/#go-pool-jwt">pgxpool</a> kept the old token.</p>
+  <p>The <a href="../testing/">local tests</a> used SPIFFE Helper 0.12.4 and checked
+    token delivery with SCRAM. They didn’t test server-side JWT validation, SPIRE issuance
+    or automatic renewal.</p>
+</article>
 </main>
- <footer class="wrap"><a href="../matrix/">Compatibility matrix</a><a href="../guide/">Setup guide</a><a href="../testing/">How I test</a></footer></body></html>
+ <footer class="wrap"><a href="../guide/">Setup guide</a><a href="../providers/">Providers</a><a href="../helpers/">Helpers</a><a href="../drivers/">Drivers</a><a href="../matrix/">Compatibility matrix</a><a href="../testing/">How I test</a></footer></body></html>

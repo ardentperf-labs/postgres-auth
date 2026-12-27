@@ -23,11 +23,99 @@ if (theme) {
 preference.onchange = applyTheme;
 applyTheme();
 
-// Keep the canonical test URL independent of the visitor's matrix filters.
-const back = $(".case .back");
-if (back && document.referrer) {
-  const from = new URL(document.referrer);
-  if (from.origin === location.origin && from.pathname === back.pathname) back.href = from.href;
+if ($(".driver-page")) initializeDriver();
+
+function initializeDriver() {
+  const picker = $(".mode-picker");
+  const select = $(".mode-picker select");
+  const buttons = [...document.querySelectorAll(".mode-picker button")];
+  const fields = [...document.querySelectorAll(".result-field")];
+  const groups = [...document.querySelectorAll(".trial-group")].map((group) => {
+    const trials = [...group.querySelectorAll(".observation")];
+    const names = trials.map((trial) => trial.querySelector(".trial-mode").textContent);
+    // Show which run supplied the command and let readers inspect its peers.
+    const links = document.createElement("div");
+    links.className = "proof-links trial-links";
+    if (trials.length > 1) {
+      trials.forEach((trial, i) => {
+        const link = document.createElement("a");
+        link.href = "#" + trial.id;
+        link.textContent = names[i];
+        links.append(link);
+      });
+    }
+    return { group, trials, names, links };
+  });
+
+  function render(mode, target) {
+    if (select) select.value = mode;
+    for (const button of buttons) button.setAttribute("aria-pressed", button.value === mode);
+    for (const { group, trials, names, links } of groups) {
+      const match = trials.includes(target)
+        ? target
+        : trials.find((t) => !mode || t.dataset.mode === mode);
+      group.hidden = !match;
+      for (const trial of trials) {
+        trial.hidden = trial !== match;
+        if (trial.hidden) trial.open = false;
+      }
+      if (!match) continue;
+      const index = trials.indexOf(match);
+      match.querySelector(".trial-mode").textContent = mode ? names[index] : group.dataset.label;
+      if (trials.length > 1) {
+        const proof = match.querySelector(".proof-links:not(.trial-links)");
+        proof.before(links);
+        links.hidden = !!mode;
+        proof.firstElementChild.hidden = !mode;
+        for (const link of links.children) {
+          link.setAttribute("aria-current", link.hash === "#" + match.id ? "true" : "false");
+        }
+      }
+    }
+    for (const field of fields) field.hidden = !field.querySelector(".trial-group:not([hidden])");
+  }
+
+  function setMode(mode, hash = location.hash) {
+    const url = new URL(location.href);
+    if (mode) url.searchParams.set("mode", mode);
+    else url.searchParams.delete("mode");
+    url.hash = hash;
+    history.replaceState(null, "", url);
+  }
+  function openObservation() {
+    const target = document.getElementById(location.hash.slice(1));
+    const requested = new URLSearchParams(location.search).get("mode");
+    let mode = buttons.find((b) => b.value === requested)?.value || "";
+    // Links from the matrix, precedence rules and other modes always win.
+    if (mode && target?.matches(".observation") && target.dataset.mode !== mode) {
+      mode = target.dataset.mode;
+      setMode(mode);
+    } else if (
+      mode &&
+      target?.closest(".result-field") &&
+      !target.matches(".observation") &&
+      !target.closest(".result-field").querySelector(`[data-mode="${mode}"]`)
+    ) {
+      mode = "";
+      setMode(mode);
+    }
+    render(mode, target);
+    if (target?.matches(".app-field")) target.closest(".app-pool").scrollIntoView();
+    if (target?.matches(".observation")) {
+      target.open = true;
+      target.scrollIntoView({ block: "start" });
+    }
+  }
+  function changeMode(mode) {
+    setMode(mode, "#rotation");
+    render(mode);
+    if ($("#rotation").getBoundingClientRect().top < 0) $("#rotation").scrollIntoView();
+  }
+  for (const button of buttons) button.onclick = () => changeMode(button.value);
+  if (select) select.onchange = () => changeMode(select.value);
+  if (picker) picker.hidden = false;
+  window.addEventListener("hashchange", openObservation);
+  openObservation();
 }
 
 document.addEventListener("click", async (event) => {
@@ -87,9 +175,16 @@ function initializeMatrix() {
       .join(" ")
       .toLowerCase(),
   }));
+  function matchesFilter(row, key, value) {
+    if (key === "mode" && value === "pooled") return row.dataset.connection === "pooled";
+    if (key === "interface" && value === "callbacks") return row.hasAttribute("data-callback");
+    if (key === "controls" && value === "settings")
+      return row.dataset.controls !== "application-code";
+    return row.dataset[key] === value;
+  }
   let result = "all";
-  let sort = "language";
-  const columns = { rotation: 1, language: 2, driver: 3, mode: 4, access: 6 };
+  let sort = "driver";
+  const columns = { rotation: 1, driver: 2, mode: 3, interface: 4, delivery: 5, source: 6 };
   const compare = new Intl.Collator("en", { sensitivity: "base", numeric: true }).compare;
   function order() {
     const key = $("#sort").value;
@@ -98,33 +193,12 @@ function initializeMatrix() {
     const col = columns[key];
     $(".table [aria-sort]").removeAttribute("aria-sort");
     $(".table thead tr").cells[col].setAttribute("aria-sort", "ascending");
-    const value = ({ row }) => (key === "mode" ? row.dataset.mode : row.cells[col].textContent);
-    rows.sort((a, b) => compare(value(a), value(b)) || a.index - b.index);
+    const value = ({ row }) => row.dataset[key] || row.cells[col].textContent;
+    rows.sort((a, b) => (key === "driver" ? 0 : compare(value(a), value(b))) || a.index - b.index);
     body.replaceChildren(...rows.map(({ row }) => row));
   }
   function sizeFilters() {
-    for (const select of document.querySelectorAll("#filters select")) {
-      select.parentNode.classList.toggle("on", !!select.value);
-      select.style.width = "";
-      if (innerWidth > 700) {
-        const measure = document.createElement("span");
-        measure.style.cssText =
-          "position:absolute;white-space:nowrap;visibility:hidden;font:550 14px DM";
-        measure.textContent = select.selectedOptions[0].text;
-        document.body.append(measure);
-        select.style.width = measure.offsetWidth + 81 + "px";
-        measure.remove();
-      }
-    }
-  }
-  function matchesFilter(row, id, value) {
-    const d = row.dataset;
-    if (id === "driver") {
-      if (value === "independent") return d.kind !== "libpq";
-      if (value === "uses-libpq") return d.kind === "libpq";
-      if (["standalone", "native", "runtime"].includes(value)) return value === d.kind;
-    }
-    return d[id] === value;
+    for (const select of filters) select.parentNode.classList.toggle("on", !!select.value);
   }
   function render() {
     order();
@@ -165,19 +239,15 @@ function initializeMatrix() {
     $("#count").textContent = totals[result] + " configurations";
     $("#list").hidden = $("#offset-note").hidden = !totals[result];
     $("#empty").hidden = !!totals[result];
-    $("#clear").hidden = !q && !active.length && result === "all";
+    $("#clear").hidden = !q && !active.length && result === "all" && sort === "driver";
     const note =
-      $("#rotation").value === "server-ca" || /server trust|server ca|sslrootcert|root ca/i.test(q)
-        ? `Each client rejected the server’s new certificate with the old CA. Could it verify the server after I replaced the CA file in place? <a href="../testing/">How I test</a> · <a href="../testing/#psql">psql results</a>`
-        : /vault|openbao|dynamic/i.test(q) || $("#rotation").value === "username"
-          ? "I tested username changes independently. Open a setup marked “Dynamic login tested” for its <a href='../guide/#roles'>Vault and OpenBao results</a> when both fields change."
-          : /\b(aws|amazon|rds|aurora|google|gcp|alloydb|cloud|azure|entra|iam|spiffe|svid|token|jwt)\b/i.test(
-                q,
-              )
-            ? "These tests cover tokens supplied in the password field. See the <a href='../guide/#spiffe'>earlier JWT-SVID comparison</a> and <a href='../guide/#tokens'>cloud IAM requirements</a>."
-            : $("#rotation").value === "password" || /4,?096|long password/.test(q)
-              ? "Sizes show the first login. ≥ means “at least.” I tested rotation separately with 4,096-character passwords containing punctuation. See <a href='../guide/#lengths'>length and escaping tests</a> and <a href='../guide/#spiffe'>earlier JWT-SVID results</a>."
-              : "";
+      $("#controls").value === "application-code" || $("#interface").value === "callbacks"
+        ? ""
+        : $("#rotation").value === "username"
+          ? 'A password file can match a user without choosing one. <a href="../guide/#roles">How to rotate both fields</a>'
+          : $("#rotation").value === "password"
+            ? 'Open the driver page for first-login size limits. <a href="../guide/#lengths">Token formats</a>'
+            : "";
     $("#scope").hidden = !note;
     $("#scope").innerHTML = note;
     positionHeader();
@@ -202,6 +272,7 @@ function initializeMatrix() {
     button.onclick = () => {
       search.value = "";
       for (const filter of filters) filter.selectedIndex = 0;
+      $("#sort").selectedIndex = 0;
       result = "all";
       change();
     };
@@ -211,8 +282,6 @@ function initializeMatrix() {
       search.focus();
     }
   });
-  window.addEventListener("resize", sizeFilters);
-  document.fonts.ready.then(sizeFilters);
 
   const scroller = $(".table");
   body.addEventListener("click", (event) => {
@@ -221,13 +290,17 @@ function initializeMatrix() {
     if (!link && !getSelection().isCollapsed) return;
     const target = link || event.target.closest("tr")?.querySelector(".result");
     if (!target) return;
+    history.scrollRestoration = "manual";
     history.replaceState({ left: scroller.scrollLeft, top: scrollY }, "");
     if (!link) location.assign(target.href);
   });
   // Browsers may restore the window but lose the table's own horizontal offset.
-  window.addEventListener("pageshow", () => {
+  window.addEventListener("pageshow", async () => {
     const saved = history.state;
     if (!saved || saved.left == null) return;
+    // Font substitution can rewrap the introductory text by a line on phones.
+    await document.fonts.ready;
+    if (history.state?.top !== saved.top) return;
     scroller.scrollLeft = saved.left;
     window.scrollTo(0, saved.top);
     positionHeader();

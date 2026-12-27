@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual Basic · Npgsql credential rotation | Postgres Auth</title>
+<meta name="description" content="Connection settings, credential file formats, rotation results, reload and restart options and maximum password lengths for Visual Basic · Npgsql.">
+<link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/drivers/visual-basic-npgsql/">
+<link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Postgres Auth">
+<meta property="og:title" content="Visual Basic · Npgsql credential rotation">
+<meta property="og:description" content="Connection settings, credential file formats, rotation results, reload and restart options and maximum password lengths for Visual Basic · Npgsql.">
+<meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/drivers/visual-basic-npgsql/">
+<meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/mark.svg">
+<script>
+  try {
+    const root = document.documentElement;
+    const theme = localStorage.theme || "system";
+    root.dataset.theme = theme;
+    root.classList.toggle(
+      "dark",
+      theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme:dark)").matches),
+    );
+  } catch {}
+</script>
+
+<link rel="stylesheet" href="../../style.css?v=28">
+<noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
+<script defer src="../../app.js?v=21"></script>
+</head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
+ <header>
+  <div class="wrap bar">
+    <a class="brand" href="../../"
+      ><img src="../../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
+    >
+    <nav aria-label="Primary">
+      <a href="../../guide/">Guide</a>
+      <a href="../../providers/">Providers</a>
+      <a href="../../helpers/">Helpers</a>
+      <a aria-current="page" href="../../drivers/">Drivers</a>
+      <a href="../../matrix/">Matrix</a>
+      <a href="../../testing/">Testing</a>
+    </nav>
+    <div class="actions">
+      <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
+        ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path
+            d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.23 1.84 1.23 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.3c0 .32.22.7.82.58A12 12 0 0 0 12 0Z"
+          /></svg
+        ><span>GitHub</span></a
+      >
+      <label id="appearance"
+        ><span id="theme-icon"></span
+        ><select id="theme" aria-label="Color theme">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select></label
+      >
+    </div>
+  </div>
+</header>
+<template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><article class="wrap article client-guide driver-page">
+  <div class="row">
+    <a class="back" href="../../matrix/?driver=visual-basic-npgsql">← Filter the matrix</a>
+    <a class="back" href="../../drivers/">All drivers</a>
+  </div>
+  <h1><img src="../../assets/visualbasic.svg" alt="Visual Basic" aria-hidden="true"><em>Visual Basic</em> · Npgsql</h1>
+  <p class="lead">Npgsql 10.0.4 · .NET 10</p>
+  <div class="jump-list"><a href="#interfaces">Interfaces</a><a href="#precedence">Role selection</a><a href="#escaping">Escaping</a><a href="#lengths">Password length</a><a href="#live-reload">Live reload</a><a href="#app-credentials">App credentials</a></div>
+  <h2 id="rotation">Rotation results</h2>
+  <div id="observations">
+    <div class="mode-picker" role="group" aria-label="Connection mode" hidden>
+      <label><select aria-label="Connection mode"><option value="">All connection modes</option><option value="direct">Direct</option><option value="npgsql">Npgsql</option></select></label>
+      <button type="button" value="" aria-pressed="true">All</button>
+      <button type="button" value="direct" aria-pressed="false">Direct</button><button type="button" value="npgsql" aria-pressed="false">Npgsql</button>
+    </div>
+    <section class="result-field"><h3 id="certificate">Certificate</h3><div class="trial-group" data-label="Direct"><details id="direct-vb-cert" class="observation" data-mode="direct">
+   <summary><span>Cert + key paths<small><span class="trial-mode">Direct</span>Key-value</small></span><span class="state fresh">Automatic rotation</span></summary>
+   <div class="record">
+    <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. </p>
+    <pre><code>Host=127.0.0.1;Port=5432;Database=postgres;Username=reader;SSL Mode=VerifyFull;Root Certificate=root.crt;SSL Certificate=client.crt;SSL Key=client.key;Pooling=false</code></pre>
+    <div class="proof-links"><a href="#direct-vb-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2639-L2650">Definition ↗</a><time>2026-12-20</time></div>
+    <div class="replay"><code>bash tests/docker.sh direct-vb-cert</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div><div class="trial-group" data-label="Npgsql"><details id="pooled-vb-cert" class="observation" data-mode="npgsql">
+   <summary><span>Cert + key paths<small><span class="trial-mode">Npgsql</span>Key-value</small></span><span class="state fresh">Automatic rotation</span></summary>
+   <div class="record">
+    <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. </p>
+    <pre><code>Host=127.0.0.1;Port=5432;Database=postgres;Username=reader;SSL Mode=VerifyFull;Root Certificate=root.crt;SSL Certificate=client.crt;SSL Key=client.key</code></pre>
+    <div class="proof-links"><a href="#pooled-vb-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2639-L2650">Definition ↗</a><time>2026-12-20</time></div>
+    <div class="replay"><code>bash tests/docker.sh pooled-vb-cert</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div></section><section class="result-field"><h3 id="password">Password</h3><div class="trial-group" data-label="Direct"><details id="direct-vb-password" class="observation" data-mode="direct">
+   <summary><span>Passfile path<small><span class="trial-mode">Direct</span>Key-value</small></span><span class="state fresh">Automatic rotation</span></summary>
+   <div class="record">
+    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Omit the inline password. Match the host, port, database and role in the password file.</p>
+    <pre><code>Host=127.0.0.1;Port=5432;Database=postgres;Username=app;SSL Mode=VerifyFull;Root Certificate=root.crt;Passfile=pgpass;Pooling=false
+
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#direct-vb-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2651-L2664">Definition ↗</a><time>2026-12-20</time></div>
+    <div class="replay"><code>bash tests/docker.sh direct-vb-password</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div><div class="trial-group" data-label="Npgsql"><details id="pooled-vb-password" class="observation" data-mode="npgsql">
+   <summary><span>Passfile path<small><span class="trial-mode">Npgsql</span>Key-value</small></span><span class="state fresh">Automatic rotation</span></summary>
+   <div class="record">
+    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Omit the inline password. Match the host, port, database and role in the password file.</p>
+    <pre><code>Host=127.0.0.1;Port=5432;Database=postgres;Username=app;SSL Mode=VerifyFull;Root Certificate=root.crt;Passfile=pgpass
+
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#pooled-vb-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2651-L2664">Definition ↗</a><time>2026-12-20</time></div>
+    <div class="replay"><code>bash tests/docker.sh pooled-vb-password</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div></section><section class="result-field"><h3 id="username">Username</h3><div class="trial-group" data-label="Direct"><details id="direct-vb-password-user" class="observation" data-mode="direct">
+   <summary><span>Inline user<small><span class="trial-mode">Direct</span>Key-value</small></span><span class="state warn">Restart/reload required</span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
+    <pre><code>Host=127.0.0.1;Port=5432;Database=postgres;Username=app;SSL Mode=VerifyFull;Root Certificate=root.crt;Passfile=pgpass;Pooling=false
+
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#direct-vb-password-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2651-L2664">Definition ↗</a><time>2026-12-20</time></div>
+    <div class="replay"><code>bash tests/docker.sh direct-vb-password-user</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div><div class="trial-group" data-label="Npgsql"><details id="pooled-vb-password-user" class="observation" data-mode="npgsql">
+   <summary><span>Inline user<small><span class="trial-mode">Npgsql</span>Key-value</small></span><span class="state warn">Restart/reload required</span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
+    <pre><code>Host=127.0.0.1;Port=5432;Database=postgres;Username=app;SSL Mode=VerifyFull;Root Certificate=root.crt;Passfile=pgpass
+
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#pooled-vb-password-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2651-L2664">Definition ↗</a><time>2026-12-20</time></div>
+    <div class="replay"><code>bash tests/docker.sh pooled-vb-password-user</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div></section><section class="result-field"><h3 id="server-ca">Server CA</h3><div class="trial-group" data-label="Direct"><details id="direct-vb-trust" class="observation" data-mode="direct">
+   <summary><span>Root CA path<small><span class="trial-mode">Direct</span>Key-value</small></span><span class="state fresh">Automatic rotation</span></summary>
+   <div class="record">
+    <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
+    <pre><code>Host=127.0.0.1;Port=5432;Database=postgres;Username=reader;SSL Mode=VerifyFull;Root Certificate=root.crt;SSL Certificate=client.crt;SSL Key=client.key;Pooling=false</code></pre>
+    <div class="proof-links"><a href="#direct-vb-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2639-L2650">Definition ↗</a><time>2026-12-20</time></div>
+    <div class="replay"><code>bash tests/docker.sh direct-vb-trust</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div><div class="trial-group" data-label="Npgsql"><details id="pooled-vb-trust" class="observation" data-mode="npgsql">
+   <summary><span>Root CA path<small><span class="trial-mode">Npgsql</span>Key-value</small></span><span class="state fresh">Automatic rotation</span></summary>
+   <div class="record">
+    <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
+    <pre><code>Host=127.0.0.1;Port=5432;Database=postgres;Username=reader;SSL Mode=VerifyFull;Root Certificate=root.crt;SSL Certificate=client.crt;SSL Key=client.key</code></pre>
+    <div class="proof-links"><a href="#pooled-vb-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2639-L2650">Definition ↗</a><time>2026-12-20</time></div>
+    <div class="replay"><code>bash tests/docker.sh pooled-vb-trust</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div></section>
+
+  </div>
+  <h2 id="interfaces">Connection interfaces</h2>
+  <p><code>NpgsqlDataSource.OpenConnection</code></p>
+
+  <dl class="choices"><dt>Key-value<small>String</small></dt><dd><div>By reference · <a href="#direct-vb-cert">Cert + key paths</a>, <a href="#direct-vb-password">Passfile path</a>, <a href="#direct-vb-trust">Root CA path</a></div><div>By value · <a href="#direct-vb-password-user">Inline user</a></div></dd></dl>
+  <section class="precedence"><h2 id="precedence">How the driver selects the role</h2><dl class="choices"><dt>Role selection</dt><dd>The username in the connection string selected the role. A new entry in the password file did not switch users.<div class="rule-links"><a href="#direct-vb-password-user">Fixed user</a></div></dd></dl></section>
+  <h2 id="escaping">Quoting and escaping</h2>
+  <p>In the <a href="#direct-vb-password">password file</a>, have the helper escape each
+      colon and backslash with a backslash. For <code>a:b\c</code>, write <code>a\:b\\c</code> in the last field
+      without quotes. This is the <a href="https://www.postgresql.org/docs/current/libpq-pgpass.html">libpq format</a>.</p>
+<p>In an <a href="https://www.npgsql.org/doc/connection-string-parameters.html">Npgsql connection string</a>,
+      put values containing semicolons in double quotes. Write each inner quote twice.
+      For <code>a;b"c</code>, write <code>Password="a;b""c"</code>.</p>
+  <h2 id="lengths">Maximum password length</h2>
+  <div class="sizes"><div class="limit-group"><strong>≥ 1,048,576 bytes</strong><dl><dt>Password file</dt><dd><a data-measurement="direct-vb-password" href="#direct-vb-password">Direct</a> · <a data-measurement="pooled-vb-password" href="#pooled-vb-password">Npgsql</a></dd></dl></div>
+    <p class="size-note">≥ marks the largest size tested successfully. <a href="../../testing/#lengths">How I measured length</a></p>
+    <details class="length-replay"><summary>Measurements and test commands</summary>
+      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-20</a></div>
+        <div class="replay"><code>bash tests/docker.sh --lengths direct-vb-password pooled-vb-password</code><button class="copy">Copy command</button></div>
+      </div>
+    </details></div>
+  <section class="reload">
+    <h2 id="live-reload">Live reload</h2>
+    <p>Keep <a href="#pooled-vb-password"><code>Passfile</code></a> for password-only changes.
+          A new username needs an updated connection string with
+          <a href="#direct-vb-password-user">pooling off</a> or
+          <a href="#pooled-vb-password-user">pooling on</a>.</p>
+        <p>After the helper publishes the login pair, signal the app to read both fields.
+            Set <code>Username</code> and <code>Password</code> on
+            <code>NpgsqlConnectionStringBuilder</code>. The <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/reload/Reload.vb">tested example</a>
+            disposes the previous data source and opens the next connection through
+            <code>NpgsqlDataSource.Create(settings.ConnectionString)</code>.</p>
+        <p>With both Vault and OpenBao, the new connection used the replacement role in both modes.</p>
+  </section>
+  <section class="app-providers"><h2 id="app-credentials">App-supplied credentials</h2>
+    <p>These tests show whether your code can supply a fresh username, password or certificate
+      each time the pool opens a new connection.
+      <a href="../../matrix/?controls=application-code&amp;driver=visual-basic-npgsql">Compare results</a></p>
+    <section class="app-pool"><h3>Npgsql</h3><div class="app-config">
+        <code>Use<wbr>Password<wbr>Provider</code>
+        <div class="app-fields"><a id="provider-vb-username" href="#provider-vb-username" data-outcome="oldUser" class="app-field warn" aria-label="Npgsql · Username · Original role">✕ Username<small>Original role</small></a><a id="provider-vb-password" href="#provider-vb-password" data-outcome="fresh" class="app-field fresh" aria-label="Npgsql · Password · Refreshed">✓ Password<small>Refreshed</small></a></div>
+        <p>The password provider supplies passwords for the username fixed in the data source. Npgsql calls the password provider when the pool opens a new physical connection.</p>
+        <details class="length-replay"><summary>Example</summary>
+        <pre><code>builder.UsePasswordProvider(…)</code></pre>
+        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/bindings/VisualBasicBindings.vb">Tested code ↗</a></div></details>
+      </div><div class="app-config">
+        <code>Use<wbr>Ssl<wbr>Client<wbr>Authentication<wbr>Options<wbr>Callback</code>
+        <div class="app-fields"><a id="provider-vb-cert" href="#provider-vb-cert" data-outcome="fresh" class="app-field fresh" aria-label="Npgsql · Certificate · Refreshed">✓ Certificate<small>Refreshed</small></a></div>
+        <p>The TLS callback opens the replacement certificate and private key for the new physical connection.</p>
+        <details class="length-replay"><summary>Example</summary>
+        <pre><code>builder.UseSslClientAuthenticationOptionsCallback(…)</code></pre>
+        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/bindings/VisualBasicBindings.vb">Tested code ↗</a></div></details>
+      </div></section>
+    <details class="length-replay"><summary>Tests and source code</summary>
+      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/bindings/check.py">Npgsql tests ↗</a>
+        <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/bindings/results.json">Results · 2026-12-27</a>
+        <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/README.md">Setup ↗</a></div>
+        <div class="replay"><code>python tests/extensions/bindings/check.py</code><button class="copy">Copy command</button></div></div>
+    </details>
+  </section>
+  <div class="proof-links">
+    <a href="../../guide/#live-reload">Restart or reload</a>
+    <a href="../../helpers/#delivery">Helper design requirements</a>
+    <a href="../../testing/#reconnect">How I test rotation</a>
+    <button class="share" data-share>Copy link</button>
+  </div>
+</article>
+</main>
+ <footer class="wrap"><a href="../../guide/">Setup guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a href="../../drivers/">Drivers</a><a href="../../matrix/">Compatibility matrix</a><a href="../../testing/">How I test</a></footer></body></html>

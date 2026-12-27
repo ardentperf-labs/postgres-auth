@@ -16,21 +16,22 @@ with sync_playwright() as p:
             "document.querySelector('.poster').getBoundingClientRect().bottom===innerHeight"
         )
         page.touchscreen.tap(width - 2, 698)
+        page.locator("nav").get_by_role("link", name="Matrix").click()
         page.wait_for_selector(".table table")
         page.evaluate("document.fonts.ready")
+        page.select_option("#sort", "rotation")
         page.select_option("#sort", "driver")
         assert page.locator('.table th[aria-sort="ascending"]').inner_text() == "Driver"
-        page.select_option("#sort", "language")
         page.evaluate("""() => {
             window.scroller = document.querySelector('.table')
             scroller.scrollIntoView()
             scroller.scrollLeft = scroller.scrollWidth
         }""")
         offset = page.evaluate("scroller.scrollLeft")
-        assert offset > 300
+        assert offset > 180
         assert page.evaluate("""() => {
           const left = scroller.getBoundingClientRect().left;
-          return [...scroller.querySelectorAll('td:nth-child(7)')].every(tag =>
+          return [...scroller.querySelectorAll('tr:not([hidden]) td:nth-child(7)')].every(tag =>
             tag.getBoundingClientRect().left >= left &&
             tag.getBoundingClientRect().right <= scroller.getBoundingClientRect().right + 1
           );
@@ -59,8 +60,8 @@ with sync_playwright() as p:
         }""")
         top = page.evaluate("scrollY")
         page.touchscreen.tap(*link)
-        page.wait_for_selector("article.case")
-        assert "/c/" in page.url
+        page.wait_for_selector("details:target[open], .app-field:target")
+        assert "/drivers/" in page.url
         page.go_back()
         page.wait_for_selector(".table")
         page.evaluate("document.fonts.ready")

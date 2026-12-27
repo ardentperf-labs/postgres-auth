@@ -1,0 +1,21 @@
+(require :asdf)
+(let ((*standard-output* *error-output*))
+  (asdf:load-system :cl+ssl)
+  (asdf:load-system :postmodern))
+
+(let ((cl-postgres:*ssl-certificate-file* "client.crt")
+      (cl-postgres:*ssl-key-file* "client.key")
+      (pooled (equal "no" (uiop:getenv "DIRECT")))
+      (port (parse-integer (uiop:getenv "TEST_PORT")))
+      (held nil))
+  (dotimes (i 2)
+    (let ((ctx (cl+ssl:make-context :verify-location "root.crt")))
+      (cl+ssl:with-global-context (ctx :auto-free-p t)
+        (let ((postmodern:*database*
+                (postmodern:connect "postgres" "reader" "" "localhost"
+                  :port port :use-ssl :full :pooled-p pooled)))
+          (push postmodern:*database* held)
+          (format t "~a~%" (postmodern:query "select pg_backend_pid()" :single))
+          (finish-output)
+          (read-line)))))
+  (mapc #'postmodern:disconnect held))

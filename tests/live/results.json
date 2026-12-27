@@ -1,0 +1,167 @@
+{
+  "date": "2026-12-27",
+  "postgres": "19.0",
+  "fingerprint": "73566c64d826645817fe00ea900769da965f9e583e0294e9c30e877d3ba0f714",
+  "results": {
+    "sqlx-direct-password": {
+      "PostgreSQL": "fresh"
+    },
+    "sqlx-direct-username": {
+      "PostgreSQL": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "sqlx-pooled-password": {
+      "PostgreSQL": "fresh"
+    },
+    "sqlx-pooled-username": {
+      "PostgreSQL": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "pgd-direct-cert": {
+      "PostgreSQL": "fresh"
+    },
+    "pgd-direct-trust": {
+      "PostgreSQL": "fresh"
+    },
+    "pgd-direct-wrong-root": {
+      "PostgreSQL": "untrusted"
+    },
+    "pgd-pooled-username": {
+      "PostgreSQL": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "pgd-pooled-cert": {
+      "PostgreSQL": "fresh"
+    },
+    "pgd-pooled-trust": {
+      "PostgreSQL": "fresh"
+    },
+    "pgd-pooled-wrong-root": {
+      "PostgreSQL": "untrusted"
+    },
+    "lisp-direct-trust": {
+      "PostgreSQL": "fresh"
+    },
+    "lisp-direct-wrong-root": {
+      "PostgreSQL": "untrusted"
+    },
+    "lisp-pooled-trust": {
+      "PostgreSQL": "fresh"
+    },
+    "lisp-pooled-wrong-root": {
+      "PostgreSQL": "untrusted"
+    },
+    "nio-direct-password": {
+      "PostgreSQL": "fresh"
+    },
+    "nio-direct-username": {
+      "PostgreSQL": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "nio-direct-cert": {
+      "PostgreSQL": "fresh"
+    },
+    "nio-direct-trust": {
+      "PostgreSQL": "fresh"
+    },
+    "nio-direct-wrong-root": {
+      "PostgreSQL": "untrusted"
+    },
+    "nio-pooled-password": {
+      "PostgreSQL": "fresh"
+    },
+    "nio-pooled-username": {
+      "PostgreSQL": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "nio-pooled-cert": {
+      "PostgreSQL": "fresh"
+    },
+    "nio-pooled-trust": {
+      "PostgreSQL": "fresh"
+    },
+    "nio-pooled-wrong-root": {
+      "PostgreSQL": "untrusted"
+    },
+    "moon-direct-password": {
+      "PostgreSQL": "fresh"
+    },
+    "moon-direct-username": {
+      "PostgreSQL": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "moon-pooled-password": {
+      "PostgreSQL": "fresh"
+    },
+    "moon-pooled-username": {
+      "PostgreSQL": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "pgzig-direct-password": {
+      "PostgreSQL": "fresh"
+    },
+    "pgzig-direct-username": {
+      "PostgreSQL": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "pgzig-pooled-password": {
+      "PostgreSQL": "fresh"
+    },
+    "pgzig-pooled-username": {
+      "PostgreSQL": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "pgx-pooled-password": {
+      "PostgreSQL": "fresh"
+    },
+    "pq-direct-username": {
+      "PostgreSQL": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "pq-pooled-username": {
+      "PostgreSQL": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "net-direct-username": {
+      "PostgreSQL": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "net-pooled-username": {
+      "PostgreSQL": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "fs-direct-username": {
+      "PostgreSQL": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "fs-pooled-username": {
+      "PostgreSQL": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "vb-direct-username": {
+      "PostgreSQL": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    },
+    "vb-pooled-username": {
+      "PostgreSQL": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
+    }
+  }
+}

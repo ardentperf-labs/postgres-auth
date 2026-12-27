@@ -1,0 +1,32 @@
+<article class="wrap article client-guide driver-page">
+  <div class="row">
+    <a class="back" href="{{matrix}}">← Filter the matrix</a>
+    <a class="back" href="@/drivers/">All drivers</a>
+  </div>
+  <h1>{{logo}}<em>{{language}}</em> · {{driver}}</h1>
+  <p class="lead">{{summary}}</p>
+  <div class="jump-list">{{jumps}}</div>
+  <h2 id="rotation">Rotation results</h2>
+  <div id="observations">
+    {{modes}}
+    {{results}}
+    {{first}}
+  </div>
+  <h2 id="interfaces">Connection interfaces</h2>
+  <p>{{calls}}</p>
+  {{versions}}
+  <dl class="choices">{{inputs}}</dl>
+  {{precedence}}
+  <h2 id="escaping">Quoting and escaping</h2>
+  {{escaping}}
+  <h2 id="lengths">Maximum password length</h2>
+  {{lengths}}
+  {{reload}}
+  {{providers}}
+  <div class="proof-links">
+    <a href="@/guide/#live-reload">Restart or reload</a>
+    <a href="@/helpers/#delivery">Helper design requirements</a>
+    <a href="@/testing/#reconnect">How I test rotation</a>
+    <button class="share" data-share>Copy link</button>
+  </div>
+</article>

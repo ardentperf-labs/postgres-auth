@@ -1,0 +1,155 @@
+<article class="wrap article client-guide">
+  <h1 id="providers">Credential providers</h1>
+  <p class="lead">A provider issues credentials. A <a href="@/helpers/">credential helper</a>
+    saves them in local files.</p>
+  <p>Plan refreshes around the actual expiry or password rotation schedule.
+    The username column assumes the workload keeps its identity and role mapping.</p>
+  <table id="lifetimes" class="resource-list" aria-labelledby="providers">
+    <thead>
+      <tr><th scope="col">Provider</th><th scope="col">Default lifetime</th><th scope="col">Username</th></tr>
+    </thead>
+    <tbody>
+      <tr id="alibaba">
+        <th scope="row"><a href="https://www.alibabacloud.com/help/en/kms/key-management-service/user-guide/manage-and-use-apsaradb-rds-secrets">Alibaba Cloud KMS</a><small>ApsaraDB RDS · Single account</small></th>
+        <td>Set by schedule</td>
+        <td>Same</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://www.alibabacloud.com/help/en/kms/key-management-service/user-guide/manage-and-use-apsaradb-rds-secrets">Alibaba Cloud KMS</a><small>ApsaraDB RDS or <a href="https://www.alibabacloud.com/help/en/kms/key-management-service/user-guide/apsaradb-polardb-secrets">PolarDB</a> · Dual accounts</small></th>
+        <td>Set by schedule</td>
+        <td>Alternates between two users</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html">AWS RDS</a> / <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/UsingWithRDS.IAMDBAuth.html">Aurora</a><small>IAM</small></th>
+        <td>15 minutes</td>
+        <td>Same</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotation-strategy.html">AWS Secrets Manager</a><small>Alternating users</small></th>
+        <td>Set by <a href="https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotate-secrets_schedule.html">schedule</a></td>
+        <td>Alternates between two users</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotation-strategy.html">AWS Secrets Manager</a><small>Single user</small></th>
+        <td>Set by schedule</td>
+        <td>Same</td>
+      </tr>
+      <tr id="horizondb">
+        <th scope="row">
+          <a href="https://learn.microsoft.com/en-us/azure/postgresql/security/security-entra-configure">Azure Postgres</a> /
+          <a href="https://learn.microsoft.com/en-us/azure/horizondb/security/security-microsoft-entra-authentication">HorizonDB</a>
+          <small>Entra user</small>
+        </th>
+        <td>5–60 minutes on Azure Postgres<small>Check token expiry for HorizonDB</small></td>
+        <td>Same</td>
+      </tr>
+      <tr>
+        <th scope="row">
+          <a href="https://learn.microsoft.com/en-us/azure/postgresql/security/security-entra-concepts">Azure Postgres</a> /
+          <a href="https://learn.microsoft.com/en-us/azure/horizondb/security/security-microsoft-entra-authentication">HorizonDB</a>
+          <small>System-assigned managed identity</small>
+        </th>
+        <td>Up to 24 hours on Azure Postgres<small>Check token expiry for HorizonDB</small></td>
+        <td>Same</td>
+      </tr>
+      <tr id="lakebase">
+        <th scope="row"><a href="https://docs.databricks.com/aws/en/oltp/projects/authentication">Databricks Lakebase</a><small>OAuth database token</small></th>
+        <td>1 hour</td>
+        <td>Same</td>
+      </tr>
+      <tr id="edb">
+        <th scope="row"><a href="https://www.enterprisedb.com/docs/edb-postgres-ai/cloud-service/using_cluster/postgres_access/database_authentication/">EDB Postgres AI Cloud Service</a><small>IAM tokens in <a href="https://www.enterprisedb.com/docs/edb-postgres-ai/cloud-service/">your cloud account</a></small></th>
+        <td>Set by the cloud provider</td>
+        <td>Same</td>
+      </tr>
+      <tr id="alloydb">
+        <th scope="row">
+          <a href="https://docs.cloud.google.com/sql/docs/postgres/iam-authentication">Google Cloud SQL</a> /
+          <a href="https://docs.cloud.google.com/alloydb/docs/connect-iam">AlloyDB</a>
+          <small>IAM</small>
+        </th>
+        <td><a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/print-access-token">1 hour</a></td>
+        <td>Same</td>
+      </tr>
+      <tr id="huawei">
+        <th scope="row"><a href="https://support.huaweicloud.com/intl/en-us/usermanual-dew/dew_01_2000.html">Huawei Cloud RDS</a><small>CSMS · Single account</small></th>
+        <td>Set by schedule</td>
+        <td>Same</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://support.huaweicloud.com/intl/en-us/usermanual-dew/dew_01_2000.html">Huawei Cloud RDS</a><small>CSMS · Dual accounts</small></th>
+        <td>Set by schedule</td>
+        <td>Alternates between two users</td>
+      </tr>
+      <tr id="ibm">
+        <th scope="row"><a href="https://cloud.ibm.com/docs/secrets-manager?topic=secrets-manager-tutorial-db-credentials-engine-icd-gen2">IBM Cloud Databases</a><small>Vault Dedicated</small></th>
+        <td>Role or Vault default</td>
+        <td>New per lease</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://infisical.com/docs/documentation/platform/dynamic-secrets/postgresql">Infisical</a><small>Dynamic secrets</small></th>
+        <td><a href="https://infisical.com/docs/sdks/languages/node/dynamic-secrets/create-lease">Lease duration</a> set per secret</td>
+        <td>New per lease</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://kubernetes.io/docs/concepts/storage/projected-volumes/#serviceaccounttoken">Kubernetes</a><small>Projected service account token</small></th>
+        <td>1 hour</td>
+        <td>Same</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://openbao.org/docs/api/secret/databases/">OpenBao</a><small>Static roles</small></th>
+        <td>Rotation set per role</td>
+        <td>Same</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://openbao.org/docs/configuration/">OpenBao</a><small>Dynamic roles</small></th>
+        <td>32 days<small>Unless the role or secrets engine overrides it</small></td>
+        <td>New per lease</td>
+      </tr>
+      <tr id="snowflake">
+        <th scope="row"><a href="https://docs.snowflake.com/en/sql-reference/functions/generate_postgres_access_token_for_user">Snowflake Postgres</a><small>Snowflake access token</small></th>
+        <td>15 minutes</td>
+        <td>Same</td>
+      </tr>
+      <tr id="snowflake-oauth">
+        <th scope="row"><a href="https://docs.snowflake.com/en/user-guide/snowflake-postgres/postgres-authentication">Snowflake Postgres</a><small>External OAuth</small></th>
+        <td>Set by the identity provider</td>
+        <td>Same</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://spiffe.io/docs/latest/deploying/spire_server/">SPIRE</a><small>SPIFFE JWT-SVID</small></th>
+        <td>5 minutes</td>
+        <td>Same</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://spiffe.io/docs/latest/deploying/spire_server/">SPIRE</a><small>SPIFFE X.509-SVID</small></th>
+        <td>1 hour</td>
+        <td>Same</td>
+      </tr>
+      <tr id="tencent">
+        <th scope="row"><a href="https://www.tencentcloud.com/document/product/1078/83638">Tencent Cloud SSM</a><small>TencentDB for PostgreSQL</small></th>
+        <td>Set by schedule</td>
+        <td>Same</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://developer.hashicorp.com/vault/api-docs/secret/databases">Vault</a><small>Static roles</small></th>
+        <td>Rotation set per role</td>
+        <td>Same</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://developer.hashicorp.com/vault/docs/troubleshoot/tune-lease-ttl">Vault</a><small>Dynamic roles</small></th>
+        <td>32 days<small>Unless the role or secrets engine overrides it</small></td>
+        <td>New per lease</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>A stable username might be <code>orders_api</code> on RDS or a
+    <a href="https://docs.cloud.google.com/sql/docs/postgres/iam-logins">shortened service account email</a>
+    like <code>orders-api@shop-prod.iam</code> on Cloud SQL. Renewing a lease can keep the same
+    username. Requesting a new dynamic login generates a new one.</p>
+  <p>
+    The lifetimes come from provider documentation. My <a href="@/testing/">local Postgres tests</a>
+    covered credential delivery with Vault, OpenBao and <a href="@/guide/#spiffe">SPIFFE Helper</a>.
+    I didn’t test how often the helpers renew credentials.
+  </p>
+</article>
