@@ -46,9 +46,11 @@ Use an isolated local server per worker. Hold the original session, publish a co
 * **Automatic rotation** requires the new physical session to use the replacement in the running process.
 * **Restart/reload required** means the working setup retained old state or failed after replacement. Assume a clean restart with refreshed effective inputs. Test application reloads separately. Updating a shadowed file cannot override a stale explicit value.
 
+Publish direct rotation results for credentials passed by reference, including files read only when parsing connection settings. Keep direct checks with fixed inputs on the driver page when they establish precedence, role selection or password limits. Include both delivery methods for pools to show caching and credential callbacks.
+
 Preserve raw observations and versions. Do not show a third result for untested setups. Distinguish settings from application code in the matrix. Identify callback interfaces separately from explicit updates and checkout arguments. Keep pool replacement under live reload.
 
-On each driver page, document live reload only for fields and connection modes where native settings leave a gap. Link to the specific matrix result. Prefer a working file setting, then framework configuration, then the smallest application change. Publish a live reload example only after testing the documented steps and verifying a new physical login with the process still running. Link to the tested code and keep the result separate from the native verdict.
+On each driver page, document live reload only for fields and connection modes where native settings leave a gap. Link to the specific test. Prefer a working file setting, then framework configuration, then the smallest application change. Publish a live reload example only after testing the documented steps and verifying a new physical login with the process still running. Link to the tested code and keep the result separate from the native verdict.
 
 ## 5. Prioritize and publish
 

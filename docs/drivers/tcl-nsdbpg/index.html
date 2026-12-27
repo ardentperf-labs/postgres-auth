@@ -26,23 +26,16 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../../style.css?v=28">
+<link rel="stylesheet" href="../../style.css?v=31">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../../app.js?v=21"></script>
+<script defer src="../../app.js?v=22"></script>
 </head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
     <a class="brand" href="../../"
       ><img src="../../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
     >
-    <nav aria-label="Primary">
-      <a href="../../guide/">Guide</a>
-      <a href="../../providers/">Providers</a>
-      <a href="../../helpers/">Helpers</a>
-      <a aria-current="page" href="../../drivers/">Drivers</a>
-      <a href="../../matrix/">Matrix</a>
-      <a href="../../testing/">Testing</a>
-    </nav>
+    <nav aria-label="Primary"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a aria-current="page" href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../testing/">About</a></nav>
     <div class="actions">
       <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
         ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -188,6 +181,7 @@ PGSSLKEY=client.key</code></pre>
   <p><code>ns_db gethandle</code></p>
 
   <dl class="choices"><dt>Data source<small>Environment</small></dt><dd><div>By reference · <a href="#pooled-nav-cert">Cert + key paths</a>, <a href="#pooled-nav-pass">PGPASSFILE</a>, <a href="#pooled-nav-service">Service + pgpass</a>, <a href="#pooled-nav-trust">Root CA path</a>, <a href="#pooled-nav-service-user">Service user</a></div><div>By value · <a href="#pooled-nav-pass-user">PGUSER</a></div></dd></dl>
+
   <section class="precedence"><h2 id="precedence">How the driver selects the role</h2><dl class="choices"><dt>Role selection</dt><dd><code>PGUSER</code> selected the role. A new entry in the password file did not switch users. With that user omitted, the named service selected the replacement role.<div class="rule-links"><a href="#pooled-nav-pass-user">Fixed user</a> · <a href="#pooled-nav-service-user">Service user · NaviServer nsdb</a></div></dd></dl></section>
   <h2 id="escaping">Quoting and escaping</h2>
   <p>In the <a href="#pooled-nav-pass">password file</a>, have the helper escape each
@@ -243,4 +237,4 @@ ns_section ns/db/pool/probe { ns_param user reader }</code></pre>
   </div>
 </article>
 </main>
- <footer class="wrap"><a href="../../guide/">Setup guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a href="../../drivers/">Drivers</a><a href="../../matrix/">Compatibility matrix</a><a href="../../testing/">How I test</a></footer></body></html>
+ <footer class="wrap"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../testing/">About</a></footer></body></html>

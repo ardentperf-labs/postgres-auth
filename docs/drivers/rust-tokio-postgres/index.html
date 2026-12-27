@@ -26,23 +26,16 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../../style.css?v=28">
+<link rel="stylesheet" href="../../style.css?v=31">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../../app.js?v=21"></script>
+<script defer src="../../app.js?v=22"></script>
 </head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
     <a class="brand" href="../../"
       ><img src="../../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
     >
-    <nav aria-label="Primary">
-      <a href="../../guide/">Guide</a>
-      <a href="../../providers/">Providers</a>
-      <a href="../../helpers/">Helpers</a>
-      <a aria-current="page" href="../../drivers/">Drivers</a>
-      <a href="../../matrix/">Matrix</a>
-      <a href="../../testing/">Testing</a>
-    </nav>
+    <nav aria-label="Primary"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a aria-current="page" href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../testing/">About</a></nav>
     <div class="actions">
       <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
         ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -73,27 +66,11 @@
   <h2 id="rotation">Rotation results</h2>
   <div id="observations">
     <div class="mode-picker" role="group" aria-label="Connection mode" hidden>
-      <label><select aria-label="Connection mode"><option value="">All connection modes</option><option value="direct">Direct</option><option value="bb8-postgres">bb8-postgres</option><option value="deadpool-postgres">deadpool-postgres</option><option value="mobc-postgres">mobc-postgres</option></select></label>
+      <label><select aria-label="Connection mode"><option value="">All connection modes</option><option value="bb8-postgres">bb8-postgres</option><option value="deadpool-postgres">deadpool-postgres</option><option value="mobc-postgres">mobc-postgres</option></select></label>
       <button type="button" value="" aria-pressed="true">All</button>
-      <button type="button" value="direct" aria-pressed="false">Direct</button><button type="button" value="bb8-postgres" aria-pressed="false">bb8-postgres</button><button type="button" value="deadpool-postgres" aria-pressed="false">deadpool-postgres</button><button type="button" value="mobc-postgres" aria-pressed="false">mobc-postgres</button>
+      <button type="button" value="bb8-postgres" aria-pressed="false">bb8-postgres</button><button type="button" value="deadpool-postgres" aria-pressed="false">deadpool-postgres</button><button type="button" value="mobc-postgres" aria-pressed="false">mobc-postgres</button>
     </div>
-    <section class="result-field"><h3 id="certificate">Certificate</h3><div class="trial-group" data-label="Direct · deadpool-postgres"><details id="direct-dead-fixed" class="observation" data-mode="direct">
-   <summary><span>TLS connector<small><span class="trial-mode">Direct</span>TLS object</small></span><span class="state warn">Restart/reload required</span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection presented serial 101 again. The replacement was 202. </p>
-    <pre><code>The app loads TLS material into a reusable object at startup.</code></pre>
-    <div class="proof-links"><a href="#direct-dead-fixed">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/rust/src/main.rs">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L602-L614">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-dead-fixed</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-dead-fixed" class="observation" data-mode="deadpool-postgres">
-   <summary><span>TLS connector<small><span class="trial-mode">deadpool-postgres</span>TLS object</small></span><span class="state warn">Restart/reload required</span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection presented serial 101 again. The replacement was 202. </p>
-    <pre><code>The app loads TLS material into a reusable object at startup.</code></pre>
-    <div class="proof-links"><a href="#pooled-dead-fixed">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/rust/src/main.rs">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L602-L614">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-dead-fixed</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="bb8-postgres"><details id="native-bb8-cert" class="observation" data-mode="bb8-postgres">
+    <section class="result-field"><h3 id="certificate">Certificate</h3><div class="trial-group" data-label="bb8-postgres"><details id="native-bb8-cert" class="observation" data-mode="bb8-postgres">
    <summary><span>Fixed TLS identity<small><span class="trial-mode">bb8-postgres</span>PostgresConnectionManager::new</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
     <p><strong>By value.</strong> The new connection presented serial 101 again. The replacement was 202. The TLS connector keeps the parsed client identity after the files change.</p>
@@ -101,6 +78,14 @@
 PostgresConnectionManager::new(config, tls)</code></pre>
     <div class="proof-links"><a href="#native-bb8-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/rust/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/rust/src/main.rs">Client ↗</a><time>2026-12-27</time></div>
     <div class="replay"><code>python tests/extensions/rust/check.py</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div><div class="trial-group" data-label="deadpool-postgres"><details id="pooled-dead-fixed" class="observation" data-mode="deadpool-postgres">
+   <summary><span>TLS connector<small><span class="trial-mode">deadpool-postgres</span>TLS object</small></span><span class="state warn">Restart/reload required</span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection presented serial 101 again. The replacement was 202. </p>
+    <pre><code>The app loads TLS material into a reusable object at startup.</code></pre>
+    <div class="proof-links"><a href="#pooled-dead-fixed">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/rust/src/main.rs">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L602-L614">Definition ↗</a><time>2026-12-20</time></div>
+    <div class="replay"><code>bash tests/docker.sh pooled-dead-fixed</code><button class="copy">Copy command</button></div>
    </div>
   </details></div><div class="trial-group" data-label="mobc-postgres"><details id="native-mobc-cert" class="observation" data-mode="mobc-postgres">
    <summary><span>Fixed TLS identity<small><span class="trial-mode">mobc-postgres</span>PgConnectionManager::new</small></span><span class="state warn">Restart/reload required</span></summary>
@@ -147,15 +132,7 @@ PgConnectionManager::new(config, tls)</code></pre>
     <div class="proof-links"><a href="#native-mobc-username">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/rust/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/rust/src/main.rs">Client ↗</a><time>2026-12-27</time></div>
     <div class="replay"><code>python tests/extensions/rust/check.py</code><button class="copy">Copy command</button></div>
    </div>
-  </details></div></section><section class="result-field"><h3 id="server-ca">Server CA</h3><div class="trial-group" data-label="Direct · deadpool-postgres"><details id="direct-dead-fixed-trust" class="observation" data-mode="direct">
-   <summary><span>TLS connector<small><span class="trial-mode">Direct</span>TLS object</small></span><span class="state warn">Restart/reload required</span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> TLS verification failed after the server changed signer and the client received the new root. </p>
-    <pre><code>The app loads TLS material into a reusable object at startup.</code></pre>
-    <div class="proof-links"><a href="#direct-dead-fixed-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/rust/src/main.rs">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L602-L614">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-dead-fixed-trust</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-dead-fixed-trust" class="observation" data-mode="deadpool-postgres">
+  </details></div></section><section class="result-field"><h3 id="server-ca">Server CA</h3><div class="trial-group" data-label="deadpool-postgres"><details id="pooled-dead-fixed-trust" class="observation" data-mode="deadpool-postgres">
    <summary><span>TLS connector<small><span class="trial-mode">deadpool-postgres</span>TLS object</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
     <p><strong>By value.</strong> TLS verification failed after the server changed signer and the client received the new root. </p>
@@ -169,7 +146,8 @@ PgConnectionManager::new(config, tls)</code></pre>
   <h2 id="interfaces">Connection interfaces</h2>
   <p><code>tokio_postgres::Config.connect</code> · <code>PostgresConnectionManager::new</code> · <code>PgConnectionManager::new</code></p>
 
-  <dl class="choices"><dt>TLS object<small>Fields</small></dt><dd><div>By value · <a href="#direct-dead-fixed">TLS connector</a></div></dd><dt>PostgresConnectionManager::new<small>Fields</small></dt><dd><div>By value · <a href="#native-bb8-cert">Fixed TLS identity</a>, <a href="#native-bb8-password">Fixed password</a>, <a href="#native-bb8-username">Fixed username</a></div></dd><dt>PgConnectionManager::new<small>Fields</small></dt><dd><div>By value · <a href="#native-mobc-cert">Fixed TLS identity</a>, <a href="#native-mobc-password">Fixed password</a>, <a href="#native-mobc-username">Fixed username</a></div></dd></dl>
+  <dl class="choices"><dt>TLS object<small>Fields</small></dt><dd><div>By value · <a href="#pooled-dead-fixed">TLS connector</a></div></dd><dt>PostgresConnectionManager::new<small>Fields</small></dt><dd><div>By value · <a href="#native-bb8-cert">Fixed TLS identity</a>, <a href="#native-bb8-password">Fixed password</a>, <a href="#native-bb8-username">Fixed username</a></div></dd><dt>PgConnectionManager::new<small>Fields</small></dt><dd><div>By value · <a href="#native-mobc-cert">Fixed TLS identity</a>, <a href="#native-mobc-password">Fixed password</a>, <a href="#native-mobc-username">Fixed username</a></div></dd></dl>
+
 
   <h2 id="escaping">Quoting and escaping</h2>
   <p>Pass the original password, such as <code>a:b\c</code>, unchanged in the
@@ -233,4 +211,4 @@ PgConnectionManager::new(config, tls)</code></pre>
   </div>
 </article>
 </main>
- <footer class="wrap"><a href="../../guide/">Setup guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a href="../../drivers/">Drivers</a><a href="../../matrix/">Compatibility matrix</a><a href="../../testing/">How I test</a></footer></body></html>
+ <footer class="wrap"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../testing/">About</a></footer></body></html>

@@ -26,23 +26,16 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../../style.css?v=28">
+<link rel="stylesheet" href="../../style.css?v=31">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../../app.js?v=21"></script>
+<script defer src="../../app.js?v=22"></script>
 </head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
     <a class="brand" href="../../"
       ><img src="../../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
     >
-    <nav aria-label="Primary">
-      <a href="../../guide/">Guide</a>
-      <a href="../../providers/">Providers</a>
-      <a href="../../helpers/">Helpers</a>
-      <a aria-current="page" href="../../drivers/">Drivers</a>
-      <a href="../../matrix/">Matrix</a>
-      <a href="../../testing/">Testing</a>
-    </nav>
+    <nav aria-label="Primary"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a aria-current="page" href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../testing/">About</a></nav>
     <div class="actions">
       <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
         ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -72,20 +65,8 @@
   <div class="jump-list"><a href="#interfaces">Interfaces</a><a href="#escaping">Escaping</a><a href="#lengths">Password length</a><a href="#live-reload">Live reload</a><a href="#app-credentials">App credentials</a></div>
   <h2 id="rotation">Rotation results</h2>
   <div id="observations">
-    <div class="mode-picker" role="group" aria-label="Connection mode" hidden>
-      <label><select aria-label="Connection mode"><option value="">All connection modes</option><option value="direct">Direct</option><option value="sqlalchemy-queuepool">SQLAlchemy (sync)</option></select></label>
-      <button type="button" value="" aria-pressed="true">All</button>
-      <button type="button" value="direct" aria-pressed="false">Direct</button><button type="button" value="sqlalchemy-queuepool" aria-pressed="false">SQLAlchemy QueuePool</button>
-    </div>
-    <section class="result-field"><h3 id="certificate">Certificate</h3><div class="trial-group" data-label="All modes"><details id="direct-pg8000-fixed" class="observation" data-mode="direct">
-   <summary><span>SSL context<small><span class="trial-mode">Direct</span>TLS object</small></span><span class="state warn">Restart/reload required</span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection presented serial 101 again. The replacement was 202. </p>
-    <pre><code>The app loads TLS material into a reusable object at startup.</code></pre>
-    <div class="proof-links"><a href="#direct-pg8000-fixed">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/python_pool.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1742-L1754">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-pg8000-fixed</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-pg8000-fixed" class="observation" data-mode="sqlalchemy-queuepool">
+
+    <section class="result-field"><h3 id="certificate">Certificate</h3><div class="trial-group" data-label="SQLAlchemy QueuePool"><details id="pooled-pg8000-fixed" class="observation" data-mode="sqlalchemy-queuepool">
    <summary><span>SSL context<small><span class="trial-mode">SQLAlchemy QueuePool</span>TLS object</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
     <p><strong>By value.</strong> The new connection presented serial 101 again. The replacement was 202. </p>
@@ -93,15 +74,7 @@
     <div class="proof-links"><a href="#pooled-pg8000-fixed">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/python_pool.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1742-L1754">Definition ↗</a><time>2026-12-20</time></div>
     <div class="replay"><code>bash tests/docker.sh pooled-pg8000-fixed</code><button class="copy">Copy command</button></div>
    </div>
-  </details></div></section><section class="result-field"><h3 id="server-ca">Server CA</h3><div class="trial-group" data-label="All modes"><details id="direct-pg8000-fixed-trust" class="observation" data-mode="direct">
-   <summary><span>SSL context<small><span class="trial-mode">Direct</span>TLS object</small></span><span class="state warn">Restart/reload required</span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> TLS verification failed after the server changed signer and the client received the new root. </p>
-    <pre><code>The app loads TLS material into a reusable object at startup.</code></pre>
-    <div class="proof-links"><a href="#direct-pg8000-fixed-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/python_pool.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1742-L1754">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-pg8000-fixed-trust</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-pg8000-fixed-trust" class="observation" data-mode="sqlalchemy-queuepool">
+  </details></div></section><section class="result-field"><h3 id="server-ca">Server CA</h3><div class="trial-group" data-label="SQLAlchemy QueuePool"><details id="pooled-pg8000-fixed-trust" class="observation" data-mode="sqlalchemy-queuepool">
    <summary><span>SSL context<small><span class="trial-mode">SQLAlchemy QueuePool</span>TLS object</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
     <p><strong>By value.</strong> TLS verification failed after the server changed signer and the client received the new root. </p>
@@ -115,7 +88,8 @@
   <h2 id="interfaces">Connection interfaces</h2>
   <p><code>pg8000.dbapi.connect</code></p>
 
-  <dl class="choices"><dt>TLS object<small>Fields</small></dt><dd><div>By value · <a href="#direct-pg8000-fixed">SSL context</a></div></dd></dl>
+  <dl class="choices"><dt>TLS object<small>Fields</small></dt><dd><div>By value · <a href="#pooled-pg8000-fixed">SSL context</a></div></dd></dl>
+
 
   <h2 id="escaping">Quoting and escaping</h2>
   <p>Pass the original password, such as <code>a:b\c</code>, unchanged in the
@@ -167,4 +141,4 @@ return pg8000.dbapi.connect(ssl_context=ctx, **options)</code></pre>
   </div>
 </article>
 </main>
- <footer class="wrap"><a href="../../guide/">Setup guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a href="../../drivers/">Drivers</a><a href="../../matrix/">Compatibility matrix</a><a href="../../testing/">How I test</a></footer></body></html>
+ <footer class="wrap"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../testing/">About</a></footer></body></html>

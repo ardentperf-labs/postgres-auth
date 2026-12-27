@@ -24,7 +24,8 @@ def check_static_pages(browser):
     }
     results = json.loads((HERE.parent / "results.json").read_text())["results"]
     sizes = json.loads((HERE.parent / "length-results.json").read_text())["results"]
-    expected = {c["id"]: results[c["id"]] for c in definitions() if inventory.native(c)}
+    catalog = [c for c in definitions() if inventory.native(c)]
+    expected = {c["id"]: results[c["id"]] for c in catalog}
     additions = json.loads((HERE.parent / "native-results.json").read_text())["cases"]
     for path in (HERE.parent / "extensions").glob("*/results.json"):
         additions.extend(json.loads(path.read_text())["cases"])
@@ -38,7 +39,23 @@ def check_static_pages(browser):
     sizes.update({c["id"]: c["sizes"] for c in additions if "sizes" in c})
     expected.update({c["id"]: c["result"] for c in additions})
     rotations = {key: value for key, value in expected.items() if value != "initial"}
+    # Delivery is determined by the test definition, independent of the example URL.
+    fixed = {
+        c["id"]
+        for c in catalog
+        if c["connection"] == "direct"
+        and inventory.describe(c, "postgresql://localhost/postgres")["delivery"]
+        == "value"
+    }
+    fixed.update(
+        c["id"]
+        for c in additions
+        if c["connection"] == "direct" and c["delivery"] == "value"
+    )
+    fixed &= rotations.keys()
+    matrix_ids = rotations.keys() - fixed
     ids, evidence, links, titles, listed = {}, {}, [], set(), set()
+    cited = set()
     directory = INDEX + "drivers/"
     tabs = ("guide", "providers", "helpers", "drivers", "matrix", "testing")
     navigation = [INDEX + path + "/" for path in tabs]
@@ -71,10 +88,10 @@ def check_static_pages(browser):
             assert (
                 page.locator("main > .article.client-guide > h1 + p.lead").count() == 1
             )
-            assert page.locator("nav a").all_text_contents() == [
-                tab.title() for tab in tabs
-            ]
             for region in ("nav", "footer"):
+                assert page.locator(f"{region} a").all_text_contents() == [
+                    "About" if tab == "testing" else tab.title() for tab in tabs
+                ]
                 assert (
                     page.locator(f"{region} a").evaluate_all("els=>els.map(a=>a.href)")
                     == navigation
@@ -183,15 +200,18 @@ def check_static_pages(browser):
                 "els=>els.map(a=>a.hash.slice(1))"
             ):
                 assert link in expected and link in ids[url], (url, link)
+                cited.add(link)
             details = page.locator(".observation").evaluate_all("""els=>els.map(d=>[
-                d.id, d.querySelector(".state")?.textContent, d.querySelector("pre").textContent
+                d.id, d.querySelector(".state")?.textContent, d.querySelector("pre").textContent,
+                !!d.closest(".input-checks"), !!d.closest("#observations")
             ])""")
-            for key, verdict, settings in details:
+            for key, verdict, settings, supporting, in_results in details:
                 assert key not in evidence and settings.strip(), key
+                assert supporting == (key in fixed) and in_results != supporting, key
                 evidence[key] = url + "#" + key
                 assert verdict == (
                     None
-                    if expected[key] == "initial"
+                    if expected[key] == "initial" or supporting
                     else "Automatic rotation"
                     if expected[key] == "fresh"
                     else "Restart/reload required"
@@ -209,14 +229,45 @@ def check_static_pages(browser):
                 "#decision ~ .rotation-flow ~ #live-reload ~ #controls"
             ).count()
             assert not page.locator(".driver-list").count()
+            assert page.locator(
+                "#examples ~ details:not([open]) > summary"
+            ).all_text_contents() == [
+                "Java with OpenBao or Vault",
+                "Go with SPIFFE Helper",
+            ]
             assert (
                 page.get_by_text("Find a driver", exact=True).evaluate("a=>a.href")
                 == directory
             )
+        if url == INDEX + "testing/":
+            assert page.title() == "About | Postgres Auth"
+            assert page.locator("h1").inner_text() == "About"
+            assert (
+                page.locator(
+                    'p:has(a[href*="/message-id/flat/"]) ~ #methodology'
+                ).count()
+                == 1
+            )
+            assert page.locator('#reconnect ~ p a[href$="#pam"]').count() == 1
         if url == INDEX + "helpers/":
             assert page.locator("h1").inner_text() == "Credential helpers"
             assert page.locator("#projects, #examples, #delivery").count() == 3
             assert not page.locator("#lifetimes").count()
+            projects = page.locator('table[aria-labelledby="projects"] tbody')
+            names = projects.locator("th > a:first-child").all_inner_texts()
+            assert len(names) == projects.locator("tr").count()
+            assert names == sorted(names, key=str.casefold)
+            assert {
+                "spiffe",
+                "cert-manager",
+                "csi",
+                "certmonger",
+                "cnpg",
+                "gce",
+                "pod-certificate",
+                "smallstep",
+                "pam",
+            } <= ids[url]
         if url == INDEX + "providers/":
             assert page.locator("h1").inner_text() == "Credential providers"
             providers = page.locator('table[aria-labelledby="providers"]')
@@ -225,6 +276,25 @@ def check_static_pages(browser):
             assert names == sorted(names, key=str.casefold)
             assert providers.get_by_text("Dynamic roles", exact=True).count() == 2
             assert providers.get_by_text("Alternating users", exact=True).is_visible()
+            assert {
+                "aws-private-ca",
+                "cnpg",
+                "cert-manager",
+                "freeipa",
+                "google-ca",
+                "pod-certificate",
+                "openbao-pki",
+                "smallstep",
+                "vault-pki",
+            } <= ids[url]
+            assert providers.locator('a[href="#spiffe-note"]').count() == 2
+            assert providers.locator('a[href$="#jwt-svid"]').count() == 1
+            assert (
+                page.locator(
+                    '#spiffe-note a[href*="commitfest.postgresql.org"]'
+                ).count()
+                == 1
+            )
         if url == directory:
             listed = set(
                 page.locator(".driver-list li > a:first-child").evaluate_all(
@@ -262,8 +332,20 @@ def check_static_pages(browser):
     }
     assert flagged == short_limits
     assert all(c["id"] in measured for c in additions if "sizes" in c)
-    assert set(evidence) == set(expected)
-    assert len(rows) == len(rotations) and {r[0] for r in rows} == set(rotations)
+    assert set(evidence) == (expected.keys() - fixed) | (fixed & (cited | measured))
+    assert len(rows) == len(matrix_ids) and {r[0] for r in rows} == matrix_ids
+    assert {
+        "go-direct-jwt",
+        "go-parsed-jwt",
+        "go-parsed-service-username",
+        "pooled-net-pass-user",
+    } <= matrix_ids
+    assert {
+        "jdbc-native-value",
+        "go-direct-environment",
+        "psy-native-service-dsn-direct",
+        "direct-net-pass-user",
+    } <= fixed & cited
     for (
         key,
         href,
@@ -280,6 +362,7 @@ def check_static_pages(browser):
         assert callback == (key in callback_ids)
         assert href == source == evidence[key] == driver + "#" + key
         assert mode in ("direct", "pooled") and delivery in ("reference", "value")
+        assert mode != "direct" or delivery == "reference"
         automatic = rotations[key] == "fresh"
         assert mark == ("✅" if automatic else "❌")
         assert label.startswith(
@@ -459,6 +542,12 @@ def check_pool_modes(page):
     page.select_option(picker, "sqlalchemy-asyncadaptedqueuepool")
     assert visible.count() == 5
     check_width(page)
+    page.click('.rule-links a[href="#psy-native-service-dsn-direct"]')
+    page.wait_for_selector(".input-checks[open] #psy-native-service-dsn-direct[open]")
+    assert page.input_value(picker) == "sqlalchemy-asyncadaptedqueuepool"
+    page.reload()
+    page.wait_for_selector("#psy-native-service-dsn-direct[open] pre")
+    check_width(page)
     page.set_viewport_size({"width": 1100, "height": 800})
     page.goto(INDEX + "drivers/java-pgjdbc/")
     page.click('.mode-picker button[value="pgpoolingdatasource"]')
@@ -523,7 +612,7 @@ def check(browser):
     assert page.locator("#home a").count() == 1
     assert (
         page.locator(".billing").get_attribute("alt")
-        == "Cloud IAM · Vault · OpenBao · SPIFFE"
+        == "Cloud IAM · OpenBao · Vault · SPIFFE"
     )
     assert page.get_by_role(
         "link", name=re.compile("Open the setup guide")
@@ -699,16 +788,30 @@ def check(browser):
     assert rows.count() > len(expected)
     rows.first.locator(".language").click()
     assert page.url == INDEX + "drivers/go-pgx/"
-    page.click(".length-replay summary")
-    page.locator(".length-replay .copy").first.click()
+    page.click(".sizes .length-replay summary")
+    page.locator(".sizes .length-replay .copy").first.click()
     assert "pooled-pgx-pass" in page.evaluate("navigator.clipboard.readText()")
     page.click('.jump-list a[href="#precedence"]')
     page.click('.rule-links a[href="#go-direct-override"]')
     page.wait_for_selector("details:target[open] pre")
     assert "PGPASSWORD" in page.locator("details:target[open] pre").inner_text()
     check_pool_modes(page)
+    page.set_viewport_size({"width": 320, "height": 800})
+    page.goto(INDEX + "guide/#examples")
+    examples = page.locator(".guide-example")
+    for example in examples.all():
+        summary = example.locator("summary")
+        assert not example.locator("pre").first.is_visible()
+        summary.click()
+        assert example.locator("pre").first.is_visible()
+        check_width(page)
+        summary.click()
+    page.click('a[href="#roles"]')
+    page.wait_for_selector("details[open] > #roles")
     for path in (
         "guide/",
+        "guide/#spiffe",
+        "guide/#jwt-svid",
         "providers/",
         "helpers/",
         "drivers/",

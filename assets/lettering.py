@@ -59,15 +59,15 @@ svg(
 )
 svg(
     "billing.svg",
-    "Cloud IAM · Vault · OpenBao · SPIFFE",
+    "Cloud IAM · OpenBao · Vault · SPIFFE",
     1054,
     54,
     [
         lettering("CLOUD IAM", "dm-sans", 650, 100, 4, 44, 264, 34),
         '<circle cx="308" cy="27" r="6"/>',
-        lettering("VAULT", "dm-sans", 650, 100, 348, 44, 156, 34),
-        '<circle cx="544" cy="27" r="6"/>',
-        lettering("OPENBAO", "dm-sans", 650, 100, 584, 44, 230, 34),
+        lettering("OPENBAO", "dm-sans", 650, 100, 348, 44, 230, 34),
+        '<circle cx="618" cy="27" r="6"/>',
+        lettering("VAULT", "dm-sans", 650, 100, 658, 44, 156, 34),
         '<circle cx="854" cy="27" r="6"/>',
         lettering("SPIFFE", "dm-sans", 650, 100, 894, 44, 156, 34),
     ],

@@ -26,23 +26,16 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../../style.css?v=28">
+<link rel="stylesheet" href="../../style.css?v=31">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../../app.js?v=21"></script>
+<script defer src="../../app.js?v=22"></script>
 </head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
     <a class="brand" href="../../"
       ><img src="../../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
     >
-    <nav aria-label="Primary">
-      <a href="../../guide/">Guide</a>
-      <a href="../../providers/">Providers</a>
-      <a href="../../helpers/">Helpers</a>
-      <a aria-current="page" href="../../drivers/">Drivers</a>
-      <a href="../../matrix/">Matrix</a>
-      <a href="../../testing/">Testing</a>
-    </nav>
+    <nav aria-label="Primary"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a aria-current="page" href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../testing/">About</a></nav>
     <div class="actions">
       <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
         ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -397,100 +390,6 @@ password=VALUE</code></pre>
     <div class="proof-links"><a href="#psy-native-service-pooled">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/psy/check.py">Test source ↗</a><time>2026-12-27</time></div>
     <div class="replay"><code>python tests/native/psy/check.py</code><button class="copy">Copy command</button></div>
    </div>
-  </details></div><div class="trial-group" data-label="Direct · psycopg_pool"><details id="psy-native-service-dsn-direct" class="observation" data-mode="direct">
-   <summary><span>Explicit user<small><span class="trial-mode">Direct</span>Keyword DSN</small></span><span class="state warn">Restart/reload required</span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. The explicit username won over the new service user. The original login was still valid. Service settings took priority over conflicting environment defaults.</p>
-    <pre><code>service=rotation user=app
-PGUSER=wrong
-PGPASSWORD=wrong
-PGSERVICEFILE=/run/postgres/pg_service.conf
-PGPASSFILE=/run/postgres/pgpass
-# pgpass
-127.0.0.1:5432:postgres:*:wrong
-# pg_service.conf
-[rotation]
-user=app
-password=VALUE</code></pre>
-    <div class="proof-links"><a href="#psy-native-service-dsn-direct">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/psy/check.py">Test source ↗</a><time>2026-12-27</time></div>
-    <div class="replay"><code>python tests/native/psy/check.py</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="psy-native-service-dsn-pooled" class="observation" data-mode="psycopg-pool">
-   <summary><span>Explicit user<small><span class="trial-mode">psycopg_pool</span>Keyword DSN</small></span><span class="state warn">Restart/reload required</span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. The explicit username won over the new service user. The original login was still valid. Service settings took priority over conflicting environment defaults.</p>
-    <pre><code>service=rotation user=app
-PGUSER=wrong
-PGPASSWORD=wrong
-PGSERVICEFILE=/run/postgres/pg_service.conf
-PGPASSFILE=/run/postgres/pgpass
-# pgpass
-127.0.0.1:5432:postgres:*:wrong
-# pg_service.conf
-[rotation]
-user=app
-password=VALUE</code></pre>
-    <div class="proof-links"><a href="#psy-native-service-dsn-pooled">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/psy/check.py">Test source ↗</a><time>2026-12-27</time></div>
-    <div class="replay"><code>python tests/native/psy/check.py</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="Direct · psycopg_pool"><details id="psy-native-service-kwargs-direct" class="observation" data-mode="direct">
-   <summary><span>Explicit user<small><span class="trial-mode">Direct</span>Arguments</small></span><span class="state warn">Restart/reload required</span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. The explicit username won over the new service user. The original login was still valid. Service settings took priority over conflicting environment defaults.</p>
-    <pre><code>service='rotation', user='app'
-PGUSER=wrong
-PGPASSWORD=wrong
-PGSERVICEFILE=/run/postgres/pg_service.conf
-PGPASSFILE=/run/postgres/pgpass
-# pgpass
-127.0.0.1:5432:postgres:*:wrong
-# pg_service.conf
-[rotation]
-user=app
-password=VALUE</code></pre>
-    <div class="proof-links"><a href="#psy-native-service-kwargs-direct">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/psy/check.py">Test source ↗</a><time>2026-12-27</time></div>
-    <div class="replay"><code>python tests/native/psy/check.py</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="psy-native-service-kwargs-pooled" class="observation" data-mode="psycopg-pool">
-   <summary><span>Explicit user<small><span class="trial-mode">psycopg_pool</span>Arguments</small></span><span class="state warn">Restart/reload required</span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. The explicit username won over the new service user. The original login was still valid. Service settings took priority over conflicting environment defaults.</p>
-    <pre><code>service='rotation', user='app'
-PGUSER=wrong
-PGPASSWORD=wrong
-PGSERVICEFILE=/run/postgres/pg_service.conf
-PGPASSFILE=/run/postgres/pgpass
-# pgpass
-127.0.0.1:5432:postgres:*:wrong
-# pg_service.conf
-[rotation]
-user=app
-password=VALUE</code></pre>
-    <div class="proof-links"><a href="#psy-native-service-kwargs-pooled">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/psy/check.py">Test source ↗</a><time>2026-12-27</time></div>
-    <div class="replay"><code>python tests/native/psy/check.py</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="Direct · psycopg_pool"><details id="direct-psy-password-user" class="observation" data-mode="direct">
-   <summary><span>Inline user<small><span class="trial-mode">Direct</span>URI</small></span><span class="state warn">Restart/reload required</span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
-    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-psy-password-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/python_pool.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2091-L2104">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-psy-password-user</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-psy-password-user" class="observation" data-mode="psycopg-pool">
-   <summary><span>Inline user<small><span class="trial-mode">psycopg_pool</span>URI</small></span><span class="state warn">Restart/reload required</span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
-    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-psy-password-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/python_pool.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2091-L2104">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-psy-password-user</code><button class="copy">Copy command</button></div>
-   </div>
   </details></div><div class="trial-group" data-label="AsyncConnectionPool"><details id="python-psyasync-service" class="observation" data-mode="asyncconnectionpool">
    <summary><span>Service user<small><span class="trial-mode">AsyncConnectionPool</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
@@ -514,6 +413,53 @@ user=app
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
     <div class="proof-links"><a href="#python-psyasync-fixed">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/pools/check.py">Test source ↗</a><time>2026-12-27</time></div>
     <div class="replay"><code>python tests/native/pools/check.py</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div><div class="trial-group" data-label="psycopg_pool"><details id="psy-native-service-dsn-pooled" class="observation" data-mode="psycopg-pool">
+   <summary><span>Explicit user<small><span class="trial-mode">psycopg_pool</span>Keyword DSN</small></span><span class="state warn">Restart/reload required</span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. The explicit username won over the new service user. The original login was still valid. Service settings took priority over conflicting environment defaults.</p>
+    <pre><code>service=rotation user=app
+PGUSER=wrong
+PGPASSWORD=wrong
+PGSERVICEFILE=/run/postgres/pg_service.conf
+PGPASSFILE=/run/postgres/pgpass
+# pgpass
+127.0.0.1:5432:postgres:*:wrong
+# pg_service.conf
+[rotation]
+user=app
+password=VALUE</code></pre>
+    <div class="proof-links"><a href="#psy-native-service-dsn-pooled">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/psy/check.py">Test source ↗</a><time>2026-12-27</time></div>
+    <div class="replay"><code>python tests/native/psy/check.py</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div><div class="trial-group" data-label="psycopg_pool"><details id="psy-native-service-kwargs-pooled" class="observation" data-mode="psycopg-pool">
+   <summary><span>Explicit user<small><span class="trial-mode">psycopg_pool</span>Arguments</small></span><span class="state warn">Restart/reload required</span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. The explicit username won over the new service user. The original login was still valid. Service settings took priority over conflicting environment defaults.</p>
+    <pre><code>service='rotation', user='app'
+PGUSER=wrong
+PGPASSWORD=wrong
+PGSERVICEFILE=/run/postgres/pg_service.conf
+PGPASSFILE=/run/postgres/pgpass
+# pgpass
+127.0.0.1:5432:postgres:*:wrong
+# pg_service.conf
+[rotation]
+user=app
+password=VALUE</code></pre>
+    <div class="proof-links"><a href="#psy-native-service-kwargs-pooled">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/psy/check.py">Test source ↗</a><time>2026-12-27</time></div>
+    <div class="replay"><code>python tests/native/psy/check.py</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div><div class="trial-group" data-label="psycopg_pool"><details id="pooled-psy-password-user" class="observation" data-mode="psycopg-pool">
+   <summary><span>Inline user<small><span class="trial-mode">psycopg_pool</span>URI</small></span><span class="state warn">Restart/reload required</span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
+    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
+
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#pooled-psy-password-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/python_pool.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2091-L2104">Definition ↗</a><time>2026-12-20</time></div>
+    <div class="replay"><code>bash tests/docker.sh pooled-psy-password-user</code><button class="copy">Copy command</button></div>
    </div>
   </details></div><div class="trial-group" data-label="SQLAlchemy AsyncAdaptedQueuePool · SQLAlchemy QueuePool"><details id="python-psyasyncsa-service" class="observation" data-mode="sqlalchemy-asyncadaptedqueuepool">
    <summary><span>Service user<small><span class="trial-mode">SQLAlchemy AsyncAdaptedQueuePool</span>SQLAlchemy URL</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -610,7 +556,56 @@ user=app
   <p><code>psycopg.connect / ConnectionPool</code> · <code>AsyncConnectionPool</code> · <code>create_async_engine</code> · <code>create_engine</code></p>
   <p class="versions">psycopg 3.3.10 · psycopg_pool 3.3.4 · libpq 18.7 · SQLAlchemy 2.1.10</p>
   <dl class="choices"><dt>URI<small>String / String + env</small></dt><dd><div>By reference · <a href="#direct-psy-cert">Cert + key paths</a>, <a href="#direct-psy-password">Passfile path</a>, <a href="#direct-psy-service">Service + pgpass</a>, <a href="#direct-psy-trust">Root CA path</a>, <a href="#direct-psy-service-user">Service user</a></div><div>By value · <a href="#direct-psy-password-user">Inline user</a></div></dd><dt>Arguments<small>Fields + env</small></dt><dd><div>By reference · <a href="#psy-native-blank-direct">Empty string → pgpass</a>, <a href="#psy-native-path-direct">Explicit passfile</a>, <a href="#psy-native-none-direct">None → pgpass</a>, <a href="#psy-native-omit-direct">Omitted → pgpass</a></div><div>By value · <a href="#psy-native-service-kwargs-direct">Explicit user</a></div></dd><dt>Keyword DSN<small>String + env</small></dt><dd><div>By reference · <a href="#psy-native-service-password-direct">Service password</a>, <a href="#psy-native-service-direct">Service user</a></div><div>By value · <a href="#psy-native-service-dsn-direct">Explicit user</a></div></dd><dt>SQLAlchemy URL<small>String / String + env</small></dt><dd><div>By reference · <a href="#python-psyasyncsa-cert">Cert + key paths</a>, <a href="#python-psyasyncsa-password">Passfile path</a>, <a href="#python-psyasyncsa-trust">Root CA path</a>, <a href="#python-psyasyncsa-service">Service user</a></div><div>By value · <a href="#python-psyasyncsa-fixed">Inline user</a></div></dd></dl>
-  <section class="precedence"><h2 id="precedence">Credential precedence</h2><dl class="choices"><dt>Username</dt><dd>An explicit user in the connection string or keyword arguments took priority over the service user. With the user omitted, the service definition took priority over <code>PGUSER</code>.<div class="rule-links"><a href="#psy-native-service-dsn-direct">Explicit in DSN</a> · <a href="#psy-native-service-kwargs-pooled">Explicit argument</a> · <a href="#psy-native-service-direct">Service over PGUSER</a></div></dd><dt>Service password</dt><dd>The password in the named service took priority over <code>PGPASSWORD</code> and the password file. Both fallback values were deliberately wrong.<div class="rule-links"><a href="#psy-native-service-password-direct">Direct</a> · <a href="#psy-native-service-password-pooled">psycopg_pool</a></div></dd><dt>Password file</dt><dd>The explicit <code>passfile</code> argument took priority over <code>PGPASSFILE</code>. The two paths held different passwords.<div class="rule-links"><a href="#psy-native-path-direct">Direct</a> · <a href="#psy-native-path-pooled">psycopg_pool</a></div></dd><dt>Omitted or blank</dt><dd>With no service or environment password, both psycopg.connect and psycopg_pool used the file when the password was omitted, <code>None</code> or empty.<div class="rule-links"><a href="#psy-native-omit-direct">Omitted</a> · <a href="#psy-native-none-direct">None</a> · <a href="#psy-native-blank-pooled">Empty string</a></div></dd><dt>Role selection</dt><dd>The username in the connection string selected the role. A new entry in the password file did not switch users. With that user omitted, the named service selected the replacement role.<div class="rule-links"><a href="#direct-psy-password-user">Fixed user</a> · <a href="#direct-psy-service-user">Service user · Direct</a></div></dd></dl></section>
+  <details class="input-checks length-replay"><summary>Fixed inputs on direct connections</summary>
+          <div class="record"><details id="psy-native-service-dsn-direct" class="observation" data-mode="direct">
+   <summary><span>Explicit user<small><span class="trial-mode">Direct</span>Keyword DSN</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. The explicit username won over the new service user. The original login was still valid. Service settings took priority over conflicting environment defaults.</p>
+    <pre><code>service=rotation user=app
+PGUSER=wrong
+PGPASSWORD=wrong
+PGSERVICEFILE=/run/postgres/pg_service.conf
+PGPASSFILE=/run/postgres/pgpass
+# pgpass
+127.0.0.1:5432:postgres:*:wrong
+# pg_service.conf
+[rotation]
+user=app
+password=VALUE</code></pre>
+    <div class="proof-links"><a href="#psy-native-service-dsn-direct">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/psy/check.py">Test source ↗</a><time>2026-12-27</time></div>
+    <div class="replay"><code>python tests/native/psy/check.py</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="psy-native-service-kwargs-direct" class="observation" data-mode="direct">
+   <summary><span>Explicit user<small><span class="trial-mode">Direct</span>Arguments</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. The explicit username won over the new service user. The original login was still valid. Service settings took priority over conflicting environment defaults.</p>
+    <pre><code>service='rotation', user='app'
+PGUSER=wrong
+PGPASSWORD=wrong
+PGSERVICEFILE=/run/postgres/pg_service.conf
+PGPASSFILE=/run/postgres/pgpass
+# pgpass
+127.0.0.1:5432:postgres:*:wrong
+# pg_service.conf
+[rotation]
+user=app
+password=VALUE</code></pre>
+    <div class="proof-links"><a href="#psy-native-service-kwargs-direct">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/psy/check.py">Test source ↗</a><time>2026-12-27</time></div>
+    <div class="replay"><code>python tests/native/psy/check.py</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="direct-psy-password-user" class="observation" data-mode="direct">
+   <summary><span>Inline user<small><span class="trial-mode">Direct</span>URI</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
+    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
+
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#direct-psy-password-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/python_pool.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2091-L2104">Definition ↗</a><time>2026-12-20</time></div>
+    <div class="replay"><code>bash tests/docker.sh direct-psy-password-user</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div></details>
+  <section class="precedence"><h2 id="precedence">Credential precedence</h2><dl class="choices"><dt>Username</dt><dd>An explicit user in the connection string or keyword arguments took priority over the service user. With the user omitted, the service definition took priority over <code>PGUSER</code>.<div class="rule-links"><a href="#psy-native-service-dsn-direct">Explicit in DSN</a> · <a href="#psy-native-service-kwargs-direct">Explicit argument · Direct</a> · <a href="#psy-native-service-kwargs-pooled">Explicit argument · psycopg_pool</a> · <a href="#psy-native-service-direct">Service over PGUSER</a></div></dd><dt>Service password</dt><dd>The password in the named service took priority over <code>PGPASSWORD</code> and the password file. Both fallback values were deliberately wrong.<div class="rule-links"><a href="#psy-native-service-password-direct">Direct</a> · <a href="#psy-native-service-password-pooled">psycopg_pool</a></div></dd><dt>Password file</dt><dd>The explicit <code>passfile</code> argument took priority over <code>PGPASSFILE</code>. The two paths held different passwords.<div class="rule-links"><a href="#psy-native-path-direct">Direct</a> · <a href="#psy-native-path-pooled">psycopg_pool</a></div></dd><dt>Omitted or blank</dt><dd>With no service or environment password, both psycopg.connect and psycopg_pool used the file when the password was omitted, <code>None</code> or empty.<div class="rule-links"><a href="#psy-native-omit-direct">Omitted</a> · <a href="#psy-native-none-direct">None</a> · <a href="#psy-native-blank-pooled">Empty string</a></div></dd><dt>Role selection</dt><dd>The username in the connection string selected the role. A new entry in the password file did not switch users. With that user omitted, the named service selected the replacement role.<div class="rule-links"><a href="#direct-psy-password-user">Fixed user</a> · <a href="#direct-psy-service-user">Service user · Direct</a></div></dd></dl></section>
   <h2 id="escaping">Quoting and escaping</h2>
   <p>In the <a href="#direct-psy-password">password file</a>, have the helper escape each
       colon and backslash with a backslash. For <code>a:b\c</code>, write <code>a\:b\\c</code> in the last field
@@ -680,4 +675,4 @@ user=app
   </div>
 </article>
 </main>
- <footer class="wrap"><a href="../../guide/">Setup guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a href="../../drivers/">Drivers</a><a href="../../matrix/">Compatibility matrix</a><a href="../../testing/">How I test</a></footer></body></html>
+ <footer class="wrap"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../testing/">About</a></footer></body></html>

@@ -26,23 +26,16 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../../style.css?v=28">
+<link rel="stylesheet" href="../../style.css?v=31">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../../app.js?v=21"></script>
+<script defer src="../../app.js?v=22"></script>
 </head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
     <a class="brand" href="../../"
       ><img src="../../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
     >
-    <nav aria-label="Primary">
-      <a href="../../guide/">Guide</a>
-      <a href="../../providers/">Providers</a>
-      <a href="../../helpers/">Helpers</a>
-      <a aria-current="page" href="../../drivers/">Drivers</a>
-      <a href="../../matrix/">Matrix</a>
-      <a href="../../testing/">Testing</a>
-    </nav>
+    <nav aria-label="Primary"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a aria-current="page" href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../testing/">About</a></nav>
     <div class="actions">
       <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
         ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -148,19 +141,7 @@ PGPASSWORD=JWT_SVID
     <div class="proof-links"><a href="#go-pq-environment">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/probe.go">Client ↗</a><time>2026-12-27</time></div>
     <div class="replay"><code>python tests/native/go/check.py</code><button class="copy">Copy command</button></div>
    </div>
-  </details></div></section><section class="result-field"><h3 id="username">Username</h3><div class="trial-group" data-label="All modes"><details id="direct-pq-pass-user" class="observation" data-mode="direct">
-   <summary><span>Inline user<small><span class="trial-mode">Direct</span>URI</small></span><span class="state warn">Restart/reload required</span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
-    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt
-PGPASSFILE=/run/postgres/pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-pq-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2061-L2076">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-pq-pass-user</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-pq-pass-user" class="observation" data-mode="database-sql">
+  </details></div></section><section class="result-field"><h3 id="username">Username</h3><div class="trial-group" data-label="database/sql"><details id="pooled-pq-pass-user" class="observation" data-mode="database-sql">
    <summary><span>Inline user<small><span class="trial-mode">database/sql</span>URI</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
     <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
@@ -207,6 +188,20 @@ PGPASSWORD=JWT_SVID
   <p><code>pq.Driver.Open / sql.Open</code></p>
   <p class="versions">lib/pq 1.12.3 · Go 1.27.5</p>
   <dl class="choices"><dt>URI<small>String / String + env</small></dt><dd><div>By reference · <a href="#direct-pq-cert">Cert + key paths</a>, <a href="#direct-pq-pass">PGPASSFILE</a>, <a href="#direct-pq-trust">Root CA path</a></div><div>By value · <a href="#direct-pq-pass-user">Inline user</a></div></dd><dt>Keyword DSN<small>String / String + env</small></dt><dd><div>By reference · <a href="#go-pq-cert">SPIFFE PEM</a>, <a href="#go-pq-jwt">JWT via pgpass</a></div><div>By value · <a href="#go-pq-environment">PGPASSWORD</a></div></dd></dl>
+  <details class="input-checks length-replay"><summary>Fixed inputs on direct connections</summary>
+          <div class="record"><details id="direct-pq-pass-user" class="observation" data-mode="direct">
+   <summary><span>Inline user<small><span class="trial-mode">Direct</span>URI</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
+    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt
+PGPASSFILE=/run/postgres/pgpass
+
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#direct-pq-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2061-L2076">Definition ↗</a><time>2026-12-20</time></div>
+    <div class="replay"><code>bash tests/docker.sh direct-pq-pass-user</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div></details>
   <section class="precedence"><h2 id="precedence">Credential precedence</h2><dl class="choices"><dt>DSN password</dt><dd>An explicit password in the keyword DSN took priority over both <code>PGPASSWORD</code> and the password file. A wrong DSN password stopped the first login.<div class="rule-links"><a href="#go-pq-override">database/sql</a></div></dd><dt>Environment</dt><dd>With no DSN password, <code>PGPASSWORD</code> took priority over the file selected by <code>PGPASSFILE</code>. Remove both password values to use the file.<div class="rule-links"><a href="#go-pq-environment">database/sql</a></div></dd><dt>Role selection</dt><dd>The username in the connection string selected the role. A new entry in the password file did not switch users.<div class="rule-links"><a href="#direct-pq-pass-user">Fixed user</a></div></dd></dl></section>
   <h2 id="escaping">Quoting and escaping</h2>
   <p>In the <a href="#direct-pq-pass">password file</a>, have the helper escape each
@@ -261,4 +256,4 @@ PGPASSWORD=JWT_SVID
   </div>
 </article>
 </main>
- <footer class="wrap"><a href="../../guide/">Setup guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a href="../../drivers/">Drivers</a><a href="../../matrix/">Compatibility matrix</a><a href="../../testing/">How I test</a></footer></body></html>
+ <footer class="wrap"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../testing/">About</a></footer></body></html>

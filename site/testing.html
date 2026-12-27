@@ -1,13 +1,23 @@
 <article class="wrap article client-guide" id="testing">
-  <h1>How I <em>test</em></h1>
-  <p class="lead">I test the point where an existing application hands a value or a file
-    reference to a Postgres client. In <a href="@/matrix/?controls=settings">settings-only tests</a>,
-    the app keeps its startup settings for the entire run.</p>
-  <p>The <a href="@/matrix/">matrix</a> contains {{count}} rotation results across {{drivers}}
-    driver pages. These are local Linux measurements on Postgres {{postgres}}. Each observation
-    has its own test date and source. I only publish configurations that work at first login
-    in the rotation table.</p>
-  <h2>First identify the connection interface</h2>
+  <h1>About</h1>
+  <p class="lead">If a new certificate arrives every hour, will your connection pool use it
+    the next time it opens a connection?</p>
+  <p>This project grew out of a
+    <a href="https://www.postgresql.org/message-id/flat/CAPGgoKq0t9p4O5eQfdwV1Jnv%3D0bpw4KsJ6_U98CAGbGr-Ero%2BQ%40mail.gmail.com">pgsql-hackers discussion</a>
+    about using SPIFFE identities to log in to Postgres. I wanted to know
+    <a href="https://www.postgresql.org/message-id/CA%2BfnDAYKy7b05cNeJm09QHx0oAS9y9hLCk32LW%2BjVfw1%3D%2BB4aQ%40mail.gmail.com">which drivers and pools cache credentials</a>
+    and which pick up replacements automatically.</p>
+  <p>The same question comes up when a password, token or username changes.
+    I built the <a href="@/matrix/">compatibility matrix</a> to find out what works
+    with the settings an existing app already exposes.</p>
+  <h2 id="methodology">Testing methodology</h2>
+  <p>The matrix shows {{count}} rotation tests on Linux with Postgres {{postgres}}.
+    Each configuration worked on the first login. The
+    <a href="@/drivers/">{{drivers}} driver pages</a> link each result to its test date and source.</p>
+  <p>For direct connections, the matrix covers credentials passed by reference.
+    The driver pages keep checks where a fixed value helps explain which setting wins.
+    For pools, I test both delivery methods because a pool can cache credentials.</p>
+  <h3>Identify the connection interface</h3>
   <p>I record the connect call, accepted settings, and the source of each field. The driver
     may read a file when it parses a connection string, when a pool starts or when it opens a
     session. A file path counts as a reference even when its contents get cached. A preloaded
@@ -15,15 +25,18 @@
   <p>I check default files and conflicting inputs separately. For example, an omitted password,
     an empty string and an explicit password can select different sources.
     <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/RESEARCH.md">Read the research plan ↗</a></p>
-  <h2 id="reconnect">Change one field and reconnect</h2>
+  <h3 id="reconnect">Change one field and reconnect</h3>
+  <p>In <a href="@/matrix/?controls=settings">settings-only tests</a>, the app keeps its
+    startup settings for the entire run.</p>
   <p>The test fixture usually acts as the credential helper. It publishes complete files by renaming them at the same paths.
     Tests connect after publication. Replacing a certificate and key separately can expose a mixed
     pair during a change. That race is outside these measurements.</p>
   <p>For <a href="@/guide/#spiffe">Go and SPIFFE Helper</a>, I run the actual helper twice in
     one-shot mode against a local Workload API. The fixture supplies a new certificate and a signed
     JWT-SVID on each run. The Go app reads the helper’s PEM files directly. For a password login,
-    the fixture formats the helper’s token as a password file entry. The database uses SCRAM.
-    This leaves SPIRE issuance, continuous renewal and server-side JWT verification untested.</p>
+    the fixture formats the helper’s token as a password file entry. SCRAM checks that the token
+    reached Postgres. This test doesn’t cover <a href="@/helpers/#pam">JWT validation through PAM</a>,
+    SPIRE issuance or continuous renewal.</p>
   <p>I hold a session open while opening another directly or through the same in-process pool.
     I check TLS, the backend PID and the server’s view of the login.
     External proxies and hosted IAM services are outside the tests.</p>
@@ -37,7 +50,7 @@
     <dt>Server CA</dt><dd>Switch to a server certificate signed by a different CA. Verify failure
       with the original root, then check the replacement bundle with hostname verification enabled.</dd>
   </dl>
-  <h2>Interpret the result</h2>
+  <h3>Interpret the result</h3>
   <p><strong>Automatic rotation</strong> means the next session used the replacement.
     <strong>{{manualOutcome}}</strong> means the next login used old settings or failed.
     I assume a restart with updated settings works. I test live reload separately.

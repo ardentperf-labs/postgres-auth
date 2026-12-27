@@ -26,23 +26,16 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../style.css?v=28">
+<link rel="stylesheet" href="../style.css?v=31">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../app.js?v=21"></script>
+<script defer src="../app.js?v=22"></script>
 </head><body data-route="providers"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
     <a class="brand" href="../"
       ><img src="../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
     >
-    <nav aria-label="Primary">
-      <a href="../guide/">Guide</a>
-      <a aria-current="page" href="../providers/">Providers</a>
-      <a href="../helpers/">Helpers</a>
-      <a href="../drivers/">Drivers</a>
-      <a href="../matrix/">Matrix</a>
-      <a href="../testing/">Testing</a>
-    </nav>
+    <nav aria-label="Primary"><a href="../guide/">Guide</a><a aria-current="page" href="../providers/">Providers</a><a href="../helpers/">Helpers</a><a href="../drivers/">Drivers</a><a href="../matrix/">Matrix</a><a href="../testing/">About</a></nav>
     <div class="actions">
       <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
         ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -68,6 +61,9 @@
     saves them in local files.</p>
   <p>Plan refreshes around the actual expiry or password rotation schedule.
     The username column assumes the workload keeps its identity and role mapping.</p>
+  <p>For <a href="https://www.postgresql.org/docs/19/auth-pg-hba-conf.html">Postgres 19 certificate authentication</a>,
+    Postgres must trust the issuer and match the certificate’s common name or distinguished name
+    to a database role, directly or through a user map.</p>
   <table id="lifetimes" class="resource-list" aria-labelledby="providers">
     <thead>
       <tr><th scope="col">Provider</th><th scope="col">Default lifetime</th><th scope="col">Username</th></tr>
@@ -82,6 +78,12 @@
         <th scope="row"><a href="https://www.alibabacloud.com/help/en/kms/key-management-service/user-guide/manage-and-use-apsaradb-rds-secrets">Alibaba Cloud KMS</a><small>ApsaraDB RDS or <a href="https://www.alibabacloud.com/help/en/kms/key-management-service/user-guide/apsaradb-polardb-secrets">PolarDB</a> · Dual accounts</small></th>
         <td>Set by schedule</td>
         <td>Alternates between two users</td>
+      </tr>
+      <tr id="aws-private-ca">
+        <th scope="row"><a href="https://docs.aws.amazon.com/privateca/latest/userguide/PcaKubernetes-get-started.html">AWS Private CA</a>
+          <small>Client certificate via <a href="../helpers/#cert-manager">cert-manager</a></small></th>
+        <td><a href="https://cert-manager.io/docs/usage/certificate/">90 days requested</a></td>
+        <td>Same</td>
       </tr>
       <tr>
         <th scope="row"><a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html">AWS RDS</a> / <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/UsingWithRDS.IAMDBAuth.html">Aurora</a><small>IAM</small></th>
@@ -116,6 +118,24 @@
         <td>Up to 24 hours on Azure Postgres<small>Check token expiry for HorizonDB</small></td>
         <td>Same</td>
       </tr>
+      <tr id="cert-manager">
+        <th scope="row"><a href="https://cert-manager.io/docs/configuration/ca/">cert-manager</a>
+          <small>CA issuer · Client certificate</small></th>
+        <td><a href="https://cert-manager.io/docs/usage/certificate/">90 days requested</a></td>
+        <td>Same</td>
+      </tr>
+      <tr id="cnpg">
+        <th scope="row"><a href="https://cloudnative-pg.io/docs/1.31/declarative_role_management/">CloudNativePG</a>
+          <small>Role certificate · <a href="../helpers/#cnpg">Kubernetes Secret</a></small></th>
+        <td>90 days<small>Renews 7 days before expiry</small></td>
+        <td>Same</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://cloudnative-pg.io/docs/1.31/declarative_role_management/">CloudNativePG</a>
+          <small>Generated password</small></th>
+        <td>Set <code>duration</code> to enable rotation</td>
+        <td>Same</td>
+      </tr>
       <tr id="lakebase">
         <th scope="row"><a href="https://docs.databricks.com/aws/en/oltp/projects/authentication">Databricks Lakebase</a><small>OAuth database token</small></th>
         <td>1 hour</td>
@@ -124,6 +144,18 @@
       <tr id="edb">
         <th scope="row"><a href="https://www.enterprisedb.com/docs/edb-postgres-ai/cloud-service/using_cluster/postgres_access/database_authentication/">EDB Postgres AI Cloud Service</a><small>IAM tokens in <a href="https://www.enterprisedb.com/docs/edb-postgres-ai/cloud-service/">your cloud account</a></small></th>
         <td>Set by the cloud provider</td>
+        <td>Same</td>
+      </tr>
+      <tr id="freeipa">
+        <th scope="row"><a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html/managing_certificates_in_idm/managing-the-validity-of-certificates-in-idm">FreeIPA / Red Hat IdM</a>
+          <small>Service certificate via <a href="../helpers/#certmonger">certmonger</a></small></th>
+        <td>Set by certificate profile</td>
+        <td>Same</td>
+      </tr>
+      <tr id="google-ca">
+        <th scope="row"><a href="https://docs.cloud.google.com/compute/docs/access/authenticate-workloads-over-mtls">Google Cloud CA Service</a>
+          <small>Compute Engine · SPIFFE certificate<a href="#spiffe-note" aria-label="SPIFFE certificate note">*</a></small></th>
+        <td><a href="https://docs.cloud.google.com/iam/docs/reference/rest/v1/projects.locations.workloadIdentityPools">24 hours</a></td>
         <td>Same</td>
       </tr>
       <tr id="alloydb">
@@ -155,6 +187,12 @@
         <td><a href="https://infisical.com/docs/sdks/languages/node/dynamic-secrets/create-lease">Lease duration</a> set per secret</td>
         <td>New per lease</td>
       </tr>
+      <tr id="pod-certificate">
+        <th scope="row"><a href="https://kubernetes.io/docs/concepts/storage/projected-volumes/#podcertificate-projected-volumes">Kubernetes</a>
+          <small>Pod certificate · <a href="../helpers/#pod-certificate">External signer</a></small></th>
+        <td>Up to 24 hours<small>The signer may set a shorter lifetime</small></td>
+        <td>Same</td>
+      </tr>
       <tr>
         <th scope="row"><a href="https://kubernetes.io/docs/concepts/storage/projected-volumes/#serviceaccounttoken">Kubernetes</a><small>Projected service account token</small></th>
         <td>1 hour</td>
@@ -170,6 +208,18 @@
         <td>32 days<small>Unless the role or secrets engine overrides it</small></td>
         <td>New per lease</td>
       </tr>
+      <tr id="openbao-pki">
+        <th scope="row"><a href="https://openbao.org/docs/secrets/pki/setup/">OpenBao</a>
+          <small>PKI · Client certificate</small></th>
+        <td>Role or PKI engine default</td>
+        <td>Same</td>
+      </tr>
+      <tr id="smallstep">
+        <th scope="row"><a href="https://smallstep.com/docs/step-ca/certificate-authority-server-production/">Smallstep</a>
+          <small>step-ca · Client certificate</small></th>
+        <td>24 hours</td>
+        <td>Same</td>
+      </tr>
       <tr id="snowflake">
         <th scope="row"><a href="https://docs.snowflake.com/en/sql-reference/functions/generate_postgres_access_token_for_user">Snowflake Postgres</a><small>Snowflake access token</small></th>
         <td>15 minutes</td>
@@ -181,12 +231,12 @@
         <td>Same</td>
       </tr>
       <tr>
-        <th scope="row"><a href="https://spiffe.io/docs/latest/deploying/spire_server/">SPIRE</a><small>SPIFFE JWT-SVID</small></th>
+        <th scope="row"><a href="https://spiffe.io/docs/latest/deploying/spire_server/">SPIRE</a><small>SPIFFE JWT-SVID · <a href="../guide/#jwt-svid">PAM validator</a></small></th>
         <td>5 minutes</td>
         <td>Same</td>
       </tr>
       <tr>
-        <th scope="row"><a href="https://spiffe.io/docs/latest/deploying/spire_server/">SPIRE</a><small>SPIFFE X.509-SVID</small></th>
+        <th scope="row"><a href="https://spiffe.io/docs/latest/deploying/spire_server/">SPIRE</a><small>SPIFFE X.509-SVID<a href="#spiffe-note" aria-label="SPIFFE certificate note">*</a></small></th>
         <td>1 hour</td>
         <td>Same</td>
       </tr>
@@ -205,17 +255,27 @@
         <td>32 days<small>Unless the role or secrets engine overrides it</small></td>
         <td>New per lease</td>
       </tr>
+      <tr id="vault-pki">
+        <th scope="row"><a href="https://developer.hashicorp.com/vault/api-docs/secret/pki">Vault</a>
+          <small>PKI · Client certificate</small></th>
+        <td>Role or PKI engine default</td>
+        <td>Same</td>
+      </tr>
     </tbody>
   </table>
+  <p id="spiffe-note"><strong>* SPIFFE certificates.</strong> Matching a database role directly
+    to the SPIFFE URI in a certificate is
+    <a href="https://commitfest.postgresql.org/patch/7333/">proposed for a future Postgres release</a>.
+    The <a href="../guide/#spiffe">Postgres 19 example</a> uses the certificate subject.</p>
   <p>A stable username might be <code>orders_api</code> on RDS or a
     <a href="https://docs.cloud.google.com/sql/docs/postgres/iam-logins">shortened service account email</a>
     like <code>orders-api@shop-prod.iam</code> on Cloud SQL. Renewing a lease can keep the same
     username. Requesting a new dynamic login generates a new one.</p>
   <p>
-    The lifetimes come from provider documentation. My <a href="../testing/">local Postgres tests</a>
+    The lifetimes come from provider documentation. My <a href="../testing/#methodology">local Postgres tests</a>
     covered credential delivery with Vault, OpenBao and <a href="../guide/#spiffe">SPIFFE Helper</a>.
     I didn’t test how often the helpers renew credentials.
   </p>
 </article>
 </main>
- <footer class="wrap"><a href="../guide/">Setup guide</a><a href="../providers/">Providers</a><a href="../helpers/">Helpers</a><a href="../drivers/">Drivers</a><a href="../matrix/">Compatibility matrix</a><a href="../testing/">How I test</a></footer></body></html>
+ <footer class="wrap"><a href="../guide/">Guide</a><a href="../providers/">Providers</a><a href="../helpers/">Helpers</a><a href="../drivers/">Drivers</a><a href="../matrix/">Matrix</a><a href="../testing/">About</a></footer></body></html>

@@ -109,8 +109,11 @@ function caseUrl(id) {
   return driverUrl(byId.get(id)) + "#" + id;
 }
 const unique = (values) => [...new Set(values)];
-const matrixCases = data.cases.filter((c) => c.result !== "initial");
-matrixCases.sort(
+// A direct call reusing a fixed value has no rotation decision to make.
+// Keep the underlying checks available for precedence and password lengths.
+const fixedInput = (c) => c.connection === "direct" && c.delivery === "value";
+const successfulLogins = data.cases.filter((c) => c.result !== "initial");
+successfulLogins.sort(
   (a, b) =>
     compare(label(a), label(b)) ||
     compare(a.connection, b.connection) ||
@@ -119,8 +122,9 @@ matrixCases.sort(
     compare(a.delivery, b.delivery) ||
     compare(a.source, b.source),
 );
+const matrixCases = successfulLogins.filter((c) => !fixedInput(c));
 const drivers = new Map();
-for (const c of matrixCases) {
+for (const c of successfulLogins) {
   if (c.provider) continue;
   if (!drivers.has(key(c))) drivers.set(key(c), []);
   const rows = drivers.get(key(c));
@@ -281,7 +285,7 @@ function observation(c) {
     (clientFile ? `<a href="${repo}${clientFile}">Client ↗</a>` : "") +
     (c.definition ? `<a href="${repo + c.definition}">Definition ↗</a>` : "");
   return `<details id="${c.id}" class="observation" data-mode="${slug(mode(c))}">
-   <summary><span>${title}</span>${initial ? "" : `<span class="state ${c.result === "fresh" ? "fresh" : "warn"}">${outcome(c)}</span>`}</summary>
+   <summary><span>${title}</span>${initial || fixedInput(c) ? "" : `<span class="state ${c.result === "fresh" ? "fresh" : "warn"}">${outcome(c)}</span>`}</summary>
    <div class="record">
     <p>${initial ? "" : `<strong>By ${c.delivery}.</strong> ${evidence[c.result] || fresh[c.method]} `}${esc(c.note + note)}</p>
     <pre><code>${esc(c.setting)}</code></pre>
@@ -383,6 +387,12 @@ const template = (file, values) =>
     if (values[name] === undefined) throw Error("Missing " + name);
     return values[name];
   });
+const navigation = ["guide", "providers", "helpers", "drivers", "matrix", "testing"]
+  .map(
+    (route) =>
+      `<a href="@/${route}/">${route === "testing" ? "About" : route[0].toUpperCase() + route.slice(1)}</a>`,
+  )
+  .join("");
 const pages = new Set();
 function writePage(route, title, description, content) {
   const name = route.split("/")[0] || "home";
@@ -393,14 +403,14 @@ function writePage(route, title, description, content) {
   const themeIcons = ["light", "dark", "system"]
     .map((name) => `<template id="icon-${name}">${icon(name)}</template>`)
     .join("");
-  const header = read("header").replace(
+  const header = template("header", { navigation }).replace(
     `href="@/${name}/"`,
     `aria-current="page" href="@/${name}/"`,
   );
   const body = route
     ? `<a href="#content" class="skip">Skip to content</a>
  ${header}${themeIcons}<main id="content">${content}</main>
- <footer class="wrap"><a href="@/guide/">Setup guide</a><a href="@/providers/">Providers</a><a href="@/helpers/">Helpers</a><a href="@/drivers/">Drivers</a><a href="@/matrix/">Compatibility matrix</a><a href="@/testing/">How I test</a></footer>`
+ <footer class="wrap">${navigation}</footer>`
     : read("ink") + `<main>${content}</main>`;
   const html = `<!doctype html>
 <html lang="en"><head>
@@ -419,9 +429,9 @@ function writePage(route, title, description, content) {
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="@/assets/mark.svg">
 ${read("theme")}
-<link rel="stylesheet" href="@/style.css?v=28">
+<link rel="stylesheet" href="@/style.css?v=31">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="@/app.js?v=21"></script>
+<script defer src="@/app.js?v=22"></script>
 </head><body data-route="${name}">${body}</body></html>\n`
     .replaceAll("href='@/", "href='" + prefix)
     .replaceAll('href="@/', 'href="' + prefix)
@@ -433,6 +443,7 @@ ${read("theme")}
 
 const count = matrixCases.length;
 const total = drivers.size;
+const postgres = data.postgres.split(".")[0];
 // Display a single setup once when it provided several fields in the same pool.
 function providerSection(id) {
   const providers = data.cases.filter((c) => c.provider && key(c) === id);
@@ -506,8 +517,13 @@ function driverPage(id, rows) {
   const initial = data.cases.filter((r) => key(r) === id && r.result === "initial");
   const precedence = renderPrecedence(id, [...rows, ...initial], mode);
   const reload = renderReload(id, rows, data.reloadExamples, repo, esc(data.springProperties));
-  const methods = Object.keys(rotations).filter((m) => rows.some((r) => r.method === m));
-  const modes = unique([...rows, ...initial].map(mode));
+  const trials = rows.filter((r) => !fixedInput(r));
+  const measured = new Set(passwordSizes(c).map((s) => s.id));
+  const checks = rows.filter(
+    (r) => fixedInput(r) && (precedence.cited.has(r.id) || measured.has(r.id)),
+  );
+  const methods = Object.keys(rotations).filter((m) => trials.some((r) => r.method === m));
+  const modes = unique([...trials, ...initial].map(mode));
   const selector =
     modes.length === 1
       ? ""
@@ -548,8 +564,10 @@ function driverPage(id, rows) {
           const matches = active.filter((r) => r.delivery === delivery);
           if (!matches.length) return "";
           const sources = unique(matches.map((r) => r.source)).map((source) => {
-            const example = matches.find((r) => r.source === source);
-            return `<a href="#${example.id}">${esc(source)}</a>`;
+            const example = matches.find(
+              (r) => r.source === source && (!fixedInput(r) || checks.includes(r)),
+            );
+            return example ? `<a href="#${example.id}">${esc(source)}</a>` : esc(source);
           });
           return `<div>By ${delivery} · ${sources.join(", ")}</div>`;
         })
@@ -559,7 +577,7 @@ function driverPage(id, rows) {
     .join("");
   const results = methods
     .map((m) => {
-      const tests = rows.filter((r) => r.method === m);
+      const tests = trials.filter((r) => r.method === m);
       return `<section class="result-field"><h3 id="${slug(rotations[m])}">${rotations[m]}</h3>${observations(tests, modes)}</section>`;
     })
     .join("");
@@ -577,6 +595,10 @@ function driverPage(id, rows) {
       modes: selector,
       calls,
       inputs,
+      checks: checks.length
+        ? `<details class="input-checks length-replay"><summary>Fixed inputs on direct connections</summary>
+          <div class="record">${checks.map(observation).join("")}</div></details>`
+        : "",
       results,
       reload,
       providers: providerSection(id),
@@ -644,14 +666,14 @@ writePage(
     filters,
     search: icon("search"),
     table,
-    postgres: data.postgres,
+    postgres,
   }),
 );
 writePage(
   "testing/",
-  "How I test Postgres client credential rotation",
-  "Reproduce native driver tests for credential files, omission, precedence and first-login size.",
-  template("testing", { count, drivers: total, postgres: data.postgres, manualOutcome }),
+  "About",
+  "How a discussion about SPIFFE led to tests of credential rotation in Postgres drivers and connection pools.",
+  template("testing", { count, drivers: total, postgres, manualOutcome }),
 );
 for (const [id, rows] of drivers) driverPage(id, rows);
 

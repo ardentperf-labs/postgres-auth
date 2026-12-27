@@ -87,7 +87,7 @@ function initializeDriver() {
     const requested = new URLSearchParams(location.search).get("mode");
     let mode = buttons.find((b) => b.value === requested)?.value || "";
     // Links from the matrix, precedence rules and other modes always win.
-    if (mode && target?.matches(".observation") && target.dataset.mode !== mode) {
+    if (mode && target?.matches(".trial-group .observation") && target.dataset.mode !== mode) {
       mode = target.dataset.mode;
       setMode(mode);
     } else if (
@@ -102,6 +102,8 @@ function initializeDriver() {
     render(mode, target);
     if (target?.matches(".app-field")) target.closest(".app-pool").scrollIntoView();
     if (target?.matches(".observation")) {
+      const checks = target.closest(".input-checks");
+      if (checks) checks.open = true;
       target.open = true;
       target.scrollIntoView({ block: "start" });
     }

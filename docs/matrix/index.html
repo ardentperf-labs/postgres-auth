@@ -3,13 +3,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Postgres credential rotation compatibility matrix | Postgres Auth</title>
-<meta name="description" content="Compare 768 direct and pooled configurations across 52 driver pages.">
+<meta name="description" content="Compare 697 direct and pooled configurations across 52 driver pages.">
 <link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/matrix/">
 <link rel="sitemap" type="application/xml" href="../sitemap.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Postgres Auth">
 <meta property="og:title" content="Postgres credential rotation compatibility matrix">
-<meta property="og:description" content="Compare 768 direct and pooled configurations across 52 driver pages.">
+<meta property="og:description" content="Compare 697 direct and pooled configurations across 52 driver pages.">
 <meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/matrix/">
 <meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -26,23 +26,16 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../style.css?v=28">
+<link rel="stylesheet" href="../style.css?v=31">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../app.js?v=21"></script>
+<script defer src="../app.js?v=22"></script>
 </head><body data-route="matrix"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
     <a class="brand" href="../"
       ><img src="../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
     >
-    <nav aria-label="Primary">
-      <a href="../guide/">Guide</a>
-      <a href="../providers/">Providers</a>
-      <a href="../helpers/">Helpers</a>
-      <a href="../drivers/">Drivers</a>
-      <a aria-current="page" href="../matrix/">Matrix</a>
-      <a href="../testing/">Testing</a>
-    </nav>
+    <nav aria-label="Primary"><a href="../guide/">Guide</a><a href="../providers/">Providers</a><a href="../helpers/">Helpers</a><a href="../drivers/">Drivers</a><a aria-current="page" href="../matrix/">Matrix</a><a href="../testing/">About</a></nav>
     <div class="actions">
       <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
         ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -64,8 +57,8 @@
 </header>
 <template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><div class="wrap article client-guide matrix-intro">
   <h1 id="heading">Compatibility matrix</h1>
-  <p class="lead">Compare <a href="../testing/">768 rotation tests</a> across
-    52 driver pages on Postgres 19.0.</p>
+  <p class="lead">Compare <a href="../testing/#methodology">697 rotation tests</a> across
+    52 driver pages on Postgres 19.</p>
   <p><strong>Interface</strong> shows how the app supplies credentials, for example through a
     connection string or a <a href="../testing/#app-credentials">callback</a> the pool runs before login.</p>
 </div>
@@ -160,15 +153,6 @@
     <td>URI<small>String + env</small></td>
     <td>By reference</td>
     <td class="setup"><a href="../drivers/c-libpq/#direct-c-service-user">Service user</a><small>Dynamic login tested</small></td>
-  </tr>
-<tr class="unsupported" data-group="c-libpq-direct" data-driver="c-libpq" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="uri" data-controls="string" data-delivery="value" data-search="C · PQconnectdb Direct APR-util 1.6.3 · libpq 18.7 PQconnectdb direct-c-password-user postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Uses libpq Restart/reload required">
-    <td><a class="result" href="../drivers/c-libpq/#direct-c-password-user" data-case="direct-c-password-user" aria-label="Restart/reload required · C · PQconnectdb · Direct · Username · URI · Inline user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/c-libpq/"><img src="../assets/c.svg" alt="C" aria-hidden="true"><span>PQconnectdb<small>C</small></span></a></td>
-    <td>Direct</td>
-    <td>URI<small>String</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/c-libpq/#direct-c-password-user">Inline user</a></td>
   </tr>
 <tr class=" group-start" data-group="c-libpq-pooled" data-driver="c-libpq" data-kind="libpq" data-mode="apr-reslist" data-connection="pooled" data-rotation="certificate" data-interface="uri" data-controls="string" data-delivery="reference" data-search="C · PQconnectdb APR reslist APR-util 1.6.3 · libpq 18.7 PQconnectdb pooled-c-cert postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key reference Uses libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/c-libpq/#pooled-c-cert" data-case="pooled-c-cert" aria-label="Automatic rotation · C · PQconnectdb · APR reslist · Certificate · URI · Cert + key paths">✅</a></td>
@@ -278,15 +262,6 @@
     <td>By reference</td>
     <td class="setup"><a href="../drivers/csharp-npgsql/#direct-net-trust">Root CA path</a></td>
   </tr>
-<tr class="unsupported" data-group="csharp-npgsql-direct" data-driver="csharp-npgsql" data-kind="runtime" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="key-value" data-controls="string" data-delivery="value" data-search="C# · Npgsql Direct Npgsql 10.0.4 · .NET 10 NpgsqlDataSource.OpenConnectionAsync direct-net-pass-user Host=127.0.0.1;Port=5432;Database=postgres;Username=app;SSL Mode=VerifyFull;Root Certificate=root.crt;Passfile=pgpass;Pooling=false # pgpass 127.0.0.1:5432:postgres:app:VALUE value Runtime only without-libpq Restart/reload required">
-    <td><a class="result" href="../drivers/csharp-npgsql/#direct-net-pass-user" data-case="direct-net-pass-user" aria-label="Restart/reload required · C# · Npgsql · Direct · Username · Key-value · Inline user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/csharp-npgsql/"><img src="../assets/csharp.svg" alt="C#" aria-hidden="true"><span>Npgsql<small>C#</small></span></a></td>
-    <td>Direct</td>
-    <td>Key-value<small>String</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/csharp-npgsql/#direct-net-pass-user">Inline user</a></td>
-  </tr>
 <tr class=" group-start" data-group="csharp-npgsql-pooled" data-driver="csharp-npgsql" data-kind="runtime" data-mode="npgsql" data-connection="pooled" data-rotation="certificate" data-interface="key-value" data-controls="string" data-delivery="reference" data-search="C# · Npgsql Npgsql Npgsql 10.0.4 · .NET 10 NpgsqlDataSource.OpenConnectionAsync pooled-net-cert Host=127.0.0.1;Port=5432;Database=postgres;Username=reader;SSL Mode=VerifyFull;Root Certificate=root.crt;SSL Certificate=client.crt;SSL Key=client.key reference Runtime only without-libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/csharp-npgsql/#pooled-net-cert" data-case="pooled-net-cert" aria-label="Automatic rotation · C# · Npgsql · Npgsql · Certificate · Key-value · Cert + key paths">✅</a></td>
     <td><span class="tag cert">Certificate</span></td>
@@ -395,15 +370,6 @@
     <td>By reference</td>
     <td class="setup"><a href="../drivers/cpp-libpqxx/#direct-cpp-service-user">Service user</a><small>Dynamic login tested</small></td>
   </tr>
-<tr class="unsupported" data-group="cpp-libpqxx-direct" data-driver="cpp-libpqxx" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="uri" data-controls="string" data-delivery="value" data-search="C++ · libpqxx Direct libpqxx 7.10.0 pqxx::connection direct-cpp-password-user postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Uses libpq Restart/reload required">
-    <td><a class="result" href="../drivers/cpp-libpqxx/#direct-cpp-password-user" data-case="direct-cpp-password-user" aria-label="Restart/reload required · C++ · libpqxx · Direct · Username · URI · Inline user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/cpp-libpqxx/"><img src="../assets/cplusplus.svg" alt="C++" aria-hidden="true"><span>libpqxx<small>C++</small></span></a></td>
-    <td>Direct</td>
-    <td>URI<small>String</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/cpp-libpqxx/#direct-cpp-password-user">Inline user</a></td>
-  </tr>
 <tr class=" group-start" data-group="cpp-taopq-direct" data-driver="cpp-taopq" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="certificate" data-interface="uri" data-controls="string" data-delivery="reference" data-search="C++ · taoPQ Direct taoPQ 55b1f9f tao::pq::connection::create / connection_pool::create direct-tao-cert postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key reference Uses libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/cpp-taopq/#direct-tao-cert" data-case="direct-tao-cert" aria-label="Automatic rotation · C++ · taoPQ · Direct · Certificate · URI · Cert + key paths">✅</a></td>
     <td><span class="tag cert">Certificate</span></td>
@@ -448,15 +414,6 @@
     <td>URI<small>String + env</small></td>
     <td>By reference</td>
     <td class="setup"><a href="../drivers/cpp-taopq/#direct-tao-service-user">Service user</a><small>Dynamic login tested</small></td>
-  </tr>
-<tr class="unsupported" data-group="cpp-taopq-direct" data-driver="cpp-taopq" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="uri" data-controls="string" data-delivery="value" data-search="C++ · taoPQ Direct taoPQ 55b1f9f tao::pq::connection::create / connection_pool::create direct-tao-pass-user postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Uses libpq Restart/reload required">
-    <td><a class="result" href="../drivers/cpp-taopq/#direct-tao-pass-user" data-case="direct-tao-pass-user" aria-label="Restart/reload required · C++ · taoPQ · Direct · Username · URI · Inline user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/cpp-taopq/"><img src="../assets/cplusplus.svg" alt="C++" aria-hidden="true"><span>taoPQ<small>C++</small></span></a></td>
-    <td>Direct</td>
-    <td>URI<small>String</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/cpp-taopq/#direct-tao-pass-user">Inline user</a></td>
   </tr>
 <tr class=" group-start" data-group="cpp-taopq-pooled" data-driver="cpp-taopq" data-kind="libpq" data-mode="taopq-connection-pool" data-connection="pooled" data-rotation="certificate" data-interface="uri" data-controls="string" data-delivery="reference" data-search="C++ · taoPQ taoPQ connection_pool taoPQ 55b1f9f tao::pq::connection::create / connection_pool::create pooled-tao-cert postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key reference Uses libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/cpp-taopq/#pooled-tao-cert" data-case="pooled-tao-cert" aria-label="Automatic rotation · C++ · taoPQ · taoPQ connection_pool · Certificate · URI · Cert + key paths">✅</a></td>
@@ -583,15 +540,6 @@
     <td>JDBC URL<small>String + env</small></td>
     <td>By reference</td>
     <td class="setup"><a href="../drivers/clojure-pgjdbc/#direct-clojure-service-user">Service user</a><small>Dynamic login tested</small></td>
-  </tr>
-<tr class="unsupported" data-group="clojure-pgjdbc-direct" data-driver="clojure-pgjdbc" data-kind="runtime" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="jdbc-url" data-controls="string-env" data-delivery="value" data-search="Clojure · pgJDBC Direct HikariCP 7.0.2 · pgJDBC 42.7.15 DriverManager.getConnection / DataSource.getConnection direct-clojure-password-user jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt PGPASSFILE=/run/postgres/pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Runtime only without-libpq Restart/reload required">
-    <td><a class="result" href="../drivers/clojure-pgjdbc/#direct-clojure-password-user" data-case="direct-clojure-password-user" aria-label="Restart/reload required · Clojure · pgJDBC · Direct · Username · JDBC URL · Inline user + PGPASSFILE">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/clojure-pgjdbc/"><img src="../assets/clojure.svg" alt="Clojure" aria-hidden="true"><span>pgJDBC<small>Clojure</small></span></a></td>
-    <td>Direct</td>
-    <td>JDBC URL<small>String + env</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/clojure-pgjdbc/#direct-clojure-password-user">Inline user + PGPASSFILE</a></td>
   </tr>
 <tr class=" group-start" data-group="clojure-pgjdbc-pooled" data-driver="clojure-pgjdbc" data-kind="runtime" data-mode="hikaricp" data-connection="pooled" data-rotation="certificate" data-interface="jdbc-url" data-controls="string" data-delivery="reference" data-search="Clojure · pgJDBC HikariCP HikariCP 7.0.2 · pgJDBC 42.7.15 DriverManager.getConnection / DataSource.getConnection pooled-clojure-cert jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8 reference Runtime only without-libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/clojure-pgjdbc/#pooled-clojure-cert" data-case="pooled-clojure-cert" aria-label="Automatic rotation · Clojure · pgJDBC · HikariCP · Certificate · JDBC URL · Cert + key paths">✅</a></td>
@@ -746,15 +694,6 @@
     <td>By reference</td>
     <td class="setup"><a href="../drivers/crystal-crystal-pg/#direct-crystal-cert">Cert + key paths</a></td>
   </tr>
-<tr class="unsupported" data-group="crystal-crystal-pg-direct" data-driver="crystal-crystal-pg" data-kind="native" data-mode="direct" data-connection="direct" data-rotation="password" data-interface="uri" data-controls="string-env" data-delivery="value" data-search="Crystal · crystal-pg Direct crystal-pg 0.32.0 · crystal-db 0.15.0 DB.connect / DB.open direct-crystal-startup postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt PGPASSWORD=VALUE value Native dependencies without-libpq token iam Restart/reload required">
-    <td><a class="result" href="../drivers/crystal-crystal-pg/#direct-crystal-startup" data-case="direct-crystal-startup" aria-label="Restart/reload required · Crystal · crystal-pg · Direct · Password · URI · PGPASSWORD">❌</a></td>
-    <td><span class="tag password">Password</span></td>
-    <td><a class="language" href="../drivers/crystal-crystal-pg/"><img src="../assets/crystal.svg" alt="Crystal" aria-hidden="true"><span>crystal-pg<small>Crystal</small></span></a></td>
-    <td>Direct</td>
-    <td>URI<small>String + env</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/crystal-crystal-pg/#direct-crystal-startup">PGPASSWORD</a></td>
-  </tr>
 <tr class="" data-group="crystal-crystal-pg-direct" data-driver="crystal-crystal-pg" data-kind="native" data-mode="direct" data-connection="direct" data-rotation="server-ca" data-interface="uri" data-controls="string" data-delivery="reference" data-search="Crystal · crystal-pg Direct crystal-pg 0.32.0 · crystal-db 0.15.0 DB.connect / DB.open direct-crystal-trust postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key reference Native dependencies without-libpq Automatic rotation">
     <td><a class="result" href="../drivers/crystal-crystal-pg/#direct-crystal-trust" data-case="direct-crystal-trust" aria-label="Automatic rotation · Crystal · crystal-pg · Direct · Server CA · URI · Root CA path">✅</a></td>
     <td><span class="tag trust">Server CA</span></td>
@@ -763,15 +702,6 @@
     <td>URI<small>String</small></td>
     <td>By reference</td>
     <td class="setup"><a href="../drivers/crystal-crystal-pg/#direct-crystal-trust">Root CA path</a></td>
-  </tr>
-<tr class="unsupported" data-group="crystal-crystal-pg-direct" data-driver="crystal-crystal-pg" data-kind="native" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="uri" data-controls="string-env" data-delivery="value" data-search="Crystal · crystal-pg Direct crystal-pg 0.32.0 · crystal-db 0.15.0 DB.connect / DB.open direct-crystal-startup-user postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt PGPASSWORD=VALUE value Native dependencies without-libpq Restart/reload required">
-    <td><a class="result" href="../drivers/crystal-crystal-pg/#direct-crystal-startup-user" data-case="direct-crystal-startup-user" aria-label="Restart/reload required · Crystal · crystal-pg · Direct · Username · URI · Inline user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/crystal-crystal-pg/"><img src="../assets/crystal.svg" alt="Crystal" aria-hidden="true"><span>crystal-pg<small>Crystal</small></span></a></td>
-    <td>Direct</td>
-    <td>URI<small>String + env</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/crystal-crystal-pg/#direct-crystal-startup-user">Inline user</a></td>
   </tr>
 <tr class=" group-start" data-group="crystal-crystal-pg-pooled" data-driver="crystal-crystal-pg" data-kind="native" data-mode="db-pool" data-connection="pooled" data-rotation="certificate" data-interface="uri" data-controls="string" data-delivery="reference" data-search="Crystal · crystal-pg DB::Pool crystal-pg 0.32.0 · crystal-db 0.15.0 DB.connect / DB.open pooled-crystal-cert postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key reference Native dependencies without-libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/crystal-crystal-pg/#pooled-crystal-cert" data-case="pooled-crystal-cert" aria-label="Automatic rotation · Crystal · crystal-pg · DB::Pool · Certificate · URI · Cert + key paths">✅</a></td>
@@ -881,15 +811,6 @@
     <td>By reference</td>
     <td class="setup"><a href="../drivers/d-libpq-bindings/#direct-d-service-user">Service user</a><small>Dynamic login tested</small></td>
   </tr>
-<tr class="unsupported" data-group="d-libpq-bindings-direct" data-driver="d-libpq-bindings" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="uri" data-controls="string" data-delivery="value" data-search="D · libpq bindings Direct libpq 18.7 PQconnectdb direct-d-password-user postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Uses libpq Restart/reload required">
-    <td><a class="result" href="../drivers/d-libpq-bindings/#direct-d-password-user" data-case="direct-d-password-user" aria-label="Restart/reload required · D · libpq bindings · Direct · Username · URI · Inline user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/d-libpq-bindings/"><span class="monogram" aria-hidden="true">D</span><span>libpq bindings<small>D</small></span></a></td>
-    <td>Direct</td>
-    <td>URI<small>String</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/d-libpq-bindings/#direct-d-password-user">Inline user</a></td>
-  </tr>
 <tr class="unsupported group-start" data-group="d-postgresql-native-direct" data-driver="d-postgresql-native" data-kind="native" data-mode="direct" data-connection="direct" data-rotation="certificate" data-interface="uri" data-controls="string" data-delivery="reference" data-search="D · postgresql-native Direct postgresql-native 0.8.1 Connection / ConnectionPool direct-pgd-cert postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key reference Native dependencies without-libpq mtls key Restart/reload required">
     <td><a class="result" href="../drivers/d-postgresql-native/#direct-pgd-cert" data-case="direct-pgd-cert" aria-label="Restart/reload required · D · postgresql-native · Direct · Certificate · URI · Cert + key paths">❌</a></td>
     <td><span class="tag cert">Certificate</span></td>
@@ -934,15 +855,6 @@
     <td>URI<small>String + env</small></td>
     <td>By reference</td>
     <td class="setup"><a href="../drivers/d-postgresql-native/#direct-pgd-service-user">Service user</a><small>Dynamic login tested</small></td>
-  </tr>
-<tr class="unsupported" data-group="d-postgresql-native-direct" data-driver="d-postgresql-native" data-kind="native" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="uri" data-controls="string" data-delivery="value" data-search="D · postgresql-native Direct postgresql-native 0.8.1 Connection / ConnectionPool direct-pgd-pass-user postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Native dependencies without-libpq Restart/reload required">
-    <td><a class="result" href="../drivers/d-postgresql-native/#direct-pgd-pass-user" data-case="direct-pgd-pass-user" aria-label="Restart/reload required · D · postgresql-native · Direct · Username · URI · Inline user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/d-postgresql-native/"><span class="monogram" aria-hidden="true">D</span><span>postgresql-native<small>D</small></span></a></td>
-    <td>Direct</td>
-    <td>URI<small>String</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/d-postgresql-native/#direct-pgd-pass-user">Inline user</a></td>
   </tr>
 <tr class="unsupported group-start" data-group="d-postgresql-native-pooled" data-driver="d-postgresql-native" data-kind="native" data-mode="connectionpool-d" data-connection="pooled" data-rotation="certificate" data-interface="uri" data-controls="string" data-delivery="reference" data-search="D · postgresql-native ConnectionPool (D) postgresql-native 0.8.1 Connection / ConnectionPool pooled-pgd-cert postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key reference Native dependencies without-libpq mtls key Restart/reload required">
     <td><a class="result" href="../drivers/d-postgresql-native/#pooled-pgd-cert" data-case="pooled-pgd-cert" aria-label="Restart/reload required · D · postgresql-native · ConnectionPool (D) · Certificate · URI · Cert + key paths">❌</a></td>
@@ -1034,15 +946,6 @@
     <td>By reference</td>
     <td class="setup"><a href="../drivers/dart-postgres/#direct-dart-cert">Cert + key paths</a></td>
   </tr>
-<tr class="unsupported" data-group="dart-postgres-direct" data-driver="dart-postgres" data-kind="runtime" data-mode="direct" data-connection="direct" data-rotation="password" data-interface="uri" data-controls="string" data-delivery="value" data-search="Dart · postgres Direct postgres 3.7.2 · Dart 3.14.4 Connection.openFromUrl / Pool.withUrl direct-dart-startup postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE value Runtime only without-libpq token iam Restart/reload required">
-    <td><a class="result" href="../drivers/dart-postgres/#direct-dart-startup" data-case="direct-dart-startup" aria-label="Restart/reload required · Dart · postgres · Direct · Password · URI · Inline password">❌</a></td>
-    <td><span class="tag password">Password</span></td>
-    <td><a class="language" href="../drivers/dart-postgres/"><img src="../assets/dart.svg" alt="Dart" aria-hidden="true"><span>postgres<small>Dart</small></span></a></td>
-    <td>Direct</td>
-    <td>URI<small>String</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/dart-postgres/#direct-dart-startup">Inline password</a></td>
-  </tr>
 <tr class="" data-group="dart-postgres-direct" data-driver="dart-postgres" data-kind="runtime" data-mode="direct" data-connection="direct" data-rotation="server-ca" data-interface="uri" data-controls="string" data-delivery="reference" data-search="Dart · postgres Direct postgres 3.7.2 · Dart 3.14.4 Connection.openFromUrl / Pool.withUrl direct-dart-trust postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key reference Runtime only without-libpq Automatic rotation">
     <td><a class="result" href="../drivers/dart-postgres/#direct-dart-trust" data-case="direct-dart-trust" aria-label="Automatic rotation · Dart · postgres · Direct · Server CA · URI · Root CA path">✅</a></td>
     <td><span class="tag trust">Server CA</span></td>
@@ -1051,15 +954,6 @@
     <td>URI<small>String</small></td>
     <td>By reference</td>
     <td class="setup"><a href="../drivers/dart-postgres/#direct-dart-trust">Root CA path</a></td>
-  </tr>
-<tr class="unsupported" data-group="dart-postgres-direct" data-driver="dart-postgres" data-kind="runtime" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="uri" data-controls="string" data-delivery="value" data-search="Dart · postgres Direct postgres 3.7.2 · Dart 3.14.4 Connection.openFromUrl / Pool.withUrl direct-dart-startup-user postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE value Runtime only without-libpq Restart/reload required">
-    <td><a class="result" href="../drivers/dart-postgres/#direct-dart-startup-user" data-case="direct-dart-startup-user" aria-label="Restart/reload required · Dart · postgres · Direct · Username · URI · Inline user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/dart-postgres/"><img src="../assets/dart.svg" alt="Dart" aria-hidden="true"><span>postgres<small>Dart</small></span></a></td>
-    <td>Direct</td>
-    <td>URI<small>String</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/dart-postgres/#direct-dart-startup-user">Inline user</a></td>
   </tr>
 <tr class="unsupported group-start" data-group="dart-postgres-pooled" data-driver="dart-postgres" data-kind="runtime" data-mode="postgres-pool" data-connection="pooled" data-rotation="certificate" data-interface="uri" data-controls="string" data-delivery="reference" data-search="Dart · postgres postgres Pool postgres 3.7.2 · Dart 3.14.4 Connection.openFromUrl / Pool.withUrl pooled-dart-cert postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key&amp;max_connection_count=2 reference Runtime only without-libpq mtls key Restart/reload required">
     <td><a class="result" href="../drivers/dart-postgres/#pooled-dart-cert" data-case="pooled-dart-cert" aria-label="Restart/reload required · Dart · postgres · postgres Pool · Certificate · URI · Cert + key paths">❌</a></td>
@@ -1232,15 +1126,6 @@
     <td>By reference</td>
     <td class="setup"><a href="../drivers/emacs-lisp-emacs-libpq/#direct-elisp-service-user">Service user</a><small>Dynamic login tested</small></td>
   </tr>
-<tr class="unsupported" data-group="emacs-lisp-emacs-libpq-direct" data-driver="emacs-lisp-emacs-libpq" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="uri" data-controls="string" data-delivery="value" data-search="Emacs Lisp · emacs-libpq Direct emacs-libpq a4f4083 pq:connectdb direct-elisp-password-user postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Uses libpq Restart/reload required">
-    <td><a class="result" href="../drivers/emacs-lisp-emacs-libpq/#direct-elisp-password-user" data-case="direct-elisp-password-user" aria-label="Restart/reload required · Emacs Lisp · emacs-libpq · Direct · Username · URI · Inline user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/emacs-lisp-emacs-libpq/"><span class="monogram" aria-hidden="true">Em</span><span>emacs-libpq<small>Emacs Lisp</small></span></a></td>
-    <td>Direct</td>
-    <td>URI<small>String</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/emacs-lisp-emacs-libpq/#direct-elisp-password-user">Inline user</a></td>
-  </tr>
 <tr class="unsupported group-start" data-group="erlang-epgsql-direct" data-driver="erlang-epgsql" data-kind="runtime" data-mode="direct" data-connection="direct" data-rotation="certificate" data-interface="tls-options" data-controls="fields" data-delivery="reference" data-search="Erlang · epgsql Direct epgsql 4.8.0 · Poolboy 1.5.2 epgsql:connect direct-erl-cert ssl_opts: certfile=client.crt, keyfile=client.key, cacertfile=root.crt reference Runtime only without-libpq mtls key Restart/reload required">
     <td><a class="result" href="../drivers/erlang-epgsql/#direct-erl-cert" data-case="direct-erl-cert" aria-label="Restart/reload required · Erlang · epgsql · Direct · Certificate · TLS options · Cert + key paths">❌</a></td>
     <td><span class="tag cert">Certificate</span></td>
@@ -1330,15 +1215,6 @@
     <td>Key-value<small>String</small></td>
     <td>By reference</td>
     <td class="setup"><a href="../drivers/fsharp-npgsql/#direct-fs-trust">Root CA path</a></td>
-  </tr>
-<tr class="unsupported" data-group="fsharp-npgsql-direct" data-driver="fsharp-npgsql" data-kind="runtime" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="key-value" data-controls="string" data-delivery="value" data-search="F# · Npgsql Direct Npgsql 10.0.4 · .NET 10 NpgsqlDataSource.OpenConnection direct-fs-password-user Host=127.0.0.1;Port=5432;Database=postgres;Username=app;SSL Mode=VerifyFull;Root Certificate=root.crt;Passfile=pgpass;Pooling=false # pgpass 127.0.0.1:5432:postgres:app:VALUE value Runtime only without-libpq Restart/reload required">
-    <td><a class="result" href="../drivers/fsharp-npgsql/#direct-fs-password-user" data-case="direct-fs-password-user" aria-label="Restart/reload required · F# · Npgsql · Direct · Username · Key-value · Inline user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/fsharp-npgsql/"><img src="../assets/fsharp.svg" alt="F#" aria-hidden="true"><span>Npgsql<small>F#</small></span></a></td>
-    <td>Direct</td>
-    <td>Key-value<small>String</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/fsharp-npgsql/#direct-fs-password-user">Inline user</a></td>
   </tr>
 <tr class=" group-start" data-group="fsharp-npgsql-pooled" data-driver="fsharp-npgsql" data-kind="runtime" data-mode="npgsql" data-connection="pooled" data-rotation="certificate" data-interface="key-value" data-controls="string" data-delivery="reference" data-search="F# · Npgsql Npgsql Npgsql 10.0.4 · .NET 10 NpgsqlDataSource.OpenConnection pooled-fs-cert Host=127.0.0.1;Port=5432;Database=postgres;Username=reader;SSL Mode=VerifyFull;Root Certificate=root.crt;SSL Certificate=client.crt;SSL Key=client.key reference Runtime only without-libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/fsharp-npgsql/#pooled-fs-cert" data-case="pooled-fs-cert" aria-label="Automatic rotation · F# · Npgsql · Npgsql · Certificate · Key-value · Cert + key paths">✅</a></td>
@@ -1448,15 +1324,6 @@
     <td>By reference</td>
     <td class="setup"><a href="../drivers/fortran-libpq-bindings/#direct-fortran-service-user">Service user</a><small>Dynamic login tested</small></td>
   </tr>
-<tr class="unsupported" data-group="fortran-libpq-bindings-direct" data-driver="fortran-libpq-bindings" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="uri" data-controls="string" data-delivery="value" data-search="Fortran · libpq bindings Direct libpq 18.7 PQconnectdb direct-fortran-password-user postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Uses libpq Restart/reload required">
-    <td><a class="result" href="../drivers/fortran-libpq-bindings/#direct-fortran-password-user" data-case="direct-fortran-password-user" aria-label="Restart/reload required · Fortran · libpq bindings · Direct · Username · URI · Inline user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/fortran-libpq-bindings/"><img src="../assets/fortran.svg" alt="Fortran" aria-hidden="true"><span>libpq bindings<small>Fortran</small></span></a></td>
-    <td>Direct</td>
-    <td>URI<small>String</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/fortran-libpq-bindings/#direct-fortran-password-user">Inline user</a></td>
-  </tr>
 <tr class=" group-start" data-group="go-lib-pq-direct" data-driver="go-lib-pq" data-kind="standalone" data-mode="direct" data-connection="direct" data-rotation="certificate" data-interface="uri" data-controls="string" data-delivery="reference" data-search="Go · lib/pq Direct lib/pq 1.12.3 · Go 1.27.5 pq.Driver.Open / sql.Open direct-pq-cert postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key reference Self-contained without-libpq golang mtls key Automatic rotation">
     <td><a class="result" href="../drivers/go-lib-pq/#direct-pq-cert" data-case="direct-pq-cert" aria-label="Automatic rotation · Go · lib/pq · Direct · Certificate · URI · Cert + key paths">✅</a></td>
     <td><span class="tag cert">Certificate</span></td>
@@ -1483,15 +1350,6 @@
     <td>URI<small>String</small></td>
     <td>By reference</td>
     <td class="setup"><a href="../drivers/go-lib-pq/#direct-pq-trust">Root CA path</a></td>
-  </tr>
-<tr class="unsupported" data-group="go-lib-pq-direct" data-driver="go-lib-pq" data-kind="standalone" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="uri" data-controls="string-env" data-delivery="value" data-search="Go · lib/pq Direct lib/pq 1.12.3 · Go 1.27.5 pq.Driver.Open / sql.Open direct-pq-pass-user postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt PGPASSFILE=/run/postgres/pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Self-contained without-libpq golang Restart/reload required">
-    <td><a class="result" href="../drivers/go-lib-pq/#direct-pq-pass-user" data-case="direct-pq-pass-user" aria-label="Restart/reload required · Go · lib/pq · Direct · Username · URI · Inline user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/go-lib-pq/"><img src="../assets/go.svg" alt="Go" aria-hidden="true"><span>lib/pq<small>Go</small></span></a></td>
-    <td>Direct</td>
-    <td>URI<small>String + env</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/go-lib-pq/#direct-pq-pass-user">Inline user</a></td>
   </tr>
 <tr class=" group-start" data-group="go-lib-pq-pooled" data-driver="go-lib-pq" data-kind="standalone" data-mode="database-sql" data-connection="pooled" data-rotation="certificate" data-interface="uri" data-controls="string" data-delivery="reference" data-search="Go · lib/pq database/sql lib/pq 1.12.3 · Go 1.27.5 pq.Driver.Open / sql.Open pooled-pq-cert postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key reference Self-contained without-libpq golang mtls key Automatic rotation">
     <td><a class="result" href="../drivers/go-lib-pq/#pooled-pq-cert" data-case="pooled-pq-cert" aria-label="Automatic rotation · Go · lib/pq · database/sql · Certificate · URI · Cert + key paths">✅</a></td>
@@ -1673,24 +1531,6 @@
     <td>By reference</td>
     <td class="setup"><a href="../drivers/go-pgx/#go-parsed-service-password">Service file only</a></td>
   </tr>
-<tr class="unsupported" data-group="go-pgx-direct" data-driver="go-pgx" data-kind="standalone" data-mode="direct" data-connection="direct" data-rotation="password" data-interface="keyword-dsn" data-controls="string-env" data-delivery="value" data-search="Go · pgx Direct pgx 5.0.0 – 5.13.0 pgx.Connect / pgx.ConnectConfig / pgxpool.New / pgxpool.NewWithConfig go-direct-environment host=127.0.0.1 port=5432 dbname=postgres user=app sslmode=verify-full sslrootcert=root.crt passfile=pgpass PGPASSWORD=JWT_SVID # pgpass at startup 127.0.0.1:5432:postgres:app:wrong value Self-contained without-libpq token iam golang spiffe Restart/reload required">
-    <td><a class="result" href="../drivers/go-pgx/#go-direct-environment" data-case="go-direct-environment" aria-label="Restart/reload required · Go · pgx · Direct · Password · Keyword DSN · PGPASSWORD">❌</a></td>
-    <td><span class="tag password">Password</span></td>
-    <td><a class="language" href="../drivers/go-pgx/"><img src="../assets/go.svg" alt="Go" aria-hidden="true"><span>pgx<small>Go</small></span></a></td>
-    <td>Direct</td>
-    <td>Keyword DSN<small>String + env</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/go-pgx/#go-direct-environment">PGPASSWORD</a></td>
-  </tr>
-<tr class="unsupported" data-group="go-pgx-direct" data-driver="go-pgx" data-kind="standalone" data-mode="direct" data-connection="direct" data-rotation="password" data-interface="parsed-dsn" data-controls="string-env" data-delivery="value" data-search="Go · pgx Direct pgx 5.0.0 – 5.13.0 pgx.Connect / pgx.ConnectConfig / pgxpool.New / pgxpool.NewWithConfig go-parsed-environment host=127.0.0.1 port=5432 dbname=postgres user=app sslmode=verify-full sslrootcert=root.crt passfile=pgpass PGPASSWORD=JWT_SVID # pgpass at startup 127.0.0.1:5432:postgres:app:wrong value Self-contained without-libpq token iam golang spiffe Restart/reload required">
-    <td><a class="result" href="../drivers/go-pgx/#go-parsed-environment" data-case="go-parsed-environment" aria-label="Restart/reload required · Go · pgx · Direct · Password · Parsed DSN · PGPASSWORD">❌</a></td>
-    <td><span class="tag password">Password</span></td>
-    <td><a class="language" href="../drivers/go-pgx/"><img src="../assets/go.svg" alt="Go" aria-hidden="true"><span>pgx<small>Go</small></span></a></td>
-    <td>Direct</td>
-    <td>Parsed DSN<small>String + env</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/go-pgx/#go-parsed-environment">PGPASSWORD</a></td>
-  </tr>
 <tr class="unsupported" data-group="go-pgx-direct" data-driver="go-pgx" data-kind="standalone" data-mode="direct" data-connection="direct" data-rotation="server-ca" data-interface="uri" data-controls="string" data-delivery="reference" data-search="Go · pgx Direct pgx 5.0.0 – 5.13.0 pgx.Connect / pgx.ConnectConfig / pgxpool.New / pgxpool.NewWithConfig direct-pgx-old-trust postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key reference Self-contained without-libpq golang Restart/reload required">
     <td><a class="result" href="../drivers/go-pgx/#direct-pgx-old-trust" data-case="direct-pgx-old-trust" aria-label="Restart/reload required · Go · pgx · Direct · Server CA · URI · Root CA path · 5.0.0–5.12.0">❌</a></td>
     <td><span class="tag trust">Server CA</span></td>
@@ -1726,24 +1566,6 @@
     <td>Parsed DSN<small>String + env</small></td>
     <td>By reference</td>
     <td class="setup"><a href="../drivers/go-pgx/#go-parsed-service-username">Service file only</a></td>
-  </tr>
-<tr class="unsupported" data-group="go-pgx-direct" data-driver="go-pgx" data-kind="standalone" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="uri" data-controls="string" data-delivery="value" data-search="Go · pgx Direct pgx 5.0.0 – 5.13.0 pgx.Connect / pgx.ConnectConfig / pgxpool.New / pgxpool.NewWithConfig direct-pgx-passfile-user postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Self-contained without-libpq golang Restart/reload required">
-    <td><a class="result" href="../drivers/go-pgx/#direct-pgx-passfile-user" data-case="direct-pgx-passfile-user" aria-label="Restart/reload required · Go · pgx · Direct · Username · URI · Inline user + passfile path · 5.13.0">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/go-pgx/"><img src="../assets/go.svg" alt="Go" aria-hidden="true"><span>pgx<small>Go</small></span></a></td>
-    <td>Direct</td>
-    <td>URI<small>String</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/go-pgx/#direct-pgx-passfile-user">Inline user + passfile path · 5.13.0</a></td>
-  </tr>
-<tr class="unsupported" data-group="go-pgx-direct" data-driver="go-pgx" data-kind="standalone" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="uri" data-controls="string-env" data-delivery="value" data-search="Go · pgx Direct pgx 5.0.0 – 5.13.0 pgx.Connect / pgx.ConnectConfig / pgxpool.New / pgxpool.NewWithConfig direct-pgx-pass-user postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt PGPASSFILE=/run/postgres/pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Self-contained without-libpq golang Restart/reload required">
-    <td><a class="result" href="../drivers/go-pgx/#direct-pgx-pass-user" data-case="direct-pgx-pass-user" aria-label="Restart/reload required · Go · pgx · Direct · Username · URI · Inline user + PGPASSFILE · 5.13.0">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/go-pgx/"><img src="../assets/go.svg" alt="Go" aria-hidden="true"><span>pgx<small>Go</small></span></a></td>
-    <td>Direct</td>
-    <td>URI<small>String + env</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/go-pgx/#direct-pgx-pass-user">Inline user + PGPASSFILE · 5.13.0</a></td>
   </tr>
 <tr class=" group-start" data-group="go-pgx-pooled" data-driver="go-pgx" data-kind="standalone" data-mode="database-sql" data-connection="pooled" data-callback data-rotation="certificate" data-interface="stdlib-optionbeforeconnect" data-controls="application-code" data-delivery="reference" data-search="Go · pgx database/sql pgx stdlib 5.13.0 · Go 1.27.5 sql.Open(&quot;pgx&quot;, dsn) / stdlib.OpenDB(*cfg) provider-pgxsql-cert db := stdlib.OpenDB(*cfg, stdlib.OptionBeforeConnect(refresh)) reference Self-contained without-libpq golang mtls key Automatic rotation">
     <td><a class="result" href="../drivers/go-pgx/#provider-pgxsql-cert" data-case="provider-pgxsql-cert" aria-label="Automatic rotation · Go · pgx · database/sql · Certificate · stdlib.OptionBeforeConnect · Direct Credential Provider">✅</a></td>
@@ -2069,15 +1891,6 @@
     <td>By reference</td>
     <td class="setup"><a href="../drivers/groovy-pgjdbc/#direct-groovy-service-user">Service user</a><small>Dynamic login tested</small></td>
   </tr>
-<tr class="unsupported" data-group="groovy-pgjdbc-direct" data-driver="groovy-pgjdbc" data-kind="runtime" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="jdbc-url" data-controls="string-env" data-delivery="value" data-search="Groovy · pgJDBC Direct HikariCP 7.0.2 · pgJDBC 42.7.15 DriverManager.getConnection / DataSource.getConnection direct-groovy-password-user jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt PGPASSFILE=/run/postgres/pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Runtime only without-libpq Restart/reload required">
-    <td><a class="result" href="../drivers/groovy-pgjdbc/#direct-groovy-password-user" data-case="direct-groovy-password-user" aria-label="Restart/reload required · Groovy · pgJDBC · Direct · Username · JDBC URL · Inline user + PGPASSFILE">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/groovy-pgjdbc/"><img src="../assets/groovy.svg" alt="Groovy" aria-hidden="true"><span>pgJDBC<small>Groovy</small></span></a></td>
-    <td>Direct</td>
-    <td>JDBC URL<small>String + env</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/groovy-pgjdbc/#direct-groovy-password-user">Inline user + PGPASSFILE</a></td>
-  </tr>
 <tr class=" group-start" data-group="groovy-pgjdbc-pooled" data-driver="groovy-pgjdbc" data-kind="runtime" data-mode="hikaricp" data-connection="pooled" data-rotation="certificate" data-interface="jdbc-url" data-controls="string" data-delivery="reference" data-search="Groovy · pgJDBC HikariCP HikariCP 7.0.2 · pgJDBC 42.7.15 DriverManager.getConnection / DataSource.getConnection pooled-groovy-cert jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8 reference Runtime only without-libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/groovy-pgjdbc/#pooled-groovy-cert" data-case="pooled-groovy-cert" aria-label="Automatic rotation · Groovy · pgJDBC · HikariCP · Certificate · JDBC URL · Cert + key paths">✅</a></td>
     <td><span class="tag cert">Certificate</span></td>
@@ -2203,15 +2016,6 @@
     <td>URI<small>String + env</small></td>
     <td>By reference</td>
     <td class="setup"><a href="../drivers/haskell-postgresql-simple/#direct-haskell-service-user">Service user</a><small>Dynamic login tested</small></td>
-  </tr>
-<tr class="unsupported" data-group="haskell-postgresql-simple-direct" data-driver="haskell-postgresql-simple" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="uri" data-controls="string" data-delivery="value" data-search="Haskell · postgresql-simple Direct resource-pool 0.4.0.0 · postgresql-simple 0.7.0.1 connectPostgreSQL direct-haskell-password-user postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Uses libpq Restart/reload required">
-    <td><a class="result" href="../drivers/haskell-postgresql-simple/#direct-haskell-password-user" data-case="direct-haskell-password-user" aria-label="Restart/reload required · Haskell · postgresql-simple · Direct · Username · URI · Inline user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/haskell-postgresql-simple/"><img src="../assets/haskell.svg" alt="Haskell" aria-hidden="true"><span>postgresql-simple<small>Haskell</small></span></a></td>
-    <td>Direct</td>
-    <td>URI<small>String</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/haskell-postgresql-simple/#direct-haskell-password-user">Inline user</a></td>
   </tr>
 <tr class=" group-start" data-group="haskell-postgresql-simple-pooled" data-driver="haskell-postgresql-simple" data-kind="libpq" data-mode="resource-pool" data-connection="pooled" data-rotation="certificate" data-interface="uri" data-controls="string" data-delivery="reference" data-search="Haskell · postgresql-simple resource-pool resource-pool 0.4.0.0 · postgresql-simple 0.7.0.1 connectPostgreSQL pooled-haskell-cert postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key reference Uses libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/haskell-postgresql-simple/#pooled-haskell-cert" data-case="pooled-haskell-cert" aria-label="Automatic rotation · Haskell · postgresql-simple · resource-pool · Certificate · URI · Cert + key paths">✅</a></td>
@@ -2348,24 +2152,6 @@
     <td>By reference</td>
     <td class="setup"><a href="../drivers/java-pgjdbc/#jdbc-native-service-password">Service file only</a></td>
   </tr>
-<tr class="unsupported" data-group="java-pgjdbc-direct" data-driver="java-pgjdbc" data-kind="runtime" data-mode="direct" data-connection="direct" data-rotation="password" data-interface="jdbc-url" data-controls="string" data-delivery="value" data-search="Java · pgJDBC Direct pgJDBC 42.7.15 DriverManager.getConnection / DataSource.getConnection direct-jdbc-static jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE value Runtime only without-libpq token iam Restart/reload required">
-    <td><a class="result" href="../drivers/java-pgjdbc/#direct-jdbc-static" data-case="direct-jdbc-static" aria-label="Restart/reload required · Java · pgJDBC · Direct · Password · JDBC URL · Inline password">❌</a></td>
-    <td><span class="tag password">Password</span></td>
-    <td><a class="language" href="../drivers/java-pgjdbc/"><img src="../assets/java.svg" alt="Java" aria-hidden="true"><span>pgJDBC<small>Java</small></span></a></td>
-    <td>Direct</td>
-    <td>JDBC URL<small>String</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/java-pgjdbc/#direct-jdbc-static">Inline password</a></td>
-  </tr>
-<tr class="unsupported" data-group="java-pgjdbc-direct" data-driver="java-pgjdbc" data-kind="runtime" data-mode="direct" data-connection="direct" data-rotation="password" data-interface="drivermanager" data-controls="fields-home" data-delivery="value" data-search="Java · pgJDBC Direct pgJDBC 42.7.15 DriverManager.getConnection / DataSource.getConnection jdbc-native-value jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt Properties.password=VALUE # ~/.pgpass, no PGPASSFILE 127.0.0.1:5432:postgres:app:VALUE value Runtime only without-libpq token iam Restart/reload required">
-    <td><a class="result" href="../drivers/java-pgjdbc/#jdbc-native-value" data-case="jdbc-native-value" aria-label="Restart/reload required · Java · pgJDBC · Direct · Password · DriverManager · Password property">❌</a></td>
-    <td><span class="tag password">Password</span></td>
-    <td><a class="language" href="../drivers/java-pgjdbc/"><img src="../assets/java.svg" alt="Java" aria-hidden="true"><span>pgJDBC<small>Java</small></span></a></td>
-    <td>Direct</td>
-    <td>DriverManager<small>Fields + home</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/java-pgjdbc/#jdbc-native-value">Password property</a></td>
-  </tr>
 <tr class="" data-group="java-pgjdbc-direct" data-driver="java-pgjdbc" data-kind="runtime" data-mode="direct" data-connection="direct" data-rotation="server-ca" data-interface="jdbc-url" data-controls="string" data-delivery="reference" data-search="Java · pgJDBC Direct pgJDBC 42.7.15 DriverManager.getConnection / DataSource.getConnection direct-jdbc-trust jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8 reference Runtime only without-libpq Automatic rotation">
     <td><a class="result" href="../drivers/java-pgjdbc/#direct-jdbc-trust" data-case="direct-jdbc-trust" aria-label="Automatic rotation · Java · pgJDBC · Direct · Server CA · JDBC URL · Root CA path">✅</a></td>
     <td><span class="tag trust">Server CA</span></td>
@@ -2392,24 +2178,6 @@
     <td>JDBC URL<small>String + env</small></td>
     <td>By reference</td>
     <td class="setup"><a href="../drivers/java-pgjdbc/#direct-jdbc-service-user">Service user</a><small>Dynamic login tested</small></td>
-  </tr>
-<tr class="unsupported" data-group="java-pgjdbc-direct" data-driver="java-pgjdbc" data-kind="runtime" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="jdbc-url" data-controls="string" data-delivery="value" data-search="Java · pgJDBC Direct pgJDBC 42.7.15 DriverManager.getConnection / DataSource.getConnection direct-jdbc-static-user jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE value Runtime only without-libpq Restart/reload required">
-    <td><a class="result" href="../drivers/java-pgjdbc/#direct-jdbc-static-user" data-case="direct-jdbc-static-user" aria-label="Restart/reload required · Java · pgJDBC · Direct · Username · JDBC URL · Inline user + inline password">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/java-pgjdbc/"><img src="../assets/java.svg" alt="Java" aria-hidden="true"><span>pgJDBC<small>Java</small></span></a></td>
-    <td>Direct</td>
-    <td>JDBC URL<small>String</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/java-pgjdbc/#direct-jdbc-static-user">Inline user + inline password</a></td>
-  </tr>
-<tr class="unsupported" data-group="java-pgjdbc-direct" data-driver="java-pgjdbc" data-kind="runtime" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="jdbc-url" data-controls="string-env" data-delivery="value" data-search="Java · pgJDBC Direct pgJDBC 42.7.15 DriverManager.getConnection / DataSource.getConnection direct-jdbc-pass-user jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt PGPASSFILE=/run/postgres/pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Runtime only without-libpq Restart/reload required">
-    <td><a class="result" href="../drivers/java-pgjdbc/#direct-jdbc-pass-user" data-case="direct-jdbc-pass-user" aria-label="Restart/reload required · Java · pgJDBC · Direct · Username · JDBC URL · Inline user + PGPASSFILE">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/java-pgjdbc/"><img src="../assets/java.svg" alt="Java" aria-hidden="true"><span>pgJDBC<small>Java</small></span></a></td>
-    <td>Direct</td>
-    <td>JDBC URL<small>String + env</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/java-pgjdbc/#direct-jdbc-pass-user">Inline user + PGPASSFILE</a></td>
   </tr>
 <tr class=" group-start" data-group="java-pgjdbc-pooled" data-driver="java-pgjdbc" data-kind="runtime" data-mode="agroal" data-connection="pooled" data-rotation="certificate" data-interface="jdbc-url" data-controls="string" data-delivery="reference" data-search="Java · pgJDBC Agroal Agroal 3.3 · pgJDBC 42.7.15 AgroalDataSource.getConnection native-agroal-cert factory.jdbcUrl( &quot;jdbc:postgresql://127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;user=reader&quot; + &quot;&amp;sslcert=client.crt&amp;sslkey=client.pk8&quot;); reference Runtime only without-libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/java-pgjdbc/#native-agroal-cert" data-case="native-agroal-cert" aria-label="Automatic rotation · Java · pgJDBC · Agroal · Certificate · JDBC URL · Certificate + PKCS#8 key">✅</a></td>
@@ -2987,15 +2755,6 @@
     <td>By reference</td>
     <td class="setup"><a href="../drivers/javascript-node-postgres/#direct-node-path">Cert + key paths</a></td>
   </tr>
-<tr class="unsupported" data-group="javascript-node-postgres-direct" data-driver="javascript-node-postgres" data-kind="runtime" data-mode="direct" data-connection="direct" data-rotation="certificate" data-interface="tls-object" data-controls="fields" data-delivery="value" data-search="JavaScript · Node.js · pg Direct pg 8.23.1 Client / Pool direct-node-fixed The app loads TLS material into a reusable object at startup. value Runtime only without-libpq mtls key Restart/reload required">
-    <td><a class="result" href="../drivers/javascript-node-postgres/#direct-node-fixed" data-case="direct-node-fixed" aria-label="Restart/reload required · JavaScript · Node.js · pg · Direct · Certificate · TLS object · TLS buffers">❌</a></td>
-    <td><span class="tag cert">Certificate</span></td>
-    <td><a class="language" href="../drivers/javascript-node-postgres/"><img src="../assets/javascript.svg" alt="JavaScript" aria-hidden="true"><span>Node.js · pg<small>JavaScript</small></span></a></td>
-    <td>Direct</td>
-    <td>TLS object<small>Fields</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/javascript-node-postgres/#direct-node-fixed">TLS buffers</a></td>
-  </tr>
 <tr class="" data-group="javascript-node-postgres-direct" data-driver="javascript-node-postgres" data-kind="runtime" data-mode="direct" data-connection="direct" data-rotation="password" data-interface="uri" data-controls="string-env" data-delivery="reference" data-search="JavaScript · Node.js · pg Direct pg 8.23.1 Client / Pool direct-node-pass postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt PGPASSFILE=/run/postgres/pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE reference Runtime only without-libpq token iam Automatic rotation">
     <td><a class="result" href="../drivers/javascript-node-postgres/#direct-node-pass" data-case="direct-node-pass" aria-label="Automatic rotation · JavaScript · Node.js · pg · Direct · Password · URI · PGPASSFILE">✅</a></td>
     <td><span class="tag password">Password</span></td>
@@ -3013,24 +2772,6 @@
     <td>URI<small>String</small></td>
     <td>By reference</td>
     <td class="setup"><a href="../drivers/javascript-node-postgres/#direct-node-path-trust">Root CA path</a></td>
-  </tr>
-<tr class="unsupported" data-group="javascript-node-postgres-direct" data-driver="javascript-node-postgres" data-kind="runtime" data-mode="direct" data-connection="direct" data-rotation="server-ca" data-interface="tls-object" data-controls="fields" data-delivery="value" data-search="JavaScript · Node.js · pg Direct pg 8.23.1 Client / Pool direct-node-fixed-trust The app loads TLS material into a reusable object at startup. value Runtime only without-libpq Restart/reload required">
-    <td><a class="result" href="../drivers/javascript-node-postgres/#direct-node-fixed-trust" data-case="direct-node-fixed-trust" aria-label="Restart/reload required · JavaScript · Node.js · pg · Direct · Server CA · TLS object · TLS buffers">❌</a></td>
-    <td><span class="tag trust">Server CA</span></td>
-    <td><a class="language" href="../drivers/javascript-node-postgres/"><img src="../assets/javascript.svg" alt="JavaScript" aria-hidden="true"><span>Node.js · pg<small>JavaScript</small></span></a></td>
-    <td>Direct</td>
-    <td>TLS object<small>Fields</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/javascript-node-postgres/#direct-node-fixed-trust">TLS buffers</a></td>
-  </tr>
-<tr class="unsupported" data-group="javascript-node-postgres-direct" data-driver="javascript-node-postgres" data-kind="runtime" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="uri" data-controls="string-env" data-delivery="value" data-search="JavaScript · Node.js · pg Direct pg 8.23.1 Client / Pool direct-node-pass-user postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt PGPASSFILE=/run/postgres/pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Runtime only without-libpq Restart/reload required">
-    <td><a class="result" href="../drivers/javascript-node-postgres/#direct-node-pass-user" data-case="direct-node-pass-user" aria-label="Restart/reload required · JavaScript · Node.js · pg · Direct · Username · URI · Inline user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/javascript-node-postgres/"><img src="../assets/javascript.svg" alt="JavaScript" aria-hidden="true"><span>Node.js · pg<small>JavaScript</small></span></a></td>
-    <td>Direct</td>
-    <td>URI<small>String + env</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/javascript-node-postgres/#direct-node-pass-user">Inline user</a></td>
   </tr>
 <tr class=" group-start" data-group="javascript-node-postgres-pooled" data-driver="javascript-node-postgres" data-kind="runtime" data-mode="knex-tarn" data-connection="pooled" data-rotation="certificate" data-interface="knex-connection-settings" data-controls="string" data-delivery="reference" data-search="JavaScript · Node.js · pg Knex / tarn pg 8.23.1 · Knex 3.3.0 · tarn 3.1.2 knex({ client: 'pg', connection }) native-knex-cert knex({ client: &quot;pg&quot;, connection: { connectionString: &quot;postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key&quot; }, pool: { min: 0, max: 2 } }) reference Runtime only without-libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/javascript-node-postgres/#native-knex-cert" data-case="native-knex-cert" aria-label="Automatic rotation · JavaScript · Node.js · pg · Knex / tarn · Certificate · Knex connection settings · Cert + key paths">✅</a></td>
@@ -3203,15 +2944,6 @@
     <td>By reference</td>
     <td class="setup"><a href="../drivers/julia-libpq-via-ccall/#direct-julia-service-user">Service user</a><small>Dynamic login tested</small></td>
   </tr>
-<tr class="unsupported" data-group="julia-libpq-via-ccall-direct" data-driver="julia-libpq-via-ccall" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="uri" data-controls="string" data-delivery="value" data-search="Julia · libpq via ccall Direct Julia 1.13.5 · libpq 18.7 PQconnectdb direct-julia-password-user postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Uses libpq Restart/reload required">
-    <td><a class="result" href="../drivers/julia-libpq-via-ccall/#direct-julia-password-user" data-case="direct-julia-password-user" aria-label="Restart/reload required · Julia · libpq via ccall · Direct · Username · URI · Inline user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/julia-libpq-via-ccall/"><img src="../assets/julia.svg" alt="Julia" aria-hidden="true"><span>libpq via ccall<small>Julia</small></span></a></td>
-    <td>Direct</td>
-    <td>URI<small>String</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/julia-libpq-via-ccall/#direct-julia-password-user">Inline user</a></td>
-  </tr>
 <tr class=" group-start" data-group="julia-postgres-jl-direct" data-driver="julia-postgres-jl" data-kind="native" data-mode="direct" data-connection="direct" data-rotation="certificate" data-interface="tls-options" data-controls="fields" data-delivery="reference" data-search="Julia · Postgres.jl Direct Postgres.jl 2.8.1 DBInterface.connect / Postgres.ConnectionPool direct-pgjl-cert sslcert=client.crt sslkey=client.key sslrootcert=root.crt sslmode=verify-full reference Native dependencies without-libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/julia-postgres-jl/#direct-pgjl-cert" data-case="direct-pgjl-cert" aria-label="Automatic rotation · Julia · Postgres.jl · Direct · Certificate · TLS options · Cert + key paths">✅</a></td>
     <td><span class="tag cert">Certificate</span></td>
@@ -3319,15 +3051,6 @@
     <td>JDBC URL<small>String + env</small></td>
     <td>By reference</td>
     <td class="setup"><a href="../drivers/kotlin-pgjdbc/#direct-kotlin-service-user">Service user</a><small>Dynamic login tested</small></td>
-  </tr>
-<tr class="unsupported" data-group="kotlin-pgjdbc-direct" data-driver="kotlin-pgjdbc" data-kind="runtime" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="jdbc-url" data-controls="string-env" data-delivery="value" data-search="Kotlin · pgJDBC Direct HikariCP 7.0.2 · pgJDBC 42.7.15 DriverManager.getConnection / DataSource.getConnection direct-kotlin-password-user jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt PGPASSFILE=/run/postgres/pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Runtime only without-libpq Restart/reload required">
-    <td><a class="result" href="../drivers/kotlin-pgjdbc/#direct-kotlin-password-user" data-case="direct-kotlin-password-user" aria-label="Restart/reload required · Kotlin · pgJDBC · Direct · Username · JDBC URL · Inline user + PGPASSFILE">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/kotlin-pgjdbc/"><img src="../assets/kotlin.svg" alt="Kotlin" aria-hidden="true"><span>pgJDBC<small>Kotlin</small></span></a></td>
-    <td>Direct</td>
-    <td>JDBC URL<small>String + env</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/kotlin-pgjdbc/#direct-kotlin-password-user">Inline user + PGPASSFILE</a></td>
   </tr>
 <tr class=" group-start" data-group="kotlin-pgjdbc-pooled" data-driver="kotlin-pgjdbc" data-kind="runtime" data-mode="hikaricp" data-connection="pooled" data-rotation="certificate" data-interface="jdbc-url" data-controls="string" data-delivery="reference" data-search="Kotlin · pgJDBC HikariCP HikariCP 7.0.2 · pgJDBC 42.7.15 DriverManager.getConnection / DataSource.getConnection pooled-kotlin-cert jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8 reference Runtime only without-libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/kotlin-pgjdbc/#pooled-kotlin-cert" data-case="pooled-kotlin-cert" aria-label="Automatic rotation · Kotlin · pgJDBC · HikariCP · Certificate · JDBC URL · Cert + key paths">✅</a></td>
@@ -3455,15 +3178,6 @@
     <td>By reference</td>
     <td class="setup"><a href="../drivers/lua-luasql/#direct-lua-service-user">Service user</a><small>Dynamic login tested</small></td>
   </tr>
-<tr class="unsupported" data-group="lua-luasql-direct" data-driver="lua-luasql" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="arguments" data-controls="environment" data-delivery="value" data-search="Lua · LuaSQL Direct LuaSQL 2.7.0 · Lua 5.4 LuaSQL env:connect direct-lua-password-user PGHOST=127.0.0.1 PGPORT=5432 PGDATABASE=postgres PGSSLMODE=verify-full PGSSLROOTCERT=root.crt PGUSER=app PGPASSFILE=/run/postgres/pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Uses libpq Restart/reload required">
-    <td><a class="result" href="../drivers/lua-luasql/#direct-lua-password-user" data-case="direct-lua-password-user" aria-label="Restart/reload required · Lua · LuaSQL · Direct · Username · Arguments · PGUSER">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/lua-luasql/"><img src="../assets/lua.svg" alt="Lua" aria-hidden="true"><span>LuaSQL<small>Lua</small></span></a></td>
-    <td>Direct</td>
-    <td>Arguments<small>Environment</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/lua-luasql/#direct-lua-password-user">PGUSER</a></td>
-  </tr>
 <tr class=" group-start" data-group="lua-pgmoon-direct" data-driver="lua-pgmoon" data-kind="native" data-mode="direct" data-connection="direct" data-rotation="certificate" data-interface="tls-options" data-controls="fields" data-delivery="reference" data-search="Lua · pgmoon Direct pgmoon 1.18.0 · LuaSec pgmoon.Postgres / PostgresPool direct-moon-cert cert=client.crt, key=client.key, cafile=root.crt, ssl_verify=true reference Native dependencies without-libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/lua-pgmoon/#direct-moon-cert" data-case="direct-moon-cert" aria-label="Automatic rotation · Lua · pgmoon · Direct · Certificate · TLS options · Cert + key paths">✅</a></td>
     <td><span class="tag cert">Certificate</span></td>
@@ -3473,15 +3187,6 @@
     <td>By reference</td>
     <td class="setup"><a href="../drivers/lua-pgmoon/#direct-moon-cert">Cert + key paths</a></td>
   </tr>
-<tr class="unsupported" data-group="lua-pgmoon-direct" data-driver="lua-pgmoon" data-kind="native" data-mode="direct" data-connection="direct" data-rotation="password" data-interface="options" data-controls="fields" data-delivery="value" data-search="Lua · pgmoon Direct pgmoon 1.18.0 · LuaSec pgmoon.Postgres / PostgresPool direct-moon-startup The app passes the original username and password in its connection options. value Native dependencies without-libpq token iam Restart/reload required">
-    <td><a class="result" href="../drivers/lua-pgmoon/#direct-moon-startup" data-case="direct-moon-startup" aria-label="Restart/reload required · Lua · pgmoon · Direct · Password · Options · Startup password">❌</a></td>
-    <td><span class="tag password">Password</span></td>
-    <td><a class="language" href="../drivers/lua-pgmoon/"><img src="../assets/lua.svg" alt="Lua" aria-hidden="true"><span>pgmoon<small>Lua</small></span></a></td>
-    <td>Direct</td>
-    <td>Options<small>Fields</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/lua-pgmoon/#direct-moon-startup">Startup password</a></td>
-  </tr>
 <tr class="" data-group="lua-pgmoon-direct" data-driver="lua-pgmoon" data-kind="native" data-mode="direct" data-connection="direct" data-rotation="server-ca" data-interface="tls-options" data-controls="fields" data-delivery="reference" data-search="Lua · pgmoon Direct pgmoon 1.18.0 · LuaSec pgmoon.Postgres / PostgresPool direct-moon-trust cert=client.crt, key=client.key, cafile=root.crt, ssl_verify=true reference Native dependencies without-libpq Automatic rotation">
     <td><a class="result" href="../drivers/lua-pgmoon/#direct-moon-trust" data-case="direct-moon-trust" aria-label="Automatic rotation · Lua · pgmoon · Direct · Server CA · TLS options · Root CA path">✅</a></td>
     <td><span class="tag trust">Server CA</span></td>
@@ -3490,15 +3195,6 @@
     <td>TLS options<small>Fields</small></td>
     <td>By reference</td>
     <td class="setup"><a href="../drivers/lua-pgmoon/#direct-moon-trust">Root CA path</a></td>
-  </tr>
-<tr class="unsupported" data-group="lua-pgmoon-direct" data-driver="lua-pgmoon" data-kind="native" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="options" data-controls="fields" data-delivery="value" data-search="Lua · pgmoon Direct pgmoon 1.18.0 · LuaSec pgmoon.Postgres / PostgresPool direct-moon-startup-user The app passes the original username and password in its connection options. value Native dependencies without-libpq Restart/reload required">
-    <td><a class="result" href="../drivers/lua-pgmoon/#direct-moon-startup-user" data-case="direct-moon-startup-user" aria-label="Restart/reload required · Lua · pgmoon · Direct · Username · Options · Startup username">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/lua-pgmoon/"><img src="../assets/lua.svg" alt="Lua" aria-hidden="true"><span>pgmoon<small>Lua</small></span></a></td>
-    <td>Direct</td>
-    <td>Options<small>Fields</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/lua-pgmoon/#direct-moon-startup-user">Startup username</a></td>
   </tr>
 <tr class=" group-start" data-group="lua-pgmoon-pooled" data-driver="lua-pgmoon" data-kind="native" data-mode="postgrespool" data-connection="pooled" data-rotation="certificate" data-interface="postgrespool-config" data-controls="application-code" data-delivery="reference" data-search="Lua · pgmoon PostgresPool pgmoon 1.18.0 · LuaSec pgmoon.Postgres / PostgresPool provider-moon-cert config.user, config.password = current() reference Native dependencies without-libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/lua-pgmoon/#provider-moon-cert" data-case="provider-moon-cert" aria-label="Automatic rotation · Lua · pgmoon · PostgresPool · Certificate · PostgresPool config · Application update">✅</a></td>
@@ -3608,15 +3304,6 @@
     <td>By reference</td>
     <td class="setup"><a href="../drivers/nim-libpq-bindings/#direct-nim-service-user">Service user</a><small>Dynamic login tested</small></td>
   </tr>
-<tr class="unsupported" data-group="nim-libpq-bindings-direct" data-driver="nim-libpq-bindings" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="uri" data-controls="string" data-delivery="value" data-search="Nim · libpq bindings Direct Nim 2.2.4 · libpq 18.7 PQconnectdb direct-nim-password-user postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Uses libpq Restart/reload required">
-    <td><a class="result" href="../drivers/nim-libpq-bindings/#direct-nim-password-user" data-case="direct-nim-password-user" aria-label="Restart/reload required · Nim · libpq bindings · Direct · Username · URI · Inline user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/nim-libpq-bindings/"><img src="../assets/nim.svg" alt="Nim" aria-hidden="true"><span>libpq bindings<small>Nim</small></span></a></td>
-    <td>Direct</td>
-    <td>URI<small>String</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/nim-libpq-bindings/#direct-nim-password-user">Inline user</a></td>
-  </tr>
 <tr class=" group-start" data-group="nim-lowdb-direct" data-driver="nim-lowdb" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="certificate" data-interface="uri" data-controls="string" data-delivery="reference" data-search="Nim · lowdb Direct Norm 2.8.7 · lowdb 0.2.1 lowdb.open direct-norm-cert postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key reference Uses libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/nim-lowdb/#direct-norm-cert" data-case="direct-norm-cert" aria-label="Automatic rotation · Nim · lowdb · Direct · Certificate · URI · Cert + key paths">✅</a></td>
     <td><span class="tag cert">Certificate</span></td>
@@ -3661,15 +3348,6 @@
     <td>URI<small>String + env</small></td>
     <td>By reference</td>
     <td class="setup"><a href="../drivers/nim-lowdb/#direct-norm-service-user">Service user</a><small>Dynamic login tested</small></td>
-  </tr>
-<tr class="unsupported" data-group="nim-lowdb-direct" data-driver="nim-lowdb" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="uri" data-controls="string" data-delivery="value" data-search="Nim · lowdb Direct Norm 2.8.7 · lowdb 0.2.1 lowdb.open direct-norm-pass-user postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Uses libpq Restart/reload required">
-    <td><a class="result" href="../drivers/nim-lowdb/#direct-norm-pass-user" data-case="direct-norm-pass-user" aria-label="Restart/reload required · Nim · lowdb · Direct · Username · URI · Inline user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/nim-lowdb/"><img src="../assets/nim.svg" alt="Nim" aria-hidden="true"><span>lowdb<small>Nim</small></span></a></td>
-    <td>Direct</td>
-    <td>URI<small>String</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/nim-lowdb/#direct-norm-pass-user">Inline user</a></td>
   </tr>
 <tr class=" group-start" data-group="nim-lowdb-pooled" data-driver="nim-lowdb" data-kind="libpq" data-mode="norm-pool" data-connection="pooled" data-rotation="certificate" data-interface="uri" data-controls="string" data-delivery="reference" data-search="Nim · lowdb Norm Pool Norm 2.8.7 · lowdb 0.2.1 lowdb.open pooled-norm-cert postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key reference Uses libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/nim-lowdb/#pooled-norm-cert" data-case="pooled-norm-cert" aria-label="Automatic rotation · Nim · lowdb · Norm Pool · Certificate · URI · Cert + key paths">✅</a></td>
@@ -3797,15 +3475,6 @@
     <td>By reference</td>
     <td class="setup"><a href="../drivers/ocaml-postgresql-ocaml/#direct-ocaml-service-user">Service user</a><small>Dynamic login tested</small></td>
   </tr>
-<tr class="unsupported" data-group="ocaml-postgresql-ocaml-direct" data-driver="ocaml-postgresql-ocaml" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="uri" data-controls="string" data-delivery="value" data-search="OCaml · PostgreSQL-OCaml Direct postgresql 5.3.2 Postgresql.connection direct-ocaml-password-user postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Uses libpq Restart/reload required">
-    <td><a class="result" href="../drivers/ocaml-postgresql-ocaml/#direct-ocaml-password-user" data-case="direct-ocaml-password-user" aria-label="Restart/reload required · OCaml · PostgreSQL-OCaml · Direct · Username · URI · Inline user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/ocaml-postgresql-ocaml/"><img src="../assets/ocaml.svg" alt="OCaml" aria-hidden="true"><span>PostgreSQL-OCaml<small>OCaml</small></span></a></td>
-    <td>Direct</td>
-    <td>URI<small>String</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/ocaml-postgresql-ocaml/#direct-ocaml-password-user">Inline user</a></td>
-  </tr>
 <tr class=" group-start" data-group="ocaml-postgresql-ocaml-pooled" data-driver="ocaml-postgresql-ocaml" data-kind="libpq" data-mode="lwt-pool" data-connection="pooled" data-rotation="certificate" data-interface="uri" data-controls="string" data-delivery="reference" data-search="OCaml · PostgreSQL-OCaml Lwt_pool Lwt 5.9.2 · postgresql 5.3.2 Postgresql.connection pooled-lwt-cert postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key reference Uses libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/ocaml-postgresql-ocaml/#pooled-lwt-cert" data-case="pooled-lwt-cert" aria-label="Automatic rotation · OCaml · PostgreSQL-OCaml · Lwt_pool · Certificate · URI · Cert + key paths">✅</a></td>
     <td><span class="tag cert">Certificate</span></td>
@@ -3932,15 +3601,6 @@
     <td>By reference</td>
     <td class="setup"><a href="../drivers/pascal-libpq-bindings/#direct-pascal-service-user">Service user</a><small>Dynamic login tested</small></td>
   </tr>
-<tr class="unsupported" data-group="pascal-libpq-bindings-direct" data-driver="pascal-libpq-bindings" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="uri" data-controls="string" data-delivery="value" data-search="Pascal · libpq bindings Direct libpq 18.7 PQconnectdb direct-pascal-password-user postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Uses libpq Restart/reload required">
-    <td><a class="result" href="../drivers/pascal-libpq-bindings/#direct-pascal-password-user" data-case="direct-pascal-password-user" aria-label="Restart/reload required · Pascal · libpq bindings · Direct · Username · URI · Inline user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/pascal-libpq-bindings/"><span class="monogram" aria-hidden="true">Pa</span><span>libpq bindings<small>Pascal</small></span></a></td>
-    <td>Direct</td>
-    <td>URI<small>String</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/pascal-libpq-bindings/#direct-pascal-password-user">Inline user</a></td>
-  </tr>
 <tr class=" group-start" data-group="pascal-zeoslib-direct" data-driver="pascal-zeoslib" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="certificate" data-interface="zdbc-url" data-controls="environment" data-delivery="reference" data-search="Pascal · ZeosLib Direct ZeosLib 8.0.0 DriverManager.GetConnection direct-zeos-cert PGHOST=127.0.0.1 PGPORT=5432 PGDATABASE=postgres PGSSLMODE=verify-full PGSSLROOTCERT=root.crt PGUSER=reader PGSSLCERT=client.crt PGSSLKEY=client.key reference Uses libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/pascal-zeoslib/#direct-zeos-cert" data-case="direct-zeos-cert" aria-label="Automatic rotation · Pascal · ZeosLib · Direct · Certificate · ZDBC URL · Cert + key paths">✅</a></td>
     <td><span class="tag cert">Certificate</span></td>
@@ -3985,15 +3645,6 @@
     <td>ZDBC URL<small>Environment</small></td>
     <td>By reference</td>
     <td class="setup"><a href="../drivers/pascal-zeoslib/#direct-zeos-service-user">Service user</a><small>Dynamic login tested</small></td>
-  </tr>
-<tr class="unsupported" data-group="pascal-zeoslib-direct" data-driver="pascal-zeoslib" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="zdbc-url" data-controls="environment" data-delivery="value" data-search="Pascal · ZeosLib Direct ZeosLib 8.0.0 DriverManager.GetConnection direct-zeos-pass-user PGHOST=127.0.0.1 PGPORT=5432 PGDATABASE=postgres PGSSLMODE=verify-full PGSSLROOTCERT=root.crt PGUSER=app PGPASSFILE=/run/postgres/pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Uses libpq Restart/reload required">
-    <td><a class="result" href="../drivers/pascal-zeoslib/#direct-zeos-pass-user" data-case="direct-zeos-pass-user" aria-label="Restart/reload required · Pascal · ZeosLib · Direct · Username · ZDBC URL · PGUSER">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/pascal-zeoslib/"><span class="monogram" aria-hidden="true">Pa</span><span>ZeosLib<small>Pascal</small></span></a></td>
-    <td>Direct</td>
-    <td>ZDBC URL<small>Environment</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/pascal-zeoslib/#direct-zeos-pass-user">PGUSER</a></td>
   </tr>
 <tr class=" group-start" data-group="pascal-zeoslib-pooled" data-driver="pascal-zeoslib" data-kind="libpq" data-mode="zeoslib-pool" data-connection="pooled" data-rotation="certificate" data-interface="zdbc-url" data-controls="environment" data-delivery="reference" data-search="Pascal · ZeosLib ZeosLib pool ZeosLib 8.0.0 DriverManager.GetConnection pooled-zeos-cert PGHOST=127.0.0.1 PGPORT=5432 PGDATABASE=postgres PGSSLMODE=verify-full PGSSLROOTCERT=root.crt PGUSER=reader PGSSLCERT=client.crt PGSSLKEY=client.key reference Uses libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/pascal-zeoslib/#pooled-zeos-cert" data-case="pooled-zeos-cert" aria-label="Automatic rotation · Pascal · ZeosLib · ZeosLib pool · Certificate · ZDBC URL · Cert + key paths">✅</a></td>
@@ -4121,15 +3772,6 @@
     <td>By reference</td>
     <td class="setup"><a href="../drivers/perl-dbd-pg/#direct-perl-service-user">Service user</a><small>Dynamic login tested</small></td>
   </tr>
-<tr class="unsupported" data-group="perl-dbd-pg-direct" data-driver="perl-dbd-pg" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="dbi-dsn" data-controls="environment" data-delivery="value" data-search="Perl · DBD::Pg Direct Mojo::Pg 4.28 · DBD::Pg 3.18.0 DBI-&gt;connect / Mojo::Pg direct-perl-password-user PGHOST=127.0.0.1 PGPORT=5432 PGDATABASE=postgres PGSSLMODE=verify-full PGSSLROOTCERT=root.crt PGUSER=app PGPASSFILE=/run/postgres/pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Uses libpq Restart/reload required">
-    <td><a class="result" href="../drivers/perl-dbd-pg/#direct-perl-password-user" data-case="direct-perl-password-user" aria-label="Restart/reload required · Perl · DBD::Pg · Direct · Username · DBI DSN · PGUSER">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/perl-dbd-pg/"><img src="../assets/perl.svg" alt="Perl" aria-hidden="true"><span>DBD::Pg<small>Perl</small></span></a></td>
-    <td>Direct</td>
-    <td>DBI DSN<small>Environment</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/perl-dbd-pg/#direct-perl-password-user">PGUSER</a></td>
-  </tr>
 <tr class=" group-start" data-group="perl-dbd-pg-pooled" data-driver="perl-dbd-pg" data-kind="libpq" data-mode="mojo-pg" data-connection="pooled" data-rotation="certificate" data-interface="dbi-dsn" data-controls="environment" data-delivery="reference" data-search="Perl · DBD::Pg Mojo::Pg Mojo::Pg 4.28 · DBD::Pg 3.18.0 DBI-&gt;connect / Mojo::Pg pooled-perl-cert PGHOST=127.0.0.1 PGPORT=5432 PGDATABASE=postgres PGSSLMODE=verify-full PGSSLROOTCERT=root.crt PGUSER=reader PGSSLCERT=client.crt PGSSLKEY=client.key reference Uses libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/perl-dbd-pg/#pooled-perl-cert" data-case="pooled-perl-cert" aria-label="Automatic rotation · Perl · DBD::Pg · Mojo::Pg · Certificate · DBI DSN · Cert + key paths">✅</a></td>
     <td><span class="tag cert">Certificate</span></td>
@@ -4255,15 +3897,6 @@
     <td>Arguments<small>Environment</small></td>
     <td>By reference</td>
     <td class="setup"><a href="../drivers/php-amp-postgres/#direct-amp-service-user">Service user</a><small>Dynamic login tested</small></td>
-  </tr>
-<tr class="unsupported" data-group="php-amp-postgres-direct" data-driver="php-amp-postgres" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="arguments" data-controls="environment" data-delivery="value" data-search="PHP · Amp Postgres Direct amphp/postgres 2.2.2 · ext-pgsql postgresConnector()-&gt;connect direct-amp-pass-user PGHOST=127.0.0.1 PGPORT=5432 PGDATABASE=postgres PGSSLMODE=verify-full PGSSLROOTCERT=root.crt PGUSER=app PGPASSFILE=/run/postgres/pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Uses libpq Restart/reload required">
-    <td><a class="result" href="../drivers/php-amp-postgres/#direct-amp-pass-user" data-case="direct-amp-pass-user" aria-label="Restart/reload required · PHP · Amp Postgres · Direct · Username · Arguments · PGUSER">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/php-amp-postgres/"><img src="../assets/php.svg" alt="PHP" aria-hidden="true"><span>Amp Postgres<small>PHP</small></span></a></td>
-    <td>Direct</td>
-    <td>Arguments<small>Environment</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/php-amp-postgres/#direct-amp-pass-user">PGUSER</a></td>
   </tr>
 <tr class=" group-start" data-group="php-amp-postgres-pooled" data-driver="php-amp-postgres" data-kind="libpq" data-mode="postgresconnectionpool" data-connection="pooled" data-rotation="certificate" data-interface="arguments" data-controls="environment" data-delivery="reference" data-search="PHP · Amp Postgres PostgresConnectionPool amphp/postgres 2.2.2 · ext-pgsql postgresConnector()-&gt;connect pooled-amp-cert PGHOST=127.0.0.1 PGPORT=5432 PGDATABASE=postgres PGSSLMODE=verify-full PGSSLROOTCERT=root.crt PGUSER=reader PGSSLCERT=client.crt PGSSLKEY=client.key reference Uses libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/php-amp-postgres/#pooled-amp-cert" data-case="pooled-amp-cert" aria-label="Automatic rotation · PHP · Amp Postgres · PostgresConnectionPool · Certificate · Arguments · Cert + key paths">✅</a></td>
@@ -4391,15 +4024,6 @@
     <td>By reference</td>
     <td class="setup"><a href="../drivers/php-pg-connect/#direct-php-service-user">Service user</a><small>Dynamic login tested</small></td>
   </tr>
-<tr class="unsupported" data-group="php-pg-connect-direct" data-driver="php-pg-connect" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="uri" data-controls="string" data-delivery="value" data-search="PHP · pg_connect Direct PHP 8.5.4 · ext-pgsql pg_connect direct-php-password-user postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Uses libpq Restart/reload required">
-    <td><a class="result" href="../drivers/php-pg-connect/#direct-php-password-user" data-case="direct-php-password-user" aria-label="Restart/reload required · PHP · pg_connect · Direct · Username · URI · Inline user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/php-pg-connect/"><img src="../assets/php.svg" alt="PHP" aria-hidden="true"><span>pg_connect<small>PHP</small></span></a></td>
-    <td>Direct</td>
-    <td>URI<small>String</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/php-pg-connect/#direct-php-password-user">Inline user</a></td>
-  </tr>
 <tr class=" group-start" data-group="python-asyncpg-direct" data-driver="python-asyncpg" data-kind="native" data-mode="direct" data-connection="direct" data-rotation="certificate" data-interface="uri" data-controls="string" data-delivery="reference" data-search="Python · asyncpg Direct asyncpg 0.32.0 asyncpg.connect / create_pool direct-async-path postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key reference Native dependencies without-libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/python-asyncpg/#direct-async-path" data-case="direct-async-path" aria-label="Automatic rotation · Python · asyncpg · Direct · Certificate · URI · Cert + key paths">✅</a></td>
     <td><span class="tag cert">Certificate</span></td>
@@ -4408,15 +4032,6 @@
     <td>URI<small>String</small></td>
     <td>By reference</td>
     <td class="setup"><a href="../drivers/python-asyncpg/#direct-async-path">Cert + key paths</a></td>
-  </tr>
-<tr class="unsupported" data-group="python-asyncpg-direct" data-driver="python-asyncpg" data-kind="native" data-mode="direct" data-connection="direct" data-rotation="certificate" data-interface="tls-object" data-controls="fields" data-delivery="value" data-search="Python · asyncpg Direct asyncpg 0.32.0 asyncpg.connect / create_pool direct-async-fixed The app loads TLS material into a reusable object at startup. value Native dependencies without-libpq mtls key Restart/reload required">
-    <td><a class="result" href="../drivers/python-asyncpg/#direct-async-fixed" data-case="direct-async-fixed" aria-label="Restart/reload required · Python · asyncpg · Direct · Certificate · TLS object · SSL context">❌</a></td>
-    <td><span class="tag cert">Certificate</span></td>
-    <td><a class="language" href="../drivers/python-asyncpg/"><img src="../assets/python.svg" alt="Python" aria-hidden="true"><span>asyncpg<small>Python</small></span></a></td>
-    <td>Direct</td>
-    <td>TLS object<small>Fields</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/python-asyncpg/#direct-async-fixed">SSL context</a></td>
   </tr>
 <tr class="" data-group="python-asyncpg-direct" data-driver="python-asyncpg" data-kind="native" data-mode="direct" data-connection="direct" data-rotation="password" data-interface="uri" data-controls="string" data-delivery="reference" data-search="Python · asyncpg Direct asyncpg 0.32.0 asyncpg.connect / create_pool direct-async-passfile postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE reference Native dependencies without-libpq token iam Automatic rotation">
     <td><a class="result" href="../drivers/python-asyncpg/#direct-async-passfile" data-case="direct-async-passfile" aria-label="Automatic rotation · Python · asyncpg · Direct · Password · URI · Passfile path">✅</a></td>
@@ -4435,24 +4050,6 @@
     <td>URI<small>String</small></td>
     <td>By reference</td>
     <td class="setup"><a href="../drivers/python-asyncpg/#direct-async-path-trust">Root CA path</a></td>
-  </tr>
-<tr class="unsupported" data-group="python-asyncpg-direct" data-driver="python-asyncpg" data-kind="native" data-mode="direct" data-connection="direct" data-rotation="server-ca" data-interface="tls-object" data-controls="fields" data-delivery="value" data-search="Python · asyncpg Direct asyncpg 0.32.0 asyncpg.connect / create_pool direct-async-fixed-trust The app loads TLS material into a reusable object at startup. value Native dependencies without-libpq Restart/reload required">
-    <td><a class="result" href="../drivers/python-asyncpg/#direct-async-fixed-trust" data-case="direct-async-fixed-trust" aria-label="Restart/reload required · Python · asyncpg · Direct · Server CA · TLS object · SSL context">❌</a></td>
-    <td><span class="tag trust">Server CA</span></td>
-    <td><a class="language" href="../drivers/python-asyncpg/"><img src="../assets/python.svg" alt="Python" aria-hidden="true"><span>asyncpg<small>Python</small></span></a></td>
-    <td>Direct</td>
-    <td>TLS object<small>Fields</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/python-asyncpg/#direct-async-fixed-trust">SSL context</a></td>
-  </tr>
-<tr class="unsupported" data-group="python-asyncpg-direct" data-driver="python-asyncpg" data-kind="native" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="uri" data-controls="string" data-delivery="value" data-search="Python · asyncpg Direct asyncpg 0.32.0 asyncpg.connect / create_pool direct-async-passfile-user postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Native dependencies without-libpq Restart/reload required">
-    <td><a class="result" href="../drivers/python-asyncpg/#direct-async-passfile-user" data-case="direct-async-passfile-user" aria-label="Restart/reload required · Python · asyncpg · Direct · Username · URI · Inline user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/python-asyncpg/"><img src="../assets/python.svg" alt="Python" aria-hidden="true"><span>asyncpg<small>Python</small></span></a></td>
-    <td>Direct</td>
-    <td>URI<small>String</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/python-asyncpg/#direct-async-passfile-user">Inline user</a></td>
   </tr>
 <tr class=" group-start" data-group="python-asyncpg-pooled" data-driver="python-asyncpg" data-kind="native" data-mode="asyncpg-pool" data-connection="pooled" data-rotation="certificate" data-interface="uri" data-controls="string" data-delivery="reference" data-search="Python · asyncpg asyncpg.Pool asyncpg 0.32.0 asyncpg.connect / create_pool pooled-async-path postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key reference Native dependencies without-libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/python-asyncpg/#pooled-async-path" data-case="pooled-async-path" aria-label="Automatic rotation · Python · asyncpg · asyncpg.Pool · Certificate · URI · Cert + key paths">✅</a></td>
@@ -4598,24 +4195,6 @@
     <td>By value</td>
     <td class="setup"><a href="../drivers/python-asyncpg/#python-asyncsa-fixed">Inline user</a></td>
   </tr>
-<tr class="unsupported group-start" data-group="python-pg8000-direct" data-driver="python-pg8000" data-kind="runtime" data-mode="direct" data-connection="direct" data-rotation="certificate" data-interface="tls-object" data-controls="fields" data-delivery="value" data-search="Python · pg8000 Direct pg8000 1.31.8 · SQLAlchemy 2.1.10 pg8000.dbapi.connect direct-pg8000-fixed The app loads TLS material into a reusable object at startup. value Runtime only without-libpq mtls key Restart/reload required">
-    <td><a class="result" href="../drivers/python-pg8000/#direct-pg8000-fixed" data-case="direct-pg8000-fixed" aria-label="Restart/reload required · Python · pg8000 · Direct · Certificate · TLS object · SSL context">❌</a></td>
-    <td><span class="tag cert">Certificate</span></td>
-    <td><a class="language" href="../drivers/python-pg8000/"><img src="../assets/python.svg" alt="Python" aria-hidden="true"><span>pg8000<small>Python</small></span></a></td>
-    <td>Direct</td>
-    <td>TLS object<small>Fields</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/python-pg8000/#direct-pg8000-fixed">SSL context</a></td>
-  </tr>
-<tr class="unsupported" data-group="python-pg8000-direct" data-driver="python-pg8000" data-kind="runtime" data-mode="direct" data-connection="direct" data-rotation="server-ca" data-interface="tls-object" data-controls="fields" data-delivery="value" data-search="Python · pg8000 Direct pg8000 1.31.8 · SQLAlchemy 2.1.10 pg8000.dbapi.connect direct-pg8000-fixed-trust The app loads TLS material into a reusable object at startup. value Runtime only without-libpq Restart/reload required">
-    <td><a class="result" href="../drivers/python-pg8000/#direct-pg8000-fixed-trust" data-case="direct-pg8000-fixed-trust" aria-label="Restart/reload required · Python · pg8000 · Direct · Server CA · TLS object · SSL context">❌</a></td>
-    <td><span class="tag trust">Server CA</span></td>
-    <td><a class="language" href="../drivers/python-pg8000/"><img src="../assets/python.svg" alt="Python" aria-hidden="true"><span>pg8000<small>Python</small></span></a></td>
-    <td>Direct</td>
-    <td>TLS object<small>Fields</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/python-pg8000/#direct-pg8000-fixed-trust">SSL context</a></td>
-  </tr>
 <tr class=" group-start" data-group="python-pg8000-pooled" data-driver="python-pg8000" data-kind="runtime" data-mode="sqlalchemy-queuepool" data-connection="pooled" data-callback data-rotation="certificate" data-interface="creator" data-controls="application-code" data-delivery="value" data-search="Python · pg8000 SQLAlchemy QueuePool pg8000 1.31.8 · SQLAlchemy 2.1.10 pg8000.dbapi.connect provider-pg8000-cert creator=lambda: pg8000.dbapi.connect(**current()) value Runtime only without-libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/python-pg8000/#provider-pg8000-cert" data-case="provider-pg8000-cert" aria-label="Automatic rotation · Python · pg8000 · SQLAlchemy QueuePool · Certificate · creator · Direct Credential Provider">✅</a></td>
     <td><span class="tag cert">Certificate</span></td>
@@ -4759,33 +4338,6 @@
     <td>Keyword DSN<small>String + env</small></td>
     <td>By reference</td>
     <td class="setup"><a href="../drivers/python-psycopg/#psy-native-service-direct">Service user</a></td>
-  </tr>
-<tr class="unsupported" data-group="python-psycopg-direct" data-driver="python-psycopg" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="keyword-dsn" data-controls="string-env" data-delivery="value" data-search="Python · psycopg · libpq Direct psycopg 3.3.10 · psycopg_pool 3.3.4 · libpq 18.7 psycopg.connect / ConnectionPool psy-native-service-dsn-direct service=rotation user=app PGUSER=wrong PGPASSWORD=wrong PGSERVICEFILE=/run/postgres/pg_service.conf PGPASSFILE=/run/postgres/pgpass # pgpass 127.0.0.1:5432:postgres:*:wrong # pg_service.conf [rotation] user=app password=VALUE value Uses libpq Restart/reload required">
-    <td><a class="result" href="../drivers/python-psycopg/#psy-native-service-dsn-direct" data-case="psy-native-service-dsn-direct" aria-label="Restart/reload required · Python · psycopg · libpq · Direct · Username · Keyword DSN · Explicit user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/python-psycopg/"><img src="../assets/python.svg" alt="Python" aria-hidden="true"><span>psycopg · libpq<small>Python</small></span></a></td>
-    <td>Direct</td>
-    <td>Keyword DSN<small>String + env</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/python-psycopg/#psy-native-service-dsn-direct">Explicit user</a></td>
-  </tr>
-<tr class="unsupported" data-group="python-psycopg-direct" data-driver="python-psycopg" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="arguments" data-controls="fields-env" data-delivery="value" data-search="Python · psycopg · libpq Direct psycopg 3.3.10 · psycopg_pool 3.3.4 · libpq 18.7 psycopg.connect / ConnectionPool psy-native-service-kwargs-direct service='rotation', user='app' PGUSER=wrong PGPASSWORD=wrong PGSERVICEFILE=/run/postgres/pg_service.conf PGPASSFILE=/run/postgres/pgpass # pgpass 127.0.0.1:5432:postgres:*:wrong # pg_service.conf [rotation] user=app password=VALUE value Uses libpq Restart/reload required">
-    <td><a class="result" href="../drivers/python-psycopg/#psy-native-service-kwargs-direct" data-case="psy-native-service-kwargs-direct" aria-label="Restart/reload required · Python · psycopg · libpq · Direct · Username · Arguments · Explicit user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/python-psycopg/"><img src="../assets/python.svg" alt="Python" aria-hidden="true"><span>psycopg · libpq<small>Python</small></span></a></td>
-    <td>Direct</td>
-    <td>Arguments<small>Fields + env</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/python-psycopg/#psy-native-service-kwargs-direct">Explicit user</a></td>
-  </tr>
-<tr class="unsupported" data-group="python-psycopg-direct" data-driver="python-psycopg" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="uri" data-controls="string" data-delivery="value" data-search="Python · psycopg · libpq Direct psycopg 3.3.10 · psycopg_pool 3.3.4 · libpq 18.7 psycopg.connect / ConnectionPool direct-psy-password-user postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Uses libpq Restart/reload required">
-    <td><a class="result" href="../drivers/python-psycopg/#direct-psy-password-user" data-case="direct-psy-password-user" aria-label="Restart/reload required · Python · psycopg · libpq · Direct · Username · URI · Inline user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/python-psycopg/"><img src="../assets/python.svg" alt="Python" aria-hidden="true"><span>psycopg · libpq<small>Python</small></span></a></td>
-    <td>Direct</td>
-    <td>URI<small>String</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/python-psycopg/#direct-psy-password-user">Inline user</a></td>
   </tr>
 <tr class=" group-start" data-group="python-psycopg-pooled" data-driver="python-psycopg" data-kind="libpq" data-mode="asyncconnectionpool" data-connection="pooled" data-rotation="certificate" data-interface="uri" data-controls="string" data-delivery="reference" data-search="Python · psycopg · libpq AsyncConnectionPool psycopg 3.3.10 · psycopg_pool 3.3.4 · libpq 18.7 AsyncConnectionPool python-psyasync-cert postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key reference Uses libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/python-psycopg/#python-psyasync-cert" data-case="python-psyasync-cert" aria-label="Automatic rotation · Python · psycopg · libpq · AsyncConnectionPool · Certificate · URI · Cert + key paths">✅</a></td>
@@ -5201,15 +4753,6 @@
     <td>By reference</td>
     <td class="setup"><a href="../drivers/python-psycopg2/#direct-psy2-service-user">Service user</a><small>Dynamic login tested</small></td>
   </tr>
-<tr class="unsupported" data-group="python-psycopg2-direct" data-driver="python-psycopg2" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="uri" data-controls="string" data-delivery="value" data-search="Python · psycopg2 Direct psycopg2-binary 2.9.13 · libpq 17.11 psycopg2.connect / ThreadedConnectionPool direct-psy2-password-user postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Uses libpq Restart/reload required">
-    <td><a class="result" href="../drivers/python-psycopg2/#direct-psy2-password-user" data-case="direct-psy2-password-user" aria-label="Restart/reload required · Python · psycopg2 · Direct · Username · URI · Inline user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/python-psycopg2/"><img src="../assets/python.svg" alt="Python" aria-hidden="true"><span>psycopg2<small>Python</small></span></a></td>
-    <td>Direct</td>
-    <td>URI<small>String</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/python-psycopg2/#direct-psy2-password-user">Inline user</a></td>
-  </tr>
 <tr class=" group-start" data-group="python-psycopg2-pooled" data-driver="python-psycopg2" data-kind="libpq" data-mode="simpleconnectionpool" data-connection="pooled" data-rotation="certificate" data-interface="uri" data-controls="string" data-delivery="reference" data-search="Python · psycopg2 SimpleConnectionPool psycopg2-binary 2.9.13 · libpq 17.11 SimpleConnectionPool python-psy2simple-cert postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key reference Uses libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/python-psycopg2/#python-psy2simple-cert" data-case="python-psy2simple-cert" aria-label="Automatic rotation · Python · psycopg2 · SimpleConnectionPool · Certificate · URI · Cert + key paths">✅</a></td>
     <td><span class="tag cert">Certificate</span></td>
@@ -5480,15 +5023,6 @@
     <td>By reference</td>
     <td class="setup"><a href="../drivers/r-rpostgresql/#direct-r-service-user">Service user</a><small>Dynamic login tested</small></td>
   </tr>
-<tr class="unsupported" data-group="r-rpostgresql-direct" data-driver="r-rpostgresql" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="arguments" data-controls="environment" data-delivery="value" data-search="R · RPostgreSQL Direct RPostgreSQL 0.7-8 DBI::dbConnect direct-r-password-user PGHOST=127.0.0.1 PGPORT=5432 PGDATABASE=postgres PGSSLMODE=verify-full PGSSLROOTCERT=root.crt PGUSER=app PGPASSFILE=/run/postgres/pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Uses libpq Restart/reload required">
-    <td><a class="result" href="../drivers/r-rpostgresql/#direct-r-password-user" data-case="direct-r-password-user" aria-label="Restart/reload required · R · RPostgreSQL · Direct · Username · Arguments · PGUSER">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/r-rpostgresql/"><img src="../assets/r.svg" alt="R" aria-hidden="true"><span>RPostgreSQL<small>R</small></span></a></td>
-    <td>Direct</td>
-    <td>Arguments<small>Environment</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/r-rpostgresql/#direct-r-password-user">PGUSER</a></td>
-  </tr>
 <tr class=" group-start" data-group="r-rpostgresql-pooled" data-driver="r-rpostgresql" data-kind="libpq" data-mode="pool-dbpool" data-connection="pooled" data-rotation="certificate" data-interface="arguments" data-controls="environment" data-delivery="reference" data-search="R · RPostgreSQL pool::dbPool pool 1.0.5 · RPostgreSQL 0.7-8 pool::dbPool pooled-rpool-cert PGHOST=127.0.0.1 PGPORT=5432 PGDATABASE=postgres PGSSLMODE=verify-full PGSSLROOTCERT=root.crt PGUSER=reader PGSSLCERT=client.crt PGSSLKEY=client.key reference Uses libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/r-rpostgresql/#pooled-rpool-cert" data-case="pooled-rpool-cert" aria-label="Automatic rotation · R · RPostgreSQL · pool::dbPool · Certificate · Arguments · Cert + key paths">✅</a></td>
     <td><span class="tag cert">Certificate</span></td>
@@ -5614,15 +5148,6 @@
     <td>URI<small>String + env</small></td>
     <td>By reference</td>
     <td class="setup"><a href="../drivers/ruby-ruby-pg/#direct-ruby-service-user">Service user</a><small>Dynamic login tested</small></td>
-  </tr>
-<tr class="unsupported" data-group="ruby-ruby-pg-direct" data-driver="ruby-ruby-pg" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="uri" data-controls="string" data-delivery="value" data-search="Ruby · ruby-pg Direct pg 1.6.3 · connection_pool 2.5.4 PG.connect direct-ruby-password-user postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Uses libpq Restart/reload required">
-    <td><a class="result" href="../drivers/ruby-ruby-pg/#direct-ruby-password-user" data-case="direct-ruby-password-user" aria-label="Restart/reload required · Ruby · ruby-pg · Direct · Username · URI · Inline user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/ruby-ruby-pg/"><img src="../assets/ruby.svg" alt="Ruby" aria-hidden="true"><span>ruby-pg<small>Ruby</small></span></a></td>
-    <td>Direct</td>
-    <td>URI<small>String</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/ruby-ruby-pg/#direct-ruby-password-user">Inline user</a></td>
   </tr>
 <tr class=" group-start" data-group="ruby-ruby-pg-pooled" data-driver="ruby-ruby-pg" data-kind="libpq" data-mode="active-record" data-connection="pooled" data-rotation="certificate" data-interface="active-record-settings" data-controls="fields" data-delivery="reference" data-search="Ruby · ruby-pg Active Record Active Record 8.1.4.1 · pg 1.6.3 ActiveRecord::Base.establish_connection native-ar-cert ActiveRecord::Base.establish_connection( adapter: &quot;postgresql&quot;, host: &quot;127.0.0.1&quot;, port: 5432, database: &quot;postgres&quot;, pool: 2, sslmode: &quot;verify-full&quot;, sslrootcert: &quot;root.crt&quot;, username: &quot;reader&quot;, sslcert: &quot;client.crt&quot;, sslkey: &quot;client.key&quot; ) reference Uses libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/ruby-ruby-pg/#native-ar-cert" data-case="native-ar-cert" aria-label="Automatic rotation · Ruby · ruby-pg · Active Record · Certificate · Active Record settings · Cert + key paths">✅</a></td>
@@ -5804,15 +5329,6 @@
     <td>By reference</td>
     <td class="setup"><a href="../drivers/rust-diesel/#direct-diesel-service-user">Service user</a><small>Dynamic login tested</small></td>
   </tr>
-<tr class="unsupported" data-group="rust-diesel-direct" data-driver="rust-diesel" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="uri" data-controls="string" data-delivery="value" data-search="Rust · Diesel · libpq Direct Diesel 2.4.1 · r2d2 0.8.10 · libpq 18.7 PgConnection::establish direct-diesel-pass-user postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Uses libpq Restart/reload required">
-    <td><a class="result" href="../drivers/rust-diesel/#direct-diesel-pass-user" data-case="direct-diesel-pass-user" aria-label="Restart/reload required · Rust · Diesel · libpq · Direct · Username · URI · Inline user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/rust-diesel/"><img src="../assets/rust.svg" alt="Rust" aria-hidden="true"><span>Diesel · libpq<small>Rust</small></span></a></td>
-    <td>Direct</td>
-    <td>URI<small>String</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/rust-diesel/#direct-diesel-pass-user">Inline user</a></td>
-  </tr>
 <tr class=" group-start" data-group="rust-diesel-pooled" data-driver="rust-diesel" data-kind="libpq" data-mode="diesel-r2d2" data-connection="pooled" data-rotation="certificate" data-interface="uri" data-controls="string" data-delivery="reference" data-search="Rust · Diesel · libpq Diesel + r2d2 Diesel 2.4.1 · r2d2 0.8.10 · libpq 18.7 PgConnection::establish pooled-diesel-path postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key reference Uses libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/rust-diesel/#pooled-diesel-path" data-case="pooled-diesel-path" aria-label="Automatic rotation · Rust · Diesel · libpq · Diesel + r2d2 · Certificate · URI · Cert + key paths">✅</a></td>
     <td><span class="tag cert">Certificate</span></td>
@@ -5903,15 +5419,6 @@
     <td>By reference</td>
     <td class="setup"><a href="../drivers/rust-sqlx/#direct-sqlx-path">Cert + key paths</a></td>
   </tr>
-<tr class="unsupported" data-group="rust-sqlx-direct" data-driver="rust-sqlx" data-kind="native" data-mode="direct" data-connection="direct" data-rotation="certificate" data-interface="tls-object" data-controls="fields" data-delivery="value" data-search="Rust · SQLx · rustls Direct SQLx 0.8.6 · rustls PgConnection::connect / connect_with / PgPoolOptions direct-sqlx-fixed The app loads TLS material into a reusable object at startup. value Native dependencies without-libpq mtls key Restart/reload required">
-    <td><a class="result" href="../drivers/rust-sqlx/#direct-sqlx-fixed" data-case="direct-sqlx-fixed" aria-label="Restart/reload required · Rust · SQLx · rustls · Direct · Certificate · TLS object · PEM bytes">❌</a></td>
-    <td><span class="tag cert">Certificate</span></td>
-    <td><a class="language" href="../drivers/rust-sqlx/"><img src="../assets/rust.svg" alt="Rust" aria-hidden="true"><span>SQLx · rustls<small>Rust</small></span></a></td>
-    <td>Direct</td>
-    <td>TLS object<small>Fields</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/rust-sqlx/#direct-sqlx-fixed">PEM bytes</a></td>
-  </tr>
 <tr class="" data-group="rust-sqlx-direct" data-driver="rust-sqlx" data-kind="native" data-mode="direct" data-connection="direct" data-rotation="password" data-interface="uri" data-controls="string-env" data-delivery="reference" data-search="Rust · SQLx · rustls Direct SQLx 0.8.6 · rustls PgConnection::connect / connect_with / PgPoolOptions direct-sqlx-pass postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt PGPASSFILE=/run/postgres/pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE reference Native dependencies without-libpq token iam Automatic rotation">
     <td><a class="result" href="../drivers/rust-sqlx/#direct-sqlx-pass" data-case="direct-sqlx-pass" aria-label="Automatic rotation · Rust · SQLx · rustls · Direct · Password · URI · PGPASSFILE">✅</a></td>
     <td><span class="tag password">Password</span></td>
@@ -5938,15 +5445,6 @@
     <td>URI<small>String</small></td>
     <td>By reference</td>
     <td class="setup"><a href="../drivers/rust-sqlx/#direct-sqlx-path-trust">Root CA path</a></td>
-  </tr>
-<tr class="unsupported" data-group="rust-sqlx-direct" data-driver="rust-sqlx" data-kind="native" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="uri" data-controls="string-env" data-delivery="value" data-search="Rust · SQLx · rustls Direct SQLx 0.8.6 · rustls PgConnection::connect / connect_with / PgPoolOptions direct-sqlx-pass-user postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt PGPASSFILE=/run/postgres/pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Native dependencies without-libpq Restart/reload required">
-    <td><a class="result" href="../drivers/rust-sqlx/#direct-sqlx-pass-user" data-case="direct-sqlx-pass-user" aria-label="Restart/reload required · Rust · SQLx · rustls · Direct · Username · URI · Inline user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/rust-sqlx/"><img src="../assets/rust.svg" alt="Rust" aria-hidden="true"><span>SQLx · rustls<small>Rust</small></span></a></td>
-    <td>Direct</td>
-    <td>URI<small>String + env</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/rust-sqlx/#direct-sqlx-pass-user">Inline user</a></td>
   </tr>
 <tr class=" group-start" data-group="rust-sqlx-pooled" data-driver="rust-sqlx" data-kind="native" data-mode="sqlx-pgpool" data-connection="pooled" data-rotation="certificate" data-interface="uri" data-controls="string" data-delivery="reference" data-search="Rust · SQLx · rustls SQLx PgPool SQLx 0.8.6 · rustls PgConnection::connect / connect_with / PgPoolOptions pooled-sqlx-path postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key reference Native dependencies without-libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/rust-sqlx/#pooled-sqlx-path" data-case="pooled-sqlx-path" aria-label="Automatic rotation · Rust · SQLx · rustls · SQLx PgPool · Certificate · URI · Cert + key paths">✅</a></td>
@@ -6028,24 +5526,6 @@
     <td>URI<small>String + env</small></td>
     <td>By value</td>
     <td class="setup"><a href="../drivers/rust-sqlx/#pooled-sqlx-pass-user">Inline user</a></td>
-  </tr>
-<tr class="unsupported group-start" data-group="rust-tokio-postgres-direct" data-driver="rust-tokio-postgres" data-kind="native" data-mode="direct" data-connection="direct" data-rotation="certificate" data-interface="tls-object" data-controls="fields" data-delivery="value" data-search="Rust · tokio-postgres Direct deadpool-postgres 0.14.2 · tokio-postgres 0.7.19 tokio_postgres::Config.connect direct-dead-fixed The app loads TLS material into a reusable object at startup. value Native dependencies without-libpq mtls key Restart/reload required">
-    <td><a class="result" href="../drivers/rust-tokio-postgres/#direct-dead-fixed" data-case="direct-dead-fixed" aria-label="Restart/reload required · Rust · tokio-postgres · Direct · Certificate · TLS object · TLS connector">❌</a></td>
-    <td><span class="tag cert">Certificate</span></td>
-    <td><a class="language" href="../drivers/rust-tokio-postgres/"><img src="../assets/rust.svg" alt="Rust" aria-hidden="true"><span>tokio-postgres<small>Rust</small></span></a></td>
-    <td>Direct</td>
-    <td>TLS object<small>Fields</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/rust-tokio-postgres/#direct-dead-fixed">TLS connector</a></td>
-  </tr>
-<tr class="unsupported" data-group="rust-tokio-postgres-direct" data-driver="rust-tokio-postgres" data-kind="native" data-mode="direct" data-connection="direct" data-rotation="server-ca" data-interface="tls-object" data-controls="fields" data-delivery="value" data-search="Rust · tokio-postgres Direct deadpool-postgres 0.14.2 · tokio-postgres 0.7.19 tokio_postgres::Config.connect direct-dead-fixed-trust The app loads TLS material into a reusable object at startup. value Native dependencies without-libpq Restart/reload required">
-    <td><a class="result" href="../drivers/rust-tokio-postgres/#direct-dead-fixed-trust" data-case="direct-dead-fixed-trust" aria-label="Restart/reload required · Rust · tokio-postgres · Direct · Server CA · TLS object · TLS connector">❌</a></td>
-    <td><span class="tag trust">Server CA</span></td>
-    <td><a class="language" href="../drivers/rust-tokio-postgres/"><img src="../assets/rust.svg" alt="Rust" aria-hidden="true"><span>tokio-postgres<small>Rust</small></span></a></td>
-    <td>Direct</td>
-    <td>TLS object<small>Fields</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/rust-tokio-postgres/#direct-dead-fixed-trust">TLS connector</a></td>
   </tr>
 <tr class=" group-start" data-group="rust-tokio-postgres-pooled" data-driver="rust-tokio-postgres" data-kind="native" data-mode="bb8-postgres" data-connection="pooled" data-callback data-rotation="certificate" data-interface="bb8-manageconnection-connect" data-controls="application-code" data-delivery="value" data-search="Rust · tokio-postgres bb8-postgres bb8-postgres 0.9.0 · tokio-postgres 0.7.19 PostgresConnectionManager::new provider-bb8-cert impl bb8::ManageConnection for ReloadBb8 value Native dependencies without-libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/rust-tokio-postgres/#provider-bb8-cert" data-case="provider-bb8-cert" aria-label="Automatic rotation · Rust · tokio-postgres · bb8-postgres · Certificate · bb8::ManageConnection::connect · Direct Credential Provider">✅</a></td>
@@ -6245,15 +5725,6 @@
     <td>By reference</td>
     <td class="setup"><a href="../drivers/scala-pgjdbc/#direct-scala-service-user">Service user</a><small>Dynamic login tested</small></td>
   </tr>
-<tr class="unsupported" data-group="scala-pgjdbc-direct" data-driver="scala-pgjdbc" data-kind="runtime" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="jdbc-url" data-controls="string-env" data-delivery="value" data-search="Scala · pgJDBC Direct HikariCP 7.0.2 · pgJDBC 42.7.15 DriverManager.getConnection / DataSource.getConnection direct-scala-password-user jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt PGPASSFILE=/run/postgres/pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Runtime only without-libpq Restart/reload required">
-    <td><a class="result" href="../drivers/scala-pgjdbc/#direct-scala-password-user" data-case="direct-scala-password-user" aria-label="Restart/reload required · Scala · pgJDBC · Direct · Username · JDBC URL · Inline user + PGPASSFILE">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/scala-pgjdbc/"><img src="../assets/scala.svg" alt="Scala" aria-hidden="true"><span>pgJDBC<small>Scala</small></span></a></td>
-    <td>Direct</td>
-    <td>JDBC URL<small>String + env</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/scala-pgjdbc/#direct-scala-password-user">Inline user + PGPASSFILE</a></td>
-  </tr>
 <tr class=" group-start" data-group="scala-pgjdbc-pooled" data-driver="scala-pgjdbc" data-kind="runtime" data-mode="hikaricp" data-connection="pooled" data-rotation="certificate" data-interface="jdbc-url" data-controls="string" data-delivery="reference" data-search="Scala · pgJDBC HikariCP HikariCP 7.0.2 · pgJDBC 42.7.15 DriverManager.getConnection / DataSource.getConnection pooled-scala-cert jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8 reference Runtime only without-libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/scala-pgjdbc/#pooled-scala-cert" data-case="pooled-scala-cert" aria-label="Automatic rotation · Scala · pgJDBC · HikariCP · Certificate · JDBC URL · Cert + key paths">✅</a></td>
     <td><span class="tag cert">Certificate</span></td>
@@ -6379,51 +5850,6 @@
     <td>URI<small>String + env</small></td>
     <td>By reference</td>
     <td class="setup"><a href="../drivers/swift-clibpq/#direct-swift-service-user">Service user</a><small>Dynamic login tested</small></td>
-  </tr>
-<tr class="unsupported" data-group="swift-clibpq-direct" data-driver="swift-clibpq" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="uri" data-controls="string" data-delivery="value" data-search="Swift · CLibpq Direct Swift 6.1.3 · libpq 18.7 PQconnectdb direct-swift-password-user postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Uses libpq Restart/reload required">
-    <td><a class="result" href="../drivers/swift-clibpq/#direct-swift-password-user" data-case="direct-swift-password-user" aria-label="Restart/reload required · Swift · CLibpq · Direct · Username · URI · Inline user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/swift-clibpq/"><img src="../assets/swift.svg" alt="Swift" aria-hidden="true"><span>CLibpq<small>Swift</small></span></a></td>
-    <td>Direct</td>
-    <td>URI<small>String</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/swift-clibpq/#direct-swift-password-user">Inline user</a></td>
-  </tr>
-<tr class="unsupported group-start" data-group="swift-postgresnio-direct" data-driver="swift-postgresnio" data-kind="native" data-mode="direct" data-connection="direct" data-rotation="certificate" data-interface="tls-options" data-controls="fields" data-delivery="value" data-search="Swift · PostgresNIO Direct PostgresNIO 1.33.3 PostgresConnection.connect / PostgresClient direct-nio-cert NIOSSL trustRoots = .file(root.crt), certificate chain and private key loaded at startup value Native dependencies without-libpq mtls key Restart/reload required">
-    <td><a class="result" href="../drivers/swift-postgresnio/#direct-nio-cert" data-case="direct-nio-cert" aria-label="Restart/reload required · Swift · PostgresNIO · Direct · Certificate · TLS options · TLS context">❌</a></td>
-    <td><span class="tag cert">Certificate</span></td>
-    <td><a class="language" href="../drivers/swift-postgresnio/"><img src="../assets/swift.svg" alt="Swift" aria-hidden="true"><span>PostgresNIO<small>Swift</small></span></a></td>
-    <td>Direct</td>
-    <td>TLS options<small>Fields</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/swift-postgresnio/#direct-nio-cert">TLS context</a></td>
-  </tr>
-<tr class="unsupported" data-group="swift-postgresnio-direct" data-driver="swift-postgresnio" data-kind="native" data-mode="direct" data-connection="direct" data-rotation="password" data-interface="options" data-controls="fields" data-delivery="value" data-search="Swift · PostgresNIO Direct PostgresNIO 1.33.3 PostgresConnection.connect / PostgresClient direct-nio-startup The app passes the original username and password in its connection options. value Native dependencies without-libpq token iam Restart/reload required">
-    <td><a class="result" href="../drivers/swift-postgresnio/#direct-nio-startup" data-case="direct-nio-startup" aria-label="Restart/reload required · Swift · PostgresNIO · Direct · Password · Options · Startup password">❌</a></td>
-    <td><span class="tag password">Password</span></td>
-    <td><a class="language" href="../drivers/swift-postgresnio/"><img src="../assets/swift.svg" alt="Swift" aria-hidden="true"><span>PostgresNIO<small>Swift</small></span></a></td>
-    <td>Direct</td>
-    <td>Options<small>Fields</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/swift-postgresnio/#direct-nio-startup">Startup password</a></td>
-  </tr>
-<tr class="unsupported" data-group="swift-postgresnio-direct" data-driver="swift-postgresnio" data-kind="native" data-mode="direct" data-connection="direct" data-rotation="server-ca" data-interface="tls-options" data-controls="fields" data-delivery="value" data-search="Swift · PostgresNIO Direct PostgresNIO 1.33.3 PostgresConnection.connect / PostgresClient direct-nio-trust NIOSSL trustRoots = .file(root.crt), certificate chain and private key loaded at startup value Native dependencies without-libpq Restart/reload required">
-    <td><a class="result" href="../drivers/swift-postgresnio/#direct-nio-trust" data-case="direct-nio-trust" aria-label="Restart/reload required · Swift · PostgresNIO · Direct · Server CA · TLS options · TLS context">❌</a></td>
-    <td><span class="tag trust">Server CA</span></td>
-    <td><a class="language" href="../drivers/swift-postgresnio/"><img src="../assets/swift.svg" alt="Swift" aria-hidden="true"><span>PostgresNIO<small>Swift</small></span></a></td>
-    <td>Direct</td>
-    <td>TLS options<small>Fields</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/swift-postgresnio/#direct-nio-trust">TLS context</a></td>
-  </tr>
-<tr class="unsupported" data-group="swift-postgresnio-direct" data-driver="swift-postgresnio" data-kind="native" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="options" data-controls="fields" data-delivery="value" data-search="Swift · PostgresNIO Direct PostgresNIO 1.33.3 PostgresConnection.connect / PostgresClient direct-nio-startup-user The app passes the original username and password in its connection options. value Native dependencies without-libpq Restart/reload required">
-    <td><a class="result" href="../drivers/swift-postgresnio/#direct-nio-startup-user" data-case="direct-nio-startup-user" aria-label="Restart/reload required · Swift · PostgresNIO · Direct · Username · Options · Startup username">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/swift-postgresnio/"><img src="../assets/swift.svg" alt="Swift" aria-hidden="true"><span>PostgresNIO<small>Swift</small></span></a></td>
-    <td>Direct</td>
-    <td>Options<small>Fields</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/swift-postgresnio/#direct-nio-startup-user">Startup username</a></td>
   </tr>
 <tr class="unsupported group-start" data-group="swift-postgresnio-pooled" data-driver="swift-postgresnio" data-kind="native" data-mode="postgresclient" data-connection="pooled" data-rotation="certificate" data-interface="postgresclient-configuration" data-controls="application-code" data-delivery="value" data-search="Swift · PostgresNIO PostgresClient PostgresNIO 1.33.3 PostgresConnection.connect / PostgresClient attempt-nio-cert let config = PostgresClient.Configuration( host: host, port: port, username: user, password: password, database: database, tls: .require(tls) ) let client = PostgresClient(configuration: config) value Native dependencies without-libpq mtls key Restart/reload required">
     <td><a class="result" href="../drivers/swift-postgresnio/#attempt-nio-cert" data-case="attempt-nio-cert" aria-label="Restart/reload required · Swift · PostgresNIO · PostgresClient · Certificate · PostgresClient.Configuration · Startup settings">❌</a></td>
@@ -6614,15 +6040,6 @@
     <td>By reference</td>
     <td class="setup"><a href="../drivers/tcl-pgtcl/#direct-tcl-service-user">Service user</a><small>Dynamic login tested</small></td>
   </tr>
-<tr class="unsupported" data-group="tcl-pgtcl-direct" data-driver="tcl-pgtcl" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="uri" data-controls="string" data-delivery="value" data-search="Tcl · Pgtcl Direct Pgtcl 3.0.1 pg_connect -conninfo direct-tcl-password-user postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Uses libpq Restart/reload required">
-    <td><a class="result" href="../drivers/tcl-pgtcl/#direct-tcl-password-user" data-case="direct-tcl-password-user" aria-label="Restart/reload required · Tcl · Pgtcl · Direct · Username · URI · Inline user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/tcl-pgtcl/"><span class="monogram" aria-hidden="true">Tc</span><span>Pgtcl<small>Tcl</small></span></a></td>
-    <td>Direct</td>
-    <td>URI<small>String</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/tcl-pgtcl/#direct-tcl-password-user">Inline user</a></td>
-  </tr>
 <tr class=" group-start" data-group="typescript-node-postgres-direct" data-driver="typescript-node-postgres" data-kind="runtime" data-mode="direct" data-connection="direct" data-rotation="certificate" data-interface="uri" data-controls="string" data-delivery="reference" data-search="TypeScript · Node.js · pg Direct pg 8.23.1 · TypeScript 5.9.3 Client / Pool direct-ts-path postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key reference Runtime only without-libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/typescript-node-postgres/#direct-ts-path" data-case="direct-ts-path" aria-label="Automatic rotation · TypeScript · Node.js · pg · Direct · Certificate · URI · Cert + key paths">✅</a></td>
     <td><span class="tag cert">Certificate</span></td>
@@ -6631,15 +6048,6 @@
     <td>URI<small>String</small></td>
     <td>By reference</td>
     <td class="setup"><a href="../drivers/typescript-node-postgres/#direct-ts-path">Cert + key paths</a></td>
-  </tr>
-<tr class="unsupported" data-group="typescript-node-postgres-direct" data-driver="typescript-node-postgres" data-kind="runtime" data-mode="direct" data-connection="direct" data-rotation="certificate" data-interface="tls-object" data-controls="fields" data-delivery="value" data-search="TypeScript · Node.js · pg Direct pg 8.23.1 · TypeScript 5.9.3 Client / Pool direct-ts-fixed The app loads TLS material into a reusable object at startup. value Runtime only without-libpq mtls key Restart/reload required">
-    <td><a class="result" href="../drivers/typescript-node-postgres/#direct-ts-fixed" data-case="direct-ts-fixed" aria-label="Restart/reload required · TypeScript · Node.js · pg · Direct · Certificate · TLS object · TLS buffers">❌</a></td>
-    <td><span class="tag cert">Certificate</span></td>
-    <td><a class="language" href="../drivers/typescript-node-postgres/"><img src="../assets/typescript.svg" alt="TypeScript" aria-hidden="true"><span>Node.js · pg<small>TypeScript</small></span></a></td>
-    <td>Direct</td>
-    <td>TLS object<small>Fields</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/typescript-node-postgres/#direct-ts-fixed">TLS buffers</a></td>
   </tr>
 <tr class="" data-group="typescript-node-postgres-direct" data-driver="typescript-node-postgres" data-kind="runtime" data-mode="direct" data-connection="direct" data-rotation="password" data-interface="uri" data-controls="string-env" data-delivery="reference" data-search="TypeScript · Node.js · pg Direct pg 8.23.1 · TypeScript 5.9.3 Client / Pool direct-ts-pass postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt PGPASSFILE=/run/postgres/pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE reference Runtime only without-libpq token iam Automatic rotation">
     <td><a class="result" href="../drivers/typescript-node-postgres/#direct-ts-pass" data-case="direct-ts-pass" aria-label="Automatic rotation · TypeScript · Node.js · pg · Direct · Password · URI · PGPASSFILE">✅</a></td>
@@ -6658,24 +6066,6 @@
     <td>URI<small>String</small></td>
     <td>By reference</td>
     <td class="setup"><a href="../drivers/typescript-node-postgres/#direct-ts-path-trust">Root CA path</a></td>
-  </tr>
-<tr class="unsupported" data-group="typescript-node-postgres-direct" data-driver="typescript-node-postgres" data-kind="runtime" data-mode="direct" data-connection="direct" data-rotation="server-ca" data-interface="tls-object" data-controls="fields" data-delivery="value" data-search="TypeScript · Node.js · pg Direct pg 8.23.1 · TypeScript 5.9.3 Client / Pool direct-ts-fixed-trust The app loads TLS material into a reusable object at startup. value Runtime only without-libpq Restart/reload required">
-    <td><a class="result" href="../drivers/typescript-node-postgres/#direct-ts-fixed-trust" data-case="direct-ts-fixed-trust" aria-label="Restart/reload required · TypeScript · Node.js · pg · Direct · Server CA · TLS object · TLS buffers">❌</a></td>
-    <td><span class="tag trust">Server CA</span></td>
-    <td><a class="language" href="../drivers/typescript-node-postgres/"><img src="../assets/typescript.svg" alt="TypeScript" aria-hidden="true"><span>Node.js · pg<small>TypeScript</small></span></a></td>
-    <td>Direct</td>
-    <td>TLS object<small>Fields</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/typescript-node-postgres/#direct-ts-fixed-trust">TLS buffers</a></td>
-  </tr>
-<tr class="unsupported" data-group="typescript-node-postgres-direct" data-driver="typescript-node-postgres" data-kind="runtime" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="uri" data-controls="string-env" data-delivery="value" data-search="TypeScript · Node.js · pg Direct pg 8.23.1 · TypeScript 5.9.3 Client / Pool direct-ts-pass-user postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt PGPASSFILE=/run/postgres/pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Runtime only without-libpq Restart/reload required">
-    <td><a class="result" href="../drivers/typescript-node-postgres/#direct-ts-pass-user" data-case="direct-ts-pass-user" aria-label="Restart/reload required · TypeScript · Node.js · pg · Direct · Username · URI · Inline user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/typescript-node-postgres/"><img src="../assets/typescript.svg" alt="TypeScript" aria-hidden="true"><span>Node.js · pg<small>TypeScript</small></span></a></td>
-    <td>Direct</td>
-    <td>URI<small>String + env</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/typescript-node-postgres/#direct-ts-pass-user">Inline user</a></td>
   </tr>
 <tr class=" group-start" data-group="typescript-node-postgres-pooled" data-driver="typescript-node-postgres" data-kind="runtime" data-mode="knex-tarn" data-connection="pooled" data-rotation="certificate" data-interface="knex-connection-settings" data-controls="string" data-delivery="reference" data-search="TypeScript · Node.js · pg Knex / tarn pg 8.23.1 · TypeScript 5.9.3 · Knex 3.3.0 · tarn 3.1.2 knex({ client: 'pg', connection }) native-knexts-cert knex({ client: &quot;pg&quot;, connection: { connectionString: &quot;postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key&quot; }, pool: { min: 0, max: 2 } }) reference Runtime only without-libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/typescript-node-postgres/#native-knexts-cert" data-case="native-knexts-cert" aria-label="Automatic rotation · TypeScript · Node.js · pg · Knex / tarn · Certificate · Knex connection settings · Cert + key paths">✅</a></td>
@@ -6830,15 +6220,6 @@
     <td>By reference</td>
     <td class="setup"><a href="../drivers/visual-basic-npgsql/#direct-vb-trust">Root CA path</a></td>
   </tr>
-<tr class="unsupported" data-group="visual-basic-npgsql-direct" data-driver="visual-basic-npgsql" data-kind="runtime" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="key-value" data-controls="string" data-delivery="value" data-search="Visual Basic · Npgsql Direct Npgsql 10.0.4 · .NET 10 NpgsqlDataSource.OpenConnection direct-vb-password-user Host=127.0.0.1;Port=5432;Database=postgres;Username=app;SSL Mode=VerifyFull;Root Certificate=root.crt;Passfile=pgpass;Pooling=false # pgpass 127.0.0.1:5432:postgres:app:VALUE value Runtime only without-libpq Restart/reload required">
-    <td><a class="result" href="../drivers/visual-basic-npgsql/#direct-vb-password-user" data-case="direct-vb-password-user" aria-label="Restart/reload required · Visual Basic · Npgsql · Direct · Username · Key-value · Inline user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/visual-basic-npgsql/"><img src="../assets/visualbasic.svg" alt="Visual Basic" aria-hidden="true"><span>Npgsql<small>Visual Basic</small></span></a></td>
-    <td>Direct</td>
-    <td>Key-value<small>String</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/visual-basic-npgsql/#direct-vb-password-user">Inline user</a></td>
-  </tr>
 <tr class=" group-start" data-group="visual-basic-npgsql-pooled" data-driver="visual-basic-npgsql" data-kind="runtime" data-mode="npgsql" data-connection="pooled" data-rotation="certificate" data-interface="key-value" data-controls="string" data-delivery="reference" data-search="Visual Basic · Npgsql Npgsql Npgsql 10.0.4 · .NET 10 NpgsqlDataSource.OpenConnection pooled-vb-cert Host=127.0.0.1;Port=5432;Database=postgres;Username=reader;SSL Mode=VerifyFull;Root Certificate=root.crt;SSL Certificate=client.crt;SSL Key=client.key reference Runtime only without-libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/visual-basic-npgsql/#pooled-vb-cert" data-case="pooled-vb-cert" aria-label="Automatic rotation · Visual Basic · Npgsql · Npgsql · Certificate · Key-value · Cert + key paths">✅</a></td>
     <td><span class="tag cert">Certificate</span></td>
@@ -6947,25 +6328,7 @@
     <td>By reference</td>
     <td class="setup"><a href="../drivers/zig-libpq-bindings/#direct-zig-service-user">Service user</a><small>Dynamic login tested</small></td>
   </tr>
-<tr class="unsupported" data-group="zig-libpq-bindings-direct" data-driver="zig-libpq-bindings" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="uri" data-controls="string" data-delivery="value" data-search="Zig · libpq bindings Direct libpq 18.7 PQconnectdb direct-zig-password-user postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Uses libpq Restart/reload required">
-    <td><a class="result" href="../drivers/zig-libpq-bindings/#direct-zig-password-user" data-case="direct-zig-password-user" aria-label="Restart/reload required · Zig · libpq bindings · Direct · Username · URI · Inline user">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/zig-libpq-bindings/"><img src="../assets/zig.svg" alt="Zig" aria-hidden="true"><span>libpq bindings<small>Zig</small></span></a></td>
-    <td>Direct</td>
-    <td>URI<small>String</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/zig-libpq-bindings/#direct-zig-password-user">Inline user</a></td>
-  </tr>
-<tr class="unsupported group-start" data-group="zig-pg-zig-direct" data-driver="zig-pg-zig" data-kind="native" data-mode="direct" data-connection="direct" data-rotation="password" data-interface="options" data-controls="fields" data-delivery="value" data-search="Zig · pg.zig Direct pg.zig 6655fd9 · Zig 0.14.1 pg.Conn.openAndAuth / pg.Pool.init direct-pgzig-startup The app passes the original username and password in its connection options. value Native dependencies without-libpq token iam Restart/reload required">
-    <td><a class="result" href="../drivers/zig-pg-zig/#direct-pgzig-startup" data-case="direct-pgzig-startup" aria-label="Restart/reload required · Zig · pg.zig · Direct · Password · Options · Startup password">❌</a></td>
-    <td><span class="tag password">Password</span></td>
-    <td><a class="language" href="../drivers/zig-pg-zig/"><img src="../assets/zig.svg" alt="Zig" aria-hidden="true"><span>pg.zig<small>Zig</small></span></a></td>
-    <td>Direct</td>
-    <td>Options<small>Fields</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/zig-pg-zig/#direct-pgzig-startup">Startup password</a></td>
-  </tr>
-<tr class="" data-group="zig-pg-zig-direct" data-driver="zig-pg-zig" data-kind="native" data-mode="direct" data-connection="direct" data-rotation="server-ca" data-interface="tls-options" data-controls="fields" data-delivery="reference" data-search="Zig · pg.zig Direct pg.zig 6655fd9 · Zig 0.14.1 pg.Conn.openAndAuth / pg.Pool.init direct-pgzig-trust tls.verify_full = root.crt reference Native dependencies without-libpq Automatic rotation">
+<tr class=" group-start" data-group="zig-pg-zig-direct" data-driver="zig-pg-zig" data-kind="native" data-mode="direct" data-connection="direct" data-rotation="server-ca" data-interface="tls-options" data-controls="fields" data-delivery="reference" data-search="Zig · pg.zig Direct pg.zig 6655fd9 · Zig 0.14.1 pg.Conn.openAndAuth / pg.Pool.init direct-pgzig-trust tls.verify_full = root.crt reference Native dependencies without-libpq Automatic rotation">
     <td><a class="result" href="../drivers/zig-pg-zig/#direct-pgzig-trust" data-case="direct-pgzig-trust" aria-label="Automatic rotation · Zig · pg.zig · Direct · Server CA · TLS options · Root CA path">✅</a></td>
     <td><span class="tag trust">Server CA</span></td>
     <td><a class="language" href="../drivers/zig-pg-zig/"><img src="../assets/zig.svg" alt="Zig" aria-hidden="true"><span>pg.zig<small>Zig</small></span></a></td>
@@ -6973,15 +6336,6 @@
     <td>TLS options<small>Fields</small></td>
     <td>By reference</td>
     <td class="setup"><a href="../drivers/zig-pg-zig/#direct-pgzig-trust">Root CA path</a></td>
-  </tr>
-<tr class="unsupported" data-group="zig-pg-zig-direct" data-driver="zig-pg-zig" data-kind="native" data-mode="direct" data-connection="direct" data-rotation="username" data-interface="options" data-controls="fields" data-delivery="value" data-search="Zig · pg.zig Direct pg.zig 6655fd9 · Zig 0.14.1 pg.Conn.openAndAuth / pg.Pool.init direct-pgzig-startup-user The app passes the original username and password in its connection options. value Native dependencies without-libpq Restart/reload required">
-    <td><a class="result" href="../drivers/zig-pg-zig/#direct-pgzig-startup-user" data-case="direct-pgzig-startup-user" aria-label="Restart/reload required · Zig · pg.zig · Direct · Username · Options · Startup username">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/zig-pg-zig/"><img src="../assets/zig.svg" alt="Zig" aria-hidden="true"><span>pg.zig<small>Zig</small></span></a></td>
-    <td>Direct</td>
-    <td>Options<small>Fields</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/zig-pg-zig/#direct-pgzig-startup-user">Startup username</a></td>
   </tr>
 <tr class="unsupported group-start" data-group="zig-pg-zig-pooled" data-driver="zig-pg-zig" data-kind="native" data-mode="pg-pool-zig" data-connection="pooled" data-rotation="password" data-interface="options" data-controls="fields" data-delivery="value" data-search="Zig · pg.zig pg.Pool (Zig) pg.zig 6655fd9 · Zig 0.14.1 pg.Conn.openAndAuth / pg.Pool.init pooled-pgzig-startup The app passes the original username and password in its connection options. value Native dependencies without-libpq token iam Restart/reload required">
     <td><a class="result" href="../drivers/zig-pg-zig/#pooled-pgzig-startup" data-case="pooled-pgzig-startup" aria-label="Restart/reload required · Zig · pg.zig · pg.Pool (Zig) · Password · Options · Startup password">❌</a></td>
@@ -7034,4 +6388,4 @@
   </div>
 </section>
 </main>
- <footer class="wrap"><a href="../guide/">Setup guide</a><a href="../providers/">Providers</a><a href="../helpers/">Helpers</a><a href="../drivers/">Drivers</a><a href="../matrix/">Compatibility matrix</a><a href="../testing/">How I test</a></footer></body></html>
+ <footer class="wrap"><a href="../guide/">Guide</a><a href="../providers/">Providers</a><a href="../helpers/">Helpers</a><a href="../drivers/">Drivers</a><a href="../matrix/">Matrix</a><a href="../testing/">About</a></footer></body></html>

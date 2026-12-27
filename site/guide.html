@@ -32,25 +32,37 @@
     For example, a username like <code>orders_api</code>.</p>
   {{architecture}}
   <h2 id="setup">Passing credentials</h2>
-  <p>Most apps read their settings once at startup. The driver connects the app to
-    Postgres. Some drivers check the file every time they connect.</p>
+  <p>Most apps read their settings once at startup. For each credential, check who reads
+    the file and when they read it again.</p>
+  <p>Both apps and drivers can receive a credential or a reference to it.
+    Here are some examples of how an app might pass credentials to the driver.</p>
   <div class="compare-inputs">
     <section>
       <h3>Pass by value</h3>
       <code>user=orders_api password=VALUE</code>
-      <p>The app gives the driver a username and password. To pick up changes,
-        the app must reread its settings.</p>
+      <p>The app passes the username and password once at startup.
+        If a connection pool later needs to grow by adding new connections,
+        by default it will use the original password for each one.</p>
+      <p>This can fail if the credential has rotated.</p>
     </section>
     <section>
       <h3>Pass by reference</h3>
       <code>service=orders</code>
-      <p>The app gives the driver a service name. If the driver rereads the
-        <a href="#named-service">service file</a> at each login, both the username and password can rotate.</p>
+      <p>The app passes a service name once at startup.
+        If a connection pool later needs to grow by adding new connections,
+        by default it will dynamically read the rotated current/latest password
+        from the <a href="#named-service">service file</a>.</p>
     </section>
   </div>
-
+  <p>If you control the app’s source code, you can often
+    <a href="https://docs.databricks.com/aws/en/oltp/projects/external-apps-connect">fetch credentials directly from the provider</a>.
+    For automatic rotation, the driver and pool must accept updated credentials.
+    Most pools we tested support a <a href="@/matrix/?interface=callbacks&amp;rotation=password">callback</a>
+    that asks the app for the current password each time the pool opens a new connection.
+    This avoids reusing the password from startup.
+    <a href="@/matrix/?controls=application-code">Check your pool</a>.</p>
   <h2 id="decision">Choosing a rotation strategy</h2>
-  <p>Most rotations keep the same username. In the <a href="@/providers/">setups listed here</a>,
+  <p>Most rotations of secrets keep the same username. Among <a href="@/providers/">providers listed here</a>,
     only dynamic database roles and alternating users change it.</p>
   {{rotation-flow}}
   <p id="verify"><strong>Automatic rotation</strong> means the driver uses the new credentials
@@ -70,71 +82,74 @@
     lifetimes to your maintenance schedule. With a weekly maintenance window, consider rotating
     <strong>every two to four weeks</strong>.
     Leave time to retry before the old credentials expire.</p>
+  <p>Restarts are most often required with vendor-packaged commercial off-the-shelf (COTS)
+    software that reads credentials only at startup.</p>
 
   <h2 id="controls">Configuring your application</h2>
-  <p>In the <a href="@/matrix/">matrix</a>, select your driver and the field that changes.
-    Choose your pool by name if your app reuses connections.
-    Otherwise, choose <strong>Direct</strong>. If you can’t change the app’s code, choose
-    <strong>Settings only</strong> under <strong>All app inputs</strong>.</p>
-  <p id="lengths">Check your <a href="@/drivers/">driver’s page</a> for password length limits
-    and how the helper should write special characters.</p>
+  <p>Start with the database settings your application lets you change.</p>
   <dl class="choices">
-    <dt id="named-service">Raw connection string</dt>
-    <dd>If the driver supports named services, pass <code>service=orders</code> in a
-      <a href="https://www.postgresql.org/docs/current/libpq-pgservice.html">libpq connection string</a>
-      or as a query parameter in a <a href="#roles">pgJDBC URL</a>.
-      Put <code>user</code> and <code>password</code> under <code>[orders]</code> in
-      <code>~/.pg_service.conf</code>. Omit both from the app.
-      In psycopg, <a href="{{test-psy-native-service-direct}}">direct</a> and
-      <a href="{{test-psy-native-service-pooled}}">pooled</a> connections picked up the new user
-      unless the app <a href="{{test-psy-native-service-dsn-pooled}}">supplied its own</a>.</dd>
-    <dt>Password file</dt>
-    <dd>If only the password changes, a connection string like
-      <code>user=orders_api passfile=/run/db/pgpass</code> can keep the username in the app.
-      Remove any <a href="@/drivers/java-pgjdbc/#precedence">password that overrides the file</a>.</dd>
-    <dt>Username and password</dt>
-    <dd>If both are required, update the app’s settings and
-      <a href="#live-reload">reload or restart</a>. If the password is optional,
-      omit it to let the driver look for a password file. Sending an empty string
-      <a href="{{test-jdbc-native-blank}}">blocked lookup in pgJDBC</a> but
-      <a href="{{test-psy-native-blank-pooled}}">worked in psycopg</a>.</dd>
-    <dt>Environment</dt>
-    <dd>If supported, set <code>PGPASSFILE</code> to the file path or use
-      the default password file for the account running the app. Remove <code>PGPASSWORD</code> if it
-      <a href="{{test-go-direct-environment}}">overrides the file</a>.</dd>
-    <dt>TLS certificates</dt>
-    <dd>Give the driver paths to the client certificate and key.
-      Test changes to the server’s certificate authority (CA) separately.</dd>
+    <dt id="named-service">Connection string</dt>
+    <dd>A complete connection string can give you access to extra driver settings.
+      <ul>
+        <li><code>service=orders</code> can move both the username and password into a
+          <a href="#roles">service file</a>.</li>
+        <li><code>passfile=/run/db/pgpass</code> can move just the password into a password file.</li>
+      </ul>
+      Leave any credentials the file supplies out of the app’s settings.</dd>
+    <dt>Username and password fields</dt>
+    <dd>If the password is optional, omit it. The driver may automatically look for a password file.
+      An empty password and an omitted password can behave differently.
+      If both fields are required, you’ll generally need to
+      <a href="#live-reload">reload or restart the app</a>.</dd>
+    <dt>Environment variables</dt>
+    <dd>Even if the app has no file settings, the driver may support <code>PGPASSFILE</code>,
+      <code>PGSERVICE</code>, <code>PGSERVICEFILE</code> or default file locations.</dd>
+    <dt>Certificate settings</dt>
+    <dd>If the app accepts paths to a client certificate and private key, have the helper
+      replace those files. Check rotation of the server’s certificate authority (CA) separately.</dd>
   </dl>
+  <h3>Check compatibility</h3>
+  <p>Open the <a href="@/matrix/?controls=settings">matrix</a> with <strong>Settings only</strong>
+    selected. Choose your driver, the credential that changes and your pool.
+    If you don’t use a pool, select <strong>Direct</strong>.</p>
+  <p><strong>A driver that accepts a file may still cache its contents.</strong>
+    Check which connection interface and settings worked in our tests.</p>
+  <p id="lengths">The <a href="@/drivers/">driver pages</a> explain which settings take precedence,
+    how to quote and escape special characters, and how long passwords can be.</p>
 
   <h2 id="examples">Examples</h2>
-  <h3 id="roles">Java with Vault or OpenBao</h3>
-  <p>Set the JDBC URL once. Leave the username and password out of the app’s settings.</p>
-  <pre><code>jdbc:postgresql://db.example.com:5432/orders?service=orders&amp;sslmode=verify-full&amp;sslrootcert=/run/db/root.crt</code></pre>
-  <p>Have the <a href="@/helpers/#delivery">helper</a> write the exact
-    <a href="https://developer.hashicorp.com/vault/api-docs/secret/databases/postgresql#username_template">generated username</a>
-    and password to one file in the Java user’s home directory. Replace <code>VALUE</code>
-    with the issued password. To use a different path, set <code>PGSERVICEFILE</code>.</p>
-  <pre><code># ~/.pg_service.conf
+  <details class="guide-example">
+    <summary><h3>Java with OpenBao or Vault</h3></summary>
+    <div id="roles">
+      <p>Set the JDBC URL once. Leave the username and password out of the app’s settings.</p>
+      <pre><code>jdbc:postgresql://db.example.com:5432/orders?service=orders&amp;sslmode=verify-full&amp;sslrootcert=/run/db/root.crt</code></pre>
+      <p>Have the <a href="@/helpers/#delivery">helper</a> write the exact
+        <a href="https://developer.hashicorp.com/vault/api-docs/secret/databases/postgresql#username_template">generated username</a>
+        and password to one file in the Java user’s home directory. Replace <code>VALUE</code>
+        with the issued password. To use a different path, set <code>PGSERVICEFILE</code>.</p>
+      <pre><code># ~/.pg_service.conf
 [orders]
 user=orders_api_42
 password=VALUE</code></pre>
-  <p>Replace the whole file when the login changes. In local tests,
-    <a href="{{test-jdbc-native-service-user}}">pgJDBC</a> and
-    <a href="{{test-jdbc-native-hikari-service-user}}">HikariCP</a> both picked up the new pair.
-    A <a href="{{test-pooled-hikari-pass-user}}">username set in the URL</a> stayed fixed.</p>
-  <p>Already using a password file? Keep only <code>user</code> in the service and put the
-    <a href="@/drivers/java-pgjdbc/#escaping">escaped password</a> in the matching entry.
-    This <a href="{{test-pooled-hikari-service-user}}">two-file setup</a> worked with Vault and OpenBao.
-    <a href="@/helpers/#delivery">Publish the password entry first</a>.</p>
-
-  <h3 id="spiffe">Go with SPIFFE Helper</h3>
-  <p>Here the workload <code>spiffe://example.org/ns/prod/sa/orders-api</code>
-    can log in as <code>orders_api</code>. That Postgres role stays the same
-    when the certificate or token changes.</p>
-  <p>Give <a href="@/helpers/#spiffe">SPIFFE Helper</a> access to the Workload API socket
-    and a directory the app can read. Adjust the paths and token audience for your setup.</p>
-  <pre><code># helper.conf
+      <p>Replace the whole file when the login changes. In local tests,
+        <a href="{{test-jdbc-native-service-user}}">pgJDBC</a> and
+        <a href="{{test-jdbc-native-hikari-service-user}}">HikariCP</a> both picked up the new pair.
+        A <a href="{{test-pooled-hikari-pass-user}}">username set in the URL</a> stayed fixed.</p>
+      <p>Already using a password file? Keep only <code>user</code> in the service and put the
+        <a href="@/drivers/java-pgjdbc/#escaping">escaped password</a> in the matching entry.
+        This <a href="{{test-pooled-hikari-service-user}}">two-file setup</a> worked with Vault and OpenBao.
+        <a href="@/helpers/#delivery">Publish the password entry first</a>.</p>
+    </div>
+  </details>
+  <details class="guide-example">
+    <summary><h3>Go with SPIFFE Helper</h3></summary>
+    <div id="spiffe">
+      <p>Here the workload <code>spiffe://example.org/ns/prod/sa/orders-api</code>
+        can log in as <code>orders_api</code>. That Postgres role stays the same
+        when the certificate or token changes.</p>
+      <p>Give <a href="@/helpers/#spiffe">SPIFFE Helper</a> access to the Workload API socket
+        and a directory the app can read. Adjust the paths and token audience for your setup.</p>
+      <pre><code># helper.conf
 agent_address = "/tmp/spire-agent/public/api.sock"
 cert_dir = "/run/db"
 daemon_mode = true
@@ -142,29 +157,32 @@ svid_file_name = "svid.pem"
 svid_key_file_name = "svid_key.pem"
 svid_bundle_file_name = "svid_bundle.pem"
 jwt_svids = [{jwt_audience="postgres", jwt_svid_file_name="jwt_svid.token"}]</code></pre>
-  <h4>Client certificate (X.509-SVID)</h4>
-  <p>Point the app at the helper’s certificate and key. Put the CA that verifies
-    the database server in <code>server-ca.pem</code>.</p>
-  <pre><code>host=db.example.com port=5432 dbname=orders user=orders_api
+      <h4>Client certificate (X.509-SVID)</h4>
+      <p>Point the app at the helper’s certificate and key. Put the CA that verifies
+        the database server in <code>server-ca.pem</code>.</p>
+      <pre><code>host=db.example.com port=5432 dbname=orders user=orders_api
 sslmode=verify-full sslrootcert=/run/db/server-ca.pem
 sslcert=/run/db/svid.pem sslkey=/run/db/svid_key.pem</code></pre>
-  <p>Postgres must trust the issuer and match the certificate’s
-    <a href="https://www.postgresql.org/docs/current/auth-pg-hba-conf.html">common name or distinguished name</a>
-    to <code>orders_api</code>. A SPIFFE URI alone won’t work. Check the certificate because
-    <a href="https://spiffe.io/docs/latest/spiffe-specs/x509-svid/">the subject can be empty</a>.</p>
-  <p>With pgx 5.13.0, both <a href="{{test-go-pool-cert}}">pgxpool</a> and
-    <a href="{{test-go-sql-cert}}">database/sql</a> used the new client certificate.
-    For a new server CA, <a href="{{test-go-sql-trust}}">sql.Open</a> reread the file
-    while <a href="{{test-pooled-pgx-trust}}">pgxpool</a> kept the old CA.</p>
+      <p>Postgres must trust the issuer and match the certificate’s
+        <a href="https://www.postgresql.org/docs/current/auth-pg-hba-conf.html">common name or distinguished name</a>
+        to <code>orders_api</code>. Check the certificate because
+        <a href="https://spiffe.io/docs/latest/spiffe-specs/x509-svid/">the subject can be empty</a>.
+        Matching the SPIFFE URI directly is <a href="@/providers/#spiffe-note">a proposal for a future Postgres release</a>.</p>
+      <p>With pgx 5.13.0, both <a href="{{test-go-pool-cert}}">pgxpool</a> and
+        <a href="{{test-go-sql-cert}}">database/sql</a> used the new client certificate.
+        For a new server CA, <a href="{{test-go-sql-trust}}">sql.Open</a> reread the file
+        while <a href="{{test-pooled-pgx-trust}}">pgxpool</a> kept the old CA.</p>
 
-  <h4>Signed token (JWT-SVID)</h4>
-  <p>Use this only if the server or gateway accepts a token as the password,
-    <a href="https://spiffe.io/docs/latest/spiffe-specs/jwt-svid/">validates the token</a>
-    and maps the identity to a database user. If the server requires OAuth, use an OAuth client.</p>
-  <p><a href="https://github.com/spiffe/spiffe-helper/blob/v0.12.4/README.md">SPIFFE Helper</a>
-    writes a raw token. Each time it changes, a separate formatting step must
-    replace <code>JWT_SVID</code> in the password file with the new token.</p>
-  <pre><code># Go lib/pq with database/sql
+      <h4 id="jwt-svid">Signed token (JWT-SVID)</h4>
+      <p>Postgres 19 can accept a JWT-SVID in the password field through
+        <a href="https://www.postgresql.org/docs/19/auth-pam.html">PAM</a>.
+        A <a href="@/helpers/#pam">PAM validator</a> must verify the
+        <a href="https://spiffe.io/docs/latest/spiffe-specs/jwt-svid/">signature, audience and expiry</a>
+        and check that the SPIFFE ID may use the requested role.</p>
+      <p><a href="https://github.com/spiffe/spiffe-helper/blob/v0.12.4/README.md">SPIFFE Helper</a>
+        writes a raw token. Each time it changes, a separate formatting step must
+        replace <code>JWT_SVID</code> in the password file with the new token.</p>
+      <pre><code># Go lib/pq with database/sql
 host=db.example.com port=5432 dbname=orders user=orders_api
 sslmode=verify-full sslrootcert=/run/db/server-ca.pem
 
@@ -172,13 +190,15 @@ PGPASSFILE=/run/db/pgpass
 
 # pgpass
 db.example.com:5432:orders:orders_api:JWT_SVID</code></pre>
-  <p>With <code>database/sql</code>, <a href="{{test-go-pq-jwt}}">lib/pq</a> and
-    <a href="{{test-go-sql-jwt}}">sql.Open("pgx", dsn)</a> read the new token.
-    For pgx, set <code>passfile=/run/db/pgpass</code> in the DSN.
-    <a href="{{test-go-direct-jwt}}">pgx.Connect</a> also reread it.
-    <a href="{{test-go-opendb-jwt}}">stdlib.OpenDB</a> with parsed settings
-    and <a href="{{test-go-pool-jwt}}">pgxpool</a> kept the old token.</p>
-  <p>The <a href="@/testing/">local tests</a> used SPIFFE Helper 0.12.4 and checked
-    token delivery with SCRAM. They didn’t test server-side JWT validation, SPIRE issuance
-    or automatic renewal.</p>
+      <p>With <code>database/sql</code>, <a href="{{test-go-pq-jwt}}">lib/pq</a> and
+        <a href="{{test-go-sql-jwt}}">sql.Open("pgx", dsn)</a> read the new token.
+        For pgx, set <code>passfile=/run/db/pgpass</code> in the DSN.
+        <a href="{{test-go-direct-jwt}}">pgx.Connect</a> also reread it.
+        <a href="{{test-go-opendb-jwt}}">stdlib.OpenDB</a> with parsed settings
+        and <a href="{{test-go-pool-jwt}}">pgxpool</a> kept the old token.</p>
+      <p>The <a href="@/testing/#reconnect">local tests</a> used SPIFFE Helper 0.12.4 and checked
+        token delivery with SCRAM. They didn’t test server-side JWT validation, SPIRE issuance
+        or automatic renewal.</p>
+    </div>
+  </details>
 </article>

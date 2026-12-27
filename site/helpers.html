@@ -6,10 +6,6 @@
   </p>
   <p>It’s common to write your own helper. A <a href="#aws">simple script</a> can fetch
     a token, format it for the driver and replace the file before the old token expires.</p>
-  <p>If you control the app’s source code, you can often
-    <a href="https://docs.databricks.com/aws/en/oltp/projects/external-apps-connect">fetch credentials directly from the provider</a>.
-    For automatic rotation, the driver and any connection pool must let the app supply
-    updated credentials for new connections. <a href="@/matrix/?controls=application-code">Check your pool</a>.</p>
   <div class="jump-list">
     <a href="#projects">Open-source helpers</a><a href="#examples">Articles &amp; examples</a>
     <a href="#delivery">Helper design requirements</a>
@@ -21,24 +17,33 @@
       <tr><th scope="col">Helper</th><th scope="col">What it writes</th></tr>
     </thead>
     <tbody>
-      <tr id="spiffe">
-        <th scope="row">
-          <a href="https://github.com/spiffe/spiffe-helper/blob/v0.12.4/README.md">SPIFFE Helper</a>
-        </th>
-        <td>
-          Writes certificates, keys, trust bundles and <a href="@/guide/#spiffe">JWT-SVIDs</a>.
-          <a href="https://github.com/spiffe/spiffe-helper/releases/tag/v0.12.4">Version 0.12.4</a>
-          added atomic replacement.
-        </td>
+      <tr id="cert-manager">
+        <th scope="row"><a href="https://cert-manager.io/docs/usage/certificate/">cert-manager</a>
+          <small>Kubernetes</small></th>
+        <td>Renews the certificate in a Secret. Request <code>client auth</code> and set
+          <code>rotationPolicy: Always</code> to replace the key too.</td>
       </tr>
-      <tr id="openbao">
-        <th scope="row">
-          <a href="https://openbao.org/docs/agent-and-proxy/agent/template/">OpenBao Agent</a>
-        </th>
-        <td>
-          Renders leased secrets into files. For libpq on Unix, use
-          <code>perms = "0600"</code> for the password file.
-        </td>
+      <tr id="csi">
+        <th scope="row"><a href="https://cert-manager.io/docs/usage/csi/">cert-manager CSI driver</a>
+          <small>Kubernetes</small></th>
+        <td>Mounts a unique certificate and key for each pod. The private key stays on the node.</td>
+      </tr>
+      <tr id="certmonger">
+        <th scope="row"><a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html/managing_certificates_in_idm/obtaining-an-idm-certificate-for-a-service-using-certmonger-assembly">certmonger</a>
+          <small>FreeIPA / Red Hat IdM</small></th>
+        <td>Tracks a service certificate and installs its replacement at the configured file path.</td>
+      </tr>
+      <tr id="cnpg">
+        <th scope="row"><a href="https://cloudnative-pg.io/docs/1.31/declarative_role_management/">CloudNativePG</a>
+          <small>Kubernetes</small></th>
+        <td>Renews a <code>DatabaseRole</code> certificate in a Secret containing
+          <code>tls.crt</code> and <code>tls.key</code>. Copies outside the cluster need separate updates.</td>
+      </tr>
+      <tr id="gce">
+        <th scope="row"><a href="https://docs.cloud.google.com/compute/docs/access/authenticate-workloads-over-mtls">Compute Engine guest agent</a>
+          <small>Google Cloud</small></th>
+        <td>Refreshes <code>certificates.pem</code> and <code>private_key.pem</code> for
+          <a href="@/providers/#spiffe-note">SPIFFE workload identities*</a>.</td>
       </tr>
       <tr id="den">
         <th scope="row">
@@ -51,8 +56,45 @@
           escapes fields and updates the file in place.
         </td>
       </tr>
+      <tr id="pod-certificate">
+        <th scope="row"><a href="https://kubernetes.io/docs/concepts/storage/projected-volumes/#podcertificate-projected-volumes">Kubernetes pod certificates</a>
+          <small>Stable in 1.37</small></th>
+        <td>The kubelet refreshes the key and certificate chain in a <code>podCertificate</code>
+          volume. Requires a <a href="https://kubernetes.io/blog/2026/08/28/kubernetes-v1-37-pod-certificates-and-cluster-trust-bundles/">signer</a>.</td>
+      </tr>
+      <tr id="openbao">
+        <th scope="row">
+          <a href="https://openbao.org/docs/agent-and-proxy/agent/template/">OpenBao Agent</a>
+        </th>
+        <td>
+          Writes leased secrets and refreshes certificates with <code>pkiCert</code>. For libpq on Unix, use
+          <code>perms = "0600"</code> for the password file.
+        </td>
+      </tr>
+      <tr id="smallstep">
+        <th scope="row"><a href="https://smallstep.com/docs/step-ca/renewal/">Smallstep CLI</a></th>
+        <td><code>step ca renew --daemon</code> renews the certificate.
+          Use <a href="https://smallstep.com/docs/step-cli/reference/ca/rekey/"><code>step ca rekey --daemon</code></a>
+          to replace the private key too.</td>
+      </tr>
+      <tr id="spiffe">
+        <th scope="row">
+          <a href="https://github.com/spiffe/spiffe-helper/blob/v0.12.4/README.md">SPIFFE Helper</a>
+        </th>
+        <td>
+          Writes <a href="@/providers/#spiffe-note">SPIFFE certificates*</a>, keys, trust bundles
+          and <a href="@/guide/#jwt-svid">JWT-SVIDs</a>.
+          <a href="https://github.com/spiffe/spiffe-helper/releases/tag/v0.12.4">Version 0.12.4</a>
+          added atomic replacement.
+        </td>
+      </tr>
     </tbody>
   </table>
+  <p><strong>* SPIFFE certificates.</strong> Postgres 19 matches the certificate subject.
+    Matching the SPIFFE URI directly is
+    <a href="https://commitfest.postgresql.org/patch/7333/">proposed for a future release</a>.</p>
+  <p>For a <a href="https://kubernetes.io/docs/concepts/configuration/secret/">Kubernetes Secret</a>,
+    mount the directory. A <code>subPath</code> mount won’t receive updates.</p>
 
   <h2 id="examples">Articles and examples</h2>
   <table class="resource-list" aria-labelledby="examples">
@@ -69,6 +111,14 @@
           SPIRE sets the client’s common name. SPIFFE Helper rotates server certificates
           and triggers a Postgres reload.
         </td>
+      </tr>
+      <tr id="pam">
+        <th scope="row">
+          <a href="https://github.com/ardentperf/database-spiffe-auth-examples/tree/main/postgres">JWT-SVIDs with PAM</a>
+          <small>Postgres and SPIRE</small>
+        </th>
+        <td>Envoy sends the token as the password. Postgres calls a PAM script that validates
+          it with SPIRE. Check the <a href="https://man7.org/linux/man-pages/man8/pam_exec.8.html">pam_exec token length limit</a>.</td>
       </tr>
       <tr>
         <th scope="row">
@@ -100,6 +150,14 @@
           <code>pam_oidc</code> maps it to a role. Narrow the wildcards and
           <a href="#delivery">use atomic updates</a>.
         </td>
+      </tr>
+      <tr>
+        <th scope="row">
+          <a href="https://developer.hashicorp.com/vault/docs/agent-and-proxy/agent/template">Vault Agent PKI</a>
+          <small>HashiCorp</small>
+        </th>
+        <td>Uses <code>pkiCert</code> and <code>writeToFile</code> to refresh
+          the certificate and private key in separate files.</td>
       </tr>
       <tr>
         <th scope="row">
@@ -144,13 +202,8 @@
     <a href="@/drivers/rust-sqlx/#escaping">SQLx</a> needed literal characters in that field.
     Test the full token length on the first login.
   </p>
-  <p>
-    For SPIFFE, <a href="https://www.postgresql.org/docs/current/auth-pg-hba-conf.html">Postgres certificate authentication</a>
-    matches the common name or distinguished name. The
-    <a href="https://github.com/spiffe/spiffe/blob/main/standards/X509-SVID.md">SPIFFE URI</a>
-    alone can’t select a role. For a JWT-SVID login, the helper must format the token for the
-    password file and the server must validate it.
-  </p>
+  <p>For a JWT-SVID login through a password file, the helper must format the token for the
+    file and the server must validate it.</p>
   <h3>Publish a complete file at a stable path</h3>
   <p>
     Write a temporary regular file in the destination directory, set its ownership and permissions,

@@ -1,11 +1,13 @@
 // Only compare sources exercised together. Keep the evidence on this binding's page.
 module.exports = function precedence(driver, cases, mode) {
   const rules = [];
+  const cited = new Set();
   const add = (field, finding, checks) => {
     const evidence = checks
       .map(([id, label, expected]) => {
         const trial = cases.find((c) => c.id === id);
         if (!trial || trial.result !== expected) throw Error("Review precedence for " + id);
+        cited.add(id);
         return '<a href="#' + id + '">' + label + "</a>";
       })
       .join(" · ");
@@ -119,7 +121,8 @@ module.exports = function precedence(driver, cases, mode) {
       "An explicit user in the connection string or keyword arguments took priority over the service user. With the user omitted, the service definition took priority over <code>PGUSER</code>.",
       [
         ["psy-native-service-dsn-direct", "Explicit in DSN", "oldUser"],
-        ["psy-native-service-kwargs-pooled", "Explicit argument", "oldUser"],
+        ["psy-native-service-kwargs-direct", "Explicit argument · Direct", "oldUser"],
+        ["psy-native-service-kwargs-pooled", "Explicit argument · psycopg_pool", "oldUser"],
         ["psy-native-service-direct", "Service over PGUSER", "fresh"],
       ],
     );
@@ -170,10 +173,11 @@ module.exports = function precedence(driver, cases, mode) {
     }
     add("Role selection", note, checks);
   }
-  if (!rules.length) return { html: "", jump: "" };
+  if (!rules.length) return { html: "", jump: "", cited };
   const roleOnly = rules.length === 1 && pinned;
   const heading = roleOnly ? "How the driver selects the role" : "Credential precedence";
   return {
+    cited,
     jump: '<a href="#precedence">' + (roleOnly ? "Role selection" : "Precedence") + "</a>",
     html:
       '<section class="precedence"><h2 id="precedence">' +
