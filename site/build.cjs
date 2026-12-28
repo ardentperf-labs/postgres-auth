@@ -6,7 +6,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const data = JSON.parse(fs.readFileSync(0, "utf8"));
 const root = path.join(__dirname, "../docs");
-const origin = "https://ardentperf-labs.github.io/postgres-auth/";
+const domain = fs.readFileSync(path.join(root, "CNAME"), "utf8").trim();
+const origin = `https://${domain}/`;
 const repo = "https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/";
 const symbols = {
   connection: "M9 15l6-6m-3-3 2-2a4 4 0 0 1 6 6l-3 3M7 11l-3 3a4 4 0 0 0 6 6l2-2",

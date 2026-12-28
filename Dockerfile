@@ -127,6 +127,7 @@ COPY --chown=ubuntu:ubuntu tests/extensions/ tests/extensions/
 COPY --chown=ubuntu:ubuntu tests/spring/ tests/spring/
 COPY --chown=ubuntu:ubuntu tests/live/ tests/live/
 COPY --chown=ubuntu:ubuntu tests/*.py tests/cases.json tests/*.sh tests/
+COPY --chown=ubuntu:ubuntu docs/CNAME docs/
 COPY --chown=ubuntu:ubuntu site/ site/
 ENV PREBUILT=1
 ENTRYPOINT ["python","tests/check.py"]
@@ -199,6 +200,7 @@ COPY --chown=ubuntu:ubuntu tests/requirements.txt tests/
 RUN pip install --no-cache-dir -r tests/requirements.txt
 COPY --chown=ubuntu:ubuntu tests/ tests/
 COPY --chown=ubuntu:ubuntu docs/assets/*.svg docs/assets/
+COPY --chown=ubuntu:ubuntu docs/CNAME docs/
 COPY --chown=ubuntu:ubuntu site/ site/
 
 FROM site-tools AS ui-tests
