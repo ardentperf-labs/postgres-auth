@@ -1,0 +1,334 @@
+# Matrix publication decisions
+
+Only the maintainer’s decisions and stated reasons belong here. Each quotation comes from a project chat. The date, time and message position identify the source. Short notes clarify the scope of an approval when the reply depends on an earlier proposal.
+
+## Decisions
+
+Entries follow the first quoted message for each decision. Later clarifications stay with the original request.
+
+The area and path labels are navigation aids. Paths are relative to the project root. A trailing slash covers a directory. See [how to look up decisions](AGENTS.md#find-decisions-for-your-change).
+
+| Decision | Areas | Paths |
+| --- | --- | --- |
+| [MD-001](#md-001) Local tests and negative results | `testing` `matrix` | `tests/` `site/build.cjs` |
+| [MD-002](#md-002) Direct calls and real pools | `testing` `pooling` | `tests/catalog.py` `tests/pools/` `tests/native/pools/` `tests/extensions/` |
+| [MD-003](#md-003) Server CA rotation | `matrix` `tls` `testing` | `tests/run.py` `tests/cases.json` `site/build.cjs` |
+| [MD-004](#md-004) Password and JWT-SVID comparison | `passwords` `spiffe` `testing` | `tests/run.py` `tests/native/go/` `tests/native/workload/` |
+| [MD-005](#md-005) Length measurements | `passwords` `lengths` `driver-pages` | `tests/lengths.py` `tests/build.py` `site/build.cjs` |
+| [MD-006](#md-006) Describe retained inputs | `matrix` `delivery` | `tests/cases.json` `tests/inventory.py` `site/build.cjs` |
+| [MD-007](#md-007) Two rotation outcomes | `matrix` `driver-pages` | `site/matrix.html` `site/build.cjs` `tests/ui/check.py` |
+| [MD-008](#md-008) Existing applications and SPIFFE Helper | `delivery` `spiffe` `driver-pages` | `tests/inventory.py` `tests/native/go/` `tests/native/workload/` `site/driver.html` |
+| [MD-009](#md-009) Precedence and escaping | `driver-pages` `precedence` | `site/precedence.cjs` `site/escaping.cjs` `tests/native/` |
+| [MD-010](#md-010) Password limit labels | `lengths` `passwords` `driver-pages` | `tests/lengths.py` `site/drivers.html` `site/build.cjs` `tests/ui/check.py` |
+| [MD-011](#md-011) Live reload examples | `live-reload` `driver-pages` | `site/reload.cjs` `tests/live/` `tests/spring/` |
+| [MD-012](#md-012) Pool names and the psql CLI | `pooling` `matrix` | `tests/clients.py` `tests/build.py` `site/matrix.html` `site/build.cjs` |
+| [MD-013](#md-013) App-supplied credentials | `pooling` `driver-pages` `callbacks` `matrix` | `tests/extensions/` `site/driver.html` `site/build.cjs` `site/matrix.html` |
+| [MD-014](#md-014) Values and references | `delivery` `matrix` | `tests/inventory.py` `site/guide.html` |
+| [MD-015](#md-015) Redundant direct inputs | `matrix` `delivery` `pooling` `precedence` `callbacks` | `tests/inventory.py` `tests/native/go/` `site/build.cjs` `site/precedence.cjs` |
+| [MD-016](#md-016) First-login failures | `matrix` `driver-pages` `precedence` | `tests/build.py` `site/build.cjs` `site/precedence.cjs` `site/escaping.cjs` |
+| [MD-017](#md-017) Startup variables and role selection | `matrix` `delivery` `precedence` `callbacks` | `tests/languages.py` `tests/native/go/` `tests/inventory.py` `site/precedence.cjs` `site/build.cjs` |
+| [MD-018](#md-018) What a test reveals | `testing` `matrix` | `tests/` `RESEARCH.md` `MATRIX.md` |
+| [MD-019](#md-019) Postmodern checkout and idle sessions | `postmodern` `pooling` `driver-pages` | `tests/extensions/other/lisp.lisp` `tests/extensions/other/check.py` `site/build.cjs` |
+| [MD-020](#md-020) Publication and build validation | `validation` `matrix` `pooling` | `tests/build.py` `tests/extensions/reports.py` `tests/ui/check.py` `MATRIX.md` `MATRIX-DECISIONS.md` |
+
+### MD-001
+
+**Test locally and show what works and what fails**
+
+**Maintainer** · 2026-12-20 01:18:09 UTC · position 0
+
+> Everything should be tested. We only put content on the website that is effectively the result of local testing we've already done. We're not just writing what we expect to be the behavior. We're actually verifying it.
+
+**Maintainer** · 2026-12-20 01:35:28 UTC · position 91
+
+> I want you to include every single language and scenario from the original prompt. And the compatibility matrix needs to also show what does not work as well as what does work.
+
+**Maintainer** · 2026-12-20 02:28:35 UTC · position 344
+
+> Also let’s make sure the tests are minimal and readable, and include for each case a link to the test definition on GitHub so someone could reproduce it
+
+### MD-002
+
+**Test direct calls and real pools independently**
+
+**Maintainer** · 2026-12-20 01:18:09 UTC · position 0
+
+> This is about a new physical connection from the same running pool.
+
+**Maintainer** · 2026-12-20 07:38:07 UTC · position 1032
+
+> Direct connections and pooled connections can be completely independent tests.
+
+**Maintainer** · 2026-12-20 07:38:07 UTC · position 1032
+
+> Replace all 14 custom pools with the established libraries where possible. For poolers we still need to report the client used but a direct connection with that client is a separate test. External poolers like pgbouncer remain out of scope.
+
+**Maintainer** · 2026-12-20 07:38:50 UTC · position 1039
+
+> Also let’s test with the latest Postgres 19
+
+### MD-003
+
+**Include the server CA as a fourth rotation category**
+
+**Maintainer** · 2026-12-20 02:47:14 UTC · position 437
+
+> I'd like to just focus on fundamentals. One category is rotating a cert. One category is rotating a password. One category is rotating a username.
+
+**Maintainer** · 2026-12-20 02:49:00 UTC · position 445
+
+> Yes move that out. Test it for all drivers/clients that support server trust.
+
+The initial decision was to test server trust separately from the main matrix. The approval refers to the assistant’s proposal at 2026-12-20 02:47:59 UTC, position 443.
+
+**Maintainer** · 2026-12-20 06:50:58 UTC · position 836
+
+> Could the server CA simply be a fourth rotation category?
+
+**Maintainer** · 2026-12-20 06:52:34 UTC · position 844
+
+> Yes the assumption is that the client will require server CA to be verifiable. Update
+
+This changed the earlier decision and brought server CA rotation into the matrix. The approval refers to the assistant’s proposal at 2026-12-20 06:51:10 UTC, position 837.
+
+### MD-004
+
+**Avoid duplicate 4 KiB password and JWT-SVID tests when the results always match**
+
+**Maintainer** · 2026-12-20 02:50:29 UTC · position 459
+
+> For password tests be sure to test with something long that includes special chars. So that it covers the JWT/IAM cases
+
+**Maintainer** · 2026-12-20 10:54:47 UTC · position 1611
+
+> If we've never seen a single case with different results, then I don't think we need two tests.
+
+### MD-005
+
+**Measure password length and leave out the username limit**
+
+**Maintainer** · 2026-12-20 10:38:13 UTC · position 1540
+
+> ok the 63-byte postgres limit on username does not need to be tested and reported in this project
+
+**Maintainer** · 2026-12-27 05:37:06 UTC · position 159
+
+> keep the max password length test on the driver pages.
+
+### MD-006
+
+**Describe exactly what the application retains**
+
+**Maintainer** · 2026-12-20 11:40:02 UTC · position 1757
+
+> Review every use of “fixed” in the test matrix and replace it with wording that precisely describes how the credential is supplied or retained, such as “Username in connection string” or “Username read at startup.” Make clear what the test harness rotates and what the application retains. Avoid labels that imply the test outcome.
+
+### MD-007
+
+**Two outcomes for tested configurations**
+
+**Maintainer** · 2026-12-27 05:05:36 UTC · position 151
+
+> we dont need to list untested configs. i'd categorize every config we test as automatic rotation or restart required.
+
+**Maintainer** · 2026-12-27 05:37:06 UTC · position 159
+
+> first column green check or red X based on automatic rotation.
+
+**Maintainer** · 2026-12-27 09:41:48 UTC · position 736
+
+> Lets update "restart required" to "restart/reload required" throughout all pages.
+
+### MD-008
+
+**Existing applications, credential sources and SPIFFE Helper**
+
+**Maintainer** · 2026-12-27 05:05:36 UTC · position 151
+
+> a major goal here is how to get legacy existing code to work.
+
+**Maintainer** · 2026-12-27 05:37:06 UTC · position 159
+
+> extend the central contribution to include spiffe helper with a golang app too (cover both cases where pg auth needs cert and where it needs jwt svid).
+
+**Maintainer** · 2026-12-27 05:37:06 UTC · position 159
+
+> creds pass-by-value versus pass-by-reference is a very useful distinction. write a research plan based on inventory of conn interfaces and then cred sources (incl omissions and precedence) for each driver. i agree with creating a page for each driver.
+
+**Maintainer** · 2026-12-27 05:37:06 UTC · position 159
+
+> i want to focus on testing cases where we dont write custom code (the COTS software or legacy software case).
+
+### MD-009
+
+**Precedence and escaping on the driver page**
+
+**Maintainer** · 2026-12-27 06:01:05 UTC · position 288
+
+> in cases where there's precedence/priority between different locations that we have discovered, make sure to document that on the driver page
+
+**Maintainer** · 2026-12-27 09:28:58 UTC · position 674
+
+> make sure individual driver pages cover any quoting/escaping specifics
+
+### MD-010
+
+**Which cases count toward the password limit label**
+
+**Maintainer** · 2026-12-27 07:50:54 UTC · position 340
+
+> On the list of drivers, let's just indicate the drivers which have any cases where they don't accept a full megabyte, where the maximum length is shorter.
+
+**Maintainer** · 2026-12-27 23:07:01 UTC · position 73
+
+> note that we want the 1MB tag if there are any cases at all which have limits lower than it
+
+**Maintainer** · 2026-12-27 23:14:39 UTC · position 120
+
+> fix our test code, remove artificial limits and re-test. try to expand OS limits and re-test.
+
+**Maintainer** · 2026-12-27 23:51:20 UTC · position 189
+
+> add the below 1MB label to the rotation results table on the driver pages too.
+
+### MD-011
+
+**When to include live reload examples**
+
+**Maintainer** · 2026-12-27 08:25:40 UTC · position 402
+
+> I think the information about live reload belongs on each individual driver page for that driver. Toward the bottom, let's give guidance about how someone can set up live reloads for that driver if it's needed, assuming they have source code at level access. This would really only apply to cases where the driver doesn't already read changed files on its own.
+
+**Maintainer** · 2026-12-27 08:31:00 UTC · position 430
+
+> we want the simplest possible approaches to live reload examples (least possible LOC, ideally just config eg. with spring boot)
+
+**Maintainer** · 2026-12-27 08:41:08 UTC · position 483
+
+> dont include any untested info. test it
+
+### MD-012
+
+**Individual poolers and the psql CLI**
+
+**Maintainer** · 2026-12-27 11:14:03 UTC · position 1330
+
+> Add Golang's database/SQL connection pooler. Check for any other poolers that we missed.
+
+**Maintainer** · 2026-12-27 11:33:46 UTC · position 1485
+
+> i dont think we need psql CLI as a "driver"
+
+**Maintainer** · 2026-12-27 11:59:08 UTC · position 1508
+
+> in the matrix modes dropdown list each pooler, not just a generic pooler filter.
+
+### MD-013
+
+**App-supplied credentials for pooled connections**
+
+**Maintainer** · 2026-12-27 11:59:08 UTC · position 1508
+
+> lets update every driver page with a new heading/section covering app-supplied creds for pooled conns, below live reload guidance. add new tests to cover this. focus on documenting a single best working config. if there is no working config then document the single best config we attempted.
+
+**Maintainer** · 2026-12-27 17:02:05 UTC · position 1619
+
+> Get rid of the new all configurations drop down that we added. We can use the app settings drop down, if we want to filter to only application code.
+
+See [MD-020](#md-020) for the later clarification about deciding what to include in the matrix.
+
+### MD-014
+
+**Who reads the credential and how it is passed**
+
+**Maintainer** · 2026-12-27 21:43:41 UTC · position 1830
+
+> Both the app and the driver are able to do both pass by value and pass by reference. These are two separate concepts.
+
+**Maintainer** · 2026-12-27 21:44:01 UTC · position 1835
+
+> But it is true that most apps read their settings once at startup.
+
+**Maintainer** · 2026-12-27 21:53:27 UTC · position 1857
+
+> Both apps and drivers can receive a credential or a reference to it.
+
+### MD-015
+
+**Remove redundant direct values and keep meaningful driver behavior**
+
+**Maintainer** · 2026-12-27 22:09:34 UTC · position 1883
+
+> An application making direct connections will pass in whatever password it has. If it doesn't read an updated settings file for the application, then of course it's going to continue passing in an old password.
+
+**Maintainer** · 2026-12-27 22:09:34 UTC · position 1883
+
+> It's worth testing with connection pools, but that's for a different reason. That's because we discovered that there are a few cases where a connection pool caches a password, surprisingly, and we also needed to establish exactly how to use callbacks with connection pools when updating credentials. in code.
+
+**Maintainer** · 2026-12-27 22:12:41 UTC · position 1889
+
+> Go ahead and make this change, removing the direct pass by value cases that are completely redundant and unnecessary, but keeping the interesting direct connection cases that show meaningful driver behavior and the tests that illustrate credential precedents on individual driver behavior. pages involving inline credentials.
+
+The decision kept direct reference tests, pooled values and references, and pool callbacks. It kept inline precedence evidence on driver pages. The approval refers to the assistant’s proposal at 2026-12-27 22:10:05 UTC, position 1887.
+
+### MD-016
+
+**Keep first-login failures out of rotation results and preserve the evidence**
+
+**Maintainer** · 2026-12-27 23:02:28 UTC · position 43
+
+> Make these changes and revisit the password length measurements.
+
+Rotation requires a successful first login. Keep these tests for regression coverage and explain what they show under precedence or escaping on the driver page. The approval refers to the assistant’s proposal at 2026-12-27 23:01:22 UTC, position 41.
+
+### MD-017
+
+**Startup values, file references and pooled usernames**
+
+**Maintainer** · 2026-12-27 23:32:30 UTC · position 205
+
+> a startup var can't be used to rotate creds. and if the app can do rotations post-startup w vars then it can use the same method to set the initial password.
+
+**Maintainer** · 2026-12-27 23:47:34 UTC · position 312
+
+> startup env vars shouldnt be used for something that needs to rotate, but it can have a reference telling the app where to find it
+
+**Maintainer** · 2026-12-28 00:07:00 UTC · position 426
+
+> does this include reasoning behind moving pooled username tests to role-selection evidence (and preserve that example for history)? same for removing first-login failures?
+
+### MD-018
+
+**The question a matrix test should answer**
+
+**Maintainer** · 2026-12-28 00:03:40 UTC · position 414
+
+> **Does the test reveal something about the driver that we couldn't establish from the application configuration alone?** we're not looking for things that would be obvious to any developer or user (eg. i call "connect with password X" and it connects with password X). the goal is to better understand driver behavior and do it empirically rather than through code inspection.
+
+### MD-019
+
+**Postmodern — keep both green checks and warn about accumulated idle connections**
+
+**Maintainer** · 2026-12-28 01:01:35 UTC · position 66
+
+> Yes, update the document. I want to keep both green checks for postmodern, but I am very concerned about the operational concern of accumulated idle connections, and I think we should call that out in a warning card or a warning box near the top of the driver page.
+
+### MD-020
+
+**How to decide which tested configurations to include**
+
+**Maintainer** · 2026-12-28 01:38:57 UTC · position 88
+
+> I agree that the build validation seems a little overly strict. I don't want to publish anything that's not tested. But the decision about what to include and what to not include is a little bit more complicated as reflected in the matrix markdown guidance document. I don't think it should just be a strict one configuration per pool type of a decision.
+
+**Maintainer** · 2026-12-28 01:38:57 UTC · position 88
+
+> What seems more valuable is actually to accumulate a list of decisions that we make over time about including or not including particular cases and the reasoning behind each of those decisions. Having a history of actual decisions and reasons gives us a much stronger sense and foundation to figure out our inclusion criteria.
+
+**Maintainer** · 2026-12-28 01:48:46 UTC · position 93
+
+> We don't need machine-readable publication decisions as long as the publication decision log is easily parsable.
+
+**Maintainer** · 2026-12-28 02:33:45 UTC · position 290
+
+> The decision log only needs to document my own decisions. It does not need to document the state of the code repo at some particular commit. Pre-launch, this code is a moving target.
