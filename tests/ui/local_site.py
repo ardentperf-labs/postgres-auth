@@ -1,17 +1,19 @@
-"""Serve the local build through Playwright at its GitHub Pages project path."""
+"""Serve the local build through Playwright at the published domain."""
 
 from pathlib import Path
 from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
 DOCS = HERE.parents[1] / "docs"
-INDEX = "https://ardentperf-labs.github.io/postgres-auth/"
+INDEX = f"https://{(DOCS / 'CNAME').read_text().strip()}/"
 
 
 def local_site(page):
     def serve(route):
-        url = urlsplit(route.request.url)
-        path = DOCS / url.path.removeprefix("/postgres-auth/")
+        if not route.request.url.startswith(INDEX):
+            route.abort()
+            return
+        path = DOCS / urlsplit(route.request.url).path.lstrip("/")
         if path.is_dir():
             path /= "index.html"
         if not path.is_file() or not path.resolve().is_relative_to(DOCS):

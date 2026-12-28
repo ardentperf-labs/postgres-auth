@@ -73,6 +73,8 @@ def check_static_pages(browser):
     tabs = ("guide", "providers", "helpers", "drivers", "matrix", "about")
     navigation = [INDEX + path + "/" for path in tabs]
     license_url = INDEX + "LICENSE.txt"
+    image = "assets/elephant-engraving.webp"
+    assert (DOCS / image).is_file()
     notices = {
         INDEX + path.relative_to(DOCS).as_posix() for path in DOCS.rglob("*LICENSE.txt")
     }
@@ -81,6 +83,11 @@ def check_static_pages(browser):
     for url in urls:
         page.goto(url)
         assert page.locator("link[rel=canonical]").get_attribute("href") == url
+        assert page.locator('meta[property="og:url"]').get_attribute("content") == url
+        assert (
+            page.locator('meta[property="og:image"]').get_attribute("content")
+            == INDEX + image
+        )
         assert page.locator("link[rel=license]").evaluate("el => el.href") == license_url
         assert page.locator("meta[name=description]").get_attribute("content")
         assert page.locator("h1").count() == 1

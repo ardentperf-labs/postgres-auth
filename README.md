@@ -1,6 +1,6 @@
 # A Field Guide to Postgres Auth
 
-[Setup guide](https://ardentperf-labs.github.io/postgres-auth/guide/) · [Providers](https://ardentperf-labs.github.io/postgres-auth/providers/) · [Helpers](https://ardentperf-labs.github.io/postgres-auth/helpers/) · [Drivers](https://ardentperf-labs.github.io/postgres-auth/drivers/) · [Compatibility matrix](https://ardentperf-labs.github.io/postgres-auth/matrix/) · [Research plan](RESEARCH.md)
+[Setup guide](https://pgauth.org/guide/) · [Providers](https://pgauth.org/providers/) · [Helpers](https://pgauth.org/helpers/) · [Drivers](https://pgauth.org/drivers/) · [Compatibility matrix](https://pgauth.org/matrix/) · [Research plan](RESEARCH.md)
 
 Can an existing app use a replacement Postgres credential without changing its code? Most apps read their configuration once at startup. A credential helper runs separately and refreshes credentials on disk. What matters is what the driver receives for each field, when it reads it and whether a pool changes that behavior.
 
@@ -11,9 +11,9 @@ Use startup environment variables for stable references such as `PGPASSFILE` and
 
 First identify the connection interface and settings exposed by the product. Check which inline fields you can omit, which take precedence, and which files the driver opens. Each language and driver shares a page across connection modes. It contains the tested inputs, examples, measurements and first-login password limits.
 
-See the measured precedence rules for [Java pgJDBC](https://ardentperf-labs.github.io/postgres-auth/drivers/java-pgjdbc/#precedence), [Go pgx](https://ardentperf-labs.github.io/postgres-auth/drivers/go-pgx/#precedence), [Go lib/pq](https://ardentperf-labs.github.io/postgres-auth/drivers/go-lib-pq/#precedence) and [Python psycopg](https://ardentperf-labs.github.io/postgres-auth/drivers/python-psycopg/#precedence). Each rule links to the inputs that competed. Other pages document role selection where tested.
+See the measured precedence rules for [Java pgJDBC](https://pgauth.org/drivers/java-pgjdbc/#precedence), [Go pgx](https://pgauth.org/drivers/go-pgx/#precedence), [Go lib/pq](https://pgauth.org/drivers/go-lib-pq/#precedence) and [Python psycopg](https://pgauth.org/drivers/python-psycopg/#precedence). Each rule links to the inputs that competed. Other pages document role selection where tested.
 
-In the matrix, choose your pool under **All modes**. Under **All app inputs**, select [Settings only](https://ardentperf-labs.github.io/postgres-auth/matrix/?controls=settings) for an existing application or [Application code](https://ardentperf-labs.github.io/postgres-auth/matrix/?controls=application-code) to see what you can change in code. The **Interface** column names the setting or function. Choose [Callbacks only](https://ardentperf-labs.github.io/postgres-auth/matrix/?interface=callbacks) to see where a pool can ask the app for credentials before login.
+In the matrix, choose your pool under **All modes**. Under **All app inputs**, select [Settings only](https://pgauth.org/matrix/?controls=settings) for an existing application or [Application code](https://pgauth.org/matrix/?controls=application-code) to see what you can change in code. The **Interface** column names the setting or function. Choose [Callbacks only](https://pgauth.org/matrix/?interface=callbacks) to see where a pool can ask the app for credentials before login.
 
 The matrix shows two possible outcomes after a successful first login.
 
@@ -22,14 +22,14 @@ The matrix shows two possible outcomes after a successful first login.
 | ✅ Automatic rotation | A new physical connection used the replacement in the running process. |
 | ❌ Restart/reload required | The next login used old settings or failed. Reload the database settings if the app supports it, or restart with the updated settings. |
 
-Borrowing an existing connection proves nothing about a new login. An invalid file or a stale inline override can still prevent login after a restart. Driver pages link first-login tests from the [precedence](https://ardentperf-labs.github.io/postgres-auth/drivers/java-pgjdbc/#precedence) and [escaping](https://ardentperf-labs.github.io/postgres-auth/drivers/python-asyncpg/#escaping) rules they demonstrate. Untested combinations receive no verdict.
+Borrowing an existing connection proves nothing about a new login. An invalid file or a stale inline override can still prevent login after a restart. Driver pages link first-login tests from the [precedence](https://pgauth.org/drivers/java-pgjdbc/#precedence) and [escaping](https://pgauth.org/drivers/python-asyncpg/#escaping) rules they demonstrate. Untested combinations receive no verdict.
 
-Driver pages cover live reload where application code can help, including [changing an Npgsql username](https://ardentperf-labs.github.io/postgres-auth/drivers/csharp-npgsql/#live-reload) and [refreshing a Spring data source](https://ardentperf-labs.github.io/postgres-auth/drivers/java-pgjdbc/#live-reload). The [reload tests](https://ardentperf-labs.github.io/postgres-auth/about/#live-reload) stay separate from native rotation. Run `docker buildx bake live` to check the [login and TLS examples](tests/live/results.json) and `docker buildx bake replace` to check pool replacement with Vault and OpenBao.
+Driver pages cover live reload where application code can help, including [changing an Npgsql username](https://pgauth.org/drivers/csharp-npgsql/#live-reload) and [refreshing a Spring data source](https://pgauth.org/drivers/java-pgjdbc/#live-reload). The [reload tests](https://pgauth.org/about/#live-reload) stay separate from native rotation. Run `docker buildx bake live` to check the [login and TLS examples](tests/live/results.json) and `docker buildx bake replace` to check pool replacement with Vault and OpenBao.
 
 ## Two starting points
 
-* [Java with Vault or OpenBao](https://ardentperf-labs.github.io/postgres-auth/guide/#roles) uses a named service in a JDBC URL. The service alone supplied both fields in local pgJDBC and HikariCP tests. Separate tests used a service and matching password file with real login pairs from Vault and OpenBao. Keeping both leases valid exposes a cached username even when login succeeds.
-* [Go with SPIFFE Helper](https://ardentperf-labs.github.io/postgres-auth/guide/#spiffe) covers X.509 and JWT-SVID delivery through pgx, pgxpool and Go’s database/sql pool with pgx or lib/pq. The pgx tests compare passing a DSN to `sql.Open` with passing parsed settings to `stdlib.OpenDB`. The [fixture](tests/native/workload/) serves a local Workload API to SPIFFE Helper 0.12.4 in one-shot mode. The app gets certificate paths or a password file formatted by the test fixture. Postgres checks the certificate common name or uses SCRAM on the signed JWT string. The experiment excludes SPIRE issuance, daemon renewal timing, database-side JWT validation and hosted IAM.
+* [Java with Vault or OpenBao](https://pgauth.org/guide/#roles) uses a named service in a JDBC URL. The service alone supplied both fields in local pgJDBC and HikariCP tests. Separate tests used a service and matching password file with real login pairs from Vault and OpenBao. Keeping both leases valid exposes a cached username even when login succeeds.
+* [Go with SPIFFE Helper](https://pgauth.org/guide/#spiffe) covers X.509 and JWT-SVID delivery through pgx, pgxpool and Go’s database/sql pool with pgx or lib/pq. The pgx tests compare passing a DSN to `sql.Open` with passing parsed settings to `stdlib.OpenDB`. The [fixture](tests/native/workload/) serves a local Workload API to SPIFFE Helper 0.12.4 in one-shot mode. The app gets certificate paths or a password file formatted by the test fixture. Postgres checks the certificate common name or uses SCRAM on the signed JWT string. The experiment excludes SPIRE issuance, daemon renewal timing, database-side JWT validation and hosted IAM.
 
 See the [provider notes](PROVIDERS.md) for additional constraints. The helper formats, escapes and publishes the credentials. The tests reconnect after all replacements are complete. A rename replaces a single file atomically. Multi-file transitions need separate testing.
 
@@ -88,7 +88,7 @@ The [catalog size tests](tests/length-results.json) supply the password through 
 
 ## Rebuild and test the site
 
-Run these commands in order after changing a report or template. The first validates the recorded measurements and source fingerprints, then renders [the templates](site/) into [docs](docs/). The second tests the files in `docs/` with Chromium and WebKit. GitHub Pages serves that directory directly. Keep the generated pages and sitemap with your changes.
+Run these commands in order after changing a report or template. The first validates the recorded measurements and source fingerprints, then renders [the templates](site/) into [docs](docs/). The second tests the files in `docs/` with Chromium and WebKit. GitHub Pages serves that directory directly. The renderer and UI tests read the domain from [docs/CNAME](docs/CNAME). Keep the generated pages and sitemap with your changes.
 
 ```sh
 docker buildx bake site
