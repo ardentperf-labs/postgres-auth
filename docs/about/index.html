@@ -63,7 +63,7 @@
   <div class="contents">
     <nav aria-labelledby="contents-title">
       <strong id="contents-title">On this page</strong>
-      <ol><li><a href="#origins">Project origins</a></li><li><a href="#limitations">Scope and limitations</a></li><li><a href="#methodology">Testing automatic credential rotation</a></li><li><a href="#app-credentials">Testing app-supplied credentials</a></li><li><a href="#live-reload">Testing live reload</a></li><li><a href="#lengths">Testing password length limits</a></li><li><a href="#dependencies">Reproducing the tests</a></li><li><a href="#license">License</a></li></ol>
+      <ol><li><a href="#origins">Project origins</a></li><li><a href="#limitations">Scope and limitations</a></li><li><a href="#dependencies">Reproducing the tests</a></li><li><a href="#methodology">Testing automatic credential rotation</a></li><li><a href="#app-credentials">Testing app-supplied credentials</a></li><li><a href="#live-reload">Testing live reload</a></li><li><a href="#lengths">Testing password length limits</a></li><li><a href="#license">License</a></li></ol>
     </nav>
   </div>
 
@@ -92,6 +92,35 @@
     <li>I assume a restart with updated settings works.
       I test <a href="#live-reload">live reload</a> separately.</li>
   </ul>
+
+  <h2 id="dependencies">Reproducing the tests</h2>
+  <p>With <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-the-tests">Docker and Buildx</a>,
+    you can run a quick check without installing Postgres or any drivers.
+    Clone the <a href="https://github.com/ardentperf-labs/postgres-auth">repository</a>
+    and run this command from its root.</p>
+  <div class="replay"><code>docker buildx bake smoke</code><button class="copy">Copy command</button></div>
+  <p>Docker runs the pinned clients and temporary Postgres servers in Linux containers
+    on AMD64 or ARM64, including Apple Silicon. The quick check tests direct and pooled
+    logins with psycopg and verifies that <code>psql</code> picks up a replacement root certificate.</p>
+  <p>To repeat a specific result, open it on a <a href="../drivers/">driver page</a>
+    and select <strong>Copy command</strong>. Each result links to its test source.
+    The <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/RESEARCH.md">research plan</a>
+    describes the checks for each credential.</p>
+  <h3>Rotation and password length</h3>
+  <p>These commands repeat the <a href="../drivers/go-pgx/#pooled-pgx-pass">pgxpool password file test</a>
+    and measure the first-login password length for the same configuration.
+    The full driver build needs roughly 20 GB plus build cache.
+    Commands with <code>CASES</code> leave the recorded reports intact.</p>
+  <div class="replay"><code>CASES="pooled-pgx-pass" docker buildx bake test</code><button class="copy">Copy command</button></div>
+  <div class="replay"><code>CASES="pooled-pgx-pass" docker buildx bake lengths</code><button class="copy">Copy command</button></div>
+  <h3>Live reload and pool replacement</h3>
+  <p>The first command tests login and TLS changes. The second tests pool replacement
+    with Vault and OpenBao.</p>
+  <div class="replay"><code>docker buildx bake live</code><button class="copy">Copy command</button></div>
+  <div class="replay"><code>docker buildx bake replace</code><button class="copy">Copy command</button></div>
+  <h3>Spring Boot</h3>
+  <p>Docker prepares JDK 21, Maven, Vault and OpenBao for the Actuator refresh test.</p>
+  <div class="replay"><code>docker buildx bake spring</code><button class="copy">Copy command</button></div>
 
   <h2 id="methodology">Testing automatic credential rotation</h2>
   <p>A pool can keep serving queries on an existing connection even if a new login would fail.
@@ -188,30 +217,6 @@
     A file setting can point to a replacement file, and a callback can fetch the current
     credential on every connection. The size tests keep passwords out of process arguments
     and the launch environment so an OS limit cannot set a driver’s result.</p>
-
-  <h2 id="dependencies">Reproducing the tests</h2>
-  <p>The <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/RESEARCH.md">research plan</a>
-    describes the checks for each credential. Each observation on a driver page includes its
-    source and the command to repeat it.</p>
-  <p>Run the commands below from the repository root. The
-    <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-the-tests">Docker setup</a>
-    uses Buildx Bake to run pinned clients and a local Postgres server on Linux AMD64 or ARM64.
-    Start with <code>docker buildx bake smoke</code> to check direct and pooled logins.
-    The full driver build needs roughly 20 GB plus build cache.
-    Commands with <code>CASES</code> leave the recorded reports intact.</p>
-  <h3>Rotation and password length</h3>
-  <p>These commands repeat the <a href="../drivers/go-pgx/#pooled-pgx-pass">pgxpool password file test</a>
-    and measure the first-login password length for the same configuration.</p>
-  <div class="replay"><code>CASES="pooled-pgx-pass" docker buildx bake test</code><button class="copy">Copy command</button></div>
-  <div class="replay"><code>CASES="pooled-pgx-pass" docker buildx bake lengths</code><button class="copy">Copy command</button></div>
-  <h3>Live reload and pool replacement</h3>
-  <p>The first command tests login and TLS changes. The second tests pool replacement
-    with Vault and OpenBao.</p>
-  <div class="replay"><code>docker buildx bake live</code><button class="copy">Copy command</button></div>
-  <div class="replay"><code>docker buildx bake replace</code><button class="copy">Copy command</button></div>
-  <h3>Spring Boot</h3>
-  <p>Docker prepares JDK 21, Maven, Vault and OpenBao for the Actuator refresh test.</p>
-  <div class="replay"><code>docker buildx bake spring</code><button class="copy">Copy command</button></div>
 
   <h2 id="license">License</h2>
   <p>This site’s original content and code are available under the

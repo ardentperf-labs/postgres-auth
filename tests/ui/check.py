@@ -291,11 +291,11 @@ def check_static_pages(browser):
             assert page.locator("#about > h2").all_text_contents() == [
                 "Project origins",
                 "Scope and limitations",
+                "Reproducing the tests",
                 "Testing automatic credential rotation",
                 "Testing app-supplied credentials",
                 "Testing live reload",
                 "Testing password length limits",
-                "Reproducing the tests",
                 "License",
             ]
             assert page.locator("a[rel=license]").evaluate("el => el.href") == license_url
@@ -622,12 +622,18 @@ def check_contents(page):
     contents = page.get_by_role("navigation", name="On this page")
     assert contents.evaluate("""nav => nav.getBoundingClientRect().left >
         document.querySelector('h1').getBoundingClientRect().right""")
-    # Both links can land at the end of the page. Follow the requested section.
-    for target in ("origins", "limitations", "lengths", "dependencies"):
+    # The last two links can land at the same scroll position.
+    for target in ("origins", "limitations", "dependencies", "lengths", "license"):
         link = contents.locator(f'a[href="#{target}"]')
         link.press("Enter")
         page.wait_for_url(INDEX + "about/#" + target)
         contents.locator(f'a[href="#{target}"][aria-current="location"]').wait_for()
+        if target == "dependencies":
+            page.locator("#dependencies ~ .replay .copy").first.click()
+            assert (
+                page.evaluate("navigator.clipboard.readText()")
+                == "docker buildx bake smoke"
+            )
     page.locator("#methodology").evaluate("h => h.scrollIntoView()")
     contents.locator('a[href="#methodology"][aria-current="location"]').wait_for()
     assert contents.bounding_box()["y"] >= 0
