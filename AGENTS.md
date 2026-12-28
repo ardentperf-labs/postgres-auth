@@ -10,7 +10,7 @@ Start with the [README](README.md) for this checkout’s commands. The guide hel
 
 - [RESEARCH.md](RESEARCH.md) describes how to design and reproduce a measurement. [PROVIDERS.md](PROVIDERS.md) describes provider constraints.
 - [MATRIX.md](MATRIX.md) gives current inclusion guidance. [MATRIX-DECISIONS.md](MATRIX-DECISIONS.md) records the maintainer’s decisions and reasons in their own words.
-- The local file `MATRIX-REVIEW.md` holds open recommendations and the validation plan. Check the implementation before treating a proposal as current behavior.
+- [API-INVESTIGATION-TODO.md](API-INVESTIGATION-TODO.md) holds the exhaustive API investigation plan and open questions. Check the implementation before treating a proposal as current behavior.
 
 ## Find decisions for your change
 
@@ -40,7 +40,7 @@ Go one by one through the entries under review and evaluate each against [MATRIX
 
 > I don't want you to infer past decisions. I want you to go directly read the transcripts from the chats.
 
-Record only the maintainer’s own decisions. Read the original messages first. Keep repository snapshots, case inventories and implementation reports out of the log. In this file, [MATRIX.md](MATRIX.md) and the [decision log](MATRIX-DECISIONS.md), try to use or stay close to the maintainer’s own exact wording from prompts as much as possible. Quote the reason if given. Include the date, time and message position. For a reply such as “Make these changes”, read the preceding proposal and briefly identify the approved scope and its source. If the transcript is unavailable or a point is unresolved, say so. Keep recommendations in the local `MATRIX-REVIEW.md` file.
+Record only the maintainer’s own decisions. Read the original messages first. Keep repository snapshots, case inventories and implementation reports out of the log. In this file, [MATRIX.md](MATRIX.md) and the [decision log](MATRIX-DECISIONS.md), try to use or stay close to the maintainer’s own exact wording from prompts as much as possible. Quote the reason if given. Include the date, time and message position. For a reply such as “Make these changes”, read the preceding proposal and briefly identify the approved scope and its source. If the transcript is unavailable or a point is unresolved, say so. Keep API research recommendations in [API-INVESTIGATION-TODO.md](API-INVESTIGATION-TODO.md).
 
 > We don't need machine-readable publication decisions as long as the publication decision log is easily parsable.
 
