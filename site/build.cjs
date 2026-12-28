@@ -448,7 +448,7 @@ function writePage(route, title, description, content) {
   const body = route
     ? `<a href="#content" class="skip">Skip to content</a>
  ${header}${themeIcons}<main id="content">${content}</main>
- <footer class="wrap">${navigation}</footer>`
+ <footer class="wrap">${navigation}<a href="@/about/#license">License</a></footer>`
     : read("ink") + `<main>${content}</main>`;
   const html = `<!doctype html>
 <html lang="en"><head>
@@ -457,6 +457,7 @@ function writePage(route, title, description, content) {
 <title>${esc(title)} | Postgres Auth</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${url}">
+<link rel="license" href="@/LICENSE.txt">
 <link rel="sitemap" type="application/xml" href="@/sitemap.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Postgres Auth">

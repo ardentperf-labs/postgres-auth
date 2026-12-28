@@ -72,11 +72,16 @@ def check_static_pages(browser):
     directory = INDEX + "drivers/"
     tabs = ("guide", "providers", "helpers", "drivers", "matrix", "about")
     navigation = [INDEX + path + "/" for path in tabs]
+    license_url = INDEX + "LICENSE.txt"
+    notices = {
+        INDEX + path.relative_to(DOCS).as_posix() for path in DOCS.rglob("*LICENSE.txt")
+    }
     flagged, short_limits = set(), set()
     measured = set()
     for url in urls:
         page.goto(url)
         assert page.locator("link[rel=canonical]").get_attribute("href") == url
+        assert page.locator("link[rel=license]").evaluate("el => el.href") == license_url
         assert page.locator("meta[name=description]").get_attribute("content")
         assert page.locator("h1").count() == 1
         assert page.title() not in titles
@@ -85,7 +90,9 @@ def check_static_pages(browser):
         assert len(anchors) == len(set(anchors)), url
         ids[url] = set(anchors)
         for link in page.locator("a").evaluate_all("els=>els.map(a=>a.href)"):
-            if link.startswith(INDEX):
+            if link in notices:
+                assert (DOCS / link.removeprefix(INDEX)).read_text().strip()
+            elif link.startswith(INDEX):
                 links.append((url, link))
             elif link.startswith(
                 "https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/"
@@ -102,13 +109,14 @@ def check_static_pages(browser):
                 page.locator("main > .article.client-guide > h1 + p.lead").count() == 1
             )
             for region in ("header nav", "footer"):
-                assert page.locator(f"{region} a").all_text_contents() == [
-                    tab.title() for tab in tabs
-                ]
-                assert (
-                    page.locator(f"{region} a").evaluate_all("els=>els.map(a=>a.href)")
-                    == navigation
-                )
+                labels = [tab.title() for tab in tabs]
+                targets = navigation.copy()
+                if region == "footer":
+                    labels.append("License")
+                    targets.append(INDEX + "about/#license")
+                anchors = page.locator(f"{region} a")
+                assert anchors.all_text_contents() == labels
+                assert anchors.evaluate_all("els=>els.map(a=>a.href)") == targets
             assert page.locator('header nav a[aria-current="page"]').evaluate(
                 "a => location.href.startsWith(a.href)"
             )
@@ -288,7 +296,12 @@ def check_static_pages(browser):
                 "Testing live reload",
                 "Testing password length limits",
                 "Reproducing the tests",
+                "License",
             ]
+            assert page.locator("a[rel=license]").evaluate("el => el.href") == license_url
+            assert set(page.locator("#license ~ p a").evaluate_all(
+                "els => els.map(a => a.href)"
+            )) == notices
             assert (
                 page.locator(
                     '#origins + p:has(a[href*="/message-id/flat/"]) ~ #limitations'

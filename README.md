@@ -105,4 +105,8 @@ Follow the [research plan](RESEARCH.md). Record the actual connect call, accepte
 
 Add catalog packages to [the Ubuntu package list](tests/extra/ubuntu-packages.txt). For binary downloads, keep one URL template and both SHA-256 checksums together, as in [the SDK manifest](tests/extra/sdks.toml). [The downloader](tests/download.py) uses Docker’s target architecture. Run `docker buildx bake toolchain-check` to check package availability and start the SDKs without building all the drivers.
 
+## Website license
+
+The site’s original content and code are available under the [PostgreSQL License](docs/LICENSE.txt).
+
 The hero illustration was generated for the project. The full-screen poster opens the setup guide. Its lettering and the fallback result glyphs come from [lettering.py](assets/lettering.py) and [results.py](assets/results.py) using `fonttools[woff]`. The site bundles DM Sans and Source Serif 4 via Fontsource and language icons from Devicon. License notices are in [docs/assets](docs/assets/).

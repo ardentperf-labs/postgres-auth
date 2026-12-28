@@ -5,6 +5,7 @@
 <title>About | Postgres Auth</title>
 <meta name="description" content="Why I tested Postgres credential rotation, what the driver and pool tests cover, and how to reproduce them.">
 <link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/about/">
+<link rel="license" href="../LICENSE.txt">
 <link rel="sitemap" type="application/xml" href="../sitemap.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Postgres Auth">
@@ -62,7 +63,7 @@
   <div class="contents">
     <nav aria-labelledby="contents-title">
       <strong id="contents-title">On this page</strong>
-      <ol><li><a href="#origins">Project origins</a></li><li><a href="#limitations">Scope and limitations</a></li><li><a href="#methodology">Testing automatic credential rotation</a></li><li><a href="#app-credentials">Testing app-supplied credentials</a></li><li><a href="#live-reload">Testing live reload</a></li><li><a href="#lengths">Testing password length limits</a></li><li><a href="#dependencies">Reproducing the tests</a></li></ol>
+      <ol><li><a href="#origins">Project origins</a></li><li><a href="#limitations">Scope and limitations</a></li><li><a href="#methodology">Testing automatic credential rotation</a></li><li><a href="#app-credentials">Testing app-supplied credentials</a></li><li><a href="#live-reload">Testing live reload</a></li><li><a href="#lengths">Testing password length limits</a></li><li><a href="#dependencies">Reproducing the tests</a></li><li><a href="#license">License</a></li></ol>
     </nav>
   </div>
 
@@ -211,6 +212,13 @@
   <h3>Spring Boot</h3>
   <p>Docker prepares JDK 21, Maven, Vault and OpenBao for the Actuator refresh test.</p>
   <div class="replay"><code>docker buildx bake spring</code><button class="copy">Copy command</button></div>
+
+  <h2 id="license">License</h2>
+  <p>This site’s original content and code are available under the
+    <a rel="license" href="../LICENSE.txt">PostgreSQL License</a>.</p>
+  <p>The <a href="../assets/dm-sans-LICENSE.txt">DM Sans</a> and
+    <a href="../assets/source-serif-4-LICENSE.txt">Source Serif 4</a> fonts and
+    <a href="../assets/devicon-LICENSE.txt">Devicon</a> icons have separate licenses.</p>
 </article>
 </main>
- <footer class="wrap"><a href="../guide/">Guide</a><a href="../providers/">Providers</a><a href="../helpers/">Helpers</a><a href="../drivers/">Drivers</a><a href="../matrix/">Matrix</a><a href="../about/">About</a></footer></body></html>
+ <footer class="wrap"><a href="../guide/">Guide</a><a href="../providers/">Providers</a><a href="../helpers/">Helpers</a><a href="../drivers/">Drivers</a><a href="../matrix/">Matrix</a><a href="../about/">About</a><a href="../about/#license">License</a></footer></body></html>
