@@ -1,9 +1,10 @@
 {
   "postgres": "19.0",
   "date": "2026-12-28",
-  "fingerprint": "28a9ae83b24e01ade871dcc646ca7643c97e2521aa4c6d91dacae547aaa1c9be",
+  "fingerprint": "988af9d951375d4bc8448efc2f64e5d41aebb639b56471b12656935bb4c743dd",
   "cases": [
     {
+      "mechanism": "callback",
       "id": "provider-kotlin-username",
       "group": "kotlin",
       "method": "username",
@@ -15,9 +16,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-kotlin-password",
       "group": "kotlin",
       "method": "password",
@@ -29,9 +35,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-kotlin-cert",
       "group": "kotlin",
       "method": "cert",
@@ -43,9 +54,52 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "update",
+      "id": "update-kotlin-username",
+      "group": "kotlin",
+      "method": "username",
+      "interface": "HikariConfigMXBean.setCredentials",
+      "setting": "pool.hikariConfigMXBean.setCredentials(Bridge.currentLogin())",
+      "note": "Omit both login fields from the JDBC URL. Call setCredentials on the config at startup and on the running pool\u2019s configuration bean after the login changes.",
+      "source": "Application update",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "update",
+      "id": "update-kotlin-password",
+      "group": "kotlin",
+      "method": "password",
+      "interface": "HikariConfigMXBean.setCredentials",
+      "setting": "pool.hikariConfigMXBean.setCredentials(Bridge.currentLogin())",
+      "note": "Omit both login fields from the JDBC URL. Call setCredentials on the config at startup and on the running pool\u2019s configuration bean after the login changes.",
+      "source": "Application update",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
       "id": "provider-scala-username",
       "group": "scala",
       "method": "username",
@@ -57,9 +111,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-scala-password",
       "group": "scala",
       "method": "password",
@@ -71,9 +130,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-scala-cert",
       "group": "scala",
       "method": "cert",
@@ -85,9 +149,52 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "update",
+      "id": "update-scala-username",
+      "group": "scala",
+      "method": "username",
+      "interface": "HikariConfigMXBean.setCredentials",
+      "setting": "pool.getHikariConfigMXBean().setCredentials(Bridge.currentLogin())",
+      "note": "Omit both login fields from the JDBC URL. Call setCredentials on the config at startup and on the running pool\u2019s configuration bean after the login changes.",
+      "source": "Application update",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "update",
+      "id": "update-scala-password",
+      "group": "scala",
+      "method": "password",
+      "interface": "HikariConfigMXBean.setCredentials",
+      "setting": "pool.getHikariConfigMXBean().setCredentials(Bridge.currentLogin())",
+      "note": "Omit both login fields from the JDBC URL. Call setCredentials on the config at startup and on the running pool\u2019s configuration bean after the login changes.",
+      "source": "Application update",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
       "id": "provider-groovy-username",
       "group": "groovy",
       "method": "username",
@@ -99,9 +206,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-groovy-password",
       "group": "groovy",
       "method": "password",
@@ -113,9 +225,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-groovy-cert",
       "group": "groovy",
       "method": "cert",
@@ -127,9 +244,52 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "update",
+      "id": "update-groovy-username",
+      "group": "groovy",
+      "method": "username",
+      "interface": "HikariConfigMXBean.setCredentials",
+      "setting": "pool.getHikariConfigMXBean().setCredentials(Bridge.currentLogin())",
+      "note": "Omit both login fields from the JDBC URL. Call setCredentials on the config at startup and on the running pool\u2019s configuration bean after the login changes.",
+      "source": "Application update",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "update",
+      "id": "update-groovy-password",
+      "group": "groovy",
+      "method": "password",
+      "interface": "HikariConfigMXBean.setCredentials",
+      "setting": "pool.getHikariConfigMXBean().setCredentials(Bridge.currentLogin())",
+      "note": "Omit both login fields from the JDBC URL. Call setCredentials on the config at startup and on the running pool\u2019s configuration bean after the login changes.",
+      "source": "Application update",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
       "id": "provider-clojure-username",
       "group": "clojure",
       "method": "username",
@@ -141,9 +301,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-clojure-password",
       "group": "clojure",
       "method": "password",
@@ -155,9 +320,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-clojure-cert",
       "group": "clojure",
       "method": "cert",
@@ -169,9 +339,52 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "update",
+      "id": "update-clojure-username",
+      "group": "clojure",
+      "method": "username",
+      "interface": "HikariConfigMXBean.setCredentials",
+      "setting": "(.setCredentials (.getHikariConfigMXBean pool) (Bridge/currentLogin))",
+      "note": "Omit both login fields from the JDBC URL. Call setCredentials on the config at startup and on the running pool\u2019s configuration bean after the login changes.",
+      "source": "Application update",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "update",
+      "id": "update-clojure-password",
+      "group": "clojure",
+      "method": "password",
+      "interface": "HikariConfigMXBean.setCredentials",
+      "setting": "(.setCredentials (.getHikariConfigMXBean pool) (Bridge/currentLogin))",
+      "note": "Omit both login fields from the JDBC URL. Call setCredentials on the config at startup and on the running pool\u2019s configuration bean after the login changes.",
+      "source": "Application update",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "password-only",
       "id": "provider-fs-username",
       "group": "fs",
       "method": "username",
@@ -183,9 +396,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "oldUser"
     },
     {
+      "mechanism": "callback",
       "id": "provider-fs-password",
       "group": "fs",
       "method": "password",
@@ -197,9 +415,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-fs-cert",
       "group": "fs",
       "method": "cert",
@@ -211,9 +434,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "password-only",
       "id": "provider-vb-username",
       "group": "vb",
       "method": "username",
@@ -225,9 +453,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "oldUser"
     },
     {
+      "mechanism": "callback",
       "id": "provider-vb-password",
       "group": "vb",
       "method": "password",
@@ -239,9 +472,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-vb-cert",
       "group": "vb",
       "method": "cert",
@@ -253,7 +491,39 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     }
-  ]
+  ],
+  "measurements": {
+    "provider-kotlin-username": "13bbaa7bc087e3d395370df4a3f8b781f1e5eab012ec3e82aceabf45d300cf1b",
+    "provider-kotlin-password": "abf19bd446edabc71b89f179cc2c4980dcd83629e1eed7f4d5fb17d492beb939",
+    "provider-kotlin-cert": "f6492b15b5f4c249e75e7d619ea3e752a97d8cfa9975b2012ed076c7577d1b5a",
+    "update-kotlin-username": "ac4ec5c3b167f9cbb256c65a8cc347c61feb9b3ad355a085c1401effe829a23f",
+    "update-kotlin-password": "8719a4bb394a020e3e0a9c43f01f466f79b05e633f725e6e890d9c892b7492af",
+    "provider-scala-username": "74c92d290d77c4a31a9dc4e52f95794b6bf77a9524c8f18764a489c772f0f0ac",
+    "provider-scala-password": "c9c7cc7f81d19f24649fe6960513a672d976407eb00a877b0422a432feb5d63d",
+    "provider-scala-cert": "af4dadb6202940eb4278f8c59d1934ef7e44dadddcffe82fd6e2655ce55b3da8",
+    "update-scala-username": "34408687c4b71293d14c52a3ff178a1bc4de0b685100005a184ad2ed45abd9c2",
+    "update-scala-password": "716931f62e54b488fb07a5f05f7254143faf23ae96584f39edfa28626d422ca6",
+    "provider-groovy-username": "9f29f71289b6277c63a32ab65679cb20956998d0cd758c5fd9f376e4ba5d45df",
+    "provider-groovy-password": "0320f538020e09ff227ec89d003f2c570fe42716390d1b2408af4de1c1be318b",
+    "provider-groovy-cert": "dbc6eba14c54eb4b56db7df00396da57d9306822d8649072249e2e0fffd47b39",
+    "update-groovy-username": "524d510858677b19b392a615a8ef9186d7dc86dfa895a82dc4b7881ee5cbca3f",
+    "update-groovy-password": "5f92d31f0269da5acf67ee51cccb4d0faacd38f5f9067a9b0a5d15960a112160",
+    "provider-clojure-username": "0fecc2cc2c06b388fac82f2c8615010581c1c4be287d191386935cc2bb488051",
+    "provider-clojure-password": "bc6a9d1a1326d97c5b04575d234bba63b7bff693fbbb4af82fe1c16a0b80ec50",
+    "provider-clojure-cert": "753b183ed5317b34fb91524b925d370c2db7e6c867d8341078ec6b791ee920b8",
+    "update-clojure-username": "42456e612b7034ba4ac1e9376b9140d4cbcc7ecb425d3acf73e971ddf23e44a8",
+    "update-clojure-password": "055835e870c759735ebb29915a988c48792f3834f4f661f111c81590b12b13d3",
+    "provider-fs-username": "e9f8c42e7650d337721280141971114ef2bc7a51ff4f48d0da4007672ed5fcd7",
+    "provider-fs-password": "9eeb4be113b23892bbd95ec89992bc0e918d37187c254595222ec090f9857d0d",
+    "provider-fs-cert": "5ec4ce40768fa149762c6761457dab59ce92b6dde077f92d47857df433654be3",
+    "provider-vb-username": "7c87f5b4deb1658acd88ca93a2736bd00b9a0ad99c57b7410d8f3c927fe49743",
+    "provider-vb-password": "9e36deaac521d96978fe8e8555a664c09e95f5c9ef232db444723f63e35f2a87",
+    "provider-vb-cert": "770ee882adc80508f541e1dac3037bb7b62a1c17b163143e770810807f737a2e"
+  }
 }

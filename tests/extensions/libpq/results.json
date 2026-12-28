@@ -1,9 +1,10 @@
 {
   "postgres": "19.0",
   "date": "2026-12-28",
-  "fingerprint": "1a50fe9405c5dafc95a96a0e716b0c60d2dc69d87bffa2015764aa199562f3e6",
+  "fingerprint": "e8e5bb8926ab1115c8f3b5fdf4e9789b4f6cc25a78150f95814ad7cae05b8f73",
   "cases": [
     {
+      "mechanism": "callback",
       "id": "provider-c-username",
       "group": "c",
       "method": "username",
@@ -15,9 +16,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-c-password",
       "group": "c",
       "method": "password",
@@ -29,9 +35,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-c-cert",
       "group": "c",
       "method": "cert",
@@ -43,9 +54,14 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-haskell-username",
       "group": "haskell",
       "method": "username",
@@ -57,9 +73,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-haskell-password",
       "group": "haskell",
       "method": "password",
@@ -71,9 +92,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-haskell-cert",
       "group": "haskell",
       "method": "cert",
@@ -85,9 +111,14 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-lwt-username",
       "group": "lwt",
       "method": "username",
@@ -99,9 +130,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-lwt-password",
       "group": "lwt",
       "method": "password",
@@ -113,9 +149,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-lwt-cert",
       "group": "lwt",
       "method": "cert",
@@ -127,9 +168,14 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-norm-username",
       "group": "norm",
       "method": "username",
@@ -141,9 +187,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-norm-password",
       "group": "norm",
       "method": "password",
@@ -155,9 +206,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-norm-cert",
       "group": "norm",
       "method": "cert",
@@ -169,9 +225,14 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-rpool-username",
       "group": "rpool",
       "method": "username",
@@ -183,9 +244,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-rpool-password",
       "group": "rpool",
       "method": "password",
@@ -197,9 +263,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-rpool-cert",
       "group": "rpool",
       "method": "cert",
@@ -211,9 +282,14 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-tao-username",
       "group": "tao",
       "method": "username",
@@ -225,9 +301,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-tao-password",
       "group": "tao",
       "method": "password",
@@ -239,6 +320,10 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh",
       "sizes": {
         "8192": "accepted",
@@ -247,6 +332,7 @@
       }
     },
     {
+      "mechanism": "callback",
       "id": "provider-tao-cert",
       "group": "tao",
       "method": "cert",
@@ -258,9 +344,14 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-perl-username",
       "group": "perl",
       "method": "username",
@@ -272,9 +363,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-perl-password",
       "group": "perl",
       "method": "password",
@@ -286,9 +382,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-perl-cert",
       "group": "perl",
       "method": "cert",
@@ -300,9 +401,14 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-amp-username",
       "group": "amp",
       "method": "username",
@@ -314,9 +420,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-amp-password",
       "group": "amp",
       "method": "password",
@@ -328,9 +439,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-amp-cert",
       "group": "amp",
       "method": "cert",
@@ -342,7 +458,134 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "update",
+      "id": "update-perl-username",
+      "group": "perl",
+      "method": "username",
+      "interface": "Mojo::Pg username and password setters",
+      "setting": "$pool->username($user)->password($password);",
+      "note": "Apply the current pair before checkout. Omit both login fields from the DBI DSN. The probe serialized updates and checkouts.",
+      "source": "Application update",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "update",
+      "id": "update-perl-password",
+      "group": "perl",
+      "method": "password",
+      "interface": "Mojo::Pg username and password setters",
+      "setting": "$pool->username($user)->password($password);",
+      "note": "Apply the current pair before checkout. Omit both login fields from the DBI DSN. The probe serialized updates and checkouts.",
+      "source": "Application update",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "update",
+      "id": "update-perl-cert",
+      "group": "perl",
+      "method": "cert",
+      "interface": "Mojo::Pg dsn setter",
+      "setting": "$pool->dsn(\"$base;sslrootcert=$root;sslcert=$pair.crt;sslkey=$pair.key\");",
+      "note": "Keep sslmode=verify-full in the DBI DSN. Set the current file paths before checkout. Each test changed only the client pair or only the root.",
+      "source": "Application update",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "update",
+      "id": "update-perl-trust",
+      "group": "perl",
+      "method": "trust",
+      "interface": "Mojo::Pg dsn setter",
+      "setting": "$pool->dsn(\"$base;sslrootcert=$root;sslcert=$pair.crt;sslkey=$pair.key\");",
+      "note": "Keep sslmode=verify-full in the DBI DSN. Set the current file paths before checkout. Each test changed only the client pair or only the root.",
+      "source": "Application update",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
       "result": "fresh"
     }
-  ]
+  ],
+  "measurements": {
+    "provider-c-username": "24e8fb3b41812c99784a5a96fff4a071dc5c2028e1806f747511004b219481ad",
+    "provider-c-password": "ab14bca92fada4fa9ac6871ff2985565850adb61cef39aaac160445f5fbde6fa",
+    "provider-c-cert": "a298a2b6d15bb02a1b790420da070998f9e71262cb07a8024f404e338727fef3",
+    "provider-haskell-username": "009e2564fc9b053603ec63f0ac546cff7afedd482ea8e8519044704a275f6533",
+    "provider-haskell-password": "fcf2f97cbb4b328a81ccf0277610108db25f089494ed29a1b42e27183c50d643",
+    "provider-haskell-cert": "3be1c77b18f96e3f40f163a738e4cd87c56bdd687344b1b75214b676dd073952",
+    "provider-lwt-username": "73e439e8301d2d949da08d15b4b6fd1bfda407e07aabcff24dc4f33ec8a1549d",
+    "provider-lwt-password": "ba60a60fcdbc2c2dacdbc6b60ce31260e0990e779cbe57948b756f4b8b4e15b3",
+    "provider-lwt-cert": "47156f595ab06b04917c55c8aed190f4b22ba697b9fbb2f5f519bf88df8a9e50",
+    "provider-norm-username": "e03df267b544004317b74cbba8b817b7b70fa848a9054c2335d7fcce9ac08af6",
+    "provider-norm-password": "c6905445ce932ccd54a212563dbbc9b1c5c01172ec36bb8739863b1009916f4f",
+    "provider-norm-cert": "53a7ed89c63ecf9df16ad2a003167883ce492e433a357fa1a7de8ec5cfec212b",
+    "provider-rpool-username": "6012917478638b4d51236847d45216b6c843a267b9f0cebbdb9d2369c1d73295",
+    "provider-rpool-password": "94d9bb6ce4ce60cc5bb5d013b40f86c9514588d8d49e4ea9f84f5f8b1c18ae45",
+    "provider-rpool-cert": "6c742cd0137eef62623755b8248e956ac3f17940fce75f83a429d5598ef8aadc",
+    "provider-tao-username": "ff83e367639113167631cf942b30ad4349f24959c01d36fc1a0aa21b5e0a911d",
+    "provider-tao-password": "bac9f7185625e2a19e0a00530908cede3d9d08d82a424517676fb40fa917efb2",
+    "provider-tao-cert": "a8e82b1d393237e114c7e8391e6884fe1b1778ae553dd9c05cccb54831f44e66",
+    "provider-perl-username": "8aae28a975984077c797fbbcf8f65b153817d4b51182c368d6cb4bcf547f394d",
+    "provider-perl-password": "e517fb4d96ffae09e2071f16de81e2129aa37a6ed7d30da732b9eb440fa680ff",
+    "provider-perl-cert": "582cf394e40aa5db4b1b33e67afec1ccec85b24f9bfa955ed495f6ab131a2e70",
+    "provider-amp-username": "71ab1e49adef8d35bfaeb96b31bec54110c057957f0a195f5080c332b4f3eb51",
+    "provider-amp-password": "afe8216e743f5bdd7c1d0bca2515f54d82dc652d7b7c3d3a72beaf34270edb4c",
+    "provider-amp-cert": "1daccbbb8f4c60385096d0f07a8fa723b5e69ae6df3f846073a0df544950c6a3",
+    "update-perl-username": "77cae7979d7164cd73ba299f6da1042a591a9590f1ba1b5febad529f23ecaa9f",
+    "update-perl-password": "544a93d2670a6cd7ec355106ecb357d585f901b16208933346baa3a683b1a9bc",
+    "update-perl-cert": "e1bff94042c593d7ccf0d19e4ebd2b5fa44a9a61752d861edc961666530d308d",
+    "update-perl-trust": "06e44407708ee132b1fd539a0605bcf0d7679147535c4ca575e8b13cb927dcfa"
+  }
 }

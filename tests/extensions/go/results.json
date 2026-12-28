@@ -1,9 +1,10 @@
 {
   "postgres": "19.0",
   "date": "2026-12-28",
-  "fingerprint": "6017d50ee67c58ea714c02350f2f89600dba6a55bd1ee5325bd6ecd1d62d46da",
+  "fingerprint": "7297bd48cd6a55d27ba092ecc07ffbbd64a6cd09376f48315a01d383bba40f74",
   "cases": [
     {
+      "mechanism": "callback",
       "id": "provider-pgx-password",
       "group": "pgx",
       "method": "password",
@@ -15,9 +16,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-pgx-username",
       "group": "pgx",
       "method": "username",
@@ -29,9 +39,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-pgx-cert",
       "group": "pgx",
       "method": "cert",
@@ -43,9 +62,18 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-pgxsql-password",
       "group": "pgxsql",
       "method": "password",
@@ -57,9 +85,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-pgxsql-username",
       "group": "pgxsql",
       "method": "username",
@@ -71,9 +108,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-pgxsql-cert",
       "group": "pgxsql",
       "method": "cert",
@@ -85,9 +131,18 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-pq-password",
       "group": "pq",
       "method": "password",
@@ -99,9 +154,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-pq-username",
       "group": "pq",
       "method": "username",
@@ -113,9 +173,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-pq-cert",
       "group": "pq",
       "method": "cert",
@@ -127,7 +192,22 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     }
-  ]
+  ],
+  "measurements": {
+    "provider-pgx-password": "890c783afccafba6213991b9f517335def47c9fb27b7b81c23db61fe18dc3545",
+    "provider-pgx-username": "074d2fe746ecf23a84a0d8da11991b6af41df4923bd214ff0939f1647c40f8b8",
+    "provider-pgx-cert": "e4b2277d477057178dbdfc9577190f1f5f937153680bca52337ff5921621c187",
+    "provider-pgxsql-password": "63a2590bd3ca786a0f3a597ca4488c45c120fe6f8b3e9accabada878fb4ebd1e",
+    "provider-pgxsql-username": "874c212578c22a903f3eb7d2e0010bf411e05a0e1f6257f1e8e9581afe2fe390",
+    "provider-pgxsql-cert": "05f9cd92687c19b59f33d3c1165b8938091fea5f8ad03e0cc483bfdec4836ffa",
+    "provider-pq-password": "f84527afc470f18c9b437919300d1d2ee5f48559b86bb7c54c0e1074be52a5e9",
+    "provider-pq-username": "c7a2f30061d840b69b88a6927ba7afc9cc9504dddbbd35022fbdf380dfaf3c6a",
+    "provider-pq-cert": "52b5d8edec677d606300d15fb49cd66a187cff2ab14b70a61a0a4e45c004c99f"
+  }
 }

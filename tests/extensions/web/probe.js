@@ -6,7 +6,13 @@ const query = 'select pg_backend_pid() as pid'
 
 async function main() {
   if (group === 'knex') {
-    const db = knex({ client: 'pg', connection: knexSettings(), pool: { min: 0, max: 2 } })
+    const db = knex({
+      client: 'pg',
+      connection: knexSettings(),
+      pool: { min: 0, max: 2 },
+      // Keep the old-root warning off the harness's stdout channel.
+      log: { warn: console.warn },
+    })
     await check(async () => {
       const tx = await db.transaction()
       try {

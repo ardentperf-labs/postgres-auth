@@ -3,7 +3,11 @@ import com.zaxxer.hikari.{HikariConfig, HikariDataSource}
 object ScalaBindings {
   def main(args: Array[String]): Unit = {
     val config = new HikariConfig()
-    config.setDataSource(Bridge.credentials(args(0)))
+    val update = args(0) == "update"
+    if (update) {
+      config.setJdbcUrl(Bridge.jdbcUrl())
+      config.setCredentials(Bridge.currentLogin())
+    } else config.setDataSource(Bridge.credentials(args(0)))
     config.setMinimumIdle(0)
     config.setMaximumPoolSize(2)
     config.setInitializationFailTimeout(-1)
@@ -13,6 +17,7 @@ object ScalaBindings {
       try {
         println(Bridge.pid(first))
         if (scala.io.StdIn.readLine() != null) {
+          if (update) pool.getHikariConfigMXBean().setCredentials(Bridge.currentLogin())
           val second = pool.getConnection()
           try {
             println(Bridge.pid(second))

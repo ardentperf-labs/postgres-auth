@@ -151,6 +151,10 @@ RUN --network=none bash tests/live/build.sh
 COPY --chown=ubuntu:ubuntu tests/*.py tests/
 ENTRYPOINT ["python","tests/live/check.py"]
 
+FROM swift-tests AS fixed-swift
+COPY --chown=ubuntu:ubuntu tests/extensions/fixed/main.swift tests/pools/swift/Sources/Probe/main.swift
+RUN --network=none swift build --package-path tests/pools/swift --disable-automatic-resolution -j 2
+
 # Keep generated reports out of the dependency layers.
 FROM clients AS extensions-tests
 USER root
@@ -165,6 +169,7 @@ RUN cargo build --locked --manifest-path tests/extensions/rust/Cargo.toml -j 2
 COPY --chown=ubuntu:ubuntu tests/extensions/go/provider.go tests/extensions/go/
 RUN cd tests/go && go build -mod=readonly -p 2 -o ../extensions/go/bin/provider ../extensions/go/provider.go
 COPY --chown=ubuntu:ubuntu tests/extensions/ tests/extensions/
+COPY --from=fixed-swift --chown=ubuntu:ubuntu /home/ubuntu/postgres-auth/tests/pools/swift/.build/debug/Probe tests/extensions/fixed/bin/nio
 RUN bash tests/extensions/java/deps.sh && bash tests/extensions/fixed/build.sh
 RUN --network=none cd tests/extensions/web && node_modules/.bin/tsc --strict --allowJs --esModuleInterop --module node16 --outDir dist probe.ts
 COPY --chown=ubuntu:ubuntu tests/*.py tests/cases.json tests/
@@ -209,6 +214,16 @@ COPY --chown=ubuntu:ubuntu tests/ui/package*.json tests/ui/
 RUN npm ci --prefix tests/ui --no-audit
 COPY --chown=ubuntu:ubuntu tests/ tests/
 COPY --chown=ubuntu:ubuntu docs/ docs/
+# The UI consumes the same validated selection and compares it to the raw reports.
+COPY --from=site-tests /home/ubuntu/venv/ /home/ubuntu/venv/
+
+# Export the complete review. BuildKit may truncate long step logs.
+FROM site-tests AS coverage-report
+RUN --network=none python tests/build.py --coverage > /tmp/credentials.txt && \
+    tail -1 /tmp/credentials.txt
+
+FROM scratch AS coverage
+COPY --from=coverage-report /tmp/credentials.txt /credentials.txt
 
 # Bake reruns this stage offline, then exports only successfully staged files.
 FROM ${RUNNER} AS check

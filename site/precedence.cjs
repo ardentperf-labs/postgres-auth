@@ -64,7 +64,7 @@ module.exports = function precedence(driver, cases, mode, ruleTests) {
     );
     add(
       "PGPoolingDataSource",
-      'In this <a href="https://jdbc.postgresql.org/documentation/publicapi/org/postgresql/ds/PGPoolingDataSource.html">deprecated pool</a>, <code>setURL</code> kept the first password or service login. Setting the connection fields separately and omitting the password let the pool reread <code>PGPASSFILE</code>.',
+      'In this <a href="https://jdbc.postgresql.org/documentation/publicapi/org/postgresql/ds/PGPoolingDataSource.html">deprecated pool</a>, the connections made after <code>setURL</code> retained the first password or service login. The test cannot distinguish URL parsing from first use as the point of resolution. Setting the connection fields separately and omitting the password let the pool reread <code>PGPASSFILE</code>.',
       [
         ["jdbc-native-pgpool-path", "setURL", "rejected"],
         ["jdbc-native-pgpool-fields-path", "Separate fields", "fresh"],
@@ -126,6 +126,8 @@ module.exports = function precedence(driver, cases, mode, ruleTests) {
       [
         ["psy-native-service-dsn-direct", "Explicit in DSN", "oldUser"],
         ["psy-native-service-kwargs-direct", "Explicit argument · Direct", "oldUser"],
+        ["psy-native-service-dsn-pooled", "Explicit in DSN · psycopg_pool", "oldUser"],
+        ["psy-native-service-pooled", "Pool with user omitted", "fresh"],
         ["psy-native-service-kwargs-pooled", "Explicit argument · psycopg_pool", "oldUser"],
         ["psy-native-service-direct", "Service over PGUSER", "fresh"],
       ],
@@ -150,40 +152,59 @@ module.exports = function precedence(driver, cases, mode, ruleTests) {
       ],
     );
   }
+  if (driver === "ruby-ruby-pg") {
+    add(
+      "Rails username",
+      "The username in <code>DATABASE_URL</code> overrode <code>username</code> in <code>config/database.yml</code> and stayed fixed when the service user changed. For a rotating role, omit both usernames. Set <code>PGSERVICE</code> and <code>PGSERVICEFILE</code> and supply a matching password file entry for the new role.",
+      [
+        ["rails-url", "URL over YAML", "oldUser"],
+        ["rails-service", "Service user", "fresh"],
+      ],
+    );
+    add(
+      "Rails password",
+      "ERB read the secret at boot. The resulting <code>password</code> took priority over <code>passfile</code> even after both files changed. With the explicit password omitted, the same pool used the replacement password file on its next physical connection.",
+      [
+        ["rails-erb", "ERB at boot", "rejected"],
+        ["rails-passfile", "Passfile only", "fresh"],
+      ],
+    );
+  }
   // A passfile matches a username. Changing its entries is not a conflict
   // between two username settings, so document this separately from precedence.
-  const pinned = cases.find(
-    (c) =>
-      c.result === "oldUser" &&
-      c.method === "username" &&
-      c.setting.includes("# pgpass") &&
-      !c.suite,
-  );
-  if (pinned) {
-    const services = cases.filter((c) => c.source === "Service user" && !c.suite);
-    const field =
-      pinned.source === "PGUSER" ? "<code>PGUSER</code>" : "The username in the connection string";
-    const checks =
-      pinned.source === "PGUSER"
-        ? cases
-            .filter((c) => c.source === "PGUSER")
-            .map((c) => [c.id, "PGUSER · " + mode(c), "oldUser"])
-        : [[pinned.id, "Fixed user", "oldUser"]];
-    let note = field + " selected the role. A new entry in the password file did not switch users.";
-    const fresh = services.find((c) => c.result === "fresh");
-    if (fresh) {
-      note += " With that user omitted, the named service selected the replacement role.";
-      checks.push([fresh.id, "Service user · " + mode(fresh), "fresh"]);
+  const pinned = cases.filter((c) => c.roleSelection);
+  if (pinned.length) {
+    const checks = pinned.map((c) => [
+      c.id, (c.setting.includes("PGUSER=") ? "PGUSER" : "Explicit user") + " · " + mode(c), "oldUser",
+    ]);
+    const alternatives = [];
+    let note = "The password file matches the requested role. Adding a password for a second role left the original username in use.";
+    for (const group of new Set(pinned.map((c) => c.group))) {
+      const rows = cases.filter((c) => c.group === group && c.method === "username" && c.placement === "matrix");
+      const service = rows.filter((c) => c.action === "reference" &&
+        (c.id.endsWith("-service-user") || c.id === "python-" + group + "-service"));
+      for (const row of service) {
+        const fresh = row.result === "fresh";
+        checks.push([row.id, (fresh ? "Service user" : "Cached service user") + " · " + mode(row), row.result]);
+        if (fresh) alternatives.push("Omit the explicit username and PGUSER to let a named service choose the role.");
+      }
+      if (!service.some((r) => r.connection === "pooled" && r.result === "fresh")) {
+        const update = rows.find((r) => r.action === "update") ||
+          rows.find((r) => r.action === "callback");
+        if (update) checks.push([update.id, "Application code · " + mode(update), "fresh"]);
+      }
     }
-    const cached = services.find((c) => c.result === "oldUser");
-    if (cached) {
-      note += " The pool kept the original service user.";
-      checks.push([cached.id, "Cached user · " + mode(cached), "oldUser"]);
-    }
-    add("Role selection", note, checks);
+    add("Role selection", note + " " + [...new Set(alternatives)].join(" "), checks);
+  }
+  if (driver.endsWith("-npgsql")) {
+    const group = cases[0].group;
+    add("Password callback",
+      'UsePasswordProvider supplies only the password. To change the username, <a href="#live-reload">create a new data source</a>.',
+      [["provider-" + group + "-username", "Original username", "oldUser"],
+       ["provider-" + group + "-password", "Current password", "fresh"]]);
   }
   if (!rules.length) return { html: "", cited };
-  const roleOnly = rules.length === 1 && pinned;
+  const roleOnly = rules.length === 1 && pinned.length;
   const heading = roleOnly ? "How the driver selects the role" : "Credential precedence";
   return {
     cited,

@@ -53,6 +53,12 @@ module.exports = function renderReload(id, rows, examples, repo, springPropertie
           Without <code>extra-refreshable</code>, the POST still succeeded but a new connection
           used the original role. The <a href="${repo}spring/src/main/java/demo/Probe.java">application</a>
           has no reload code.</p>
+        <p>A separate <a href="${repo}extensions/java/Handoff.java">two-process test</a>
+          checked the application-managed alternative. A failed candidate left the original pool in use.
+          After a successful switch, only a worker resolving the updated reference got the new role.
+          A saved pool reference, an open transaction and the other JVM kept the original role.
+          The test returned outstanding connections before closing the pools. It did not exercise
+          concurrent draining.</p>
         <h3>Plain JDBC or HikariCP</h3>
         <p>For ${example("direct JDBC", "direct-jdbc-login-user")}, pass the current pair to
           <code>DriverManager.getConnection(url, user, password)</code>. With
@@ -72,7 +78,9 @@ module.exports = function renderReload(id, rows, examples, repo, springPropertie
           <pre><code>.AddJsonFile("db.json", optional: false, reloadOnChange: true)</code></pre>
           <p>Use the connection string from <code>OnChange</code> to call
             <code>NpgsqlDataSource.Create(updated)</code> and open the next connection.
-            In the ${live("C# test", "username")}, replacing the JSON file was the only trigger.</p>`
+            In the ${live("C# test", "username")}, replacing the JSON file was the only trigger.
+            The old connection stayed open. The watcher created a separate data source for the
+            second open. Other workers would have to use the updated reference.</p>`
             : `<p>After the helper publishes the login pair, signal the app to read both fields.
             Set <code>Username</code> and <code>Password</code> on
             <code>NpgsqlConnectionStringBuilder</code>. The ${live("tested example", "username")}
@@ -224,7 +232,10 @@ return pg8000.dbapi.connect(ssl_context=ctx, **options)</code></pre>
           Both connection modes accepted the new CA and rejected the wrong one.</p>`;
 
       case "swift-postgresnio":
-        return `<p>Rebuild the configuration from the new
+        return `<p>To change the client identity on an existing client, install the
+          <a href="#provider-nio-cert">Swift TLS callback</a> at startup.
+          It reloads the certificate and key for each handshake.</p>
+        <p>Alternatively, rebuild the configuration from the new
           ${result("pooled-nio-startup-user", "login pair")},
           ${result("pooled-nio-cert", "client key pair")} or
           ${result("pooled-nio-trust", "CA file")} when the helper publishes an update.</p>
@@ -251,7 +262,10 @@ assert(pool:connect())</code></pre>
           <code>pg.Conn.openAndAuth</code> or create a new pool with
           <code>pg.Pool.init</code> and the updated <code>.auth</code>.
           The ${live("Zig test", "password", "username")} releases each login buffer
-          after closing its connection or pool.</p>`;
+          after closing its connection or pool.</p>
+        <p>For a direct TLS connection, <code>Conn.openWithContext</code>
+          accepts an application-built context with the current identity and trust roots.
+          The stock pool has <a href="#runtime-limits-cert">different TLS options</a>.</p>`;
       default:
         return "";
     }

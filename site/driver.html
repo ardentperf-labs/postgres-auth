@@ -4,8 +4,10 @@
     <a class="back" href="@/drivers/">All drivers</a>
   </div>
   <h1>{{logo}}<em>{{language}}</em> · {{driver}}</h1>
+  {{capabilities}}
   <p class="lead">{{summary}}</p>{{warning}}
   <!-- contents -->
+  {{runtime}}
   <h2 id="rotation">Rotation results</h2>
   <div id="observations">
     {{modes}}
@@ -16,6 +18,7 @@
   {{versions}}
   <dl class="choices">{{inputs}}</dl>
   {{checks}}
+  {{examples}}
   {{precedence}}
   <section class="escaping">
     <h2 id="escaping">Quoting and escaping</h2>
@@ -25,6 +28,11 @@
   {{lengths}}
   {{reload}}
   {{providers}}
+  <p id="direct-inputs"><strong>Direct connections with application code.</strong>
+    The app opens a connection when it needs one and closes it when done.
+    Each time, it can supply the current username and password and build a fresh TLS context
+    with the current client certificate, private key and server CA.
+    Blue checks indicate assumed support. We don’t test each combination individually.</p>
   <div class="proof-links">
     <a href="@/guide/#live-reload">Restart or reload</a>
     <a href="@/helpers/#delivery">Helper design requirements</a>

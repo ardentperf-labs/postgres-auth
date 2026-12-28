@@ -7,6 +7,7 @@ from pathlib import Path
 
 here = Path(__file__).resolve().parent
 sys.path[:0] = [str(here.parent), str(here.parents[1])]
+import idle
 import languages as lang
 from harness import Suite
 
@@ -96,9 +97,14 @@ for key, hook, snippet, note in [
             snippet = "pool.withConnection(report, settings: settings())"
             note = "Create a new SecurityContext from the current key pair when supplying connection settings."
         source = None
+        mechanism = "callback"
         if key == "moon":
+            mechanism = "update"
             source = "Application update"
+            if method == "cert":
+                snippet = "config.cert, config.key = name..'.crt', name..'.key'"
         elif key == "lisp" or (key == "dart" and method == "cert"):
+            mechanism = "checkout"
             source = "Application checkout"
         suite.test(
             key,
@@ -108,7 +114,11 @@ for key, hook, snippet, note in [
             note,
             cmd,
             env=env,
+            idle=(
+                idle.check(method, env) if key == "lisp" and method != "cert" else None
+            ),
             source=source,
+            mechanism=mechanism,
             delivery="value" if key == "dart" else None,
         )
 suite.finish()

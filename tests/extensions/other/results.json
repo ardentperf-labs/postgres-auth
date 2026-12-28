@@ -1,9 +1,10 @@
 {
   "postgres": "19.0",
   "date": "2026-12-28",
-  "fingerprint": "29a5dc337b78456c14fee73fe41b984a77e9bee62a119a0019dca0e79e230367",
+  "fingerprint": "d33f9e2cc9fc148439f68e4d59e06f9c2dcff7c1ba26f2fe02715e0c5098a10f",
   "cases": [
     {
+      "mechanism": "callback",
       "id": "provider-crystal-password",
       "group": "crystal",
       "method": "password",
@@ -15,9 +16,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-crystal-username",
       "group": "crystal",
       "method": "username",
@@ -29,9 +35,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-crystal-cert",
       "group": "crystal",
       "method": "cert",
@@ -43,9 +54,14 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "checkout",
       "id": "provider-lisp-password",
       "group": "lisp",
       "method": "password",
@@ -57,9 +73,27 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "idle": {
+        "maxPoolSize": 1,
+        "reused": true,
+        "idleAfterReturn": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "afterClear": 1,
+        "afterLateReturn": 1,
+        "afterFinalClear": 0
+      },
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "checkout",
       "id": "provider-lisp-username",
       "group": "lisp",
       "method": "username",
@@ -71,9 +105,27 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "idle": {
+        "maxPoolSize": 1,
+        "reused": true,
+        "idleAfterReturn": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "afterClear": 1,
+        "afterLateReturn": 1,
+        "afterFinalClear": 0
+      },
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "checkout",
       "id": "provider-lisp-cert",
       "group": "lisp",
       "method": "cert",
@@ -85,9 +137,14 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "update",
       "id": "provider-moon-password",
       "group": "moon",
       "method": "password",
@@ -99,9 +156,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "update",
       "id": "provider-moon-username",
       "group": "moon",
       "method": "username",
@@ -113,23 +175,33 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "update",
       "id": "provider-moon-cert",
       "group": "moon",
       "method": "cert",
       "interface": "PostgresPool config",
-      "setting": "config.user, config.password = current()",
+      "setting": "config.cert, config.key = name..'.crt', name..'.key'",
       "note": "Update the table passed to PostgresPool before reserve. This version copies the table when opening a connection. Synchronize updates with other callers.",
       "source": "Application update",
       "connection": "pooled",
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-erl-password",
       "group": "erl",
       "method": "password",
@@ -141,9 +213,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-erl-username",
       "group": "erl",
       "method": "username",
@@ -155,9 +232,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-erl-cert",
       "group": "erl",
       "method": "cert",
@@ -169,9 +251,14 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-ex-password",
       "group": "ex",
       "method": "password",
@@ -183,9 +270,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-ex-username",
       "group": "ex",
       "method": "username",
@@ -197,9 +289,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-ex-cert",
       "group": "ex",
       "method": "cert",
@@ -211,9 +308,14 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-pgjl-password",
       "group": "pgjl",
       "method": "password",
@@ -225,9 +327,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-pgjl-username",
       "group": "pgjl",
       "method": "username",
@@ -239,9 +346,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-pgjl-cert",
       "group": "pgjl",
       "method": "cert",
@@ -253,9 +365,14 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-dart-password",
       "group": "dart",
       "method": "password",
@@ -267,9 +384,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-dart-username",
       "group": "dart",
       "method": "username",
@@ -281,9 +403,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "checkout",
       "id": "provider-dart-cert",
       "group": "dart",
       "method": "cert",
@@ -295,7 +422,34 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     }
-  ]
+  ],
+  "measurements": {
+    "provider-crystal-password": "8539352f34ef295ee9e1d6c3b93a95bd7f005e8d96993e003464777146a154f5",
+    "provider-crystal-username": "51aacecd01ed5100f65e61ff0d3bfbb2e20d878b86a6756a2b877e8eb15a227e",
+    "provider-crystal-cert": "9a8a31f2034abd8fdeffc7ef09ba90fdcaa0bb3185816412dec8a19cde9583f9",
+    "provider-lisp-password": "e318c29735c509554f193c5676aa3e740998cfe55651da952abec0a3eb66a3ed",
+    "provider-lisp-username": "5cb1b360ad212e12ce2f682c1384bd6dc35e96830c2618eda7b4b784e57844f4",
+    "provider-lisp-cert": "b17815e9d594cbda94ff0172976ca9f40f87111d4e5223c528a137a101e33504",
+    "provider-moon-password": "67bc7c91623118b0f87c430fe3a4c8ada040cc9fa70b269ad1041e3b0e27e774",
+    "provider-moon-username": "fc982319c4ba0d667b4746a6a663a153d9f95dad0db86ff180bf6f10caa100a6",
+    "provider-moon-cert": "eca8f4473fe191231596d823e7c494bc6df55fb83064e367ad1c5a3850162185",
+    "provider-erl-password": "7957e2a99a77906a2c4b5585199e0a2814801d206aab921666a49c7a1c9efa41",
+    "provider-erl-username": "0e38e4a3ba69d000bcf5ec12293c91dc5cb6d572c53d581ed6c398b511f57515",
+    "provider-erl-cert": "3a4b5a363c42ed4ec29e6985399828a9c2bd5adeff4e33d4035246bf436f6847",
+    "provider-ex-password": "43f2381207f447b8bba6291b9580bfff078181d60d090f04b0c0a1870e8dad35",
+    "provider-ex-username": "dd7f41727f65840b002faa99efae4ac5ac4442f4934c05f93d1cfafac765cade",
+    "provider-ex-cert": "bcc4d839faf5cfdcf956e97f5278cbb68f2b7d10e884023a26a1ba88e9ba03f6",
+    "provider-pgjl-password": "44ff51d9ce8e8cc550e81e8e5680d6c0a1e0f0928339af2c0d84bd26d316a1b4",
+    "provider-pgjl-username": "d525f5fe6afb18e63ac77c9d2de655b0a20764c2f36e0f0969cba91135357a4b",
+    "provider-pgjl-cert": "723eae0af16df68ca24e544e579a4417458c9215e0bfbe11dfed68787b39099a",
+    "provider-dart-password": "023e6ed6fcfee43360722c97e9c0062844b943e258c3b2c69787cabfd9f643d6",
+    "provider-dart-username": "5e8b2365c34e77da92b0364056a0072a1a38b4d5ac5609ebfb5eea27f1ff5c94",
+    "provider-dart-cert": "33a2e45b0d865ac3ddae3b009d7254c7fc7a9c7cbc3584bc578058049e8b8b93"
+  }
 }

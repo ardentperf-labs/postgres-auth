@@ -1,8 +1,20 @@
 <article class="wrap article client-guide">
   <h1>Drivers</h1>
-  <p class="lead">Choose a driver to see its connection settings, credential sources,
-    rotation results and password limits.</p>
-  <p><span class="length-flag">Below 1 MiB</span> means at least one tested input has a
+  <p class="lead">Choose which credentials you rotate. Labels appear if any connection mode
+    is impacted. Click a driver for details.</p>
+  <p>Spot a mistake or omission on any driver page? Please
+    <a href="https://github.com/ardentperf-labs/postgres-auth/issues/new">open a GitHub issue</a>.</p>
+  <fieldset class="rotation-filters" hidden>
+    <legend>Credentials to rotate</legend>
+    <div>{{rotationFilters}}</div>
+  </fieldset>
+  <p>If you can’t modify the application, watch for both labels. If you write the application,
+    pay particular attention to <strong>Restart</strong>.</p>
+  <p><span class="reload-flag">Reload</span> — Rotating credentials may require application code.
+    If you can’t modify the application, you may need to restart it.</p>
+  <p><span class="restart-flag">Restart</span> — Rotating credentials may require restarting the
+    application, even if you control the source code.</p>
+  <p><span class="length-flag">Below 1 MiB</span> — At least one tested input has a
     confirmed limit below 1 MiB, even if other inputs accepted more. Select the label
     to see which input hit the limit and why.
     <a href="@/about/#lengths">How I measured length</a></p>

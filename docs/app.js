@@ -23,6 +23,38 @@ if (theme) {
 preference.onchange = applyTheme;
 applyTheme();
 
+const rotationFilters = $(".rotation-filters");
+if (rotationFilters) {
+  const storageKey = "postgres-auth.driverRotations";
+  const boxes = [...rotationFilters.querySelectorAll("input")];
+  const badges = document.querySelectorAll(".driver-list [data-rotations]");
+  function updateLabels() {
+    const selected = boxes.filter((box) => box.checked).map((box) => box.value);
+    for (const badge of badges) {
+      badge.hidden = !badge.dataset.rotations.split(" ").some((field) => selected.includes(field));
+    }
+    return selected;
+  }
+  function restoreRotations() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey));
+      if (Array.isArray(saved) && saved.every((field) => boxes.some((box) => box.value === field))) {
+        for (const box of boxes) box.checked = saved.includes(box.value);
+      }
+    } catch {}
+    updateLabels();
+  }
+  rotationFilters.addEventListener("change", () => {
+    const selected = updateLabels();
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(selected));
+    } catch {}
+  });
+  window.addEventListener("pageshow", restoreRotations);
+  restoreRotations();
+  rotationFilters.hidden = false;
+}
+
 if ($(".driver-page")) initializeDriver();
 if ($(".contents")) initializeContents();
 
@@ -109,7 +141,8 @@ function initializeDriver() {
     history.replaceState(null, "", url);
   }
   function openObservation() {
-    const target = document.getElementById(location.hash.slice(1));
+    const anchor = document.getElementById(location.hash.slice(1));
+    const target = anchor?.closest(".observation") || anchor;
     const requested = new URLSearchParams(location.search).get("mode");
     let mode = buttons.find((b) => b.value === requested)?.value || "";
     // Links from the matrix, precedence rules and other modes always win.

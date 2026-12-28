@@ -41,3 +41,10 @@ target "_checks" {
   no-cache-filter = ["check"]
   output = ["type=local,dest=."]
 }
+
+target "coverage" {
+  description = "Review four-field evidence and open searches without publishing results"
+  target = "coverage"
+  no-cache-filter = ["coverage-report"]
+  output = ["type=local,dest=coverage"]
+}

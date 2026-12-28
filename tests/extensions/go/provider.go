@@ -51,6 +51,11 @@ func refresh(_ context.Context, c *pgx.ConnConfig) error {
 	if err != nil {
 		return err
 	}
+	trace, err := os.OpenFile("callbacks", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0600)
+	check(err)
+	_, err = fmt.Fprintln(trace, read("stage"))
+	check(err)
+	check(trace.Close())
 	*c = *next
 	return nil
 }

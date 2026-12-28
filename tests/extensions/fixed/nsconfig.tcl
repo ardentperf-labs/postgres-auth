@@ -4,9 +4,13 @@ set ::env(PGSSLMODE) verify-full
 set ::env(PGSSLROOTCERT) root.crt
 set password ""
 if {$::env(METHOD) eq "cert"} {
-    set file [open stage]
-    set stage [gets $file]
-    close $file
+    if {[info exists ::env(STABLE_CERT)]} {
+        set stage client
+    } else {
+        set file [open stage]
+        set stage [gets $file]
+        close $file
+    }
     set user reader
     set ::env(PGSSLCERT) "${stage}.crt"
     set ::env(PGSSLKEY) "${stage}.key"

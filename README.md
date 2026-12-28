@@ -80,20 +80,28 @@ The [portability workflow](.github/workflows/portability.yml) runs the smoke, na
 
 A measured incompatibility passes a regression check when it matches the expected observation. The Python pool tests cover SQLAlchemy’s synchronous and asynchronous pools, psycopg’s AsyncConnectionPool and psycopg2’s SimpleConnectionPool. The Spring test posts to the local Actuator refresh endpoint with and without `spring.cloud.refresh.extra-refreshable=dataSource`. It checks the role on a new backend while both logins remain valid.
 
-The broader [catalog](tests/cases.json) and raw reports retain historical experiments for reproducibility. The [inventory](tests/inventory.py) selects static connection inputs, default lookups and startup snapshots. Settings-only tests exclude application rereads and pool changes. Replacing a pool is covered separately under live reload.
+The broader [catalog](tests/cases.json) and raw reports retain historical experiments for reproducibility. The [inventory](tests/inventory.py) describes settings and application calls. [Review each comparison](MATRIX.md) before including it in the [selection](tests/publication.py). A startup value that never changed, a password-only hook tested for a new username or a replacement written to an unrelated path cannot earn a rotation verdict. The driver pages retain setup evidence and replay commands. Settings-only tests exclude application rereads and pool changes. Replacing a pool is covered separately under live reload.
 
 The test harness uses `DATABASE_URL_FILE` to point URL-based fixtures at a connection string they read once. This variable belongs to the fixtures. The driver receives the resulting string, so an inline username still counts as a value. A callback that sets a value inside the running app must supply it on the first connection and on each new connection.
 
 The [catalog size tests](tests/length-results.json) supply the password through the tested driver or pool interface from the first connection. The harness keeps it out of command-line arguments and the launch environment. **Below 1 MiB** means at least one tested input has a confirmed lower limit, even when another input accepts 1 MiB. A timeout establishes only a lower bound.
 
+Run the following command to write a local review to `coverage/credentials.txt` without rewriting the test reports. It summarizes all four fields for each driver and connection mode, including which live reloads replace a pool. The detailed breakdown lists the measured interfaces, case IDs, interventions, outcomes and open searches. A working route on one interface leaves other interfaces open for review. A missing test alone cannot establish an API limitation.
+
+```sh
+docker buildx bake coverage
+```
+
 ## Rebuild and test the site
 
-Run these commands in order after changing a report or template. The first validates the recorded measurements and source fingerprints, then renders [the templates](site/) into [docs](docs/). The second tests the files in `docs/` with Chromium and WebKit. GitHub Pages serves that directory directly. The renderer and UI tests read the domain from [docs/CNAME](docs/CNAME). Keep the generated pages and sitemap with your changes.
+Run these commands in order after changing a report or template. The first runs the [publication regression tests](tests/test_publication.py), validates the recorded measurements and source fingerprints, then renders [the templates](site/) into [docs](docs/). The second tests the files in `docs/` with Chromium and WebKit. GitHub Pages serves that directory directly. The renderer and UI tests read the domain from [docs/CNAME](docs/CNAME). Keep the generated pages and sitemap with your changes.
 
 ```sh
 docker buildx bake site
 docker buildx bake ui
 ```
+
+The site build requires a tested method or documented API limitation for every username, password, client certificate and server CA combination in each driver and connection mode. The [coverage check](tests/runtime_limits.py) accepts a matrix result, a tested application example or an API review. Additional examples and replay commands appear under Connection interfaces.
 
 The checks crawl the static pages with scripts disabled, match results to source data, and exercise filter links, keyboard and touch input, deep links, clipboard, themes, accessibility and mobile scroll restoration. Playwright routes the site locally.
 

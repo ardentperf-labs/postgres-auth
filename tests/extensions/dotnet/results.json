@@ -1,9 +1,10 @@
 {
   "postgres": "19.0",
   "date": "2026-12-28",
-  "fingerprint": "223158bceb2f8a7512727ea1bcc24bb1a247f290930051e5338f719efe8cad22",
+  "fingerprint": "54418a965d0bbd151199043b3c1d8a33e530a6933c27cd397bd2465d383c854e",
   "cases": [
     {
+      "mechanism": "callback",
       "id": "provider-net-password",
       "group": "net",
       "method": "password",
@@ -15,9 +16,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "password-only",
       "id": "provider-net-username",
       "group": "net",
       "method": "username",
@@ -29,9 +35,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "oldUser"
     },
     {
+      "mechanism": "callback",
       "id": "provider-net-cert",
       "group": "net",
       "method": "cert",
@@ -43,7 +54,56 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "update",
+      "id": "setter-net-password",
+      "group": "net",
+      "method": "password",
+      "interface": "NpgsqlDataSource.Password",
+      "setting": "dataSource.Password = currentPassword;",
+      "note": "Assign the password before the first open and again after rotation. Leave it out of the connection string.",
+      "source": "Application update",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "periodic",
+      "id": "periodic-net-password",
+      "group": "net",
+      "method": "password",
+      "interface": "UsePeriodicPasswordProvider",
+      "setting": "builder.UsePeriodicPasswordProvider(current, refreshInterval, retryInterval);",
+      "note": "The timer refreshes a cached password independently of checkout. The test waited for the new value before opening the second connection.",
+      "source": "Periodic provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     }
-  ]
+  ],
+  "measurements": {
+    "provider-net-password": "280912014732ecb6413d0f54e8f80d31b98d4fffbb69de11edfde658ccbff784",
+    "provider-net-username": "c7fd55a42c18e8ce0268d268dd01ea355489f375be8600a3193e1a2b980eeef7",
+    "provider-net-cert": "811a78831e1dd691f28d051fc7579bd1d59bdf401d2ea4804fe70bb7c168eecc",
+    "setter-net-password": "a2e19d041a7d2007572801883ffc9baa4169bbc91141c66a1f6441476b6026a8",
+    "periodic-net-password": "0af3963d0dac79514b2ea86322fadff18c889f30cc76f2c421681ba72a84729b"
+  }
 }

@@ -1,3 +1,4 @@
+import com.mchange.v2.c3p0.ComboPooledDataSource;
 import com.mchange.v2.c3p0.DataSources;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
@@ -25,8 +26,9 @@ import java.util.Properties;
 
 @SuppressWarnings("deprecation")
 public final class PoolProbe {
-    private static final String BASE_URL = "jdbc:postgresql://127.0.0.1:"
+    static final String BASE_URL = "jdbc:postgresql://127.0.0.1:"
             + System.getenv("PORT") + "/postgres?sslmode=verify-full&sslrootcert=root.crt";
+    private static final String CERT_URL = BASE_URL + "&user=reader&sslcert=client.crt&sslkey=client.pk8";
     private static final Object CREDENTIAL_SOURCE = new Object();
 
     static Properties currentCredentials(String method) throws IOException {
@@ -92,11 +94,85 @@ public final class PoolProbe {
             });
             case "passfile" -> factory.jdbcUrl(BASE_URL + "&user=app");
             case "service" -> factory.jdbcUrl(BASE_URL + "&service=rotation");
-            case "cert" -> factory.jdbcUrl(BASE_URL + "&user=reader&sslcert=client.crt&sslkey=client.pk8");
+            case "cert", "trust" -> factory.jdbcUrl(CERT_URL);
             default -> throw new IllegalArgumentException(mode);
         }
         var dataSource = AgroalDataSource.from(config);
         return new Pool(dataSource, dataSource);
+    }
+
+    static ComboPooledDataSource c3p0() {
+        var pool = new ComboPooledDataSource();
+        pool.setJdbcUrl(BASE_URL);
+        pool.setInitialPoolSize(0);
+        pool.setMinPoolSize(0);
+        pool.setMaxPoolSize(1);
+        pool.setAcquireIncrement(1);
+        pool.setAcquireRetryAttempts(1);
+        pool.setCheckoutTimeout(10000);
+        return pool;
+    }
+
+    static Pool pool(String group, String mode, String method) throws SQLException {
+        if (group.equals("agroal")) return agroal(mode, method);
+        if (mode.equals("app")) return callbackPool(group, method);
+        return switch (group) {
+            case "pgpool" -> {
+                var pool = new PGPoolingDataSource();
+                pool.setDataSourceName("rotation");
+                pool.setMaxConnections(2);
+                pool.setURL(CERT_URL);
+                yield new Pool(pool, pool::close);
+            }
+            case "tomcat" -> {
+                var pool = new org.apache.tomcat.jdbc.pool.DataSource();
+                pool.setUrl(BASE_URL);
+                pool.setDriverClassName("org.postgresql.Driver");
+                pool.setAlternateUsernameAllowed(true);
+                pool.setInitialSize(0);
+                pool.setMinIdle(0);
+                pool.setMaxActive(2);
+                pool.setMaxIdle(2);
+                yield new Pool(pool, pool::close);
+            }
+            case "c3p0" -> {
+                var pool = c3p0();
+                yield new Pool(pool, pool);
+            }
+            default -> throw new IllegalArgumentException(group);
+        };
+    }
+
+    static Connection acquire(DataSource pool, String mode) throws SQLException, IOException {
+        if (!mode.equals("checkout")) return pool.getConnection();
+        var login = Files.readAllLines(Path.of("login"));
+        return pool.getConnection(login.get(0), login.get(1));
+    }
+
+    // Separate from the two simultaneous checkouts. Return each connection
+    // and repeat the same checkout before asking for the next generation.
+    static void idle(BufferedReader input) throws Exception {
+        try (var pool = c3p0()) {
+            for (int generation = 0; generation < 4; generation++) {
+                if (input.readLine() == null) return;
+                int pid;
+                try (var connection = acquire(pool, "checkout")) {
+                    pid = backendPid(connection);
+                }
+                try (var connection = acquire(pool, "checkout")) {
+                    if (backendPid(connection) != pid) throw new AssertionError("No reuse");
+                }
+                System.out.println(pid + " " + pool.getMaxPoolSize() + " " + pool.getNumUserPools());
+            }
+            if (input.readLine() == null) return;
+            try (var held = acquire(pool, "checkout")) {
+                pool.resetPoolManager(false);
+                System.out.println(backendPid(held));
+                if (input.readLine() == null) return;
+            }
+            System.out.println("returned");
+            input.readLine();
+        }
     }
 
     static Pool callbackPool(String group, String method) throws SQLException {
@@ -168,18 +244,33 @@ public final class PoolProbe {
         String group = args[0];
         String mode = args[1];
         String method = args[2];
-        try (var input = new BufferedReader(new InputStreamReader(System.in));
-             var pool = group.equals("agroal") ? agroal(mode, method) : callbackPool(group, method);
-             var first = pool.source().getConnection()) {
+        var input = new BufferedReader(new InputStreamReader(System.in));
+        if (mode.equals("idle")) {
+            idle(input);
+            return;
+        }
+        try (input;
+             var pool = pool(group, mode, method);
+             var first = acquire(pool.source(), mode)) {
             System.out.println(backendPid(first));
             if (input.readLine() == null) {
                 return;
             }
-            try (var second = pool.source().getConnection()) {
+            try (var second = acquire(pool.source(), mode)) {
                 System.out.println(backendPid(second));
                 while (input.readLine() != null) {
                     // Keep both physical connections checked out for server-side verification.
                 }
+            } catch (SQLException error) {
+                if (!method.equals("trust")) throw error;
+                for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+                    if (cause instanceof java.security.cert.CertPathBuilderException) {
+                        System.out.println("untrusted");
+                        input.readLine();
+                        return;
+                    }
+                }
+                throw error;
             }
         }
     }

@@ -110,12 +110,9 @@ function caseUrl(id) {
   return driverUrl(byId.get(id)) + "#" + id;
 }
 const unique = (values) => [...new Set(values)];
-// Only the field being rotated matters. For example, a fixed PGUSER is fine
-// for a password-file test. A callback can also set new values after launch.
-const inheritedValue = { password: "PGPASSWORD", username: "PGUSER" };
-const fixedInput = (c) =>
-  (c.connection === "direct" && c.delivery === "value") ||
-  (!c.provider && c.source === inheritedValue[c.method]);
+const runtime = require("./runtime.cjs")(data, byId, key, esc, repo);
+const published = (c) => c.placement === "matrix";
+const appExample = (c) => published(c) && c.action !== "reference";
 const successfulLogins = data.cases.filter((c) => c.result !== "initial");
 successfulLogins.sort(
   (a, b) =>
@@ -126,10 +123,10 @@ successfulLogins.sort(
     compare(a.delivery, b.delivery) ||
     compare(a.source, b.source),
 );
-const matrixCases = successfulLogins.filter((c) => !fixedInput(c));
+const matrixCases = successfulLogins.filter(published);
 const drivers = new Map();
 for (const c of successfulLogins) {
-  if (c.provider) continue;
+  if (appExample(c)) continue;
   if (!drivers.has(key(c))) drivers.set(key(c), []);
   const rows = drivers.get(key(c));
   if (rows.length && label(rows[0]) !== label(c)) throw Error("Duplicate driver slug");
@@ -143,16 +140,62 @@ function passwordSizes(c) {
   if (!samples?.length) throw Error("Missing length data for " + label(c));
   return samples;
 }
+// Compute both the directory labels and the detail table from the same cells.
+const fields = ["username", "password", "cert", "trust"];
+const defaultRotations = new Set(["password", "cert", "trust"]);
+const rotationFilters = fields.map((field) =>
+  `<label><input type="checkbox" value="${field}"${defaultRotations.has(field) ? " checked" : ""}>${rotations[field]}s</label>`
+).join("");
+function capabilities(id) {
+  const modes = Map.groupBy(data.routes.filter((r) => key(r) === id), mode);
+  const successes = matrixCases.filter((c) => key(c) === id && c.result === "fresh");
+  return [...modes.keys()].sort((a, b) =>
+    Number(b === "Direct") - Number(a === "Direct") || compare(a, b)
+  ).map((name) => {
+    const { group, connection } = modes.get(name)[0];
+    const cells = fields.map((field) => {
+      const examples = successes.filter((c) => mode(c) === name && c.method === field);
+      return {
+        field,
+        settings: examples.find((c) => c.controls !== "Application code" && c.delivery === "reference"),
+        application: examples.find((c) => c.controls === "Application code"),
+        assumed: connection === "direct",
+      };
+    });
+    return { name, group, connection, cells };
+  });
+}
+const summaries = new Map([...drivers.keys()].map((id) => [id, capabilities(id)]));
+
+function rotationFlags(id, url, name) {
+  const reload = new Set();
+  const restart = new Set();
+  for (const { cells } of summaries.get(id)) {
+    for (const { field, settings, application, assumed } of cells) {
+      if (settings) continue;
+      reload.add(field);
+      if (!application && !assumed) restart.add(field);
+    }
+  }
+  function badge(label, affected) {
+    if (!affected.size) return "";
+    const values = [...affected];
+    const hidden = values.some((field) => defaultRotations.has(field)) ? "" : " hidden";
+    return `<a class="${label.toLowerCase()}-flag" href="${url}" data-rotations="${values.join(" ")}" aria-label="${label} · ${name}"${hidden}>${label}</a>`;
+  }
+  return badge("Reload", reload) + badge("Restart", restart);
+}
+
 const directory = [...drivers.values()]
   .map(([c]) => {
-    const name = esc(label(c));
+    const name = esc(label(c)) + (key(c) === "ruby-ruby-pg" ? " (Rails)" : "");
     const url = driverUrl(c);
     // Samples and timeouts only establish a lower bound.
     const limited = passwordSizes(c).some(belowMiB);
     const flag = limited
       ? `<a class="length-flag" href="${url}#lengths" aria-label="Below 1 MiB · ${name} password limits">Below 1 MiB</a>`
       : "";
-    return `<li><a href="${url}">${languageIcon(language(c))}<span>${name}</span></a>${flag}</li>`;
+    return `<li><a href="${url}">${languageIcon(language(c))}<span>${name}</span></a>${flag}${rotationFlags(key(c), url, name)}</li>`;
   })
   .join("");
 const manualOutcome = "Restart/reload required";
@@ -218,9 +261,10 @@ function matrixRow(c, i) {
     label(c),
     mode(c),
     data.groups[c.group][2],
-    data.calls[c.group],
+    c.call,
     c.id,
     c.setting,
+    c.action,
     c.delivery,
     types[kind],
     kind === "libpq" ? "" : "without-libpq",
@@ -234,9 +278,7 @@ function matrixRow(c, i) {
     .join(" ")
     .replace(/\s+/g, " ");
   const link = caseUrl(c.id);
-  // Both process-environment probes also use connection factory callbacks.
-  const callback =
-    c.provider && ["Direct Credential Provider", "Process environment"].includes(c.source);
+  const callback = c.action === "callback";
   return `<tr class="${works ? "" : "unsupported"}${isNew ? " group-start" : ""}" data-group="${group}" data-driver="${key(c)}" data-kind="${kind}" data-mode="${slug(mode(c))}" data-connection="${c.connection}"${callback ? " data-callback" : ""} data-rotation="${slug(rotations[c.method])}" data-interface="${slug(c.interface)}" data-controls="${slug(c.controls)}" data-delivery="${c.delivery}" data-search="${esc(words)}">
     <td><a class="result" href="${link}" data-case="${c.id}" aria-label="${name}">${works ? "✅" : "❌"}</a></td>
     <td><span class="tag ${c.method}">${rotations[c.method]}</span></td>
@@ -261,7 +303,7 @@ const evidence = {
     "The new connection still used the original role. The old role was deliberately kept valid.",
   stale: "The new connection presented serial 101 again. The replacement was 202.",
   untrusted:
-    "TLS verification failed after the server changed signer and the client received the new root.",
+    "TLS verification failed after the server changed signer.",
 };
 const fresh = {
   password: "The new connection authenticated with the replacement password.",
@@ -277,7 +319,10 @@ function bake(target, cases) {
 }
 function observation(c) {
   const initial = c.result === "initial";
-  const rotation = !initial && !fixedInput(c);
+  const failure = runtime.failures.get(c.id);
+  const explanation = failure?.note || evidence[c.result] || fresh[c.method];
+  const setupNote = failure && (c.group === "pgpool" || c.id === "rails-erb") ? "" : c.note;
+  const rotation = published(c);
   const limit = rotation && shortLimits.get(c.id);
   const title = `${esc(c.source)}<small><span class="trial-mode">${esc(mode(c))}</span>${esc(c.interface)}</small>`;
   const state = rotation
@@ -289,11 +334,7 @@ function observation(c) {
   const lengthNote = limit
     ? ` The <a href="#lengths">password limit at first login</a> was ${limit.toLocaleString("en-US")} bytes.`
     : "";
-  const command = c.extension
-    ? bake("extensions", c.extension)
-    : c.suite
-      ? bake("native", c.suite)
-      : bake("test", c.id);
+  const command = c.replay;
   const note = c.dynamic
     ? ` The separate Vault and OpenBao trials with two new login pairs ${c.dynamic === "fresh" ? "used the replacement role" : "kept the original role"}.`
     : "";
@@ -306,10 +347,11 @@ function observation(c) {
   return `<details id="${c.id}" class="observation" data-mode="${slug(mode(c))}">
    <summary><span>${title}</span>${labels}</summary>
    <div class="record">
-    <p>${initial ? "" : `<strong>By ${c.delivery}.</strong> ${evidence[c.result] || fresh[c.method]} `}${esc(c.note + note)}${lengthNote}</p>
+    <p>${initial ? "" : `<strong>By ${c.delivery}.</strong> ${c.action === "unreplaced" ? "The new connection presented serial 101. The paths the driver received never changed." : esc(explanation)} `}${esc(setupNote + note)}${lengthNote}${runtime.alternative(failure)}</p>
+    ${c.call && c.call !== data.calls[c.group] && c.call !== c.interface ? `<p>Call <code>${esc(c.call)}</code></p>` : ""}
     <pre><code>${esc(c.setting)}</code></pre>
     <div class="proof-links"><a href="#${c.id}">Permalink</a>${links}<time>${c.date}</time></div>
-    ${replay(command)}
+    ${replay(command)}${(c.repeats || []).map((other) => `<p><a id="${other.id}" href="${repo + other.file}">Repeated test ↗</a> · <code>${esc(other.replay)}</code></p>`).join("")}
    </div>
   </details>`;
 }
@@ -327,6 +369,8 @@ function observations(rows, modes) {
       c.result,
       c.dynamic,
       c.note,
+      runtime.failures.get(c.id)?.note,
+      runtime.failures.get(c.id)?.alternative,
       c.passfile,
       shortLimits.get(c.id),
     ]),
@@ -469,9 +513,9 @@ function writePage(route, title, description, content) {
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="@/assets/mark.svg">
 ${read("theme")}
-<link rel="stylesheet" href="@/style.css?v=32">
+<link rel="stylesheet" href="@/style.css?v=41">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="@/app.js?v=23"></script>
+<script defer src="@/app.js?v=29"></script>
 </head><body data-route="${name}">${body}</body></html>\n`
     .replaceAll("href='@/", "href='" + prefix)
     .replaceAll('href="@/', 'href="' + prefix)
@@ -485,23 +529,30 @@ const total = drivers.size;
 const postgres = data.postgres.split(".")[0];
 // Display a single setup once when it provided several fields in the same pool.
 function providerSection(id) {
-  const providers = data.cases.filter((c) => c.provider && key(c) === id);
+  const priority = (c) => {
+    if (c.action === "checkout" || c.action === "update" || c.id.includes("-kwargs-")) return 0;
+    if (c.id.startsWith("tls-") || c.id.startsWith("pooled-") || c.id.includes("-pg-password")) return 1;
+    return 2;
+  };
+  const providers = data.cases.filter((c) => appExample(c) && key(c) === id)
+    .sort((a, b) => priority(a) - priority(b));
   const pools = Map.groupBy(providers, mode);
   const heading = '<h2 id="app-credentials">App-supplied credentials</h2>';
   if (!providers.length)
     return `<section class="app-providers">${heading}
       <p>App-supplied credentials come from your code when a pool opens a new connection.
-        Only direct connections were tested for this driver.</p>
+        ${data.cases.some((r) => key(r) === id && r.connection === "pooled")
+          ? "No application example is published for this pool." : "Only direct connections were tested for this driver."}</p>
     </section>`;
   const blocks = Array.from(pools, ([name, tests]) => {
-    const configs = Map.groupBy(tests, (c) => JSON.stringify([c.interface, c.setting]));
+    const configs = Map.groupBy(tests, (c) => JSON.stringify([c.action, c.interface, c.setting, c.clientFile]));
     const settings = Array.from(configs.values(), (trials) => {
       const first = trials[0];
       const fields = trials
         .sort(
           (a, b) =>
-            ["username", "password", "cert"].indexOf(a.method) -
-            ["username", "password", "cert"].indexOf(b.method),
+            ["username", "password", "cert", "trust"].indexOf(a.method) -
+            ["username", "password", "cert", "trust"].indexOf(b.method),
         )
         .map((c) => {
           const passed = c.result === "fresh";
@@ -510,6 +561,7 @@ function providerSection(id) {
             oldUser: "Original role",
             rejected: "Rejected",
             stale: "Original certificate",
+            untrusted: "Untrusted server",
           }[c.result];
           return `<a id="${c.id}" href="#${c.id}" data-outcome="${c.result}" class="app-field ${passed ? "fresh" : "warn"}" aria-label="${esc(name)} · ${rotations[c.method]} · ${result}">${passed ? "✓" : "✕"} ${rotations[c.method]}<small>${result}</small></a>`;
         })
@@ -518,36 +570,64 @@ function providerSection(id) {
         <code>${esc(first.interface).replace(/([a-z])([A-Z])/g, "$1<wbr>$2")}</code>
         <div class="app-fields">${fields}</div>
         <p>${unique(trials.map((c) => esc(c.note))).join(" ")}</p>
-        <details class="length-replay"><summary>${first.attempt ? "Attempted settings" : "Example"}</summary>
+        <details class="length-replay"><summary>Example and evidence</summary>
         <pre><code>${esc(first.setting)}</code></pre>
-        <div class="proof-links"><a href="${repo}${first.clientFile}">Tested code ↗</a></div></details>
+        <div class="proof-links"><a href="${repo}${first.clientFile}">Tested code ↗</a>
+          <a href="${repo}${first.extension ? "extensions/" + first.extension + "/results.json" : "results.json"}">Results · ${first.date}</a>
+        </div>
+        ${unique(trials.map((c) => c.replay)).map(replay).join("")}</details>
       </div>`;
     }).join("");
     const caveat = {
-      pgzig: "<p>This pg.zig version exposes no client certificate setting.</p>",
+      c3p0: '<p><a href="#idle-connections">Check for idle connections after rotating a login.</a></p>',
+      tao: '<p>Prefer a named service or TLS paths. The override changes process-wide defaults and requires serialized connection creation.</p>',
+      amp: '<p>Prefer stable TLS file paths. Setting certificate paths in the connector changes the environment for concurrent callers.</p>',
       lisp: '<p><a href="#idle-connections">Check for idle connections after rotating a login.</a></p>',
     }[tests[0].group] || "";
     return `<section class="app-pool"><h3>${esc(name)}</h3>${settings}${caveat}</section>`;
   }).join("");
-  const sources = Array.from(
-    Map.groupBy(providers, (c) => c.extension),
-    ([suite, tests]) => {
-      const first = tests[0];
-      return `<div class="proof-links"><a href="${repo}${first.file}">${esc(unique(tests.map(mode)).join(" · "))} tests ↗</a>
-        <a href="${repo}extensions/${suite}/results.json">Results · ${first.date}</a>
-        <a href="${repo}extensions/README.md">Setup ↗</a></div>
-        ${replay(bake("extensions", suite))}`;
-    },
-  ).join("");
   return `<section class="app-providers">${heading}
-    <p>These tests show whether your code can supply a fresh username, password or certificate
-      each time the pool opens a new connection.
+    <p>These tests show how your code can supply a new login, client identity or server CA
+      when a pool opens a new connection.
       <a href="@/matrix/?controls=application-code&amp;driver=${id}">Compare results</a></p>
     ${blocks}
-    <details class="length-replay"><summary>Tests and source code</summary>
-      <div class="record">${sources}</div>
-    </details>
   </section>`;
+}
+
+// Direct application inputs are assumptions, never matrix observations.
+function capabilityTable(id) {
+  const inputs = ["Settings only", "Application code"];
+  const columns = fields.map((field) => `<th scope="col"><span>${rotations[field]}</span></th>`).join("");
+  const rows = summaries.get(id).map(({ name, group, connection, cells }) => {
+    const marks = inputs.map((input) => cells.map(({ field, settings, application, assumed }) => {
+      const label = rotations[field];
+      if (assumed && input === "Application code") {
+        const description = `Direct · Application code · ${label} · Assumed support`;
+        return `<td title="${description}"><a class="assumed" href="#direct-inputs" aria-label="${description}">✓</a></td>`;
+      }
+      const match = input === "Application code" ? application : settings;
+      const description = esc([name, input, label, match ? "Working example" : "No working example in the matrix"].join(" · "));
+      const mark = match
+        ? `<a href="#${match.id}" aria-label="${description}">✓</a>`
+        : `<span role="img" aria-label="${description}">✕</span>`;
+      return `<td title="${description}">${mark}</td>`;
+    }).join("")).join("");
+    const rowLabel = esc(compactMode(name)).replace(/([a-z])([A-Z])/g, "$1<wbr>$2");
+    return `<tr data-group="${group}" data-connection="${connection}"><th scope="row" title="${esc(name)}">${rowLabel}</th>${marks}</tr>`;
+  }).join("");
+  return `<figure class="capabilities">
+    <table aria-label="Credential rotation by connection mode">
+      <colgroup><col></colgroup><colgroup span="4"></colgroup><colgroup span="4"></colgroup>
+      <thead><tr><th rowspan="2" scope="col">Mode</th>
+        ${inputs.map((input) => `<th colspan="4" scope="colgroup">${input}</th>`).join("")}
+      </tr><tr>${columns}${columns}</tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <figcaption>Settings only assumes the app loads its settings once at startup. The driver must pick up the change through the original reference on a new connection.<br>
+      <span class="tested">✓</span> Working example in the matrix.
+      <span class="assumed">✓</span> Assumed for direct connections with application code.
+      <span class="unproven">✕</span> No working example in the matrix, including untested cases.</figcaption>
+  </figure>`;
 }
 
 function driverPage(id, rows) {
@@ -565,19 +645,16 @@ function driverPage(id, rows) {
     }
     return `<div class="rule-tests">${failures.map(observation).join("")}</div>`;
   }
-  const precedence = renderPrecedence(id, [...rows, ...initial], mode, ruleTests);
+  const precedence = renderPrecedence(id, data.cases.filter((r) => key(r) === id), mode, ruleTests);
   const escaping = renderEscaping(rows, initial, data.clients[c.group], repo, ruleTests);
   if (pending.size) throw Error("Uncited first-login evidence " + [...pending][0].id);
   const reload = renderReload(id, rows, data.reloadExamples, repo, esc(data.springProperties));
-  const trials = rows.filter((r) => !fixedInput(r));
-  const measured = new Set(passwordSizes(c).map((s) => s.id));
-  const checks = rows.filter(
-    (r) => fixedInput(r) && (precedence.cited.has(r.id) || measured.has(r.id)),
-  );
+  const trials = rows.filter(published);
+  const checks = rows.filter((r) => r.placement === "support");
   const methods = Object.keys(rotations).filter((m) => trials.some((r) => r.method === m));
   const modes = unique(trials.map(mode));
   const selector =
-    modes.length === 1
+    modes.length <= 1
       ? ""
       : `<div class="mode-picker" role="group" aria-label="Connection mode" hidden>
       <label><select aria-label="Connection mode"><option value="">All connection modes</option>${options(modes.map((m) => [slug(m), compactMode(m)]))}</select></label>
@@ -588,7 +665,7 @@ function driverPage(id, rows) {
     "crystal-crystal-pg":
       '<a href="#direct-crystal-pass">DB.connect</a> reread the password file. A pool created with <a href="#pooled-crystal-pass">DB.open</a> kept the first password. For passwords containing a colon, use the <a href="#live-reload">connection factory</a>.',
     "ruby-ruby-pg":
-      'Active Record reread the password file, service username and client certificate. For a changing role, omit the username and set <a href="#native-ar-username">PGSERVICE and PGSERVICEFILE</a>.',
+      'Rails 8.1.4.1 loaded <code>config/database.yml</code> at boot. On new connections, its Active Record pool picked up a replacement <a href="#rails-passfile">password file</a>, <a href="#rails-service">service username</a>, <a href="#rails-cert">client certificate</a> and <a href="#rails-trust">server CA</a>. See <a href="#precedence">how DATABASE_URL and ERB affect the login</a>.',
     "go-pgx":
       'With pgx 5.13.0, <code>sql.Open("pgx", dsn)</code> and <code>pgx.Connect</code> reread the password and service files. <code>stdlib.OpenDB</code> with parsed settings and <code>pgxpool</code> kept the original login. <a href="@/guide/#spiffe">SPIFFE example</a>',
     "go-lib-pq":
@@ -619,7 +696,7 @@ function driverPage(id, rows) {
           if (!matches.length) return "";
           const sources = unique(matches.map((r) => r.source)).map((source) => {
             const example = matches.find(
-              (r) => r.source === source && (!fixedInput(r) || checks.includes(r)),
+              (r) => r.source === source,
             );
             return example ? `<a href="#${example.id}">${esc(source)}</a>` : esc(source);
           });
@@ -644,6 +721,7 @@ function driverPage(id, rows) {
       language: esc(language(c)),
       driver: esc(display(c.group)),
       logo: languageIcon(language(c)),
+      capabilities: capabilityTable(id),
       summary: summary || versions,
       warning: id === "common-lisp-cl-postgres" ? `
   <aside class="provider-notes" id="idle-connections" role="note" aria-labelledby="idle-connections-title"
@@ -658,16 +736,28 @@ function driverPage(id, rows) {
     <p style="margin: 10px 0 0; color: inherit">Monitor idle sessions in <code>pg_stat_activity</code>.
       <code>postmodern:clear-connection-pool</code> closes idle connections in all Postmodern pools
       in the process. Connections still in use can return to their old pools afterward.</p>
+    <p>With a limit of one per pool, three login changes left four idle backends. Clearing with
+      one checkout held left one session after its return. A second clear closed it.
+      <a href="${repo}extensions/other/idle.py">Idle-session test ↗</a></p>
+  </aside>` : id === "java-pgjdbc" ? `
+  <aside class="provider-notes" id="idle-connections" role="note" aria-labelledby="idle-connections-title">
+    <strong id="idle-connections-title">c3p0 can accumulate idle sessions</strong>
+    <p>Passing a new login at checkout selects a separate internal pool. With <code>maxPoolSize=1</code>,
+      three changes left four idle backends. In the <a href="${repo}extensions/java/check.py">cleanup test</a>,
+      <code>resetPoolManager(false)</code> closed three idle sessions. The outstanding connection
+      stayed usable and closed on return.</p>
   </aside>` : "",
       versions: summary ? `<p class="versions">${versions}</p>` : "",
       modes: selector,
+      examples: runtime.examples(id, mode, replay),
       calls,
       inputs,
       checks: checks.length
-        ? `<details class="input-checks length-replay"><summary>Fixed inputs used in supporting tests</summary>
+        ? `<details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
           <div class="record">${checks.map(observation).join("")}</div></details>`
         : "",
-      results,
+      results: results || '<p>See <a href="#app-credentials">app-supplied credentials</a> for the tested rotation interfaces. The startup checks below keep the original inputs.</p>',
+      runtime: runtime.section(id),
       reload,
       providers: providerSection(id),
       precedence: precedence.html,
@@ -709,7 +799,7 @@ writePage(
   "drivers/",
   "Drivers",
   "Find Postgres driver settings, credential sources, rotation results and measured password limits by language and driver.",
-  template("drivers", { directory }),
+  template("drivers", { directory, rotationFilters }),
 );
 writePage(
   "matrix/",

@@ -1,79 +1,159 @@
-# Can an existing application rotate its Postgres credentials?
+# How to test Postgres credential rotation
 
-Start with an operator who can change deployment files and restart a process. The application reads its configuration once. A separate credential helper can write files but cannot change the running process’s environment or call into its pool. Find the smallest change the operator can make with the controls the product actually exposes.
+**Can a running application use a replacement credential on its next physical Postgres connection?** A successful login can hide a failed rotation. If two database roles are still valid, the application can keep connecting as the old user until that lease expires.
 
-Two acceptance questions guide this work.
+Start with the configuration an operator actually has. Find the smallest change that works, show what the next connection used and explain what happens to the existing pool.
 
-* An appliance exposes a JDBC URL. Can Vault Agent or OpenBao Agent deliver a new username and password without a restart? What if the appliance always sets its own username?
-* An existing Go service uses SPIFFE Helper. Can it use a replacement certificate and key? If the server expects a JWT-SVID through the password field, can the helper deliver that token in a format the same driver will reopen? Answer separately for direct calls and the actual pool.
+1. [Define the configuration](#1-define-the-configuration)
+2. [Find every way to supply each field](#2-find-every-way-to-supply-each-field)
+3. [Establish the first login](#3-establish-the-first-login)
+4. [Change one input and force a new connection](#4-change-one-input-and-force-a-new-connection)
+5. [Explain the outcome](#5-explain-the-outcome)
+6. [Check what happens in a running application](#6-check-what-happens-in-a-running-application)
+7. [Preserve and replay the evidence](#7-preserve-and-replay-the-evidence)
 
-## 1. Inventory connection interfaces
+## 1. Define the configuration
 
-Make one record per language and driver, with pinned driver, client library, TLS runtime and pool versions. Start from the installed implementation, its public documentation and the actual call in the client fixture. Record the call or constructor, which object is built at startup and what is reused on each physical connection. The driver pages list the interfaces exercised so far. Use them as the work list for the next audit of each driver.
+“Does pgx support username rotation?” leaves out a choice that changes the answer. The [Go experiment](tests/native/go/check.py) gives [pgx v5.13.0](tests/go/go.mod) a constant connection string with `servicefile=pg_service.conf service=orders` and omits the username. The helper changes the service user from `app` to `next_app`. Both roles work with the same password. The application keeps running.
 
-Check each of these surfaces where available.
+| [Call in the Go probe](tests/native/go/probe.go) | What survives between logins | Role on the new backend | [Recorded case](tests/native-results.json) |
+| --- | --- | --- | --- |
+| `pgx.Connect(ctx, dsn)` | Connection string | `next_app` | `go-direct-service-username` |
+| `pgx.ConnectConfig(ctx, cfg)` | Settings parsed once | `app` | `go-parsed-service-username` |
+| `pgxpool.New(ctx, dsn)` | One `pgxpool.Pool` | `app` | `go-pool-service-username` |
+| `sql.Open("pgx", dsn)` | One `database/sql` pool | `next_app` | `go-sql-service-username` |
+| `stdlib.OpenDB(*cfg)` | One `database/sql` pool built from parsed settings | `app` | `go-opendb-service-username` |
 
-* Positional or named parameters including distinct host, database, username, password and TLS settings.
-* URI, keyword DSN, JDBC URL, driver-specific connection string and named data source. Check the same string passed directly and parsed once into an options object.
-* Property bag, builder, data source or connection factory with static options. Record whether wrappers forward, filter or overwrite settings.
-* Only the process environment, home directory or default files under the service account’s control.
+Even the two `database/sql` pools differ. An operator needs to know which constructor the application uses. The role on the new backend establishes the outcome. Locating where a setting was copied or cached takes a separate observation.
 
-For each actual product write down the subset exposed in its UI or configuration. Do not infer the behavior of an appliance from its embedded driver alone. An SDK that requires a credential callback is outside the operator model.
+Use these questions to define a reproducible case.
 
-## 2. Trace every credential source for each interface
+- **What can the operator change?** An appliance might expose only a JDBC URL, always supply a username of its own or let the operator leave it out. A helper can replace files. It cannot rewrite the environment of an already running process.
+- **What stays alive?** Name the process, connection call, parsed options, TLS context, data source and pool that survive the change. Check direct connections and each pool configuration separately, including wrappers around the same underlying client.
+- **Which versions are involved?** Pin the binding, underlying client, pool, framework, TLS implementation and Postgres version. Record any helper and credential issuer involved in the test.
 
-Follow each field separately from the helper’s output to the physical connection. A URI can give a username by value and a password by reference. Mark the field by value when the driver receives resolved bytes, a string, an environment value or a preloaded TLS object. Mark it by reference when it receives or discovers a path, even if it only opens it once. Record consumption time independently of delivery.
+## 2. Find every way to supply each field
 
-| Field | Sources to look for | Discriminating evidence |
+Start with the [connection inventory](tests/inventory.py), including configurations with no matrix rows. For **each configuration** investigate **username**, **password or token**, **client certificate and key**, and **server CA** independently. [Keep looking after the first working route](MATRIX-DECISIONS.md#md-021). A driver may accept a new password through a callback and a new username only through a service file.
+
+### Ways to supply a replacement
+
+Read the public API, examples and implementation for the pinned version. Trace each input from the helper through the application, framework, pool, driver and TLS library as far as it goes. Use that trace to design local tests.
+
+| Where to look | What to check |
+| --- | --- |
+| Connection settings | URI, keyword string, JDBC URL, named service, properties, explicit arguments, environment and defaults. Which fields does the wrapper supply, omit or override? |
+| Files | Password file, service file, certificate and key, keystore, root bundle or trust store. Check explicit paths, discovery rules and the effective path inside the process. |
+| Next direct call | Can the caller pass fresh arguments, rebuild options or load a new TLS context? Compare with the objects the application normally reuses. |
+| Before authentication | Check credential providers, periodic refresh, plugins, factories, custom connectors and TLS callbacks. Which fields can each set? A hook that runs after login is too late for that login. |
+| Existing pool | Check supported setters, reload methods, options retained by reference and checkout arguments. Does the call update the pool, select another pool or open a separate connection? |
+| Framework or application | Can it refresh a data source or replace a pool? Identify which callers will see the change. [Test that handoff separately](#6-check-what-happens-in-a-running-application). |
+
+Track **what each layer receives** separately from **when it reads it**. A fixture might read `DATABASE_URL_FILE` once and pass `user=orders passfile=/run/db/pgpass`. The driver receives a username by value and a password by reference. A password file matches a role already selected. Adding a line for another role cannot select it. A service file can supply the role itself.
+
+A path remains a reference even if the driver opens it only once. Likewise, a callback can supply fresh bytes by value on every connection. Distinguish inherited `PGUSER` or `PGPASSWORD` from a stable `PGSERVICEFILE` or `PGPASSFILE`. If a callback writes process variables, count that as application code and investigate concurrent logins.
+
+### Check every configuration for missing runtime inputs
+
+Keep one short note per field and route. For a field with no known route, record the search so the next investigator knows what remains open.
+
+| Configuration and field | Route and lifetime | Evidence | Status and next step |
+| --- | --- | --- | --- |
+| pgx v5.13.0, `pgxpool.New`, username | Service file changed under the same pool | `go-pool-service-username` returned `app` | Measured for this path. Check other ways to supply a role before claiming a pool-wide limitation. |
+
+For a direct interface, can the running application supply the field on its next call? For a pool, can the **existing pool** use it on a new physical connection? Check even approaches too involved to recommend. A working route rules out “no runtime update” for that field and configuration.
+
+Before reporting a missing API, cite the version and source locations, list the alternatives checked and explain what prevents each from supplying the field. Exercise plausible routes locally. If the field is absent altogether, run the closest supported call and distinguish “cannot supply at first login” from “can only supply at startup.” Document verified limits on the driver page with the exact configuration, probe and any tested fallback. Leave incomplete searches open. Recheck when the API, wrapper or settings change.
+
+## 3. Establish the first login
+
+Use a temporary local cluster per worker, test credentials, a clean home directory and a controlled environment. Start with verified TLS. Record the effective role, helper output format, permissions and settings. Keep secrets out of commands, logs and reports.
+
+[Use the working configuration](MATRIX-DECISIONS.md#md-023). Show readers the exact call, required flags and fields to omit. For Tomcat JDBC Pool’s `getConnection(username, password)`, enable `alternateUsernameAllowed=true`. There’s no need to produce a failure by disabling it.
+
+- **Resolve competing inputs.** Supply two distinguishable sources together and swap their values. Try an explicit user over a service, a service over the environment and competing password-file entries. Check omission, empty strings, null where supported and fallback from a missing file. Two separate successful logins cannot establish precedence.
+- **Check the format.** Exercise realistic punctuation, escaping and long tokens. If the first login fails, isolate the cause with a working control. Preserve the first-login result and stop that rotation trial.
+- **Measure password length separately.** The [length suite](tests/lengths.py) uses a bounded search up to 1 MiB. Use ASCII, build large inputs inside the process and repeat adjacent passing and failing sizes. Remove fixture limits and rerun. Report the largest confirmed success as a lower bound if the run times out or reaches the cap. Keep OS launch limits separate from [driver measurements](tests/length-results.json).
+
+## 4. Change one input and force a new connection
+
+> **Could the driver or pool reasonably have used the replacement credential given what the experiment actually supplied?**
+
+Ask [that question](MATRIX-DECISIONS.md#md-021) before running the test. Write down what you expect to see with the original credential (A) and with its replacement (B). If the observations would be identical, change the experiment.
+
+1. **Connect with generation A.** Use the same mechanism you plan to exercise for B, including the provider or factory on the first login. Record the application process, backend PID, backend start time, TLS state and identity. Hold the session open and account for any pre-opened pool connections.
+2. **Make B available.** Change only the field under test. For files, write a complete temporary file and rename it in the same directory. Verify the contents at the path the client uses. Replacing `client.crt` leaves a client pointed at `a.crt` reading A. Finish all writes before requesting another connection. A series of renames needs a separate test for races.
+3. **Verify delivery.** Check B with an independent client. For an update or checkout, record the object, call and generation offered, even if the pool ignores it. For a provider, trace when it ran and which generation it returned. Use non-secret generation labels. A helper writing B proves only the first step.
+4. **Force a physical login in the same process.** With a pool, keep using the same pool unless testing a handoff. On success check a different backend PID, `pg_stat_activity.backend_start` after publication using the server clock, verified TLS and the field-specific observation below. A spare connection can have a different PID and still predate B.
+5. **If login fails, verify the attempt.** Match the client error to the attempted connection and check the server log or TLS diagnostic. An authentication failure leaves no second session to query. A checkout timeout alone is inconclusive.
+
+| Field | Independent control | What distinguishes A from B? |
 | --- | --- | --- |
-| Password or token | Argument, URI, properties, environment, default password file, explicit passfile, service definition, driver-specific profile | Replace password, prove the old value fails, authenticate with the new one |
-| Username | Same explicit sources, OS default, service name and external definition | Keep both roles valid and check session identity, then try two complete leases |
-| Certificate and key | Default paths, TLS settings, PEM, DER, supported keystores, preloaded credentials | Keep both pairs valid and compare client serials on the server |
-| Server CA | Driver root path, runtime trust store, startup TLS context | Change server signer, require failure with old trust, then publish new trust |
+| Username | Keep both roles valid with the same password. Verify both logins. | Read `pg_stat_activity.usename` for the new backend or query `session_user` before any role changes. A successful login as A means the role did not rotate. |
+| Password or token | Keep the role fixed. Invalidate A, confirm its rejection and authenticate independently with B. | Require password authentication. Success under those controls establishes use of B. Check for Postgres `28P01` on password rejection. |
+| Client certificate and key | Keep both pairs valid for the same role and server trust. Confirm the two serials independently. | Read `pg_stat_ssl.client_serial` for the new backend. The database role can be identical for both certificates. |
+| Server CA | Change the server signer and replace the client’s trusted CA at the tested input. Keep the hostname and client identity fixed. Verify that A alone fails and B alone works. | Check server verification on reconnect. Separate a chain verification error from a client authentication failure. |
 
-Inventory file discovery under a clean home directory first. Add explicit paths next. For each source test omission, an empty string, a null value if representable, and an explicit value. Distinguish an empty URL parameter from an absent parameter. Try conflicting sources in pairs with distinct valid identities or a known stale password and a working control. Swap the values to establish precedence. Include application fields over a URL, URL over service, service over environment, explicit over default paths and first matching line in a password file. Record whether an absent or unreadable file triggers fallback.
+If a control fails, preserve the observation, fix the experiment and rerun it. Test combinations such as two complete login pairs only after isolating the individual fields.
 
-Publish each observed priority rule on that driver’s page. Name the field, winning and shadowed inputs, affected call or pool, and required omissions. Link to the conflicting-input test and its first-login or rotation evidence. Two successful lookups in isolation cannot establish precedence. Distinguish role selection from password lookup and later caching. Never label an unmeasured combination as supported or unsupported.
+## 5. Explain the outcome
 
-## 3. Establish a viable first login
+Answer two questions in order.
 
-Start with one known login over verified TLS. Document the precise startup settings, required omissions, effective user, helper output, field escaping, ownership and file mode. Repeat with punctuation and long tokens. Use a working control to isolate what the driver did. Keep first-login failures as evidence under the precedence or escaping rule they establish. Retain the individual test IDs and reproduction commands. Only successful first logins qualify for the rotation matrix.
+**Did the application rotate?** If a valid replacement reached its configured source and the running application kept using the startup value, rotation failed for that setup. “App kept the startup value” explains the failure.
 
-Measure password length separately with plain ASCII, bounded searches and repeated adjacent success and failure checks. Remove artificial limits from the test client and rerun the original case. A timeout establishes only a lower bound.
+**What did the experiment reveal about the driver or pool?** The [asyncpg probe](tests/python_pool.py) called `pool.set_connect_args(**options)` in both trials. The [results](tests/results.json) depend on where `options` came from.
 
-Use the same credential source on the first and subsequent logins. For a callback or factory, fetch the initial password there too. A fixed URL can be assembled once inside the client. Keep the measured password out of the launch environment and command-line arguments. Test environment precedence and process launch limits separately. The directory flags a driver if any tested driver or pool input has a confirmed limit below 1 MiB. Name the limiting step on the driver page.
+| Case | What the application passed | What the next login showed |
+| --- | --- | --- |
+| `pooled-async-startup-user` | The original options again | The pool used the old role. This is a control. |
+| `pooled-async-login-user` | Options read from `login.json` after replacement | The existing pool accepted the new role. |
 
-## 4. Change a single input
+Compare `go-pool-service-username`. The pool received a service reference, the file at that path changed and the next backend still used `app`. Here the old role tells us something about how that configuration handles a changing input.
 
-Use an isolated local server per worker. Hold the original session, publish a complete temporary file by rename in the same directory, then force a new physical connection without changing client options. Verify two live backend PIDs, timing, TLS and the expected identity or SQLSTATE. Repeat with the actual in-process pool, including its initial size and cached configuration. Separate multi-file handoff races from the test after publication. For a startup value, publish the replacement where the next process will read it while leaving the running value unchanged.
+In the [rotation harness](tests/run.py), read each observation alongside its controls. `oldUser` identifies the original role, `stale` the original client certificate, `rejected` an authentication rejection and `untrusted` a server trust failure. Record `fresh` only with proof of B.
 
-* **Automatic rotation** requires the new physical session to use the replacement in the running process.
-* **Restart/reload required** means the working setup retained old state or failed after replacement. Assume a clean restart with refreshed effective inputs. Test application reloads separately. Updating a shadowed file cannot override a stale explicit value.
+Keep **rotation failed** and **no runtime update** separate. A failed rotation describes a measured outcome. A missing runtime input requires the [API investigation](#check-every-configuration-for-missing-runtime-inputs). A first-login failure (`initial`), a fixture that repeats a constant or an inconclusive attempt alone supports neither claim. Keep any summary tied to the specific configuration and field.
 
-Publish direct rotation results for credentials passed by reference, including files read only when parsing connection settings. Keep direct checks with fixed inputs on the driver page when they establish precedence, role selection or password limits. Include both delivery methods for pools to show caching and credential callbacks.
+## 6. Check what happens in a running application
 
-Apply the startup environment rule to the field under test. Keep inherited passwords and usernames as precedence or role-selection evidence only. A fixed username can accompany a rotating password. File paths and service names can remain in the launch environment because the helper can replace their contents. When the application reads a connection string from a file once, classify each field by what the driver receives. Test callbacks that set process variables after launch separately, using the same callback for the initial and later connections.
+[Prefer the pool’s own features](MATRIX-DECISIONS.md#md-022). Try settings, a supported update, checkout arguments or a small pre-login callback. Show the code the application must own separately from test code that publishes credentials, holds sessions and inspects Postgres. If a workaround amounts to implementing connection pooling, describe its limits on the driver page and keep it out of the matrix.
 
-Preserve raw observations and versions. Do not show a third result for untested setups. Distinguish settings from application code in the matrix. Identify callback interfaces separately from explicit updates and checkout arguments. Keep pool replacement under live reload.
+### Does the pool reuse connections after rotation?
 
-On each driver page, document live reload only for fields and connection modes where native settings leave a gap. Link to the specific test. Prefer a working file setting, then framework configuration, then the smallest application change. Publish a live reload example only after testing the documented steps and verifying a new physical login with the process still running. Link to the tested code and keep the result separate from the native verdict.
+Borrow and return a connection twice per generation. Check backend reuse, repeat several rotations and count active and idle sessions across all pools. Exercise cleanup with an outstanding checkout, then return it and count again.
 
-## 5. Prioritize and publish
+The [Postmodern probe](tests/extensions/other/lisp.lisp) passes the current login to `postmodern:connect` with `:pooled-p t`. Both [username](docs/drivers/common-lisp-cl-postgres/index.html#provider-lisp-username) and [password](docs/drivers/common-lisp-cl-postgres/index.html#provider-lisp-password) rotation work. Changing either selects another internal pool. **Idle sessions in previous pools can keep consuming Postgres connection slots.** Report that risk prominently on the driver page. Keep the two successful login results and the idle-session measurements separate.
 
-1. Start with pgJDBC and HikariCP, psycopg and psycopg_pool, Go pgx with pgxpool, and both pgx and lib/pq with database/sql. Test the real process boundary where a string becomes an object. Check whether the deployment can omit a value in the first place.
-2. Repeat the omission and precedence grid for each remaining language and driver. Start with clients sharing libpq, then independent implementations such as asyncpg, SQLx, Npgsql and Node pg. Verify each binding independently. Prioritize interfaces with no measured file route and retain negative findings.
-3. For SPIFFE, distinguish an X.509 client serial from a mapped database identity. Check the client common name or distinguished name and server trust independently. For JWT-SVIDs separate issuance, audience and expiry validation from file transport. A locally substituted SCRAM password proves only the last step. Schedule real SPIRE and verifier integration separately from the local fixture.
-4. Keep one page per language and driver, including direct and pooled observations, working settings, counterexamples, first-login sizes, versions, source and reproduction instructions. The matrix links to those observations. Rerun relevant probes when driver versions or the files they discover change.
+### Will existing workers pick up a replacement pool?
 
-Start concurrent runs with one cluster per worker. Monitor available memory, disk and client timeouts. Reduce concurrency before repeating a slow or inconclusive test. Never put live tokens in reports.
+Use the smallest available [framework refresh](tests/spring/check.py) or [live reload](tests/live/check.py). Begin with a worker already running and a transaction open. Verify the new pool, switch the shared reference or refresh the proxy, then have the same worker borrow through it. Compare with a saved reference to the old pool. Repeat in another process to see whether the change reaches it.
 
-## 6. Test app-supplied credentials for each pool
+Record the role and backend PID at each step. The next checkout can reuse the connection opened to verify the new pool. Test a failed replacement, concurrent checkouts, late returns and draining the old pool before claiming uninterrupted service. A successful handoff establishes what the application can do by replacing the pool. The original pool’s result stands on its own.
 
-Pick one working configuration per pool. Prefer a callback before authentication. If that fails, test whether the app can update the existing pool or supply settings at checkout. When only a startup configuration works for first login, show that attempt and its result. Record password, role and client key pair separately. A password callback can leave the username unchanged.
+### Does the result carry over to the credential provider?
 
-The [pool probes](tests/extensions/README.md) cover the following additions with both native settings and application code.
+Follow the [provider notes](PROVIDERS.md). With Vault or OpenBao, try two real login pairs and keep both leases valid long enough to detect the old role. The [SPIFFE Helper fixture](tests/native/workload/) uses a local Workload API in one-shot tests. Check the client serial, identity mapping and server trust independently. A signed JWT-SVID used as a SCRAM password tests transport. SPIRE issuance, renewal timing and database-side token validation each need independent evidence.
 
-* Java pgJDBC through [Agroal](https://quarkus.io/guides/datasource/), tested directly without Quarkus
-* Node pg through [Knex and tarn.js](https://knexjs.org/guide/#pooling)
-* Ruby pg through [Active Record](https://api.rubyonrails.org/classes/ActiveRecord/ConnectionAdapters/ConnectionPool.html)
-* Rust tokio-postgres through [bb8-postgres](https://docs.rs/bb8-postgres/latest/bb8_postgres/) and [mobc-postgres](https://docs.rs/mobc-postgres/latest/mobc_postgres/)
+## 7. Preserve and replay the evidence
+
+Keep the case ID, versions, source fingerprint, exact call, settings and required omissions together. Include the rotating field, lifetime of each object, A and B controls, observation, limits and replay command. Distinguish what the probe asserted at runtime from what the saved report contains. Preserve failed rotations and useful controls even when they have no matrix row.
+
+On checkouts with Docker Bake, replay the examples from the repository root. Each command leaves the reports unchanged.
+
+```sh
+CASES=go docker buildx bake native
+CASES=pooled-async-startup-user docker buildx bake test
+CASES=pooled-async-login-user docker buildx bake test
+```
+
+Use the [checkout’s test instructions](README.md#reproduce-the-tests) for other suites and older runners.
+
+- Find the [catalog case](tests/cases.json), [native check](tests/native_checks.py) or [pool extension](tests/extensions/README.md). Regenerate affected reports through their suites. Never hand-edit a result or fingerprint.
+- Follow the case through [build validation](tests/build.py) and the [renderer](site/build.cjs). Check that the driver page, matrix and summaries describe the same measured behavior. After report or template changes, [rebuild and test the site](README.md#rebuild-and-test-the-site).
+
+Before proposing a matrix entry, return to the [original question](MATRIX-DECISIONS.md#md-018).
+
+> **Does the test reveal something about the driver that we couldn't establish from the application configuration alone?**
+
+Use [MATRIX.md](MATRIX.md) and the [maintainer’s decisions](MATRIX-DECISIONS.md#decisions) to review each case. Track unresolved fields independently of which results readers see. A tested case can explain a setup, support a driver-page warning or demonstrate a reload without becoming a matrix row.

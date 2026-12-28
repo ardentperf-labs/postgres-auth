@@ -27,9 +27,9 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../../style.css?v=32">
+<link rel="stylesheet" href="../../style.css?v=41">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../../app.js?v=23"></script>
+<script defer src="../../app.js?v=29"></script>
 </head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
@@ -62,6 +62,19 @@
     <a class="back" href="../../drivers/">All drivers</a>
   </div>
   <h1><img src="../../assets/go.svg" alt="Go" aria-hidden="true"><em>Go</em> · lib/pq</h1>
+  <figure class="capabilities">
+    <table aria-label="Credential rotation by connection mode">
+      <colgroup><col></colgroup><colgroup span="4"></colgroup><colgroup span="4"></colgroup>
+      <thead><tr><th rowspan="2" scope="col">Mode</th>
+        <th colspan="4" scope="colgroup">Settings only</th><th colspan="4" scope="colgroup">Application code</th>
+      </tr><tr><th scope="col"><span>Username</span></th><th scope="col"><span>Password</span></th><th scope="col"><span>Certificate</span></th><th scope="col"><span>Server CA</span></th><th scope="col"><span>Username</span></th><th scope="col"><span>Password</span></th><th scope="col"><span>Certificate</span></th><th scope="col"><span>Server CA</span></th></tr></thead>
+      <tbody><tr data-group="pq" data-connection="direct"><th scope="row" title="Direct">Direct</th><td title="Direct · Settings only · Username · No working example in the matrix"><span role="img" aria-label="Direct · Settings only · Username · No working example in the matrix">✕</span></td><td title="Direct · Settings only · Password · Working example"><a href="#direct-pq-pass" aria-label="Direct · Settings only · Password · Working example">✓</a></td><td title="Direct · Settings only · Certificate · Working example"><a href="#direct-pq-cert" aria-label="Direct · Settings only · Certificate · Working example">✓</a></td><td title="Direct · Settings only · Server CA · Working example"><a href="#direct-pq-trust" aria-label="Direct · Settings only · Server CA · Working example">✓</a></td><td title="Direct · Application code · Username · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Username · Assumed support">✓</a></td><td title="Direct · Application code · Password · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Password · Assumed support">✓</a></td><td title="Direct · Application code · Certificate · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Certificate · Assumed support">✓</a></td><td title="Direct · Application code · Server CA · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Server CA · Assumed support">✓</a></td></tr><tr data-group="pq" data-connection="pooled"><th scope="row" title="database/sql">database/sql</th><td title="database/sql · Settings only · Username · No working example in the matrix"><span role="img" aria-label="database/sql · Settings only · Username · No working example in the matrix">✕</span></td><td title="database/sql · Settings only · Password · Working example"><a href="#go-pq-jwt" aria-label="database/sql · Settings only · Password · Working example">✓</a></td><td title="database/sql · Settings only · Certificate · Working example"><a href="#pooled-pq-cert" aria-label="database/sql · Settings only · Certificate · Working example">✓</a></td><td title="database/sql · Settings only · Server CA · Working example"><a href="#pooled-pq-trust" aria-label="database/sql · Settings only · Server CA · Working example">✓</a></td><td title="database/sql · Application code · Username · Working example"><a href="#provider-pq-username" aria-label="database/sql · Application code · Username · Working example">✓</a></td><td title="database/sql · Application code · Password · Working example"><a href="#provider-pq-password" aria-label="database/sql · Application code · Password · Working example">✓</a></td><td title="database/sql · Application code · Certificate · Working example"><a href="#provider-pq-cert" aria-label="database/sql · Application code · Certificate · Working example">✓</a></td><td title="database/sql · Application code · Server CA · No working example in the matrix"><span role="img" aria-label="database/sql · Application code · Server CA · No working example in the matrix">✕</span></td></tr></tbody>
+    </table>
+    <figcaption>Settings only assumes the app loads its settings once at startup. The driver must pick up the change through the original reference on a new connection.<br>
+      <span class="tested">✓</span> Working example in the matrix.
+      <span class="assumed">✓</span> Assumed for direct connections with application code.
+      <span class="unproven">✕</span> No working example in the matrix, including untested cases.</figcaption>
+  </figure>
   <p class="lead">The running database/sql pool used a replacement password file. <a href="../../guide/#spiffe">See the signed JWT transport example →</a></p>
   <div class="contents">
     <nav aria-labelledby="contents-title">
@@ -69,6 +82,7 @@
       <ol><li><a href="#rotation">Rotation results</a></li><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#precedence">Credential precedence</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#live-reload">Live reload</a></li><li><a href="#app-credentials">App-supplied credentials</a></li></ol>
     </nav>
   </div>
+
   <h2 id="rotation">Rotation results</h2>
   <div id="observations">
     <div class="mode-picker" role="group" aria-label="Connection mode" hidden>
@@ -80,6 +94,7 @@
    <summary><span>Cert + key paths<small><span class="trial-mode">Direct</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. </p>
+
     <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
     <div class="proof-links"><a href="#direct-pq-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2059-L2072">Definition ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;direct-pq-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
@@ -88,6 +103,7 @@
    <summary><span>Cert + key paths<small><span class="trial-mode">database/sql</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. </p>
+
     <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
     <div class="proof-links"><a href="#pooled-pq-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2059-L2072">Definition ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;pooled-pq-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
@@ -96,6 +112,7 @@
    <summary><span>SPIFFE PEM<small><span class="trial-mode">database/sql</span>Keyword DSN</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. Postgres matched the common name reader on the certificate from SPIFFE Helper 0.12.4.</p>
+    <p>Call <code>sql.Open</code></p>
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres user=reader sslmode=verify-full sslrootcert=root.crt sslcert=svid.pem sslkey=svid_key.pem</code></pre>
     <div class="proof-links"><a href="#go-pq-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/probe.go">Client ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;go&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
@@ -104,6 +121,7 @@
    <summary><span>PGPASSFILE<small><span class="trial-mode">Direct</span>URI</small></span><span class="rotation-labels"><span class="length-flag">Below 1 MiB</span><span class="state fresh">Automatic rotation</span></span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Omit the inline password. Match the host, port, database and role in the password file. The <a href="#lengths">password limit at first login</a> was 65,506 bytes.</p>
+
     <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt
 PGPASSFILE=/run/postgres/pgpass
 
@@ -116,6 +134,7 @@ PGPASSFILE=/run/postgres/pgpass
    <summary><span>PGPASSFILE<small><span class="trial-mode">database/sql</span>URI</small></span><span class="rotation-labels"><span class="length-flag">Below 1 MiB</span><span class="state fresh">Automatic rotation</span></span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Omit the inline password. Match the host, port, database and role in the password file. The <a href="#lengths">password limit at first login</a> was 65,506 bytes.</p>
+
     <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt
 PGPASSFILE=/run/postgres/pgpass
 
@@ -128,6 +147,7 @@ PGPASSFILE=/run/postgres/pgpass
    <summary><span>JWT via pgpass<small><span class="trial-mode">database/sql</span>Keyword DSN</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new connection authenticated with the replacement password. The fixture put the JWT-SVID from SPIFFE Helper 0.12.4 into the password file. Postgres checked the string through SCRAM without validating JWT claims.</p>
+    <p>Call <code>sql.Open</code></p>
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres user=app sslmode=verify-full sslrootcert=root.crt
 PGPASSFILE=/run/postgres/pgpass
 # pgpass at startup
@@ -135,22 +155,11 @@ PGPASSFILE=/run/postgres/pgpass
     <div class="proof-links"><a href="#go-pq-jwt">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/probe.go">Client ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;go&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
    </div>
-  </details></div></section><section class="result-field"><h3 id="username">Username</h3><div class="trial-group" data-label="database/sql"><details id="pooled-pq-pass-user" class="observation" data-mode="database-sql">
-   <summary><span>Inline user<small><span class="trial-mode">database/sql</span>URI</small></span><span class="state warn">Restart/reload required</span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
-    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt
-PGPASSFILE=/run/postgres/pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-pq-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2073-L2088">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-pq-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
   </details></div></section><section class="result-field"><h3 id="server-ca">Server CA</h3><div class="trial-group" data-label="All modes"><details id="direct-pq-trust" class="observation" data-mode="direct">
    <summary><span>Root CA path<small><span class="trial-mode">Direct</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
+
     <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
     <div class="proof-links"><a href="#direct-pq-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2059-L2072">Definition ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;direct-pq-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
@@ -159,6 +168,7 @@ PGPASSFILE=/run/postgres/pgpass
    <summary><span>Root CA path<small><span class="trial-mode">database/sql</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
+
     <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
     <div class="proof-links"><a href="#pooled-pq-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2059-L2072">Definition ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;pooled-pq-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
@@ -169,11 +179,12 @@ PGPASSFILE=/run/postgres/pgpass
   <p><code>pq.Driver.Open / sql.Open</code></p>
   <p class="versions">lib/pq 1.12.3 · Go 1.27.5</p>
   <dl class="choices"><dt>URI<small>String / String + env</small></dt><dd><div>By reference · <a href="#direct-pq-cert">Cert + key paths</a>, <a href="#direct-pq-pass">PGPASSFILE</a>, <a href="#direct-pq-trust">Root CA path</a></div><div>By value · <a href="#direct-pq-pass-user">Inline user</a></div></dd><dt>Keyword DSN<small>String / String + env</small></dt><dd><div>By reference · <a href="#go-pq-cert">SPIFFE PEM</a>, <a href="#go-pq-jwt">JWT via pgpass</a></div><div>By value · <a href="#go-pq-environment">PGPASSWORD</a></div></dd></dl>
-  <details class="input-checks length-replay"><summary>Fixed inputs used in supporting tests</summary>
+  <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
           <div class="record"><details id="direct-pq-pass-user" class="observation" data-mode="direct">
    <summary><span>Inline user<small><span class="trial-mode">Direct</span>URI</small></span></summary>
    <div class="record">
     <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
+
     <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt
 PGPASSFILE=/run/postgres/pgpass
 
@@ -186,6 +197,7 @@ PGPASSFILE=/run/postgres/pgpass
    <summary><span>PGPASSWORD<small><span class="trial-mode">database/sql</span>Keyword DSN</small></span></summary>
    <div class="record">
     <p><strong>By value.</strong> The next login was rejected after password rotation. PGPASSWORD took priority over the file. Update or remove it before restarting.</p>
+    <p>Call <code>sql.Open</code></p>
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres user=app sslmode=verify-full sslrootcert=root.crt
 PGPASSFILE=/run/postgres/pgpass
 PGPASSWORD=JWT_SVID
@@ -194,11 +206,32 @@ PGPASSWORD=JWT_SVID
     <div class="proof-links"><a href="#go-pq-environment">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/probe.go">Client ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;go&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
    </div>
+  </details><details id="pooled-pq-pass-user" class="observation" data-mode="database-sql">
+   <summary><span>Inline user<small><span class="trial-mode">database/sql</span>URI</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
+
+    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt
+PGPASSFILE=/run/postgres/pgpass
+
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#pooled-pq-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2073-L2088">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-pq-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
   </details></div></details>
+  <details class="length-replay additional-tests"><summary>Additional application examples and replay commands</summary>
+      <div class="record"><div data-proof="live-pq-direct-username" data-field="username"
+        data-group="pq" data-connection="direct" data-kind="live">
+      <p><strong>Direct · Username</strong> · New connection URL
+        <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/live/pq.go">Tested code ↗</a></p>
+      <div class="replay"><code>docker buildx bake live</code><button class="copy">Copy command</button></div>
+    </div></div></details>
   <section class="precedence"><h2 id="precedence">Credential precedence</h2><dl class="choices"><dt>DSN password</dt><dd>The password in the keyword DSN took priority over both <code>PGPASSWORD</code> and the password file. With a wrong DSN password, Postgres rejected the login (<code>28P01</code>) even though both other sources held the working token.<div class="rule-links"><a href="#go-pq-override">database/sql</a></div><div class="rule-tests"><details id="go-pq-override" class="observation" data-mode="database-sql">
    <summary><span>Inline password<small><span class="trial-mode">database/sql</span>Keyword DSN</small></span></summary>
    <div class="record">
     <p>The wrong DSN password prevented login even though PGPASSWORD and the password file both held the working token.</p>
+    <p>Call <code>sql.Open</code></p>
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres user=app sslmode=verify-full sslrootcert=root.crt password=wrong
 PGPASSFILE=/run/postgres/pgpass
 PGPASSWORD=JWT_SVID
@@ -207,7 +240,7 @@ PGPASSWORD=JWT_SVID
     <div class="proof-links"><a href="#go-pq-override">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/probe.go">Client ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;go&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
    </div>
-  </details></div></dd><dt>Environment</dt><dd>With no DSN password, <code>PGPASSWORD</code> took priority over the file selected by <code>PGPASSFILE</code>. Remove both password values to use the file.<div class="rule-links"><a href="#go-pq-environment">database/sql</a></div></dd><dt>Role selection</dt><dd>The username in the connection string selected the role. A new entry in the password file did not switch users.<div class="rule-links"><a href="#direct-pq-pass-user">Fixed user</a></div></dd></dl></section>
+  </details></div></dd><dt>Environment</dt><dd>With no DSN password, <code>PGPASSWORD</code> took priority over the file selected by <code>PGPASSFILE</code>. Remove both password values to use the file.<div class="rule-links"><a href="#go-pq-environment">database/sql</a></div></dd><dt>Role selection</dt><dd>The password file matches the requested role. Adding a password for a second role left the original username in use. <div class="rule-links"><a href="#direct-pq-pass-user">Explicit user · Direct</a> · <a href="#pooled-pq-pass-user">Explicit user · database/sql</a> · <a href="#provider-pq-username">Application code · database/sql</a></div></dd></dl></section>
   <section class="escaping">
     <h2 id="escaping">Quoting and escaping</h2>
     <p>In the <a href="#direct-pq-pass">password file</a>, have the helper escape each
@@ -237,24 +270,26 @@ PGPASSWORD=JWT_SVID
           <code>PingContext</code> and verified the new role while the old pool remained open.</p>
   </section>
   <section class="app-providers"><h2 id="app-credentials">App-supplied credentials</h2>
-    <p>These tests show whether your code can supply a fresh username, password or certificate
-      each time the pool opens a new connection.
+    <p>These tests show how your code can supply a new login, client identity or server CA
+      when a pool opens a new connection.
       <a href="../../matrix/?controls=application-code&amp;driver=go-lib-pq">Compare results</a></p>
     <section class="app-pool"><h3>database/sql</h3><div class="app-config">
         <code>driver.Connector.Connect</code>
         <div class="app-fields"><a id="provider-pq-username" href="#provider-pq-username" data-outcome="fresh" class="app-field fresh" aria-label="database/sql · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="provider-pq-password" href="#provider-pq-password" data-outcome="fresh" class="app-field fresh" aria-label="database/sql · Password · Refreshed">✓ Password<small>Refreshed</small></a><a id="provider-pq-cert" href="#provider-pq-cert" data-outcome="fresh" class="app-field fresh" aria-label="database/sql · Certificate · Refreshed">✓ Certificate<small>Refreshed</small></a></div>
         <p>Implement Connect on the connector. Build a pq.NewConnector from current settings and call its Connect method.</p>
-        <details class="length-replay"><summary>Example</summary>
+        <details class="length-replay"><summary>Example and evidence</summary>
         <pre><code>db := sql.OpenDB(connector{})</code></pre>
-        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/go/provider.go">Tested code ↗</a></div></details>
+        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/go/provider.go">Tested code ↗</a>
+          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/go/results.json">Results · 2026-12-28</a>
+        </div>
+        <div class="replay"><code>CASES=&quot;go&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
       </div></section>
-    <details class="length-replay"><summary>Tests and source code</summary>
-      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/go/check.py">database/sql tests ↗</a>
-        <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/go/results.json">Results · 2026-12-28</a>
-        <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/README.md">Setup ↗</a></div>
-        <div class="replay"><code>CASES=&quot;go&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></div>
-    </details>
   </section>
+  <p id="direct-inputs"><strong>Direct connections with application code.</strong>
+    The app opens a connection when it needs one and closes it when done.
+    Each time, it can supply the current username and password and build a fresh TLS context
+    with the current client certificate, private key and server CA.
+    Blue checks indicate assumed support. We don’t test each combination individually.</p>
   <div class="proof-links">
     <a href="../../guide/#live-reload">Restart or reload</a>
     <a href="../../helpers/#delivery">Helper design requirements</a>
