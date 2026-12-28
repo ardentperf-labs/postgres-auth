@@ -87,6 +87,11 @@
     Depending on the platform, this might be a service account, service principal,
     managed identity or IAM role. For example, an order-processing application might
     connect to Postgres as <code>orders_api</code>.</p>
+  <p>Your app needs a credential, such as a password, certificate, or token, to prove
+    its identity to the database. Credentials should expire, and shorter lifetimes
+    are generally better. Instead of replacing them by hand every few years, automate
+    renewal so your app always has a valid credential, even when credentials expire
+    in minutes.</p>
   <svg class="architecture" role="group" aria-labelledby="architecture-title" aria-describedby="architecture-description">
   <title id="architecture-title">Postgres credentials with direct or pooled connections</title>
   <desc id="architecture-description">The credential helper, local files and application process share a server,
