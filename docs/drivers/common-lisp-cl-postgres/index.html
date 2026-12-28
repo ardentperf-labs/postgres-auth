@@ -3,13 +3,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Common Lisp · cl-postgres credential rotation | Postgres Auth</title>
-<meta name="description" content="Connection settings, credential file formats, rotation results, reload and restart options and maximum password lengths for Common Lisp · cl-postgres.">
+<meta name="description" content="Connection settings, credential file formats, rotation results, reload and restart options and tested password lengths for Common Lisp · cl-postgres.">
 <link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/drivers/common-lisp-cl-postgres/">
 <link rel="sitemap" type="application/xml" href="../../sitemap.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Postgres Auth">
 <meta property="og:title" content="Common Lisp · cl-postgres credential rotation">
-<meta property="og:description" content="Connection settings, credential file formats, rotation results, reload and restart options and maximum password lengths for Common Lisp · cl-postgres.">
+<meta property="og:description" content="Connection settings, credential file formats, rotation results, reload and restart options and tested password lengths for Common Lisp · cl-postgres.">
 <meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/drivers/common-lisp-cl-postgres/">
 <meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -26,16 +26,16 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../../style.css?v=31">
+<link rel="stylesheet" href="../../style.css?v=32">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../../app.js?v=22"></script>
+<script defer src="../../app.js?v=23"></script>
 </head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
     <a class="brand" href="../../"
       ><img src="../../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
     >
-    <nav aria-label="Primary"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a aria-current="page" href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../testing/">About</a></nav>
+    <nav aria-label="Primary"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a aria-current="page" href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../about/">About</a></nav>
     <div class="actions">
       <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
         ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -62,7 +62,25 @@
   </div>
   <h1><span class="monogram" aria-hidden="true">Co</span><em>Common Lisp</em> · cl-postgres</h1>
   <p class="lead">cl-postgres 1.33.2</p>
-  <div class="jump-list"><a href="#interfaces">Interfaces</a><a href="#escaping">Escaping</a><a href="#lengths">Password length</a><a href="#live-reload">Live reload</a><a href="#app-credentials">App credentials</a></div>
+  <aside class="provider-notes" id="idle-connections" role="note" aria-labelledby="idle-connections-title"
+    style="background: var(--gold); border-inline-start: 4px solid var(--amber)">
+    <strong id="idle-connections-title" style="display: block; margin-bottom: 6px; font-size: 18px; color: var(--amber)">
+      Idle connections can accumulate after rotation
+    </strong>
+    When your app supplies a new <a href="#provider-lisp-username">username</a> or
+    <a href="#provider-lisp-password">password</a> at checkout, Postmodern selects a different pool.
+    Idle sessions in earlier pools can still occupy Postgres connection slots.
+    <code>*max-pool-size*</code> applies to each pool separately.
+    <p style="margin: 10px 0 0; color: inherit">Monitor idle sessions in <code>pg_stat_activity</code>.
+      <code>postmodern:clear-connection-pool</code> closes idle connections in all Postmodern pools
+      in the process. Connections still in use can return to their old pools afterward.</p>
+  </aside>
+  <div class="contents">
+    <nav aria-labelledby="contents-title">
+      <strong id="contents-title">On this page</strong>
+      <ol><li><a href="#rotation">Rotation results</a></li><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#live-reload">Live reload</a></li><li><a href="#app-credentials">App-supplied credentials</a></li></ol>
+    </nav>
+  </div>
   <h2 id="rotation">Rotation results</h2>
   <div id="observations">
     <div class="mode-picker" role="group" aria-label="Connection mode" hidden>
@@ -75,35 +93,34 @@
    <div class="record">
     <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. </p>
     <pre><code>*ssl-certificate-file*=client.crt, *ssl-key-file*=client.key, SSL_CERT_FILE=root.crt</code></pre>
-    <div class="proof-links"><a href="#direct-lisp-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.lisp">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1210-L1225">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-lisp-cert</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#direct-lisp-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.lisp">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1222-L1237">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-lisp-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-lisp-cert" class="observation" data-mode="postmodern">
    <summary><span>Cert + key paths<small><span class="trial-mode">Postmodern</span>TLS options</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. </p>
     <pre><code>*ssl-certificate-file*=client.crt, *ssl-key-file*=client.key, SSL_CERT_FILE=root.crt</code></pre>
-    <div class="proof-links"><a href="#pooled-lisp-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.lisp">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1210-L1225">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-lisp-cert</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-lisp-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.lisp">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1222-L1237">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-lisp-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></section><section class="result-field"><h3 id="server-ca">Server CA</h3><div class="trial-group" data-label="All modes"><details id="direct-lisp-trust" class="observation" data-mode="direct">
    <summary><span>Root CA path<small><span class="trial-mode">Direct</span>TLS options</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> TLS verification failed after the server changed signer and the client received the new root. </p>
     <pre><code>*ssl-certificate-file*=client.crt, *ssl-key-file*=client.key, SSL_CERT_FILE=root.crt</code></pre>
-    <div class="proof-links"><a href="#direct-lisp-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.lisp">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1210-L1225">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-lisp-trust</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#direct-lisp-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.lisp">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1222-L1237">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-lisp-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-lisp-trust" class="observation" data-mode="postmodern">
    <summary><span>Root CA path<small><span class="trial-mode">Postmodern</span>TLS options</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> TLS verification failed after the server changed signer and the client received the new root. </p>
     <pre><code>*ssl-certificate-file*=client.crt, *ssl-key-file*=client.key, SSL_CERT_FILE=root.crt</code></pre>
-    <div class="proof-links"><a href="#pooled-lisp-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.lisp">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1210-L1225">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-lisp-trust</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-lisp-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.lisp">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1222-L1237">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-lisp-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></section>
-
   </div>
   <h2 id="interfaces">Connection interfaces</h2>
   <p><code>postmodern:connect</code></p>
@@ -111,15 +128,17 @@
   <dl class="choices"><dt>TLS options<small>Fields</small></dt><dd><div>By reference · <a href="#direct-lisp-cert">Cert + key paths</a>, <a href="#direct-lisp-trust">Root CA path</a></div></dd></dl>
 
 
-  <h2 id="escaping">Quoting and escaping</h2>
-  <p>Pass the original password, such as <code>a:b\c</code>, unchanged in the
+  <section class="escaping">
+    <h2 id="escaping">Quoting and escaping</h2>
+    <p>Pass the original password, such as <code>a:b\c</code>, unchanged in the
       <a href="#lengths">password field</a>. Any quoting belongs to the app’s own configuration file.</p>
-  <h2 id="lengths">Maximum password length</h2>
+  </section>
+  <h2 id="lengths">Password length at first login</h2>
   <div class="sizes"><p>Measured with an application-supplied password at first login.</p><div class="limit-group"><strong>≥ 1,048,576 bytes</strong><dl><dt>Read login per connection</dt><dd><a data-measurement="direct-lisp-login" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.lisp">Direct</a> · <a data-measurement="pooled-lisp-login" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.lisp">Postmodern</a></dd></dl></div>
-    <p class="size-note">≥ marks the largest size tested successfully. <a href="../../testing/#lengths">How I measured length</a></p>
+    <p class="size-note">≥ marks the largest size tested successfully. <a href="../../about/#lengths">How I measured length</a></p>
     <details class="length-replay"><summary>Measurements and test commands</summary>
-      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-20</a></div>
-        <div class="replay"><code>bash tests/docker.sh --lengths direct-lisp-login pooled-lisp-login</code><button class="copy">Copy command</button></div>
+      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-28</a></div>
+        <div class="replay"><code>CASES=&quot;direct-lisp-login pooled-lisp-login&quot; docker buildx bake lengths</code><button class="copy">Copy command</button></div>
       </div>
     </details></div>
   <section class="reload">
@@ -144,20 +163,20 @@
         <details class="length-replay"><summary>Example</summary>
         <pre><code>:use-ssl :full :pooled-p t</code></pre>
         <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/other/lisp.lisp">Tested code ↗</a></div></details>
-      </div></section>
+      </div><p><a href="#idle-connections">Check for idle connections after rotating a login.</a></p></section>
     <details class="length-replay"><summary>Tests and source code</summary>
       <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/other/check.py">Postmodern tests ↗</a>
-        <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/other/results.json">Results · 2026-12-27</a>
+        <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/other/results.json">Results · 2026-12-28</a>
         <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/README.md">Setup ↗</a></div>
-        <div class="replay"><code>python tests/extensions/other/check.py</code><button class="copy">Copy command</button></div></div>
+        <div class="replay"><code>CASES=&quot;other&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></div>
     </details>
   </section>
   <div class="proof-links">
     <a href="../../guide/#live-reload">Restart or reload</a>
     <a href="../../helpers/#delivery">Helper design requirements</a>
-    <a href="../../testing/#reconnect">How I test rotation</a>
+    <a href="../../about/#reconnect">How I test rotation</a>
     <button class="share" data-share>Copy link</button>
   </div>
 </article>
 </main>
- <footer class="wrap"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../testing/">About</a></footer></body></html>
+ <footer class="wrap"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../about/">About</a></footer></body></html>

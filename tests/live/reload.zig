@@ -17,7 +17,9 @@ fn report(conn: *pg.Conn, first: bool) !void {
 
 fn probe(first: bool) anyerror!void {
     const allocator = std.heap.page_allocator;
-    const login = try std.fs.cwd().readFileAlloc(allocator, "login", 16384);
+    const file = try std.fs.cwd().openFile("login", .{});
+    defer file.close();
+    const login = try file.readToEndAlloc(allocator, @intCast(try file.getEndPos()));
     defer allocator.free(login);
     var fields = std.mem.splitScalar(u8, login, '\n');
     const auth = pg.Conn.AuthOpts{ .username = fields.next().?, .password = fields.next().?, .database = "postgres" };

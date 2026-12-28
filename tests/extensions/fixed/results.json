@@ -1,7 +1,7 @@
 {
   "postgres": "19.0",
-  "date": "2026-12-27",
-  "fingerprint": "942c140edb16ca38682a9c82bca1d449e33a021df90b277ce83b6a3af663ec30",
+  "date": "2026-12-28",
+  "fingerprint": "af7770bbefcb6c13880fb631a85ea28ac396530d8bab1004561ee49cac75cf2e",
   "cases": [
     {
       "id": "provider-zeos-username",

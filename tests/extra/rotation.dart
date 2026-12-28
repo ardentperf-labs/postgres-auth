@@ -21,7 +21,7 @@ Endpoint login(int port) {
 
 Future<void> main() async {
   if (Platform.environment['METHOD'] != 'cert' &&
-      Platform.environment['STARTUP'] == null) {
+      Platform.environment['INLINE'] == null) {
     final port = int.parse(Platform.environment['TEST_PORT']!);
     SecurityContext context() {
       final context = SecurityContext()..setTrustedCertificates('root.crt');
@@ -64,7 +64,14 @@ Future<void> main() async {
     }
     return;
   }
-  final url = Platform.environment['DATABASE_URL']!;
+  // Model a fixed URL without passing a password through the process environment.
+  var url = File(Platform.environment['DATABASE_URL_FILE']!).readAsStringSync();
+  if (Platform.environment['INLINE'] != null) {
+    final password = Uri.encodeComponent(
+      File('secret').readAsStringSync().trimRight(),
+    );
+    url = url.replaceFirst('password=VALUE', 'password=$password');
+  }
 
   ConnectionSettings? settings() {
     if (Platform.environment['RELOAD'] != 'yes') return null;

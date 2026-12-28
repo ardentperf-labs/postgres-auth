@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About | Postgres Auth</title>
+<meta name="description" content="Why I tested Postgres credential rotation, what the driver and pool tests cover, and how to reproduce them.">
+<link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/about/">
+<link rel="sitemap" type="application/xml" href="../sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Postgres Auth">
+<meta property="og:title" content="About">
+<meta property="og:description" content="Why I tested Postgres credential rotation, what the driver and pool tests cover, and how to reproduce them.">
+<meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/about/">
+<meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/mark.svg">
+<script>
+  try {
+    const root = document.documentElement;
+    const theme = localStorage.theme || "system";
+    root.dataset.theme = theme;
+    root.classList.toggle(
+      "dark",
+      theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme:dark)").matches),
+    );
+  } catch {}
+</script>
+
+<link rel="stylesheet" href="../style.css?v=32">
+<noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
+<script defer src="../app.js?v=23"></script>
+</head><body data-route="about"><a href="#content" class="skip">Skip to content</a>
+ <header>
+  <div class="wrap bar">
+    <a class="brand" href="../"
+      ><img src="../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
+    >
+    <nav aria-label="Primary"><a href="../guide/">Guide</a><a href="../providers/">Providers</a><a href="../helpers/">Helpers</a><a href="../drivers/">Drivers</a><a href="../matrix/">Matrix</a><a aria-current="page" href="../about/">About</a></nav>
+    <div class="actions">
+      <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
+        ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path
+            d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.23 1.84 1.23 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.3c0 .32.22.7.82.58A12 12 0 0 0 12 0Z"
+          /></svg
+        ><span>GitHub</span></a
+      >
+      <label id="appearance"
+        ><span id="theme-icon"></span
+        ><select id="theme" aria-label="Color theme">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select></label
+      >
+    </div>
+  </div>
+</header>
+<template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><article class="wrap article client-guide" id="about">
+  <h1>About</h1>
+  <p class="lead">If a new certificate arrives every hour, will your connection pool use it
+    the next time it opens a connection?</p>
+  <div class="contents">
+    <nav aria-labelledby="contents-title">
+      <strong id="contents-title">On this page</strong>
+      <ol><li><a href="#origins">Project origins</a></li><li><a href="#limitations">Scope and limitations</a></li><li><a href="#methodology">Testing automatic credential rotation</a></li><li><a href="#app-credentials">Testing app-supplied credentials</a></li><li><a href="#live-reload">Testing live reload</a></li><li><a href="#lengths">Testing password length limits</a></li><li><a href="#dependencies">Reproducing the tests</a></li></ol>
+    </nav>
+  </div>
+
+  <h2 id="origins">Project origins</h2>
+  <p>This project grew out of a
+    <a href="https://www.postgresql.org/message-id/flat/CAPGgoKq0t9p4O5eQfdwV1Jnv%3D0bpw4KsJ6_U98CAGbGr-Ero%2BQ%40mail.gmail.com">pgsql-hackers discussion</a>
+    about using SPIFFE identities to log in to Postgres. I wanted to know
+    <a href="https://www.postgresql.org/message-id/CA%2BfnDAYKy7b05cNeJm09QHx0oAS9y9hLCk32LW%2BjVfw1%3D%2BB4aQ%40mail.gmail.com">which drivers and pools cache credentials</a>
+    and which pick up replacements automatically.</p>
+  <p>The same question comes up when a password, token or username changes.
+    I built the <a href="../matrix/">compatibility matrix</a> to find out what works
+    with the settings an existing app already exposes.</p>
+
+  <h2 id="limitations">Scope and limitations</h2>
+  <p>The matrix covers over 50 drivers and around 700 rotation tests.
+    I test direct connections and in-process pools against a local Postgres 19 server on Linux.
+    The <a href="../drivers/">driver pages</a> link each result to its test date and source.</p>
+  <p>Each rotation test starts with a successful login. I check what happens on the next
+    physical connection while the app keeps running. The findings apply to the specific
+    driver version, connection method and settings I tested.</p>
+  <ul>
+    <li>The tests exclude external proxies and hosted IAM services.</li>
+    <li>I reconnect after all files are in place. The tests don’t cover a connection
+      that opens between updates to a certificate and its key, or what happens to transactions
+      already in progress.</li>
+    <li>I assume a restart with updated settings works.
+      I test <a href="#live-reload">live reload</a> separately.</li>
+  </ul>
+
+  <h2 id="methodology">Testing automatic credential rotation</h2>
+  <p>A pool can keep serving queries on an existing connection even if a new login would fail.
+    In the <a href="../matrix/?controls=settings">settings-only tests</a>, I leave the app’s
+    startup settings unchanged and check which credentials the driver uses on a new connection.</p>
+  <h3>What the driver receives</h3>
+  <p>I record the connection call, the settings it accepts and the source of each field.
+    A driver can read a file when it parses a connection string, when a pool starts or when it
+    opens a session. A file path counts as a reference even if the driver caches the contents.
+    A preloaded TLS context counts as a value.</p>
+  <p>For direct connections, the matrix covers credentials passed by reference. For pools,
+    I test both values and references because the pool itself can cache credentials.</p>
+  <p>A startup environment variable can tell the app or driver where to find a credential.
+    For example, with a fixed <code>PGUSER</code>, a helper can replace the password file
+    named by <code>PGPASSFILE</code>. To test a changing username, I omit <code>PGUSER</code>
+    and change the role in a named service.</p>
+  <p>When the app inherits the changing value itself at startup, I keep the result on the driver page
+    for <a href="../drivers/go-pgx/#precedence">password precedence</a> or
+    <a href="../drivers/php-amp-postgres/#precedence">role selection</a>.
+    The matrix excludes those checks. If the app reads a connection string from a file once,
+    the driver still receives any username in that string by value.</p>
+  <p>I check default files and conflicting inputs separately. For example, omitting a password,
+    passing an empty string and supplying an explicit password can select different sources.
+    The driver pages document which setting took precedence and link first-login failures
+    to the precedence or escaping rule each test demonstrates.</p>
+
+  <h3 id="reconnect">Change one field and reconnect</h3>
+  <p>I keep the first session open while I change one field. The test harness usually acts as
+    the credential helper, renaming complete files into place at the original paths.
+    I then open another connection directly or through the same pool. I verify TLS, check
+    that the new session has a different backend PID and inspect the login on the server.</p>
+  <dl class="choices">
+    <dt>Password or token</dt><dd>I change the password Postgres accepts. If the driver
+      reuses the old password, Postgres rejects the login.</dd>
+    <dt>Username</dt><dd>I leave both identities valid and check the authenticated role.
+      In some tests I also use two complete login pairs issued by local Vault or OpenBao instances.</dd>
+    <dt>Client certificate</dt><dd>I keep both key pairs valid and compare certificate serials
+      101 and 202 in <code>pg_stat_ssl</code>. A successful login can still use the old certificate.</dd>
+    <dt>Server CA</dt><dd>I switch to a server certificate signed by a different CA.
+      I verify that the original root fails, then test the replacement bundle with hostname
+      verification enabled.</dd>
+  </dl>
+  <h3>SPIFFE Helper</h3>
+  <p>For <a href="../guide/#spiffe">Go and SPIFFE Helper</a>, I run the actual helper twice in
+    one-shot mode against a local Workload API. The fixture supplies a new certificate and a signed
+    JWT-SVID on each run. The Go app reads the helper’s PEM files directly. For a password login,
+    the fixture formats the helper’s token as a password file entry. SCRAM checks that the token
+    reached Postgres. This test doesn’t cover <a href="../helpers/#pam">JWT validation through PAM</a>,
+    SPIRE issuance or continuous renewal.</p>
+
+  <h2 id="app-credentials">Testing app-supplied credentials</h2>
+  <p>In the <a href="../matrix/?controls=application-code">application code tests</a>,
+    a local fixture stands in for a credential service. I keep the first connection checked out,
+    change one field and check the next physical login through the same pool.</p>
+  <p>I test whether a callback or factory can supply fresh credentials before authentication.
+    For example, a callback can pass a certificate path by reference or a loaded certificate by value.
+    I also test updates to a running pool, settings supplied at checkout and values fixed at startup.
+    I check each field separately because a password callback can leave the username unchanged.</p>
+  <p>Two <a href="../matrix/?interface=callbacks">callbacks</a> set environment variables inside the
+    running app. For example, the <a href="../drivers/cpp-taopq/#provider-tao-password">taoPQ factory</a>
+    set <code>PGPASSWORD</code> for the first connection and every new connection after that.
+    These tests open connections one at a time because the environment is shared across the process.</p>
+
+  <h2 id="live-reload">Testing live reload</h2>
+  <p>I keep the app running while the test harness publishes replacement files. After the app
+    reloads its settings, I verify the new login on a different backend. The driver pages link
+    to the application code for each example.</p>
+  <h3>Login and TLS changes</h3>
+  <p>The <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/live/results.json">application tests</a>
+    include a <a href="../drivers/csharp-npgsql/#live-reload">.NET file change notification</a>,
+    <a href="../drivers/rust-sqlx/#live-reload">updated pool options</a> and
+    <a href="../drivers/swift-postgresnio/#live-reload">recreated TLS settings</a>.
+    For each CA reload I also leave the wrong root in place and require a verification failure.</p>
+  <h3>Pool replacement</h3>
+  <p>In the <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/handoff-results.json">pool replacement tests</a>,
+    I signal the client after publishing the second of two valid login pairs from Vault or OpenBao.
+    I verify a different backend PID and the new role.</p>
+  <h3>Spring Boot configuration</h3>
+  <p>The <a href="../drivers/java-pgjdbc/#live-reload">Spring Boot test</a> calls the Actuator
+    refresh endpoint with and without refresh scope and
+    <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/spring/results.json">records the role</a>
+    on a new connection.</p>
+
+  <h2 id="lengths">Testing password length limits</h2>
+  <p>I test password length at first login, separately from rotation. For each attempt I start
+    a fresh client or pool with a plain ASCII password of up to 1 MiB. I confirm a limit only
+    if I can repeat both a successful login and a failure with a password one byte longer.
+    If a login times out, the largest successful size gives me only a lower bound.</p>
+  <p>I measure the entire path from the application setting to Postgres. A single driver can
+    have different limits for different inputs. For example,
+    <a href="../drivers/go-pgx/#lengths">pgx</a> accepted a longer password through a callback
+    than through a password file.</p>
+  <p>The test client gets its first password the same way it gets later passwords.
+    A file setting can point to a replacement file, and a callback can fetch the current
+    credential on every connection. The size tests keep passwords out of process arguments
+    and the launch environment so an OS limit cannot set a driver’s result.</p>
+
+  <h2 id="dependencies">Reproducing the tests</h2>
+  <p>The <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/RESEARCH.md">research plan</a>
+    describes the checks for each credential. Each observation on a driver page includes its
+    source and the command to repeat it.</p>
+  <p>Run the commands below from the repository root. The
+    <a href="https://github.com/ardentperf-labs/postgres-auth#reproduce-the-tests">Docker setup</a>
+    uses Buildx Bake to run pinned clients and a local Postgres server on Linux AMD64 or ARM64.
+    Start with <code>docker buildx bake smoke</code> to check direct and pooled logins.
+    The full driver build needs roughly 20 GB plus build cache.
+    Commands with <code>CASES</code> leave the recorded reports intact.</p>
+  <h3>Rotation and password length</h3>
+  <p>These commands repeat the <a href="../drivers/go-pgx/#pooled-pgx-pass">pgxpool password file test</a>
+    and measure the first-login password length for the same configuration.</p>
+  <div class="replay"><code>CASES="pooled-pgx-pass" docker buildx bake test</code><button class="copy">Copy command</button></div>
+  <div class="replay"><code>CASES="pooled-pgx-pass" docker buildx bake lengths</code><button class="copy">Copy command</button></div>
+  <h3>Live reload and pool replacement</h3>
+  <p>The first command tests login and TLS changes. The second tests pool replacement
+    with Vault and OpenBao.</p>
+  <div class="replay"><code>docker buildx bake live</code><button class="copy">Copy command</button></div>
+  <div class="replay"><code>docker buildx bake replace</code><button class="copy">Copy command</button></div>
+  <h3>Spring Boot</h3>
+  <p>Docker prepares JDK 21, Maven, Vault and OpenBao for the Actuator refresh test.</p>
+  <div class="replay"><code>docker buildx bake spring</code><button class="copy">Copy command</button></div>
+</article>
+</main>
+ <footer class="wrap"><a href="../guide/">Guide</a><a href="../providers/">Providers</a><a href="../helpers/">Helpers</a><a href="../drivers/">Drivers</a><a href="../matrix/">Matrix</a><a href="../about/">About</a></footer></body></html>

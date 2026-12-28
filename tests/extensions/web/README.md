@@ -1,5 +1,7 @@
 # Active Record and Node.js pool rotation probes
 
+From the repository root, run `CASES=web docker buildx bake extensions` to replay this suite. [Run all pool suites](../README.md) to refresh the reports. The manual setup below is optional.
+
 The probes hold the first checkout and force the same pool to open a second
 physical connection after the fixture rotates the credential. PostgreSQL
 identifies the two backends by PID and verifies the new role or client

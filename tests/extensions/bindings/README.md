@@ -1,5 +1,7 @@
 # JVM and .NET pool bindings
 
+From the repository root, run `CASES=bindings docker buildx bake extensions` to replay this suite. [Run all pool suites](../README.md) to refresh the reports. The manual setup below is optional.
+
 Run `python3 tests/extensions/bindings/check.py` from the repository root with the dependencies used by `tests/extra/runtimes.sh`, the JARs under `tests/java/lib`, and the PostgreSQL fixture dependencies used by `tests/run.py`. The runner compiles the probes in a temporary directory and writes `results.json`.
 
 The Kotlin, Scala, Groovy, and Clojure probes each configure and acquire connections from HikariCP 7.0.2 with pgJDBC 42.7.15. They share the Java probe's credential source and backend PID query through `Bridge.java`. The runner checks the shared source against `sources.txt` before compilation. [HikariCP DataSource settings](https://github.com/brettwooldridge/HikariCP#gear-configuration-knobs-baby)

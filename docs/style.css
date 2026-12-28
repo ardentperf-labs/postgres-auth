@@ -108,7 +108,7 @@ header {
   background: var(--surface);
 }
 .bar,
-nav,
+header nav,
 .brand,
 .actions,
 .actions a,
@@ -135,28 +135,28 @@ summary,
   font-weight: 760;
   gap: 10px;
 }
-nav {
+header nav {
   height: 100%;
   gap: 32px;
 }
-nav a,
+header nav a,
 .actions {
   font-size: 15px;
   font-weight: 570;
 }
-nav a {
+header nav a {
   display: grid;
   align-items: center;
   position: relative;
   height: 100%;
   color: var(--muted);
 }
-nav a[aria-current],
+header nav a[aria-current],
 a:hover,
 button:hover {
   color: var(--teal);
 }
-nav a[aria-current]:after {
+header nav a[aria-current]:after {
   content: "";
   position: absolute;
   inset: auto 0 -1px;
@@ -585,7 +585,7 @@ tbody tr:last-child td {
   .bar {
     gap: 32px;
   }
-  nav {
+  header nav {
     gap: 22px;
   }
   #filters {
@@ -618,12 +618,12 @@ tbody tr:last-child td {
     gap: 0;
     padding-top: 14px;
   }
-  nav {
+  header nav {
     order: 3;
     width: 100%;
     height: 52px;
   }
-  nav a {
+  header nav a {
     font-size: 14px;
   }
   .search input {
@@ -651,11 +651,11 @@ tbody tr:last-child td {
   #appearance {
     padding-left: 12px;
   }
-  nav {
+  header nav {
     justify-content: space-between;
     gap: 3px;
   }
-  nav a {
+  header nav a {
     font-size: clamp(12px, 3.45vw, 15px);
   }
   h1 {
@@ -773,14 +773,14 @@ thead {
 td a {
   scroll-margin-top: 60px;
 }
-nav a,
+header nav a,
 .brand {
   white-space: nowrap;
 }
 .bar {
   gap: clamp(15px, 3.5vw, 50px);
 }
-nav {
+header nav {
   gap: clamp(16px, 2vw, 30px);
 }
 .article h1,
@@ -809,27 +809,60 @@ nav {
   letter-spacing: -0.02em;
   margin: 24px 0 6px;
 }
-.jump-list,
+.contents {
+  margin: 24px 0;
+}
+.contents ol {
+  padding: 0;
+  margin: 10px 0 0;
+  list-style: none;
+  border-left: 2px solid var(--line);
+}
+.article .contents a {
+  display: block;
+  padding: 8px 0 8px 16px;
+  margin-left: -2px;
+  border-left: 2px solid transparent;
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 550;
+  text-decoration: none;
+}
+.contents a:hover {
+  text-decoration: underline;
+}
+.contents a[aria-current] {
+  border-color: var(--teal);
+  font-weight: 700;
+}
+@media (min-width: 1081px) {
+  .article:has(> .contents) {
+    position: relative;
+    max-width: 1160px;
+    padding-right: 350px;
+  }
+  .contents {
+    position: absolute;
+    inset: 80px 0 90px auto;
+    width: 300px;
+    margin: 0;
+  }
+  .contents nav {
+    position: sticky;
+    top: 32px;
+    max-height: calc(100vh - 64px);
+    overflow: auto;
+  }
+  .contents a:focus-visible {
+    outline-offset: -3px;
+  }
+}
 .proof-links {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 16px;
   align-items: baseline;
 }
-.jump-list {
-  margin: 24px 0;
-}
-.jump-list a {
-  background: var(--green);
-  text-decoration: none;
-  display: inline-flex;
-  padding: 7px 13px;
-  border-radius: 7px;
-}
-.jump-list a:hover {
-  text-decoration: underline;
-}
-.jump-list,
 .provider-notes,
 .proof-links,
 .back {
@@ -929,14 +962,14 @@ nav {
     gap: 0;
     padding-top: 14px;
   }
-  nav {
+  header nav {
     order: 3;
     width: 100%;
     height: 52px;
   }
 }
 @media (max-width: 700px) {
-  nav {
+  header nav {
     gap: 5px;
   }
   .article {
@@ -957,12 +990,6 @@ nav {
   }
   .provider-notes dt {
     padding-bottom: 4px;
-  }
-  .jump-list {
-    gap: 7px;
-  }
-  .jump-list a {
-    padding: 6px 9px;
   }
   .proof-links {
     gap: 8px 12px;
@@ -1475,10 +1502,6 @@ footer a:hover {
   height: 1em;
   margin-right: 0.28em;
 }
-.driver-page .jump-list {
-  gap: 6px;
-  margin-block: 16px;
-}
 .driver-page #rotation {
   margin-top: 28px;
 }
@@ -1551,9 +1574,17 @@ footer a:hover {
 :is(.observation, .length-replay, .guide-example)[open] > summary:before {
   content: "−";
 }
-.observation .state {
+.observation summary > .state,
+.rotation-labels {
   margin-left: auto;
   flex: none;
+}
+.rotation-labels {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 .record {
   padding: 0 18px 15px;
@@ -1789,9 +1820,9 @@ footer a:hover {
     gap: 5px 9px;
     padding: 10px 12px;
   }
-  .observation .state {
+  .observation summary > .state,
+  .rotation-labels {
     grid-column: 2;
-    margin: 0;
   }
   .record {
     padding-inline: 12px;
@@ -1871,6 +1902,10 @@ footer a:hover {
 }
 .rule-links a {
   display: inline-block;
+}
+/* An interface link reveals its own settings below the rule, even without JS. */
+.rule-tests > .observation:not(:target) {
+  display: none;
 }
 
 .driver-page .choices dt small {

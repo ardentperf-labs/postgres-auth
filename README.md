@@ -7,6 +7,8 @@ Can an existing app use a replacement Postgres credential without changing its c
 * **By value** means the app passes a resolved credential. Separate arguments, a password embedded in a URL and an already loaded TLS object all have this property.
 * **By reference** means the driver receives or discovers a file path. A named service such as `service=orders` can supply both fields from one file. A connection string such as `user=orders_api passfile=/run/db/pgpass` combines a username by value with a password by reference. A driver can cache either one.
 
+Use startup environment variables for stable references such as `PGPASSFILE` and `PGSERVICEFILE`. A fixed `PGUSER` is fine when only the password changes. If the role changes too, leave it out and let the service file supply the username. The matrix excludes the inherited value of the field being rotated. Driver pages keep those checks for precedence and role selection.
+
 First identify the connection interface and settings exposed by the product. Check which inline fields you can omit, which take precedence, and which files the driver opens. Each language and driver shares a page across connection modes. It contains the tested inputs, examples, measurements and first-login password limits.
 
 See the measured precedence rules for [Java pgJDBC](https://ardentperf-labs.github.io/postgres-auth/drivers/java-pgjdbc/#precedence), [Go pgx](https://ardentperf-labs.github.io/postgres-auth/drivers/go-pgx/#precedence), [Go lib/pq](https://ardentperf-labs.github.io/postgres-auth/drivers/go-lib-pq/#precedence) and [Python psycopg](https://ardentperf-labs.github.io/postgres-auth/drivers/python-psycopg/#precedence). Each rule links to the inputs that competed. Other pages document role selection where tested.
@@ -20,9 +22,9 @@ The matrix shows two possible outcomes after a successful first login.
 | ✅ Automatic rotation | A new physical connection used the replacement in the running process. |
 | ❌ Restart/reload required | The next login used old settings or failed. Reload the database settings if the app supports it, or restart with the updated settings. |
 
-Borrowing an existing connection proves nothing about a new login. An invalid file or a stale inline override can still prevent login after a restart. First-login failures appear on driver pages separately. Untested combinations receive no verdict.
+Borrowing an existing connection proves nothing about a new login. An invalid file or a stale inline override can still prevent login after a restart. Driver pages link first-login tests from the [precedence](https://ardentperf-labs.github.io/postgres-auth/drivers/java-pgjdbc/#precedence) and [escaping](https://ardentperf-labs.github.io/postgres-auth/drivers/python-asyncpg/#escaping) rules they demonstrate. Untested combinations receive no verdict.
 
-Driver pages cover live reload where application code can help, including [changing an Npgsql username](https://ardentperf-labs.github.io/postgres-auth/drivers/csharp-npgsql/#live-reload) and [refreshing a Spring data source](https://ardentperf-labs.github.io/postgres-auth/drivers/java-pgjdbc/#live-reload). The [reload tests](https://ardentperf-labs.github.io/postgres-auth/testing/#live-reload) stay separate from native rotation. Run `bash tests/docker.sh --live` to check the [login and TLS examples](tests/live/results.json) and `bash tests/docker.sh --replace` to check pool replacement with Vault and OpenBao.
+Driver pages cover live reload where application code can help, including [changing an Npgsql username](https://ardentperf-labs.github.io/postgres-auth/drivers/csharp-npgsql/#live-reload) and [refreshing a Spring data source](https://ardentperf-labs.github.io/postgres-auth/drivers/java-pgjdbc/#live-reload). The [reload tests](https://ardentperf-labs.github.io/postgres-auth/about/#live-reload) stay separate from native rotation. Run `docker buildx bake live` to check the [login and TLS examples](tests/live/results.json) and `docker buildx bake replace` to check pool replacement with Vault and OpenBao.
 
 ## Two starting points
 
@@ -33,47 +35,74 @@ See the [provider notes](PROVIDERS.md) for additional constraints. The helper fo
 
 ## Reproduce the tests
 
-Use Docker with Linux x86-64 containers. The first build downloads pinned toolchains and clients and produces a roughly 20 GB image plus build cache. Tests run as an unprivileged user with networking restricted to loopback. No cloud account or existing database is required.
+From the repository root, run a quick check with Docker and its Buildx plugin. This starts temporary Postgres servers, checks 16 direct and pooled psycopg logins, and verifies that psql picks up a replacement root certificate. It leaves the checkout unchanged.
 
 ```sh
-# Native Go, pgJDBC, psycopg and Python pool checks, one cluster per suite
-TEST_JOBS=2 bash tests/docker.sh --native
-
-# Selected measurements from the wider driver catalog
-bash tests/docker.sh pooled-hikari-service-user
-bash tests/docker.sh pooled-pgx-pass
-bash tests/docker.sh --lengths pooled-pgx-pass
-
-# Regenerate the base reports and site using recorded pool extension results
-TEST_JOBS=4 bash tests/docker.sh
+docker buildx bake smoke
 ```
 
-The [native checks](tests/native_checks.py) run two suites at a time by default, up to four with `TEST_JOBS=4`. The [Python pool tests](tests/native/pools/check.py) cover SQLAlchemy’s synchronous and asynchronous pools, psycopg’s AsyncConnectionPool and psycopg2’s SimpleConnectionPool. The [broader scheduler](tests/suite.py) defaults to four in Docker. Reduce `TEST_JOBS` to limit memory or CPU use. A measured incompatibility passes a regression check when it matches the expected observation. Running one catalog case leaves the reports intact. The `--native` option replaces [native-results.json](tests/native-results.json) after all four suites pass. Rebuild the pages after changing a report.
+[Bake](docker-bake.hcl) uses the Linux builder’s native architecture by default. AMD64 and ARM64 builders, including Apple Silicon, use the same commands. Run `docker buildx bake --list=targets` to check that Buildx is available and list the suites.
 
-The broader [catalog](tests/cases.json) and raw reports retain historical experiments for reproducibility. The [inventory](tests/inventory.py) selects static connection inputs, default lookups and startup snapshots. Settings-only tests exclude application rereads and pool changes. Replacing a pool is covered separately under live reload. [Password sizes](tests/length-results.json) measure the entire first-login path. A lower bound is the largest accepted sample when the limit is unknown.
+* **macOS** — Start Docker Desktop, [Rancher Desktop](https://docs.rancherdesktop.io/) with Moby (dockerd), or [Colima](https://colima.run/docs/installation/) with the Docker runtime. Colima users may need to install the Docker CLI and Buildx plugin separately.
+* **Windows** — Enable Docker integration for your WSL 2 distribution. Clone into its Linux filesystem and run the commands there.
+* **Linux** — Use Docker Engine with the Buildx plugin.
 
-The [additional pool suites](tests/extensions/README.md) run locally. After preparing their dependencies, run `TEST_JOBS=2 python tests/extensions/check.py` and then `python tests/build.py`. The Docker site build validates and includes the recorded extension results.
+Docker downloads the dependencies during setup. Tests run as an unprivileged user with loopback networking. Docker provides Postgres, the credential issuers, language toolchains and browsers. No host database, cloud account or language packages are needed. Allow roughly 20 GB plus build cache for the full driver catalog. The native, Spring, site and UI targets skip the full toolchain build.
 
-For local runs use the toolchains in the [Dockerfile](Dockerfile), a Python virtual environment with [requirements.txt](tests/requirements.txt), Postgres 19, OpenSSL, Go and the JDK. On the supported Ubuntu system, `bash tests/pgdg.sh` and `bash tests/java/deps.sh` prepare the database binaries and jars. Run `python tests/native_checks.py` or the individual command on a driver page. The Go probe builds its pinned dependencies on first use.
+```sh
+# Regenerate the base reports and site using recorded supplemental results
+docker buildx bake
 
-To reproduce the [Spring Boot configuration test](tests/spring/application.properties), use JDK 21 and Maven, run `bash tests/providers/setup.sh` and then `python tests/spring/check.py`. This separate test posts to the local Actuator refresh endpoint with and without `spring.cloud.refresh.extra-refreshable=dataSource`. It checks the role on a new backend while both logins remain valid.
+# Replay individual checks without changing any reports
+CASES=go docker buildx bake native
+CASES=pooled-hikari-service-user docker buildx bake test
+CASES=pooled-pgx-pass docker buildx bake lengths
+CASES="direct-crystal-pass pooled-crystal-pass pooled-crystal-login" docker buildx bake lengths
+```
+
+Docker caches setup and reruns the selected checks on every invocation. Each target exports its files only after success. Runs with `CASES` leave the checkout unchanged. Add `--progress=plain` to see the test output.
+
+For less concurrency, prefix a command with `TEST_JOBS=1`. The [catalog](tests/suite.py) defaults to four workers and the [native](tests/native_checks.py) and [additional pool](tests/extensions/README.md) suites default to two. Each worker starts a temporary cluster.
+
+| Command | What it runs | Files refreshed |
+| --- | --- | --- |
+| `docker buildx bake native` | Go, pgJDBC, psycopg and [Python pools](tests/native/pools/check.py) | [Native results](tests/native-results.json) |
+| `docker buildx bake lengths` | First-login password sizes | [Length results](tests/length-results.json) |
+| `docker buildx bake combined` | Password and certificate combinations | None |
+| `docker buildx bake replace` | Pool replacement with Vault and OpenBao | None |
+| `docker buildx bake live` | Login and TLS reloads | [Live results](tests/live/results.json) |
+| `docker buildx bake extensions` | Additional pools and credential providers | Each [extension suite](tests/extensions/README.md) report |
+| `docker buildx bake spring` | [Spring Boot](tests/spring/application.properties) with and without Actuator refresh scope | [Spring results](tests/spring/results.json) |
+
+The base run includes native checks, password sizes, rotation, combined inputs and credential handoff. To refresh the supplemental evidence too, run `live`, `extensions` and `spring` before the base run. Existing `bash tests/docker.sh` and `bash tests/check.sh` commands forward to Bake.
+
+The [portability workflow](.github/workflows/portability.yml) runs the smoke, native, Spring, site and UI suites on AMD64 and ARM64 Linux. To fit on hosted runners, it checks the full catalog’s Ubuntu package availability and starts the pinned SDKs without compiling every driver. On macOS and Windows it checks that Git preserves the source files byte for byte. Those jobs do not start Docker or WSL.
+
+A measured incompatibility passes a regression check when it matches the expected observation. The Python pool tests cover SQLAlchemy’s synchronous and asynchronous pools, psycopg’s AsyncConnectionPool and psycopg2’s SimpleConnectionPool. The Spring test posts to the local Actuator refresh endpoint with and without `spring.cloud.refresh.extra-refreshable=dataSource`. It checks the role on a new backend while both logins remain valid.
+
+The broader [catalog](tests/cases.json) and raw reports retain historical experiments for reproducibility. The [inventory](tests/inventory.py) selects static connection inputs, default lookups and startup snapshots. Settings-only tests exclude application rereads and pool changes. Replacing a pool is covered separately under live reload.
+
+The test harness uses `DATABASE_URL_FILE` to point URL-based fixtures at a connection string they read once. This variable belongs to the fixtures. The driver receives the resulting string, so an inline username still counts as a value. A callback that sets a value inside the running app must supply it on the first connection and on each new connection.
+
+The [catalog size tests](tests/length-results.json) supply the password through the tested driver or pool interface from the first connection. The harness keeps it out of command-line arguments and the launch environment. **Below 1 MiB** means at least one tested input has a confirmed lower limit, even when another input accepts 1 MiB. A timeout establishes only a lower bound.
 
 ## Rebuild and test the site
 
-With the Python dependencies and Node.js installed, run `python tests/build.py` from the repository root. It validates the recorded measurements and source fingerprints, then renders [the templates](site/) into [docs](docs/). GitHub Pages serves that directory directly. Keep the generated pages and sitemap with your changes.
+Run these commands in order after changing a report or template. The first validates the recorded measurements and source fingerprints, then renders [the templates](site/) into [docs](docs/). The second tests the files in `docs/` with Chromium and WebKit. GitHub Pages serves that directory directly. Keep the generated pages and sitemap with your changes.
 
 ```sh
-python -m pip install playwright==1.66.1
-python -m playwright install --with-deps --only-shell chromium webkit
-npm ci --prefix tests/ui
-python tests/ui/check.py
-python tests/ui/webkit.py
+docker buildx bake site
+docker buildx bake ui
 ```
 
 The checks crawl the static pages with scripts disabled, match results to source data, and exercise filter links, keyboard and touch input, deep links, clipboard, themes, accessibility and mobile scroll restoration. Playwright routes the site locally.
 
 ## Contribute a driver or interface
 
+Start with [what belongs in the matrix](MATRIX.md). What will the test tell us about the driver or pool that the application settings alone can’t tell us?
+
 Follow the [research plan](RESEARCH.md). Record the actual connect call, accepted settings, defaults, omissions and precedence. Hold a session open while forcing another physical connection. Test direct and pooled modes independently. Include an executable client, exact versions, test definitions, source fingerprints and first-login size measurements. Update the inventory, run the relevant suites and regenerate the site.
+
+Add catalog packages to [the Ubuntu package list](tests/extra/ubuntu-packages.txt). For binary downloads, keep one URL template and both SHA-256 checksums together, as in [the SDK manifest](tests/extra/sdks.toml). [The downloader](tests/download.py) uses Docker’s target architecture. Run `docker buildx bake toolchain-check` to check package availability and start the SDKs without building all the drivers.
 
 The hero illustration was generated for the project. The full-screen poster opens the setup guide. Its lettering and the fallback result glyphs come from [lettering.py](assets/lettering.py) and [results.py](assets/results.py) using `fonttools[woff]`. The site bundles DM Sans and Source Serif 4 via Fontsource and language icons from Devicon. License notices are in [docs/assets](docs/assets/).

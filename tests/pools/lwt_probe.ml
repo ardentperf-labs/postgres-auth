@@ -1,5 +1,7 @@
+let url = In_channel.with_open_bin (Sys.getenv "DATABASE_URL_FILE") In_channel.input_all
+
 let open_db () =
-  Lwt.return (new Postgresql.connection ~conninfo:(Sys.getenv "DATABASE_URL") ())
+  Lwt.return (new Postgresql.connection ~conninfo:url ())
 
 let report c =
   Printf.printf "%d\n%!" c#backend_pid;

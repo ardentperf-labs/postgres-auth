@@ -109,9 +109,12 @@ function caseUrl(id) {
   return driverUrl(byId.get(id)) + "#" + id;
 }
 const unique = (values) => [...new Set(values)];
-// A direct call reusing a fixed value has no rotation decision to make.
-// Keep the underlying checks available for precedence and password lengths.
-const fixedInput = (c) => c.connection === "direct" && c.delivery === "value";
+// Only the field being rotated matters. For example, a fixed PGUSER is fine
+// for a password-file test. A callback can also set new values after launch.
+const inheritedValue = { password: "PGPASSWORD", username: "PGUSER" };
+const fixedInput = (c) =>
+  (c.connection === "direct" && c.delivery === "value") ||
+  (!c.provider && c.source === inheritedValue[c.method]);
 const successfulLogins = data.cases.filter((c) => c.result !== "initial");
 successfulLogins.sort(
   (a, b) =>
@@ -131,18 +134,20 @@ for (const c of successfulLogins) {
   if (rows.length && label(rows[0]) !== label(c)) throw Error("Duplicate driver slug");
   rows.push(c);
 }
+const sizesByDriver = Map.groupBy(data.sizes, key);
+const belowMiB = (s) => s.reason && s.low < 1024 * 1024;
+const shortLimits = new Map(data.sizes.filter(belowMiB).map((s) => [s.id, s.low]));
 function passwordSizes(c) {
-  const limits = data.sizes.filter((s) => key(s) === key(c));
-  const native = limits.filter((s) => s.native);
-  if (!limits.length) throw Error("Missing length data for " + label(c));
-  return native.length ? native : limits;
+  const samples = sizesByDriver.get(key(c));
+  if (!samples?.length) throw Error("Missing length data for " + label(c));
+  return samples;
 }
 const directory = [...drivers.values()]
   .map(([c]) => {
     const name = esc(label(c));
     const url = driverUrl(c);
     // Samples and timeouts only establish a lower bound.
-    const limited = passwordSizes(c).some((s) => s.reason && s.low < 1024 * 1024);
+    const limited = passwordSizes(c).some(belowMiB);
     const flag = limited
       ? `<a class="length-flag" href="${url}#lengths" aria-label="Below 1 MiB · ${name} password limits">Below 1 MiB</a>`
       : "";
@@ -256,7 +261,6 @@ const evidence = {
   stale: "The new connection presented serial 101 again. The replacement was 202.",
   untrusted:
     "TLS verification failed after the server changed signer and the client received the new root.",
-  initial: "First login failed.",
 };
 const fresh = {
   password: "The new connection authenticated with the replacement password.",
@@ -267,14 +271,28 @@ const fresh = {
 function replay(command) {
   return `<div class="replay"><code>${esc(command)}</code><button class="copy">Copy command</button></div>`;
 }
+function bake(target, cases) {
+  return `CASES="${cases}" docker buildx bake ${target}`;
+}
 function observation(c) {
   const initial = c.result === "initial";
+  const rotation = !initial && !fixedInput(c);
+  const limit = rotation && shortLimits.get(c.id);
   const title = `${esc(c.source)}<small><span class="trial-mode">${esc(mode(c))}</span>${esc(c.interface)}</small>`;
+  const state = rotation
+    ? `<span class="state ${c.result === "fresh" ? "fresh" : "warn"}">${outcome(c)}</span>`
+    : "";
+  const labels = limit
+    ? `<span class="rotation-labels"><span class="length-flag">Below 1 MiB</span>${state}</span>`
+    : state;
+  const lengthNote = limit
+    ? ` The <a href="#lengths">password limit at first login</a> was ${limit.toLocaleString("en-US")} bytes.`
+    : "";
   const command = c.extension
-    ? "python tests/" + c.file
+    ? bake("extensions", c.extension)
     : c.suite
-      ? `python tests/native/${c.suite}/check.py`
-      : "bash tests/docker.sh " + c.id;
+      ? bake("native", c.suite)
+      : bake("test", c.id);
   const note = c.dynamic
     ? ` The separate Vault and OpenBao trials with two new login pairs ${c.dynamic === "fresh" ? "used the replacement role" : "kept the original role"}.`
     : "";
@@ -285,17 +303,17 @@ function observation(c) {
     (clientFile ? `<a href="${repo}${clientFile}">Client ↗</a>` : "") +
     (c.definition ? `<a href="${repo + c.definition}">Definition ↗</a>` : "");
   return `<details id="${c.id}" class="observation" data-mode="${slug(mode(c))}">
-   <summary><span>${title}</span>${initial || fixedInput(c) ? "" : `<span class="state ${c.result === "fresh" ? "fresh" : "warn"}">${outcome(c)}</span>`}</summary>
+   <summary><span>${title}</span>${labels}</summary>
    <div class="record">
-    <p>${initial ? "" : `<strong>By ${c.delivery}.</strong> ${evidence[c.result] || fresh[c.method]} `}${esc(c.note + note)}</p>
+    <p>${initial ? "" : `<strong>By ${c.delivery}.</strong> ${evidence[c.result] || fresh[c.method]} `}${esc(c.note + note)}${lengthNote}</p>
     <pre><code>${esc(c.setting)}</code></pre>
     <div class="proof-links"><a href="#${c.id}">Permalink</a>${links}<time>${c.date}</time></div>
     ${replay(command)}
    </div>
   </details>`;
 }
-// Keep a real, independently linkable observation for each test. Collapse only
-// matching inputs, outcomes and notes. Keep the evidence for each mode.
+// Keep each test independently linkable. Collapse modes only when their inputs,
+// outcomes, notes and displayed password limits match.
 function observations(rows, modes) {
   const groups = Map.groupBy(rows, (c) =>
     JSON.stringify([
@@ -309,6 +327,7 @@ function observations(rows, modes) {
       c.dynamic,
       c.note,
       c.passfile,
+      shortLimits.get(c.id),
     ]),
   );
   return Array.from(groups.values(), (cases) => {
@@ -326,57 +345,61 @@ function observations(rows, modes) {
 }
 
 function sizeTable(rows) {
-  const selected = passwordSizes(rows[0]);
+  const selected = passwordSizes(rows[0]).toSorted((a, b) => a.low - b.low);
   const catalog = selected.filter((s) => !s.suite && !s.extension);
   const extras = unique(selected.map((s) => s.extension).filter(Boolean));
   const suites = unique(selected.map((s) => s.suite).filter(Boolean));
-  const lengthCommand = "bash tests/docker.sh --lengths " + catalog.map((s) => s.id).join(" ");
   const max = (s) => `${s.reason ? "" : "≥ "}${s.low.toLocaleString("en-US")} bytes`;
-  const why = {
-    authentication: "Login rejected",
-    environment: "Process limit",
-    file: "File reader limit",
-  };
-  const limits = Map.groupBy(selected, (s) => max(s) + s.reason);
+  const limits = Map.groupBy(selected, (s) => JSON.stringify([s.low, s.reason, s.timeout, s.stopped]));
   const measurements = Array.from(limits.values(), (samples) => {
     const s = samples[0];
-    const reason = s.reason ? ` · ${why[s.reason]} at ${(s.low + 1).toLocaleString("en-US")}` : "";
+    const reason = s.reason
+      ? ` · Login rejected at ${(s.low + 1).toLocaleString("en-US")} bytes`
+      : s.timeout
+        ? ` · ${s.timeout === "checkout" ? "Pool checkout" : "Login"} timed out at ${s.stopped.toLocaleString("en-US")} bytes`
+        : "";
     const inputs = Array.from(
       Map.groupBy(samples, (sample) => sample.name),
       ([name, trials]) => {
-        const links = trials.map(
-          (trial) =>
-            `<a data-measurement="${trial.id}" href="${byId.has(trial.id) ? "#" + trial.id : repo + trial.file}">${esc(mode(trial))}</a>`,
-        );
+        const links = trials.map((trial) => {
+          const source = byId.has(trial.id) ? "#" + trial.id : repo + trial.file;
+          return `<a data-measurement="${trial.id}" href="${source}">${esc(mode(trial))}</a>`;
+        });
         return `<dt>${esc(name)}</dt><dd>${links.join(" · ")}</dd>`;
       },
     );
     return `<div class="limit-group"><strong>${max(s)}</strong>${reason}<dl>${inputs.join("")}</dl></div>`;
   });
-  const sources = [`<a href="${repo}length-results.json">Catalog · ${data.lengthDate}</a>`];
-  if (suites.length)
+  const sources = [], commands = [];
+  if (catalog.length) {
+    sources.push(`<a href="${repo}length-results.json">Catalog · ${data.lengthDate}</a>`);
+    commands.push(bake("lengths", catalog.map((s) => s.id).join(" ")));
+  }
+  if (suites.length) {
     sources.push(
       `<a href="${repo}native-results.json">Native pools · ${selected.find((s) => s.suite).date}</a>`,
     );
-  for (const suite of extras)
+    for (const suite of suites) commands.push(bake("native", suite));
+  }
+  for (const suite of extras) {
     sources.push(
       `<a href="${repo}extensions/${suite}/results.json">Additional pools · ${suite}</a>`,
     );
-  const caveat = selected[0].native
+    commands.push(bake("extensions", suite));
+  }
+  const caveat = selected.some((s) => s.native)
     ? ""
     : "<p>Measured with an application-supplied password at first login.</p>";
   const bound = selected.some((s) => !s.reason)
     ? "≥ marks the largest size tested successfully. "
     : "";
-  const line =
-    key(rows[0]) === "go-pgx"
-      ? "pgx limits the whole line to 65,536 bytes. The other fields, separators and newline used 30 bytes in this test. "
-      : "";
+  const passfile = "The password file reader allows 65,536 bytes per line. The first four fields, separators and newline used 30 bytes here. Longer fields or extra escapes leave less room for the password. ";
+  const line = ["go-pgx", "go-lib-pq"].includes(key(rows[0])) ? passfile : "";
   return `<div class="sizes">${caveat}${measurements.join("")}
-    <p class="size-note">${bound}${line}<a href="@/testing/#lengths">How I measured length</a></p>
+    <p class="size-note">${bound}${line}<a href="@/about/#lengths">How I measured length</a></p>
     <details class="length-replay"><summary>Measurements and test commands</summary>
       <div class="record"><div class="proof-links">${sources.join("")}</div>
-        ${catalog.length ? replay(lengthCommand) : ""}${extras.map((s) => replay("python tests/extensions/" + s + "/check.py")).join("")}${suites.map((s) => replay("python tests/native/" + s + "/check.py")).join("")}
+        ${commands.map(replay).join("")}
       </div>
     </details></div>`;
 }
@@ -387,14 +410,29 @@ const template = (file, values) =>
     if (values[name] === undefined) throw Error("Missing " + name);
     return values[name];
   });
-const navigation = ["guide", "providers", "helpers", "drivers", "matrix", "testing"]
-  .map(
-    (route) =>
-      `<a href="@/${route}/">${route === "testing" ? "About" : route[0].toUpperCase() + route.slice(1)}</a>`,
-  )
+const navigation = ["guide", "providers", "helpers", "drivers", "matrix", "about"]
+  .map((route) => `<a href="@/${route}/">${route[0].toUpperCase() + route.slice(1)}</a>`)
   .join("");
+// Build the local navigation after optional driver sections have been rendered.
+function contents(html) {
+  const links = Array.from(
+    html.matchAll(/<h2 id="([\w-]+)">([^<]+)<\/h2>/g),
+    ([, id, title]) => `<li><a href="#${id}">${title}</a></li>`,
+  );
+  return `<div class="contents">
+    <nav aria-labelledby="contents-title">
+      <strong id="contents-title">On this page</strong>
+      <ol>${links.join("")}</ol>
+    </nav>
+  </div>`;
+}
+function writeHtml(route, html) {
+  fs.mkdirSync(path.join(root, route), { recursive: true });
+  fs.writeFileSync(path.join(root, route, "index.html"), html);
+}
 const pages = new Set();
 function writePage(route, title, description, content) {
+  content = content.replace("<!-- contents -->", () => contents(content));
   const name = route.split("/")[0] || "home";
   const prefix = "../".repeat(route.split("/").length - 1) || "./";
   const url = origin + route;
@@ -429,16 +467,15 @@ function writePage(route, title, description, content) {
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="@/assets/mark.svg">
 ${read("theme")}
-<link rel="stylesheet" href="@/style.css?v=31">
+<link rel="stylesheet" href="@/style.css?v=32">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="@/app.js?v=22"></script>
+<script defer src="@/app.js?v=23"></script>
 </head><body data-route="${name}">${body}</body></html>\n`
     .replaceAll("href='@/", "href='" + prefix)
     .replaceAll('href="@/', 'href="' + prefix)
     .replaceAll('src="@/', 'src="' + prefix)
     .replace(/[ \t]+$/gm, "");
-  fs.mkdirSync(path.join(root, route), { recursive: true });
-  fs.writeFileSync(path.join(root, route, "index.html"), html);
+  writeHtml(route, html);
 }
 
 const count = matrixCases.length;
@@ -484,10 +521,10 @@ function providerSection(id) {
         <div class="proof-links"><a href="${repo}${first.clientFile}">Tested code ↗</a></div></details>
       </div>`;
     }).join("");
-    const caveat =
-      tests[0].group === "pgzig"
-        ? "<p>This pg.zig version exposes no client certificate setting.</p>"
-        : "";
+    const caveat = {
+      pgzig: "<p>This pg.zig version exposes no client certificate setting.</p>",
+      lisp: '<p><a href="#idle-connections">Check for idle connections after rotating a login.</a></p>',
+    }[tests[0].group] || "";
     return `<section class="app-pool"><h3>${esc(name)}</h3>${settings}${caveat}</section>`;
   }).join("");
   const sources = Array.from(
@@ -497,7 +534,7 @@ function providerSection(id) {
       return `<div class="proof-links"><a href="${repo}${first.file}">${esc(unique(tests.map(mode)).join(" · "))} tests ↗</a>
         <a href="${repo}extensions/${suite}/results.json">Results · ${first.date}</a>
         <a href="${repo}extensions/README.md">Setup ↗</a></div>
-        ${replay("python tests/" + first.file)}`;
+        ${replay(bake("extensions", suite))}`;
     },
   ).join("");
   return `<section class="app-providers">${heading}
@@ -515,7 +552,20 @@ function driverPage(id, rows) {
   const c = rows[0];
   const groups = unique(rows.map((r) => r.group));
   const initial = data.cases.filter((r) => key(r) === id && r.result === "initial");
-  const precedence = renderPrecedence(id, [...rows, ...initial], mode);
+  // Each failed first login supports one rule. Keep its permalink and replay
+  // next to that rule, independent of the selected rotation mode.
+  const pending = new Set(initial);
+  function ruleTests(tests) {
+    const failures = tests.filter((t) => t.result === "initial");
+    if (!failures.length) return "";
+    for (const t of failures) {
+      if (!pending.delete(t)) throw Error("Duplicate first-login evidence " + t.id);
+    }
+    return `<div class="rule-tests">${failures.map(observation).join("")}</div>`;
+  }
+  const precedence = renderPrecedence(id, [...rows, ...initial], mode, ruleTests);
+  const escaping = renderEscaping(rows, initial, data.clients[c.group], repo, ruleTests);
+  if (pending.size) throw Error("Uncited first-login evidence " + [...pending][0].id);
   const reload = renderReload(id, rows, data.reloadExamples, repo, esc(data.springProperties));
   const trials = rows.filter((r) => !fixedInput(r));
   const measured = new Set(passwordSizes(c).map((s) => s.id));
@@ -523,7 +573,7 @@ function driverPage(id, rows) {
     (r) => fixedInput(r) && (precedence.cited.has(r.id) || measured.has(r.id)),
   );
   const methods = Object.keys(rotations).filter((m) => trials.some((r) => r.method === m));
-  const modes = unique([...trials, ...initial].map(mode));
+  const modes = unique(trials.map(mode));
   const selector =
     modes.length === 1
       ? ""
@@ -533,6 +583,8 @@ function driverPage(id, rows) {
       ${modes.map((m) => `<button type="button" value="${slug(m)}" aria-pressed="false">${esc(m)}</button>`).join("")}
     </div>`;
   const summary = {
+    "crystal-crystal-pg":
+      '<a href="#direct-crystal-pass">DB.connect</a> reread the password file. A pool created with <a href="#pooled-crystal-pass">DB.open</a> kept the first password. For passwords containing a colon, use the <a href="#live-reload">connection factory</a>.',
     "ruby-ruby-pg":
       'Active Record reread the password file, service username and client certificate. For a changing role, omit the username and set <a href="#native-ar-username">PGSERVICE and PGSERVICEFILE</a>.',
     "go-pgx":
@@ -584,38 +636,40 @@ function driverPage(id, rows) {
   writePage(
     `drivers/${id}/`,
     `${label(c)} credential rotation`,
-    `Connection settings, credential file formats, rotation results, reload and restart options and maximum password lengths for ${label(c)}.`,
+    `Connection settings, credential file formats, rotation results, reload and restart options and tested password lengths for ${label(c)}.`,
     template("driver", {
       matrix: "@/matrix/?driver=" + id,
       language: esc(language(c)),
       driver: esc(display(c.group)),
       logo: languageIcon(language(c)),
       summary: summary || versions,
+      warning: id === "common-lisp-cl-postgres" ? `
+  <aside class="provider-notes" id="idle-connections" role="note" aria-labelledby="idle-connections-title"
+    style="background: var(--gold); border-inline-start: 4px solid var(--amber)">
+    <strong id="idle-connections-title" style="display: block; margin-bottom: 6px; font-size: 18px; color: var(--amber)">
+      Idle connections can accumulate after rotation
+    </strong>
+    When your app supplies a new <a href="#provider-lisp-username">username</a> or
+    <a href="#provider-lisp-password">password</a> at checkout, Postmodern selects a different pool.
+    Idle sessions in earlier pools can still occupy Postgres connection slots.
+    <code>*max-pool-size*</code> applies to each pool separately.
+    <p style="margin: 10px 0 0; color: inherit">Monitor idle sessions in <code>pg_stat_activity</code>.
+      <code>postmodern:clear-connection-pool</code> closes idle connections in all Postmodern pools
+      in the process. Connections still in use can return to their old pools afterward.</p>
+  </aside>` : "",
       versions: summary ? `<p class="versions">${versions}</p>` : "",
       modes: selector,
       calls,
       inputs,
       checks: checks.length
-        ? `<details class="input-checks length-replay"><summary>Fixed inputs on direct connections</summary>
+        ? `<details class="input-checks length-replay"><summary>Fixed inputs used in supporting tests</summary>
           <div class="record">${checks.map(observation).join("")}</div></details>`
         : "",
       results,
       reload,
       providers: providerSection(id),
       precedence: precedence.html,
-      escaping: renderEscaping(rows, initial, data.clients[c.group], repo),
-      jumps:
-        '<a href="#interfaces">Interfaces</a>' +
-        precedence.jump +
-        '<a href="#escaping">Escaping</a>' +
-        '<a href="#lengths">Password length</a>' +
-        (reload ? '<a href="#live-reload">Live reload</a>' : "") +
-        (rows.some((r) => r.connection === "pooled")
-          ? '<a href="#app-credentials">App credentials</a>'
-          : ""),
-      first: initial.length
-        ? `<section class="result-field"><h2 id="omission">First-login failures</h2>${observations(initial, modes)}</section>`
-        : "",
+      escaping,
       lengths: sizeTable(rows),
     }),
   );
@@ -670,10 +724,22 @@ writePage(
   }),
 );
 writePage(
-  "testing/",
+  "about/",
   "About",
-  "How a discussion about SPIFFE led to tests of credential rotation in Postgres drivers and connection pools.",
-  template("testing", { count, drivers: total, postgres, manualOutcome }),
+  "Why I tested Postgres credential rotation, what the driver and pool tests cover, and how to reproduce them.",
+  template("about", { postgres }),
+);
+// Keep old bookmarks working without listing the redirect in the sitemap.
+writeHtml(
+  "testing/",
+  `<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>About | Postgres Auth</title>
+<link rel="canonical" href="${origin}about/">
+<script>location.replace("../about/" + location.search + location.hash)</script>
+<noscript><meta http-equiv="refresh" content="0; url=../about/"></noscript>
+</head><body><a href="../about/">Continue to About</a></body></html>\n`,
 );
 for (const [id, rows] of drivers) driverPage(id, rows);
 

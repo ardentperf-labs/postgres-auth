@@ -185,7 +185,7 @@ for key, driver in (
     )
 report = json.loads((base / "results.json").read_text())
 assert report.pop("fingerprint") == fingerprint(), (
-    "Integration suite has changed. Rerun bash tests/docker.sh."
+    "Integration suite has changed. Rerun docker buildx bake."
 )
 assert len(cases) == len(report["results"])
 
@@ -213,7 +213,7 @@ def connection_string(code):
 
 def url_for(case):
     if "style" in case:
-        return languages.settings(case, 5432)["DATABASE_URL"]
+        return languages.connection(case, 5432)
     if case["snippet"] in inventory.SNAPSHOTS:
         return ""
     code = excerpt((base / files[case["runner"]]).read_text(), case["snippet"])
@@ -233,7 +233,7 @@ assert extra["fingerprint"] == handoff.digest()
 assert extra["login"]["file"] and extra["login"]["uri"]
 assert extra["trust"] == {"originalRoot": "untrusted", "replacementRoot": "fresh"}
 boot = json.loads(spring.REPORT.read_text())
-assert boot["fingerprint"] == spring.digest(), "Run python tests/spring/check.py"
+assert boot["fingerprint"] == spring.digest(), "Run docker buildx bake spring"
 assert boot["results"] == {
     name: {"default": "oldUser", "extraRefreshable": "fresh"}
     for name in handoff.ISSUERS.values()
@@ -257,6 +257,20 @@ assert all(
     r["postgres"] == report["postgres"]
     for r in (sizes, extra, additional, boot, reload_report)
 )
+
+
+def measurement(samples):
+    """Only a repeatable, adjacent failure establishes a password limit."""
+    low = max(int(n) for n, status in samples.items() if status == "accepted")
+    stopped = min((int(n) for n in samples if int(n) > low), default=None)
+    status = samples.get(str(stopped))
+    if status in lengths.TIMEOUTS:
+        return {"low": low, "timeout": status, "stopped": stopped}
+    if status:
+        assert stopped == low + 1
+    return {"low": low, "reason": status}
+
+
 rows = []
 limits = []
 reload_examples = {
@@ -278,22 +292,17 @@ for case in cases:
         }
     else:
         assert set(observations.values()) == {result}
-    if case["method"] == "password":
-        checks = sizes["results"][key]
-        low = max(int(n) for n, status in checks.items() if status == "accepted")
-        reason = checks.get(str(low + 1))
-        limits.append(
-            {
-                "id": key,
-                "name": case["name"],
-                "group": case["group"],
-                "connection": case["connection"],
-                "low": low,
-                "reason": reason,
-                "native": inventory.native(case),
-                "file": files[case["runner"]],
-            }
-        )
+    # Plain ASCII gives identical inputs for the literal and escaped variants.
+    if case["method"] == "password" and result != "initial":
+        size = {
+            "id": key,
+            "name": case["name"],
+            "group": case["group"],
+            "connection": case["connection"],
+            "native": inventory.native(case),
+            "file": files[case["runner"]],
+        }
+        limits.append({**size, **measurement(sizes["results"][key])})
     if not inventory.native(case):
         # Driver pages can cite working application code without adding matrix rows.
         if result == "fresh":
@@ -303,8 +312,13 @@ for case in cases:
     row.update(inventory.describe(case, url_for(case)))
     # Require the punctuation probe for every reference in this catalog.
     if case["method"] == "password" and row["delivery"] == "reference":
-        assert "4096 :\\" in observations and "# pgpass" in row["setting"], key
         row["passfile"] = case.get("passfile", "escaped")
+        required = {"4096 :\\"}
+        if row["passfile"] == "backslash":
+            required = {"4096 plain", "4096 \\"}
+        elif "passfile" in case:
+            required.update({"4096 :", "4096 \\"})
+        assert required <= observations.keys() and "# pgpass" in row["setting"], key
     row.update(
         result=result,
         date=report["date"],
@@ -312,25 +326,25 @@ for case in cases:
         dynamic=case.get("dynamicExpect"),
     )
     if result == "initial":
+        assert row.get("passfile") == "escaped-only"
         row["note"] = (
-            "The first login failed with libpq-style escaping, before rotation. Literal colons and backslashes in the last field worked."
+            "Postgres rejected all three 4,096-byte passwords with libpq escaping. "
+            "The tests covered a colon, a backslash and both together. The example below uses a short password."
         )
+        row["setting"] = row["setting"].replace(":VALUE", r":a\:b\\c")
         row["source"] = "Escaped password field"
     rows.append(row)
 
 for row in native_checks.validate(additional):
     row.update(date=additional["date"], file="native/" + row["suite"] + "/check.py")
     if "sizes" in row:
-        samples = row["sizes"]
-        low = max(int(n) for n, status in samples.items() if status == "accepted")
         limits.append(
             {
                 **{
                     k: row[k]
                     for k in ("id", "group", "connection", "suite", "file", "date")
                 },
-                "low": low,
-                "reason": samples.get(str(low + 1)),
+                **measurement(row["sizes"]),
                 "name": row["interface"]
                 + (" · PGPASSFILE" if row["suite"] == "jdbc" else " · passfile"),
                 "native": True,
@@ -340,8 +354,6 @@ for row in native_checks.validate(additional):
 
 for row in reports.load(report["postgres"]):
     if "sizes" in row:
-        samples = row["sizes"]
-        low = max(int(n) for n, status in samples.items() if status == "accepted")
         limits.append(
             {
                 "id": row["id"],
@@ -350,10 +362,11 @@ for row in reports.load(report["postgres"]):
                 "extension": row["extension"],
                 "file": row["file"],
                 "date": row["date"],
-                "name": row["source"],
-                "low": low,
-                "reason": samples.get(str(low + 1)),
-                "native": True,
+                "name": row["interface"] + " · " + row["source"]
+                if row["provider"]
+                else row["source"],
+                **measurement(row["sizes"]),
+                "native": not row["provider"],
             }
         )
     rows.append(row)

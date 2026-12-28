@@ -3,13 +3,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Postgres credential rotation compatibility matrix | Postgres Auth</title>
-<meta name="description" content="Compare 697 direct and pooled configurations across 52 driver pages.">
+<meta name="description" content="Compare 689 direct and pooled configurations across 52 driver pages.">
 <link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/matrix/">
 <link rel="sitemap" type="application/xml" href="../sitemap.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Postgres Auth">
 <meta property="og:title" content="Postgres credential rotation compatibility matrix">
-<meta property="og:description" content="Compare 697 direct and pooled configurations across 52 driver pages.">
+<meta property="og:description" content="Compare 689 direct and pooled configurations across 52 driver pages.">
 <meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/matrix/">
 <meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -26,16 +26,16 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../style.css?v=31">
+<link rel="stylesheet" href="../style.css?v=32">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../app.js?v=22"></script>
+<script defer src="../app.js?v=23"></script>
 </head><body data-route="matrix"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
     <a class="brand" href="../"
       ><img src="../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
     >
-    <nav aria-label="Primary"><a href="../guide/">Guide</a><a href="../providers/">Providers</a><a href="../helpers/">Helpers</a><a href="../drivers/">Drivers</a><a aria-current="page" href="../matrix/">Matrix</a><a href="../testing/">About</a></nav>
+    <nav aria-label="Primary"><a href="../guide/">Guide</a><a href="../providers/">Providers</a><a href="../helpers/">Helpers</a><a href="../drivers/">Drivers</a><a aria-current="page" href="../matrix/">Matrix</a><a href="../about/">About</a></nav>
     <div class="actions">
       <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
         ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -57,10 +57,10 @@
 </header>
 <template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><div class="wrap article client-guide matrix-intro">
   <h1 id="heading">Compatibility matrix</h1>
-  <p class="lead">Compare <a href="../testing/#methodology">697 rotation tests</a> across
+  <p class="lead">Compare <a href="../about/#methodology">689 rotation tests</a> across
     52 driver pages on Postgres 19.</p>
   <p><strong>Interface</strong> shows how the app supplies credentials, for example through a
-    connection string or a <a href="../testing/#app-credentials">callback</a> the pool runs before login.</p>
+    connection string or a <a href="../about/#app-credentials">callback</a> the pool runs before login.</p>
 </div>
 <section class="wrap library" aria-labelledby="heading">
   <div class="tools" hidden>
@@ -95,7 +95,7 @@
     </div>
     <span id="count" role="status" class="sr-only"></span>
     <button id="clear" class="reset">Clear filters</button>
-    <a id="packing" href="../testing/#dependencies">Test method</a>
+    <a id="packing" href="../about/#methodology">Test method</a>
     <button class="share" data-share aria-live="polite">Copy link</button>
   </div>
   <p class="matrix-key">
@@ -694,6 +694,15 @@
     <td>By reference</td>
     <td class="setup"><a href="../drivers/crystal-crystal-pg/#direct-crystal-cert">Cert + key paths</a></td>
   </tr>
+<tr class="" data-group="crystal-crystal-pg-direct" data-driver="crystal-crystal-pg" data-kind="native" data-mode="direct" data-connection="direct" data-rotation="password" data-interface="uri" data-controls="string-env" data-delivery="reference" data-search="Crystal · crystal-pg Direct crystal-pg 0.32.0 · crystal-db 0.15.0 DB.connect / DB.open direct-crystal-pass postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt PGPASSFILE=/run/postgres/pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE reference Native dependencies without-libpq token iam Automatic rotation">
+    <td><a class="result" href="../drivers/crystal-crystal-pg/#direct-crystal-pass" data-case="direct-crystal-pass" aria-label="Automatic rotation · Crystal · crystal-pg · Direct · Password · URI · PGPASSFILE">✅</a></td>
+    <td><span class="tag password">Password</span></td>
+    <td><a class="language" href="../drivers/crystal-crystal-pg/"><img src="../assets/crystal.svg" alt="Crystal" aria-hidden="true"><span>crystal-pg<small>Crystal</small></span></a></td>
+    <td>Direct</td>
+    <td>URI<small>String + env</small></td>
+    <td>By reference</td>
+    <td class="setup"><a href="../drivers/crystal-crystal-pg/#direct-crystal-pass">PGPASSFILE</a></td>
+  </tr>
 <tr class="" data-group="crystal-crystal-pg-direct" data-driver="crystal-crystal-pg" data-kind="native" data-mode="direct" data-connection="direct" data-rotation="server-ca" data-interface="uri" data-controls="string" data-delivery="reference" data-search="Crystal · crystal-pg Direct crystal-pg 0.32.0 · crystal-db 0.15.0 DB.connect / DB.open direct-crystal-trust postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key reference Native dependencies without-libpq Automatic rotation">
     <td><a class="result" href="../drivers/crystal-crystal-pg/#direct-crystal-trust" data-case="direct-crystal-trust" aria-label="Automatic rotation · Crystal · crystal-pg · Direct · Server CA · URI · Root CA path">✅</a></td>
     <td><span class="tag trust">Server CA</span></td>
@@ -721,6 +730,15 @@
     <td>By reference</td>
     <td class="setup"><a href="../drivers/crystal-crystal-pg/#provider-crystal-cert">Direct Credential Provider</a></td>
   </tr>
+<tr class="unsupported" data-group="crystal-crystal-pg-pooled" data-driver="crystal-crystal-pg" data-kind="native" data-mode="db-pool" data-connection="pooled" data-rotation="password" data-interface="uri" data-controls="string-env" data-delivery="reference" data-search="Crystal · crystal-pg DB::Pool crystal-pg 0.32.0 · crystal-db 0.15.0 DB.connect / DB.open pooled-crystal-pass postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt PGPASSFILE=/run/postgres/pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE reference Native dependencies without-libpq token iam Restart/reload required">
+    <td><a class="result" href="../drivers/crystal-crystal-pg/#pooled-crystal-pass" data-case="pooled-crystal-pass" aria-label="Restart/reload required · Crystal · crystal-pg · DB::Pool · Password · URI · PGPASSFILE">❌</a></td>
+    <td><span class="tag password">Password</span></td>
+    <td><a class="language" href="../drivers/crystal-crystal-pg/"><img src="../assets/crystal.svg" alt="Crystal" aria-hidden="true"><span>crystal-pg<small>Crystal</small></span></a></td>
+    <td>DB::Pool</td>
+    <td>URI<small>String + env</small></td>
+    <td>By reference</td>
+    <td class="setup"><a href="../drivers/crystal-crystal-pg/#pooled-crystal-pass">PGPASSFILE</a></td>
+  </tr>
 <tr class="" data-group="crystal-crystal-pg-pooled" data-driver="crystal-crystal-pg" data-kind="native" data-mode="db-pool" data-connection="pooled" data-callback data-rotation="password" data-interface="db-pool-new" data-controls="application-code" data-delivery="value" data-search="Crystal · crystal-pg DB::Pool crystal-pg 0.32.0 · crystal-db 0.15.0 DB.connect / DB.open provider-crystal-password DB::Pool(DB::Connection).new(options) { connect } value Native dependencies without-libpq token iam Automatic rotation">
     <td><a class="result" href="../drivers/crystal-crystal-pg/#provider-crystal-password" data-case="provider-crystal-password" aria-label="Automatic rotation · Crystal · crystal-pg · DB::Pool · Password · DB::Pool.new · Direct Credential Provider">✅</a></td>
     <td><span class="tag password">Password</span></td>
@@ -729,15 +747,6 @@
     <td>DB::Pool.new<small>Application code</small></td>
     <td>By value</td>
     <td class="setup"><a href="../drivers/crystal-crystal-pg/#provider-crystal-password">Direct Credential Provider</a></td>
-  </tr>
-<tr class="unsupported" data-group="crystal-crystal-pg-pooled" data-driver="crystal-crystal-pg" data-kind="native" data-mode="db-pool" data-connection="pooled" data-rotation="password" data-interface="uri" data-controls="string-env" data-delivery="value" data-search="Crystal · crystal-pg DB::Pool crystal-pg 0.32.0 · crystal-db 0.15.0 DB.connect / DB.open pooled-crystal-startup postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt PGPASSWORD=VALUE value Native dependencies without-libpq token iam Restart/reload required">
-    <td><a class="result" href="../drivers/crystal-crystal-pg/#pooled-crystal-startup" data-case="pooled-crystal-startup" aria-label="Restart/reload required · Crystal · crystal-pg · DB::Pool · Password · URI · PGPASSWORD">❌</a></td>
-    <td><span class="tag password">Password</span></td>
-    <td><a class="language" href="../drivers/crystal-crystal-pg/"><img src="../assets/crystal.svg" alt="Crystal" aria-hidden="true"><span>crystal-pg<small>Crystal</small></span></a></td>
-    <td>DB::Pool</td>
-    <td>URI<small>String + env</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/crystal-crystal-pg/#pooled-crystal-startup">PGPASSWORD</a></td>
   </tr>
 <tr class="" data-group="crystal-crystal-pg-pooled" data-driver="crystal-crystal-pg" data-kind="native" data-mode="db-pool" data-connection="pooled" data-rotation="server-ca" data-interface="uri" data-controls="string" data-delivery="reference" data-search="Crystal · crystal-pg DB::Pool crystal-pg 0.32.0 · crystal-db 0.15.0 DB.connect / DB.open pooled-crystal-trust postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key reference Native dependencies without-libpq Automatic rotation">
     <td><a class="result" href="../drivers/crystal-crystal-pg/#pooled-crystal-trust" data-case="pooled-crystal-trust" aria-label="Automatic rotation · Crystal · crystal-pg · DB::Pool · Server CA · URI · Root CA path">✅</a></td>
@@ -757,14 +766,14 @@
     <td>By value</td>
     <td class="setup"><a href="../drivers/crystal-crystal-pg/#provider-crystal-username">Direct Credential Provider</a></td>
   </tr>
-<tr class="unsupported" data-group="crystal-crystal-pg-pooled" data-driver="crystal-crystal-pg" data-kind="native" data-mode="db-pool" data-connection="pooled" data-rotation="username" data-interface="uri" data-controls="string-env" data-delivery="value" data-search="Crystal · crystal-pg DB::Pool crystal-pg 0.32.0 · crystal-db 0.15.0 DB.connect / DB.open pooled-crystal-startup-user postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt PGPASSWORD=VALUE value Native dependencies without-libpq Restart/reload required">
-    <td><a class="result" href="../drivers/crystal-crystal-pg/#pooled-crystal-startup-user" data-case="pooled-crystal-startup-user" aria-label="Restart/reload required · Crystal · crystal-pg · DB::Pool · Username · URI · Inline user">❌</a></td>
+<tr class="unsupported" data-group="crystal-crystal-pg-pooled" data-driver="crystal-crystal-pg" data-kind="native" data-mode="db-pool" data-connection="pooled" data-rotation="username" data-interface="uri" data-controls="string-env" data-delivery="value" data-search="Crystal · crystal-pg DB::Pool crystal-pg 0.32.0 · crystal-db 0.15.0 DB.connect / DB.open pooled-crystal-pass-user postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt PGPASSFILE=/run/postgres/pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Native dependencies without-libpq Restart/reload required">
+    <td><a class="result" href="../drivers/crystal-crystal-pg/#pooled-crystal-pass-user" data-case="pooled-crystal-pass-user" aria-label="Restart/reload required · Crystal · crystal-pg · DB::Pool · Username · URI · Inline user">❌</a></td>
     <td><span class="tag username">Username</span></td>
     <td><a class="language" href="../drivers/crystal-crystal-pg/"><img src="../assets/crystal.svg" alt="Crystal" aria-hidden="true"><span>crystal-pg<small>Crystal</small></span></a></td>
     <td>DB::Pool</td>
     <td>URI<small>String + env</small></td>
     <td>By value</td>
-    <td class="setup"><a href="../drivers/crystal-crystal-pg/#pooled-crystal-startup-user">Inline user</a></td>
+    <td class="setup"><a href="../drivers/crystal-crystal-pg/#pooled-crystal-pass-user">Inline user</a></td>
   </tr>
 <tr class=" group-start" data-group="d-libpq-bindings-direct" data-driver="d-libpq-bindings" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="certificate" data-interface="uri" data-controls="string" data-delivery="reference" data-search="D · libpq bindings Direct libpq 18.7 PQconnectdb direct-d-cert postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key reference Uses libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/d-libpq-bindings/#direct-d-cert" data-case="direct-d-cert" aria-label="Automatic rotation · D · libpq bindings · Direct · Certificate · URI · Cert + key paths">✅</a></td>
@@ -1405,15 +1414,6 @@
     <td>By value</td>
     <td class="setup"><a href="../drivers/go-lib-pq/#provider-pq-password">Direct Credential Provider</a></td>
   </tr>
-<tr class="unsupported" data-group="go-lib-pq-pooled" data-driver="go-lib-pq" data-kind="standalone" data-mode="database-sql" data-connection="pooled" data-rotation="password" data-interface="keyword-dsn" data-controls="string-env" data-delivery="value" data-search="Go · lib/pq database/sql lib/pq 1.12.3 · Go 1.27.5 pq.Driver.Open / sql.Open go-pq-environment host=127.0.0.1 port=5432 dbname=postgres user=app sslmode=verify-full sslrootcert=root.crt PGPASSFILE=/run/postgres/pgpass PGPASSWORD=JWT_SVID # pgpass at startup 127.0.0.1:5432:postgres:app:wrong value Self-contained without-libpq token iam golang spiffe Restart/reload required">
-    <td><a class="result" href="../drivers/go-lib-pq/#go-pq-environment" data-case="go-pq-environment" aria-label="Restart/reload required · Go · lib/pq · database/sql · Password · Keyword DSN · PGPASSWORD">❌</a></td>
-    <td><span class="tag password">Password</span></td>
-    <td><a class="language" href="../drivers/go-lib-pq/"><img src="../assets/go.svg" alt="Go" aria-hidden="true"><span>lib/pq<small>Go</small></span></a></td>
-    <td>database/sql</td>
-    <td>Keyword DSN<small>String + env</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/go-lib-pq/#go-pq-environment">PGPASSWORD</a></td>
-  </tr>
 <tr class="" data-group="go-lib-pq-pooled" data-driver="go-lib-pq" data-kind="standalone" data-mode="database-sql" data-connection="pooled" data-rotation="server-ca" data-interface="uri" data-controls="string" data-delivery="reference" data-search="Go · lib/pq database/sql lib/pq 1.12.3 · Go 1.27.5 pq.Driver.Open / sql.Open pooled-pq-trust postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key reference Self-contained without-libpq golang Automatic rotation">
     <td><a class="result" href="../drivers/go-lib-pq/#pooled-pq-trust" data-case="pooled-pq-trust" aria-label="Automatic rotation · Go · lib/pq · database/sql · Server CA · URI · Root CA path">✅</a></td>
     <td><span class="tag trust">Server CA</span></td>
@@ -1639,24 +1639,6 @@
     <td>By value</td>
     <td class="setup"><a href="../drivers/go-pgx/#provider-pgxsql-password">Direct Credential Provider</a></td>
   </tr>
-<tr class="unsupported" data-group="go-pgx-pooled" data-driver="go-pgx" data-kind="standalone" data-mode="database-sql" data-connection="pooled" data-rotation="password" data-interface="sql-open" data-controls="string-env" data-delivery="value" data-search="Go · pgx database/sql pgx stdlib 5.13.0 · Go 1.27.5 sql.Open(&quot;pgx&quot;, dsn) / stdlib.OpenDB(*cfg) go-sql-environment host=127.0.0.1 port=5432 dbname=postgres user=app sslmode=verify-full sslrootcert=root.crt passfile=pgpass PGPASSWORD=JWT_SVID # pgpass at startup 127.0.0.1:5432:postgres:app:wrong value Self-contained without-libpq token iam golang spiffe Restart/reload required">
-    <td><a class="result" href="../drivers/go-pgx/#go-sql-environment" data-case="go-sql-environment" aria-label="Restart/reload required · Go · pgx · database/sql · Password · sql.Open · PGPASSWORD">❌</a></td>
-    <td><span class="tag password">Password</span></td>
-    <td><a class="language" href="../drivers/go-pgx/"><img src="../assets/go.svg" alt="Go" aria-hidden="true"><span>pgx<small>Go</small></span></a></td>
-    <td>database/sql</td>
-    <td>sql.Open<small>String + env</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/go-pgx/#go-sql-environment">PGPASSWORD</a></td>
-  </tr>
-<tr class="unsupported" data-group="go-pgx-pooled" data-driver="go-pgx" data-kind="standalone" data-mode="database-sql" data-connection="pooled" data-rotation="password" data-interface="stdlib-opendb" data-controls="string-env" data-delivery="value" data-search="Go · pgx database/sql pgx stdlib 5.13.0 · Go 1.27.5 sql.Open(&quot;pgx&quot;, dsn) / stdlib.OpenDB(*cfg) go-opendb-environment host=127.0.0.1 port=5432 dbname=postgres user=app sslmode=verify-full sslrootcert=root.crt passfile=pgpass PGPASSWORD=JWT_SVID # pgpass at startup 127.0.0.1:5432:postgres:app:wrong value Self-contained without-libpq token iam golang spiffe Restart/reload required">
-    <td><a class="result" href="../drivers/go-pgx/#go-opendb-environment" data-case="go-opendb-environment" aria-label="Restart/reload required · Go · pgx · database/sql · Password · stdlib.OpenDB · PGPASSWORD">❌</a></td>
-    <td><span class="tag password">Password</span></td>
-    <td><a class="language" href="../drivers/go-pgx/"><img src="../assets/go.svg" alt="Go" aria-hidden="true"><span>pgx<small>Go</small></span></a></td>
-    <td>database/sql</td>
-    <td>stdlib.OpenDB<small>String + env</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/go-pgx/#go-opendb-environment">PGPASSWORD</a></td>
-  </tr>
 <tr class="" data-group="go-pgx-pooled" data-driver="go-pgx" data-kind="standalone" data-mode="database-sql" data-connection="pooled" data-rotation="server-ca" data-interface="sql-open" data-controls="string" data-delivery="reference" data-search="Go · pgx database/sql pgx stdlib 5.13.0 · Go 1.27.5 sql.Open(&quot;pgx&quot;, dsn) / stdlib.OpenDB(*cfg) go-sql-trust host=127.0.0.1 port=5432 dbname=postgres user=reader sslmode=verify-full sslrootcert=root.crt sslcert=client.crt sslkey=client.key reference Self-contained without-libpq golang Automatic rotation">
     <td><a class="result" href="../drivers/go-pgx/#go-sql-trust" data-case="go-sql-trust" aria-label="Automatic rotation · Go · pgx · database/sql · Server CA · sql.Open · Root CA path">✅</a></td>
     <td><span class="tag trust">Server CA</span></td>
@@ -1782,15 +1764,6 @@
     <td>Config.BeforeConnect<small>Application code</small></td>
     <td>By value</td>
     <td class="setup"><a href="../drivers/go-pgx/#provider-pgx-password">Direct Credential Provider</a></td>
-  </tr>
-<tr class="unsupported" data-group="go-pgx-pooled" data-driver="go-pgx" data-kind="standalone" data-mode="pgxpool" data-connection="pooled" data-rotation="password" data-interface="keyword-dsn" data-controls="string-env" data-delivery="value" data-search="Go · pgx pgxpool pgx 5.0.0 – 5.13.0 pgx.Connect / pgx.ConnectConfig / pgxpool.New / pgxpool.NewWithConfig go-pool-environment host=127.0.0.1 port=5432 dbname=postgres user=app sslmode=verify-full sslrootcert=root.crt passfile=pgpass PGPASSWORD=JWT_SVID # pgpass at startup 127.0.0.1:5432:postgres:app:wrong value Self-contained without-libpq token iam golang spiffe Restart/reload required">
-    <td><a class="result" href="../drivers/go-pgx/#go-pool-environment" data-case="go-pool-environment" aria-label="Restart/reload required · Go · pgx · pgxpool · Password · Keyword DSN · PGPASSWORD">❌</a></td>
-    <td><span class="tag password">Password</span></td>
-    <td><a class="language" href="../drivers/go-pgx/"><img src="../assets/go.svg" alt="Go" aria-hidden="true"><span>pgx<small>Go</small></span></a></td>
-    <td>pgxpool</td>
-    <td>Keyword DSN<small>String + env</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/go-pgx/#go-pool-environment">PGPASSWORD</a></td>
   </tr>
 <tr class="unsupported" data-group="go-pgx-pooled" data-driver="go-pgx" data-kind="standalone" data-mode="pgxpool" data-connection="pooled" data-rotation="server-ca" data-interface="uri" data-controls="string" data-delivery="reference" data-search="Go · pgx pgxpool pgx 5.0.0 – 5.13.0 pgx.Connect / pgx.ConnectConfig / pgxpool.New / pgxpool.NewWithConfig pooled-pgx-old-trust postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key reference Self-contained without-libpq golang Restart/reload required">
     <td><a class="result" href="../drivers/go-pgx/#pooled-pgx-old-trust" data-case="pooled-pgx-old-trust" aria-label="Restart/reload required · Go · pgx · pgxpool · Server CA · URI · Root CA path · 5.0.0–5.12.0">❌</a></td>
@@ -3718,15 +3691,6 @@
     <td>By value</td>
     <td class="setup"><a href="../drivers/pascal-zeoslib/#provider-zeos-username">Direct Credential Provider</a></td>
   </tr>
-<tr class="unsupported" data-group="pascal-zeoslib-pooled" data-driver="pascal-zeoslib" data-kind="libpq" data-mode="zeoslib-pool" data-connection="pooled" data-rotation="username" data-interface="zdbc-url" data-controls="environment" data-delivery="value" data-search="Pascal · ZeosLib ZeosLib pool ZeosLib 8.0.0 DriverManager.GetConnection pooled-zeos-pass-user PGHOST=127.0.0.1 PGPORT=5432 PGDATABASE=postgres PGSSLMODE=verify-full PGSSLROOTCERT=root.crt PGUSER=app PGPASSFILE=/run/postgres/pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Uses libpq Restart/reload required">
-    <td><a class="result" href="../drivers/pascal-zeoslib/#pooled-zeos-pass-user" data-case="pooled-zeos-pass-user" aria-label="Restart/reload required · Pascal · ZeosLib · ZeosLib pool · Username · ZDBC URL · PGUSER">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/pascal-zeoslib/"><span class="monogram" aria-hidden="true">Pa</span><span>ZeosLib<small>Pascal</small></span></a></td>
-    <td>Zeos<wbr>Lib pool</td>
-    <td>ZDBC URL<small>Environment</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/pascal-zeoslib/#pooled-zeos-pass-user">PGUSER</a></td>
-  </tr>
 <tr class=" group-start" data-group="perl-dbd-pg-direct" data-driver="perl-dbd-pg" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="certificate" data-interface="dbi-dsn" data-controls="environment" data-delivery="reference" data-search="Perl · DBD::Pg Direct Mojo::Pg 4.28 · DBD::Pg 3.18.0 DBI-&gt;connect / Mojo::Pg direct-perl-cert PGHOST=127.0.0.1 PGPORT=5432 PGDATABASE=postgres PGSSLMODE=verify-full PGSSLROOTCERT=root.crt PGUSER=reader PGSSLCERT=client.crt PGSSLKEY=client.key reference Uses libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/perl-dbd-pg/#direct-perl-cert" data-case="direct-perl-cert" aria-label="Automatic rotation · Perl · DBD::Pg · Direct · Certificate · DBI DSN · Cert + key paths">✅</a></td>
     <td><span class="tag cert">Certificate</span></td>
@@ -3844,15 +3808,6 @@
     <td>By value</td>
     <td class="setup"><a href="../drivers/perl-dbd-pg/#provider-perl-username">Direct Credential Provider</a></td>
   </tr>
-<tr class="unsupported" data-group="perl-dbd-pg-pooled" data-driver="perl-dbd-pg" data-kind="libpq" data-mode="mojo-pg" data-connection="pooled" data-rotation="username" data-interface="dbi-dsn" data-controls="environment" data-delivery="value" data-search="Perl · DBD::Pg Mojo::Pg Mojo::Pg 4.28 · DBD::Pg 3.18.0 DBI-&gt;connect / Mojo::Pg pooled-perl-password-user PGHOST=127.0.0.1 PGPORT=5432 PGDATABASE=postgres PGSSLMODE=verify-full PGSSLROOTCERT=root.crt PGUSER=app PGPASSFILE=/run/postgres/pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Uses libpq Restart/reload required">
-    <td><a class="result" href="../drivers/perl-dbd-pg/#pooled-perl-password-user" data-case="pooled-perl-password-user" aria-label="Restart/reload required · Perl · DBD::Pg · Mojo::Pg · Username · DBI DSN · PGUSER">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/perl-dbd-pg/"><img src="../assets/perl.svg" alt="Perl" aria-hidden="true"><span>DBD::Pg<small>Perl</small></span></a></td>
-    <td>Mojo::Pg</td>
-    <td>DBI DSN<small>Environment</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/perl-dbd-pg/#pooled-perl-password-user">PGUSER</a></td>
-  </tr>
 <tr class=" group-start" data-group="php-amp-postgres-direct" data-driver="php-amp-postgres" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="certificate" data-interface="arguments" data-controls="environment" data-delivery="reference" data-search="PHP · Amp Postgres Direct amphp/postgres 2.2.2 · ext-pgsql postgresConnector()-&gt;connect direct-amp-cert PGHOST=127.0.0.1 PGPORT=5432 PGDATABASE=postgres PGSSLMODE=verify-full PGSSLROOTCERT=root.crt PGUSER=reader PGSSLCERT=client.crt PGSSLKEY=client.key reference Uses libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/php-amp-postgres/#direct-amp-cert" data-case="direct-amp-cert" aria-label="Automatic rotation · PHP · Amp Postgres · Direct · Certificate · Arguments · Cert + key paths">✅</a></td>
     <td><span class="tag cert">Certificate</span></td>
@@ -3969,15 +3924,6 @@
     <td>SqlConnector.connect<small>Application code</small></td>
     <td>By value</td>
     <td class="setup"><a href="../drivers/php-amp-postgres/#provider-amp-username">Direct Credential Provider</a></td>
-  </tr>
-<tr class="unsupported" data-group="php-amp-postgres-pooled" data-driver="php-amp-postgres" data-kind="libpq" data-mode="postgresconnectionpool" data-connection="pooled" data-rotation="username" data-interface="arguments" data-controls="environment" data-delivery="value" data-search="PHP · Amp Postgres PostgresConnectionPool amphp/postgres 2.2.2 · ext-pgsql postgresConnector()-&gt;connect pooled-amp-pass-user PGHOST=127.0.0.1 PGPORT=5432 PGDATABASE=postgres PGSSLMODE=verify-full PGSSLROOTCERT=root.crt PGUSER=app PGPASSFILE=/run/postgres/pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Uses libpq Restart/reload required">
-    <td><a class="result" href="../drivers/php-amp-postgres/#pooled-amp-pass-user" data-case="pooled-amp-pass-user" aria-label="Restart/reload required · PHP · Amp Postgres · PostgresConnectionPool · Username · Arguments · PGUSER">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/php-amp-postgres/"><img src="../assets/php.svg" alt="PHP" aria-hidden="true"><span>Amp Postgres<small>PHP</small></span></a></td>
-    <td>Postgres<wbr>Connection<wbr>Pool</td>
-    <td>Arguments<small>Environment</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/php-amp-postgres/#pooled-amp-pass-user">PGUSER</a></td>
   </tr>
 <tr class=" group-start" data-group="php-pg-connect-direct" data-driver="php-pg-connect" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="certificate" data-interface="uri" data-controls="string" data-delivery="reference" data-search="PHP · pg_connect Direct PHP 8.5.4 · ext-pgsql pg_connect direct-php-cert postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key reference Uses libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/php-pg-connect/#direct-php-cert" data-case="direct-php-cert" aria-label="Automatic rotation · PHP · pg_connect · Direct · Certificate · URI · Cert + key paths">✅</a></td>
@@ -5095,15 +5041,6 @@
     <td>By value</td>
     <td class="setup"><a href="../drivers/r-rpostgresql/#provider-rpool-username">Direct Credential Provider</a></td>
   </tr>
-<tr class="unsupported" data-group="r-rpostgresql-pooled" data-driver="r-rpostgresql" data-kind="libpq" data-mode="pool-dbpool" data-connection="pooled" data-rotation="username" data-interface="arguments" data-controls="environment" data-delivery="value" data-search="R · RPostgreSQL pool::dbPool pool 1.0.5 · RPostgreSQL 0.7-8 pool::dbPool pooled-rpool-pass-user PGHOST=127.0.0.1 PGPORT=5432 PGDATABASE=postgres PGSSLMODE=verify-full PGSSLROOTCERT=root.crt PGUSER=app PGPASSFILE=/run/postgres/pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Uses libpq Restart/reload required">
-    <td><a class="result" href="../drivers/r-rpostgresql/#pooled-rpool-pass-user" data-case="pooled-rpool-pass-user" aria-label="Restart/reload required · R · RPostgreSQL · pool::dbPool · Username · Arguments · PGUSER">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/r-rpostgresql/"><img src="../assets/r.svg" alt="R" aria-hidden="true"><span>RPostgreSQL<small>R</small></span></a></td>
-    <td>pool::db<wbr>Pool</td>
-    <td>Arguments<small>Environment</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/r-rpostgresql/#pooled-rpool-pass-user">PGUSER</a></td>
-  </tr>
 <tr class=" group-start" data-group="ruby-ruby-pg-direct" data-driver="ruby-ruby-pg" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="certificate" data-interface="uri" data-controls="string" data-delivery="reference" data-search="Ruby · ruby-pg Direct pg 1.6.3 · connection_pool 2.5.4 PG.connect direct-ruby-cert postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key reference Uses libpq mtls key Automatic rotation">
     <td><a class="result" href="../drivers/ruby-ruby-pg/#direct-ruby-cert" data-case="direct-ruby-cert" aria-label="Automatic rotation · Ruby · ruby-pg · Direct · Certificate · URI · Cert + key paths">✅</a></td>
     <td><span class="tag cert">Certificate</span></td>
@@ -5977,15 +5914,6 @@
     <td>By reference</td>
     <td class="setup"><a href="../drivers/tcl-nsdbpg/#pooled-nav-service-user">Service user</a><small>Dynamic login tested</small></td>
   </tr>
-<tr class="unsupported" data-group="tcl-nsdbpg-pooled" data-driver="tcl-nsdbpg" data-kind="libpq" data-mode="naviserver-nsdb" data-connection="pooled" data-rotation="username" data-interface="data-source" data-controls="environment" data-delivery="value" data-search="Tcl · nsdbpg NaviServer nsdb NaviServer 5.1.2 · nsdbpg 9d0290e ns_db gethandle pooled-nav-pass-user PGHOST=127.0.0.1 PGPORT=5432 PGDATABASE=postgres PGSSLMODE=verify-full PGSSLROOTCERT=root.crt PGUSER=app PGPASSFILE=/run/postgres/pgpass # pgpass 127.0.0.1:5432:postgres:app:VALUE value Uses libpq Restart/reload required">
-    <td><a class="result" href="../drivers/tcl-nsdbpg/#pooled-nav-pass-user" data-case="pooled-nav-pass-user" aria-label="Restart/reload required · Tcl · nsdbpg · NaviServer nsdb · Username · Data source · PGUSER">❌</a></td>
-    <td><span class="tag username">Username</span></td>
-    <td><a class="language" href="../drivers/tcl-nsdbpg/"><span class="monogram" aria-hidden="true">Tc</span><span>nsdbpg<small>Tcl</small></span></a></td>
-    <td>Navi<wbr>Server nsdb</td>
-    <td>Data source<small>Environment</small></td>
-    <td>By value</td>
-    <td class="setup"><a href="../drivers/tcl-nsdbpg/#pooled-nav-pass-user">PGUSER</a></td>
-  </tr>
 <tr class="unsupported" data-group="tcl-nsdbpg-pooled" data-driver="tcl-nsdbpg" data-kind="libpq" data-mode="naviserver-nsdb" data-connection="pooled" data-rotation="username" data-interface="ns-db-pool-settings" data-controls="application-code" data-delivery="value" data-search="Tcl · nsdbpg NaviServer nsdb NaviServer 5.1.2 · nsdbpg 9d0290e ns_db gethandle attempt-nav-username ns_section ns/db/pool/probe { ns_param user $user ns_param password $password } value Uses libpq Restart/reload required">
     <td><a class="result" href="../drivers/tcl-nsdbpg/#attempt-nav-username" data-case="attempt-nav-username" aria-label="Restart/reload required · Tcl · nsdbpg · NaviServer nsdb · Username · ns/db/pool settings · Startup settings">❌</a></td>
     <td><span class="tag username">Username</span></td>
@@ -6388,4 +6316,4 @@
   </div>
 </section>
 </main>
- <footer class="wrap"><a href="../guide/">Guide</a><a href="../providers/">Providers</a><a href="../helpers/">Helpers</a><a href="../drivers/">Drivers</a><a href="../matrix/">Matrix</a><a href="../testing/">About</a></footer></body></html>
+ <footer class="wrap"><a href="../guide/">Guide</a><a href="../providers/">Providers</a><a href="../helpers/">Helpers</a><a href="../drivers/">Drivers</a><a href="../matrix/">Matrix</a><a href="../about/">About</a></footer></body></html>

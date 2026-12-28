@@ -3,13 +3,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zig · pg.zig credential rotation | Postgres Auth</title>
-<meta name="description" content="Connection settings, credential file formats, rotation results, reload and restart options and maximum password lengths for Zig · pg.zig.">
+<meta name="description" content="Connection settings, credential file formats, rotation results, reload and restart options and tested password lengths for Zig · pg.zig.">
 <link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/drivers/zig-pg-zig/">
 <link rel="sitemap" type="application/xml" href="../../sitemap.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Postgres Auth">
 <meta property="og:title" content="Zig · pg.zig credential rotation">
-<meta property="og:description" content="Connection settings, credential file formats, rotation results, reload and restart options and maximum password lengths for Zig · pg.zig.">
+<meta property="og:description" content="Connection settings, credential file formats, rotation results, reload and restart options and tested password lengths for Zig · pg.zig.">
 <meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/drivers/zig-pg-zig/">
 <meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -26,16 +26,16 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../../style.css?v=31">
+<link rel="stylesheet" href="../../style.css?v=32">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../../app.js?v=22"></script>
+<script defer src="../../app.js?v=23"></script>
 </head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
     <a class="brand" href="../../"
       ><img src="../../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
     >
-    <nav aria-label="Primary"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a aria-current="page" href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../testing/">About</a></nav>
+    <nav aria-label="Primary"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a aria-current="page" href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../about/">About</a></nav>
     <div class="actions">
       <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
         ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -62,7 +62,12 @@
   </div>
   <h1><img src="../../assets/zig.svg" alt="Zig" aria-hidden="true"><em>Zig</em> · pg.zig</h1>
   <p class="lead">pg.zig 6655fd9 · Zig 0.14.1</p>
-  <div class="jump-list"><a href="#interfaces">Interfaces</a><a href="#escaping">Escaping</a><a href="#lengths">Password length</a><a href="#live-reload">Live reload</a><a href="#app-credentials">App credentials</a></div>
+  <div class="contents">
+    <nav aria-labelledby="contents-title">
+      <strong id="contents-title">On this page</strong>
+      <ol><li><a href="#rotation">Rotation results</a></li><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#live-reload">Live reload</a></li><li><a href="#app-credentials">App-supplied credentials</a></li></ol>
+    </nav>
+  </div>
   <h2 id="rotation">Rotation results</h2>
   <div id="observations">
     <div class="mode-picker" role="group" aria-label="Connection mode" hidden>
@@ -73,62 +78,63 @@
     <section class="result-field"><h3 id="password">Password</h3><div class="trial-group" data-label="pg.Pool (Zig)"><details id="pooled-pgzig-startup" class="observation" data-mode="pg-pool-zig">
    <summary><span>Startup password<small><span class="trial-mode">pg.Pool (Zig)</span>Options</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
-    <p><strong>By value.</strong> The next login was rejected after password rotation. This build has no client key pair option. Its startup file reader caps the password input at 16,384 bytes including the newline.</p>
+    <p><strong>By value.</strong> The next login was rejected after password rotation. This build has no client key pair option.</p>
     <pre><code>The app passes the original username and password in its connection options.</code></pre>
-    <div class="proof-links"><a href="#pooled-pgzig-startup">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zigprobe.zig">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1984-L1999">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-pgzig-startup</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-pgzig-startup">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zigprobe.zig">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1996-L2011">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-pgzig-startup&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></section><section class="result-field"><h3 id="username">Username</h3><div class="trial-group" data-label="pg.Pool (Zig)"><details id="pooled-pgzig-startup-user" class="observation" data-mode="pg-pool-zig">
    <summary><span>Startup username<small><span class="trial-mode">pg.Pool (Zig)</span>Options</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user. This build has no client key pair option. Its startup file reader caps the password input at 16,384 bytes including the newline.</p>
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user. This build has no client key pair option.</p>
     <pre><code>The app passes the original username and password in its connection options.</code></pre>
-    <div class="proof-links"><a href="#pooled-pgzig-startup-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zigprobe.zig">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1984-L1999">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-pgzig-startup-user</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-pgzig-startup-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zigprobe.zig">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1996-L2011">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-pgzig-startup-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></section><section class="result-field"><h3 id="server-ca">Server CA</h3><div class="trial-group" data-label="All modes"><details id="direct-pgzig-trust" class="observation" data-mode="direct">
    <summary><span>Root CA path<small><span class="trial-mode">Direct</span>TLS options</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
-    <p><strong>By reference.</strong> The new session verified the server using the replacement root. This build has no client key pair option. Its startup file reader caps the password input at 16,384 bytes including the newline.</p>
+    <p><strong>By reference.</strong> The new session verified the server using the replacement root. This build has no client key pair option.</p>
     <pre><code>tls.verify_full = root.crt</code></pre>
-    <div class="proof-links"><a href="#direct-pgzig-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zigprobe.zig">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2000-L2011">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-pgzig-trust</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#direct-pgzig-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zigprobe.zig">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2012-L2023">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-pgzig-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-pgzig-trust" class="observation" data-mode="pg-pool-zig">
    <summary><span>Root CA path<small><span class="trial-mode">pg.Pool (Zig)</span>TLS options</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
-    <p><strong>By reference.</strong> The new session verified the server using the replacement root. This build has no client key pair option. Its startup file reader caps the password input at 16,384 bytes including the newline.</p>
+    <p><strong>By reference.</strong> The new session verified the server using the replacement root. This build has no client key pair option.</p>
     <pre><code>tls.verify_full = root.crt</code></pre>
-    <div class="proof-links"><a href="#pooled-pgzig-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zigprobe.zig">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2000-L2011">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-pgzig-trust</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-pgzig-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zigprobe.zig">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2012-L2023">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-pgzig-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></section>
-
   </div>
   <h2 id="interfaces">Connection interfaces</h2>
   <p><code>pg.Conn.openAndAuth / pg.Pool.init</code></p>
 
   <dl class="choices"><dt>Options<small>Fields</small></dt><dd><div>By value · <a href="#direct-pgzig-startup">Startup password</a>, <a href="#pooled-pgzig-startup-user">Startup username</a></div></dd><dt>TLS options<small>Fields</small></dt><dd><div>By reference · <a href="#direct-pgzig-trust">Root CA path</a></div></dd></dl>
-  <details class="input-checks length-replay"><summary>Fixed inputs on direct connections</summary>
+  <details class="input-checks length-replay"><summary>Fixed inputs used in supporting tests</summary>
           <div class="record"><details id="direct-pgzig-startup" class="observation" data-mode="direct">
    <summary><span>Startup password<small><span class="trial-mode">Direct</span>Options</small></span></summary>
    <div class="record">
-    <p><strong>By value.</strong> The next login was rejected after password rotation. This build has no client key pair option. Its startup file reader caps the password input at 16,384 bytes including the newline.</p>
+    <p><strong>By value.</strong> The next login was rejected after password rotation. This build has no client key pair option.</p>
     <pre><code>The app passes the original username and password in its connection options.</code></pre>
-    <div class="proof-links"><a href="#direct-pgzig-startup">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zigprobe.zig">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1984-L1999">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-pgzig-startup</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#direct-pgzig-startup">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zigprobe.zig">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1996-L2011">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-pgzig-startup&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></details>
 
-  <h2 id="escaping">Quoting and escaping</h2>
-  <p>Pass the original password, such as <code>a:b\c</code>, unchanged in the
+  <section class="escaping">
+    <h2 id="escaping">Quoting and escaping</h2>
+    <p>Pass the original password, such as <code>a:b\c</code>, unchanged in the
       <a href="#lengths">password field</a>. Any quoting belongs to the app’s own configuration file.</p>
-  <h2 id="lengths">Maximum password length</h2>
-  <div class="sizes"><div class="limit-group"><strong>16,383 bytes</strong> · File reader limit at 16,384<dl><dt>Password read at startup</dt><dd><a data-measurement="direct-pgzig-startup" href="#direct-pgzig-startup">Direct</a> · <a data-measurement="pooled-pgzig-startup" href="#pooled-pgzig-startup">pg.Pool (Zig)</a></dd></dl></div>
-    <p class="size-note"><a href="../../testing/#lengths">How I measured length</a></p>
+  </section>
+  <h2 id="lengths">Password length at first login</h2>
+  <div class="sizes"><div class="limit-group"><strong>≥ 1,048,576 bytes</strong><dl><dt>Password read at startup</dt><dd><a data-measurement="direct-pgzig-startup" href="#direct-pgzig-startup">Direct</a> · <a data-measurement="pooled-pgzig-startup" href="#pooled-pgzig-startup">pg.Pool (Zig)</a></dd></dl></div>
+    <p class="size-note">≥ marks the largest size tested successfully. <a href="../../about/#lengths">How I measured length</a></p>
     <details class="length-replay"><summary>Measurements and test commands</summary>
-      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-20</a></div>
-        <div class="replay"><code>bash tests/docker.sh --lengths direct-pgzig-startup pooled-pgzig-startup</code><button class="copy">Copy command</button></div>
+      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-28</a></div>
+        <div class="replay"><code>CASES=&quot;direct-pgzig-startup pooled-pgzig-startup&quot; docker buildx bake lengths</code><button class="copy">Copy command</button></div>
       </div>
     </details></div>
   <section class="reload">
@@ -157,17 +163,17 @@
       </div><p>This pg.zig version exposes no client certificate setting.</p></section>
     <details class="length-replay"><summary>Tests and source code</summary>
       <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/fixed/check.py">pg.Pool (Zig) tests ↗</a>
-        <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/fixed/results.json">Results · 2026-12-27</a>
+        <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/fixed/results.json">Results · 2026-12-28</a>
         <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/README.md">Setup ↗</a></div>
-        <div class="replay"><code>python tests/extensions/fixed/check.py</code><button class="copy">Copy command</button></div></div>
+        <div class="replay"><code>CASES=&quot;fixed&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></div>
     </details>
   </section>
   <div class="proof-links">
     <a href="../../guide/#live-reload">Restart or reload</a>
     <a href="../../helpers/#delivery">Helper design requirements</a>
-    <a href="../../testing/#reconnect">How I test rotation</a>
+    <a href="../../about/#reconnect">How I test rotation</a>
     <button class="share" data-share>Copy link</button>
   </div>
 </article>
 </main>
- <footer class="wrap"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../testing/">About</a></footer></body></html>
+ <footer class="wrap"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../about/">About</a></footer></body></html>

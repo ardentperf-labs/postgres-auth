@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-27",
+  "date": "2026-12-28",
   "postgres": "19.0",
-  "fingerprint": "73566c64d826645817fe00ea900769da965f9e583e0294e9c30e877d3ba0f714",
+  "fingerprint": "a82bc09ff88d75cf7e1d7f55bd3dc0cdbb3cb0129540772c91fbeae178b7c6be",
   "results": {
     "sqlx-direct-password": {
       "PostgreSQL": "fresh"

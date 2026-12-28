@@ -1,7 +1,7 @@
 {
   "postgres": "19.0",
-  "date": "2026-12-27",
-  "fingerprint": "4a4954bc1cf8a9282d04bee22afb92f66766474df15b0bfd478e27e738d96308",
+  "date": "2026-12-28",
+  "fingerprint": "86c734b6789c8bc24ae8c663908a4bd1ae915a3c95185407b22b9a3a3b34e0b2",
   "cases": [
     {
       "id": "native-agroal-password",

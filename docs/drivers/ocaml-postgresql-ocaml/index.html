@@ -3,13 +3,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OCaml · PostgreSQL-OCaml credential rotation | Postgres Auth</title>
-<meta name="description" content="Connection settings, credential file formats, rotation results, reload and restart options and maximum password lengths for OCaml · PostgreSQL-OCaml.">
+<meta name="description" content="Connection settings, credential file formats, rotation results, reload and restart options and tested password lengths for OCaml · PostgreSQL-OCaml.">
 <link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/drivers/ocaml-postgresql-ocaml/">
 <link rel="sitemap" type="application/xml" href="../../sitemap.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Postgres Auth">
 <meta property="og:title" content="OCaml · PostgreSQL-OCaml credential rotation">
-<meta property="og:description" content="Connection settings, credential file formats, rotation results, reload and restart options and maximum password lengths for OCaml · PostgreSQL-OCaml.">
+<meta property="og:description" content="Connection settings, credential file formats, rotation results, reload and restart options and tested password lengths for OCaml · PostgreSQL-OCaml.">
 <meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/drivers/ocaml-postgresql-ocaml/">
 <meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -26,16 +26,16 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../../style.css?v=31">
+<link rel="stylesheet" href="../../style.css?v=32">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../../app.js?v=22"></script>
+<script defer src="../../app.js?v=23"></script>
 </head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
     <a class="brand" href="../../"
       ><img src="../../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
     >
-    <nav aria-label="Primary"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a aria-current="page" href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../testing/">About</a></nav>
+    <nav aria-label="Primary"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a aria-current="page" href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../about/">About</a></nav>
     <div class="actions">
       <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
         ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -62,7 +62,12 @@
   </div>
   <h1><img src="../../assets/ocaml.svg" alt="OCaml" aria-hidden="true"><em>OCaml</em> · PostgreSQL-OCaml</h1>
   <p class="lead">postgresql 5.3.2 · Lwt 5.9.2</p>
-  <div class="jump-list"><a href="#interfaces">Interfaces</a><a href="#precedence">Role selection</a><a href="#escaping">Escaping</a><a href="#lengths">Password length</a><a href="#app-credentials">App credentials</a></div>
+  <div class="contents">
+    <nav aria-labelledby="contents-title">
+      <strong id="contents-title">On this page</strong>
+      <ol><li><a href="#rotation">Rotation results</a></li><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#precedence">How the driver selects the role</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#app-credentials">App-supplied credentials</a></li></ol>
+    </nav>
+  </div>
   <h2 id="rotation">Rotation results</h2>
   <div id="observations">
     <div class="mode-picker" role="group" aria-label="Connection mode" hidden>
@@ -75,16 +80,16 @@
    <div class="record">
     <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. </p>
     <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
-    <div class="proof-links"><a href="#direct-ocaml-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.ml">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1624-L1634">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-ocaml-cert</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#direct-ocaml-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.ml">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1636-L1646">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-ocaml-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-lwt-cert" class="observation" data-mode="lwt-pool">
    <summary><span>Cert + key paths<small><span class="trial-mode">Lwt_pool</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. </p>
     <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
-    <div class="proof-links"><a href="#pooled-lwt-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/lwt_probe.ml">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1278-L1288">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-lwt-cert</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-lwt-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/lwt_probe.ml">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1290-L1300">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-lwt-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></section><section class="result-field"><h3 id="password">Password</h3><div class="trial-group" data-label="All modes"><details id="direct-ocaml-password" class="observation" data-mode="direct">
    <summary><span>Passfile path<small><span class="trial-mode">Direct</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -94,8 +99,8 @@
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-ocaml-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.ml">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1635-L1645">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-ocaml-password</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#direct-ocaml-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.ml">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1647-L1657">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-ocaml-password&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-lwt-pass" class="observation" data-mode="lwt-pool">
    <summary><span>Passfile path<small><span class="trial-mode">Lwt_pool</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -105,8 +110,8 @@
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-lwt-pass">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/lwt_probe.ml">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1289-L1299">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-lwt-pass</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-lwt-pass">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/lwt_probe.ml">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1301-L1311">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-lwt-pass&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div><div class="trial-group" data-label="All modes"><details id="direct-ocaml-service" class="observation" data-mode="direct">
    <summary><span>Service + pgpass<small><span class="trial-mode">Direct</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -122,8 +127,8 @@ user=app
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-ocaml-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.ml">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1646-L1658">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-ocaml-service</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#direct-ocaml-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.ml">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1658-L1670">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-ocaml-service&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-lwt-service" class="observation" data-mode="lwt-pool">
    <summary><span>Service + pgpass<small><span class="trial-mode">Lwt_pool</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -139,8 +144,8 @@ user=app
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-lwt-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/lwt_probe.ml">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1300-L1312">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-lwt-service</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-lwt-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/lwt_probe.ml">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1312-L1324">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-lwt-service&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></section><section class="result-field"><h3 id="username">Username</h3><div class="trial-group" data-label="All modes"><details id="direct-ocaml-service-user" class="observation" data-mode="direct">
    <summary><span>Service user<small><span class="trial-mode">Direct</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -156,8 +161,8 @@ user=app
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-ocaml-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.ml">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1646-L1658">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-ocaml-service-user</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#direct-ocaml-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.ml">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1658-L1670">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-ocaml-service-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-lwt-service-user" class="observation" data-mode="lwt-pool">
    <summary><span>Service user<small><span class="trial-mode">Lwt_pool</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -173,8 +178,8 @@ user=app
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-lwt-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/lwt_probe.ml">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1300-L1312">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-lwt-service-user</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-lwt-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/lwt_probe.ml">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1312-L1324">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-lwt-service-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div><div class="trial-group" data-label="Lwt_pool"><details id="pooled-lwt-pass-user" class="observation" data-mode="lwt-pool">
    <summary><span>Inline user<small><span class="trial-mode">Lwt_pool</span>URI</small></span><span class="state warn">Restart/reload required</span></summary>
@@ -184,33 +189,32 @@ user=app
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-lwt-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/lwt_probe.ml">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1289-L1299">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-lwt-pass-user</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-lwt-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/lwt_probe.ml">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1301-L1311">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-lwt-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></section><section class="result-field"><h3 id="server-ca">Server CA</h3><div class="trial-group" data-label="All modes"><details id="direct-ocaml-trust" class="observation" data-mode="direct">
    <summary><span>Root CA path<small><span class="trial-mode">Direct</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
     <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
-    <div class="proof-links"><a href="#direct-ocaml-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.ml">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1624-L1634">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-ocaml-trust</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#direct-ocaml-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.ml">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1636-L1646">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-ocaml-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-lwt-trust" class="observation" data-mode="lwt-pool">
    <summary><span>Root CA path<small><span class="trial-mode">Lwt_pool</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
     <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
-    <div class="proof-links"><a href="#pooled-lwt-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/lwt_probe.ml">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1278-L1288">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-lwt-trust</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-lwt-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/lwt_probe.ml">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1290-L1300">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-lwt-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></section>
-
   </div>
   <h2 id="interfaces">Connection interfaces</h2>
   <p><code>Postgresql.connection</code></p>
 
   <dl class="choices"><dt>URI<small>String / String + env</small></dt><dd><div>By reference · <a href="#direct-ocaml-cert">Cert + key paths</a>, <a href="#direct-ocaml-password">Passfile path</a>, <a href="#direct-ocaml-service">Service + pgpass</a>, <a href="#direct-ocaml-trust">Root CA path</a>, <a href="#direct-ocaml-service-user">Service user</a></div><div>By value · <a href="#direct-ocaml-password-user">Inline user</a></div></dd></dl>
-  <details class="input-checks length-replay"><summary>Fixed inputs on direct connections</summary>
+  <details class="input-checks length-replay"><summary>Fixed inputs used in supporting tests</summary>
           <div class="record"><details id="direct-ocaml-password-user" class="observation" data-mode="direct">
    <summary><span>Inline user<small><span class="trial-mode">Direct</span>URI</small></span></summary>
    <div class="record">
@@ -219,13 +223,14 @@ user=app
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-ocaml-password-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.ml">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1635-L1645">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-ocaml-password-user</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#direct-ocaml-password-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.ml">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1647-L1657">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-ocaml-password-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></details>
   <section class="precedence"><h2 id="precedence">How the driver selects the role</h2><dl class="choices"><dt>Role selection</dt><dd>The username in the connection string selected the role. A new entry in the password file did not switch users. With that user omitted, the named service selected the replacement role.<div class="rule-links"><a href="#direct-ocaml-password-user">Fixed user</a> · <a href="#direct-ocaml-service-user">Service user · Direct</a></div></dd></dl></section>
-  <h2 id="escaping">Quoting and escaping</h2>
-  <p>In the <a href="#direct-ocaml-password">password file</a>, have the helper escape each
+  <section class="escaping">
+    <h2 id="escaping">Quoting and escaping</h2>
+    <p>In the <a href="#direct-ocaml-password">password file</a>, have the helper escape each
       colon and backslash with a backslash. For <code>a:b\c</code>, write <code>a\:b\\c</code> in the last field
       without quotes. This is the <a href="https://www.postgresql.org/docs/current/libpq-pgpass.html">libpq format</a>.</p>
 <p>In a <a href="https://www.postgresql.org/docs/current/libpq-pgservice.html">service file</a>,
@@ -233,12 +238,13 @@ user=app
 <p>In a <a href="https://www.postgresql.org/docs/current/libpq-connect.html#LIBPQ-CONNSTRING-URIS">libpq connection URI</a>,
       percent-encode reserved characters in each value once. For example,
       <code>orders@shop</code> becomes <code>orders%40shop</code> in the username.</p>
-  <h2 id="lengths">Maximum password length</h2>
+  </section>
+  <h2 id="lengths">Password length at first login</h2>
   <div class="sizes"><div class="limit-group"><strong>≥ 1,048,576 bytes</strong><dl><dt>Password file</dt><dd><a data-measurement="pooled-lwt-pass" href="#pooled-lwt-pass">Lwt_pool</a> · <a data-measurement="direct-ocaml-password" href="#direct-ocaml-password">Direct</a></dd><dt>Service file and password file</dt><dd><a data-measurement="pooled-lwt-service" href="#pooled-lwt-service">Lwt_pool</a></dd><dt>Service file and PGPASSFILE</dt><dd><a data-measurement="direct-ocaml-service" href="#direct-ocaml-service">Direct</a></dd></dl></div>
-    <p class="size-note">≥ marks the largest size tested successfully. <a href="../../testing/#lengths">How I measured length</a></p>
+    <p class="size-note">≥ marks the largest size tested successfully. <a href="../../about/#lengths">How I measured length</a></p>
     <details class="length-replay"><summary>Measurements and test commands</summary>
-      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-20</a></div>
-        <div class="replay"><code>bash tests/docker.sh --lengths pooled-lwt-pass pooled-lwt-service direct-ocaml-password direct-ocaml-service</code><button class="copy">Copy command</button></div>
+      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-28</a></div>
+        <div class="replay"><code>CASES=&quot;pooled-lwt-pass pooled-lwt-service direct-ocaml-password direct-ocaml-service&quot; docker buildx bake lengths</code><button class="copy">Copy command</button></div>
       </div>
     </details></div>
 
@@ -256,17 +262,17 @@ user=app
       </div></section>
     <details class="length-replay"><summary>Tests and source code</summary>
       <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/libpq/check.py">Lwt_pool tests ↗</a>
-        <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/libpq/results.json">Results · 2026-12-27</a>
+        <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/libpq/results.json">Results · 2026-12-28</a>
         <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/README.md">Setup ↗</a></div>
-        <div class="replay"><code>python tests/extensions/libpq/check.py</code><button class="copy">Copy command</button></div></div>
+        <div class="replay"><code>CASES=&quot;libpq&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></div>
     </details>
   </section>
   <div class="proof-links">
     <a href="../../guide/#live-reload">Restart or reload</a>
     <a href="../../helpers/#delivery">Helper design requirements</a>
-    <a href="../../testing/#reconnect">How I test rotation</a>
+    <a href="../../about/#reconnect">How I test rotation</a>
     <button class="share" data-share>Copy link</button>
   </div>
 </article>
 </main>
- <footer class="wrap"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../testing/">About</a></footer></body></html>
+ <footer class="wrap"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../about/">About</a></footer></body></html>

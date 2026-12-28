@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-27",
+  "date": "2026-12-28",
   "postgres": "19.0",
-  "fingerprint": "0c148dfd026883938a30627b953d5e66408e7885d9493d72307ad7461acbcf39",
+  "fingerprint": "d9ceb3ab568e02e814fd99725af3c4d8c622d0468be019d5d53c54be12f00d0b",
   "results": {
     "HashiCorp Vault 1.21.4": {
       "default": "oldUser",

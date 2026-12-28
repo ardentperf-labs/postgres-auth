@@ -1,7 +1,8 @@
 import Foundation
 import CLibpq
 
-let url = ProcessInfo.processInfo.environment["DATABASE_URL"]!
+let path = ProcessInfo.processInfo.environment["DATABASE_URL_FILE"]!
+let url = try String(contentsOfFile: path, encoding: .utf8)
 var held = [OpaquePointer]()
 for _ in 0..<2 {
     let c = PQconnectdb(url)!

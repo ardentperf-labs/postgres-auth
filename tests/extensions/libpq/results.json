@@ -1,7 +1,7 @@
 {
   "postgres": "19.0",
-  "date": "2026-12-27",
-  "fingerprint": "8141f417e5fa1073b7e55cc27666f045026a87850708e8b726ac297a5750c790",
+  "date": "2026-12-28",
+  "fingerprint": "1a50fe9405c5dafc95a96a0e716b0c60d2dc69d87bffa2015764aa199562f3e6",
   "cases": [
     {
       "id": "provider-c-username",
@@ -219,7 +219,7 @@
       "method": "username",
       "interface": "connection_pool::v_create",
       "setting": "auto pool = tao::pq::connection_pool::create<credential_pool>(info);",
-      "note": "The override supplied current libpq environment defaults during the base factory call. The pass-key constructor prevents the override from constructing the connection directly. Mutating process-wide environment variables is unsafe when connections open concurrently.",
+      "note": "The override set libpq environment defaults inside the running process for every physical connection, including the first. The pass-key constructor prevents the override from constructing the connection directly. Mutating process-wide environment variables is unsafe when connections open concurrently.",
       "source": "Process environment",
       "connection": "pooled",
       "controls": "Application code",
@@ -233,13 +233,18 @@
       "method": "password",
       "interface": "connection_pool::v_create",
       "setting": "auto pool = tao::pq::connection_pool::create<credential_pool>(info);",
-      "note": "The override supplied current libpq environment defaults during the base factory call. The pass-key constructor prevents the override from constructing the connection directly. Mutating process-wide environment variables is unsafe when connections open concurrently.",
+      "note": "The override set libpq environment defaults inside the running process for every physical connection, including the first. The pass-key constructor prevents the override from constructing the connection directly. Mutating process-wide environment variables is unsafe when connections open concurrently.",
       "source": "Process environment",
       "connection": "pooled",
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
-      "result": "fresh"
+      "result": "fresh",
+      "sizes": {
+        "8192": "accepted",
+        "65536": "accepted",
+        "1048576": "accepted"
+      }
     },
     {
       "id": "provider-tao-cert",
@@ -247,7 +252,7 @@
       "method": "cert",
       "interface": "connection_pool::v_create",
       "setting": "auto pool = tao::pq::connection_pool::create<credential_pool>(info);",
-      "note": "The override supplied current libpq environment defaults during the base factory call. The pass-key constructor prevents the override from constructing the connection directly. Mutating process-wide environment variables is unsafe when connections open concurrently.",
+      "note": "The override set libpq environment defaults inside the running process for every physical connection, including the first. The pass-key constructor prevents the override from constructing the connection directly. Mutating process-wide environment variables is unsafe when connections open concurrently.",
       "source": "Process environment",
       "connection": "pooled",
       "controls": "Application code",

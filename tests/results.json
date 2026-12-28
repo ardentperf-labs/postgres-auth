@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-20",
+  "date": "2026-12-28",
   "postgres": "19.0",
-  "fingerprint": "421a691ee17e4394be6ed79d013193d2bd8d60ebc5d48b465b7a3784a3e639a7",
+  "fingerprint": "216a010610bc7b9c6e59dc4468eacac95024cf45fb140e06a68339784295f0d0",
   "results": {
     "direct-amp-cert": "fresh",
     "direct-amp-pass": "fresh",
@@ -45,8 +45,9 @@
     "direct-crystal-cert": "fresh",
     "direct-crystal-login": "fresh",
     "direct-crystal-login-user": "fresh",
-    "direct-crystal-startup": "rejected",
-    "direct-crystal-startup-user": "oldUser",
+    "direct-crystal-pass": "fresh",
+    "direct-crystal-pass-escaped": "initial",
+    "direct-crystal-pass-user": "oldUser",
     "direct-crystal-trust": "fresh",
     "direct-d-cert": "fresh",
     "direct-d-password": "fresh",
@@ -377,8 +378,9 @@
     "pooled-crystal-cert": "fresh",
     "pooled-crystal-login": "fresh",
     "pooled-crystal-login-user": "fresh",
-    "pooled-crystal-startup": "rejected",
-    "pooled-crystal-startup-user": "oldUser",
+    "pooled-crystal-pass": "rejected",
+    "pooled-crystal-pass-escaped": "initial",
+    "pooled-crystal-pass-user": "oldUser",
     "pooled-crystal-trust": "fresh",
     "pooled-dart-cert": "stale",
     "pooled-dart-login": "fresh",
@@ -801,12 +803,18 @@
       "HashiCorp Vault 1.21.4": "fresh",
       "OpenBao 2.7.4": "fresh"
     },
-    "direct-crystal-startup": {
-      "4096 :\\": "rejected",
-      "HashiCorp Vault 1.21.4": "rejected",
-      "OpenBao 2.7.4": "rejected"
+    "direct-crystal-pass": {
+      "4096 plain": "fresh",
+      "4096 \\": "fresh",
+      "HashiCorp Vault 1.21.4": "fresh",
+      "OpenBao 2.7.4": "fresh"
     },
-    "direct-crystal-startup-user": {
+    "direct-crystal-pass-escaped": {
+      "4096 :\\": "initial",
+      "4096 :": "initial",
+      "4096 \\": "initial"
+    },
+    "direct-crystal-pass-user": {
       "PostgreSQL": "oldUser"
     },
     "direct-crystal-trust": {
@@ -2173,12 +2181,18 @@
       "HashiCorp Vault 1.21.4": "fresh",
       "OpenBao 2.7.4": "fresh"
     },
-    "pooled-crystal-startup": {
-      "4096 :\\": "rejected",
+    "pooled-crystal-pass": {
+      "4096 plain": "rejected",
+      "4096 \\": "rejected",
       "HashiCorp Vault 1.21.4": "rejected",
       "OpenBao 2.7.4": "rejected"
     },
-    "pooled-crystal-startup-user": {
+    "pooled-crystal-pass-escaped": {
+      "4096 :\\": "initial",
+      "4096 :": "initial",
+      "4096 \\": "initial"
+    },
+    "pooled-crystal-pass-user": {
       "PostgreSQL": "oldUser"
     },
     "pooled-crystal-trust": {

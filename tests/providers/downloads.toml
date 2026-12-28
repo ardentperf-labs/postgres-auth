@@ -1,0 +1,9 @@
+["vault.zip"]
+url = "https://releases.hashicorp.com/vault/1.21.4/vault_1.21.4_linux_{arch}.zip"
+amd64 = "889b681990fe221b884b7932fa9c9dd0ee9811b9349554f1aa287ab63c9f3dae"
+arm64 = "1104ef701aad16e104e2e7b4d2a02a6ec993237559343f3097ac63a00b42e85d"
+
+["bao.tar.gz"]
+url = "https://github.com/openbao/openbao/releases/download/v2.7.4/openbao_2.7.4_linux_{arch}.tar.gz"
+amd64 = "07da74902ea02b35acf06dd5e446e02fd8dd982f82ca06a0ae6c4e27a38d0cd4"
+arm64 = "983ce6e4c9bc431d2f8767f72286bb4989859c3526ecc30c529d2c36a7c098b8"

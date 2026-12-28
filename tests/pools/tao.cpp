@@ -1,8 +1,12 @@
 #include <tao/pq.hpp>
+#include <cstdlib>
+#include <fstream>
 #include <iostream>
 
 int main() {
-    const auto url = std::getenv("DATABASE_URL");
+    std::ifstream config(std::getenv("DATABASE_URL_FILE"));
+    std::string url;
+    if (!std::getline(config, url)) return 1;
     const bool direct = std::string(std::getenv("DIRECT")) == "yes";
     auto pool = direct ? nullptr : tao::pq::connection_pool::create(url);
     std::shared_ptr<tao::pq::connection> held[2];

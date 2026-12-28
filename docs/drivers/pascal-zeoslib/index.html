@@ -3,13 +3,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pascal · ZeosLib credential rotation | Postgres Auth</title>
-<meta name="description" content="Connection settings, credential file formats, rotation results, reload and restart options and maximum password lengths for Pascal · ZeosLib.">
+<meta name="description" content="Connection settings, credential file formats, rotation results, reload and restart options and tested password lengths for Pascal · ZeosLib.">
 <link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/drivers/pascal-zeoslib/">
 <link rel="sitemap" type="application/xml" href="../../sitemap.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Postgres Auth">
 <meta property="og:title" content="Pascal · ZeosLib credential rotation">
-<meta property="og:description" content="Connection settings, credential file formats, rotation results, reload and restart options and maximum password lengths for Pascal · ZeosLib.">
+<meta property="og:description" content="Connection settings, credential file formats, rotation results, reload and restart options and tested password lengths for Pascal · ZeosLib.">
 <meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/drivers/pascal-zeoslib/">
 <meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -26,16 +26,16 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../../style.css?v=31">
+<link rel="stylesheet" href="../../style.css?v=32">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../../app.js?v=22"></script>
+<script defer src="../../app.js?v=23"></script>
 </head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
     <a class="brand" href="../../"
       ><img src="../../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
     >
-    <nav aria-label="Primary"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a aria-current="page" href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../testing/">About</a></nav>
+    <nav aria-label="Primary"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a aria-current="page" href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../about/">About</a></nav>
     <div class="actions">
       <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
         ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -62,7 +62,12 @@
   </div>
   <h1><span class="monogram" aria-hidden="true">Pa</span><em>Pascal</em> · ZeosLib</h1>
   <p class="lead">ZeosLib 8.0.0</p>
-  <div class="jump-list"><a href="#interfaces">Interfaces</a><a href="#precedence">Role selection</a><a href="#escaping">Escaping</a><a href="#lengths">Password length</a><a href="#app-credentials">App credentials</a></div>
+  <div class="contents">
+    <nav aria-labelledby="contents-title">
+      <strong id="contents-title">On this page</strong>
+      <ol><li><a href="#rotation">Rotation results</a></li><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#precedence">How the driver selects the role</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#app-credentials">App-supplied credentials</a></li></ol>
+    </nav>
+  </div>
   <h2 id="rotation">Rotation results</h2>
   <div id="observations">
     <div class="mode-picker" role="group" aria-label="Connection mode" hidden>
@@ -82,8 +87,8 @@ PGSSLROOTCERT=root.crt
 PGUSER=reader
 PGSSLCERT=client.crt
 PGSSLKEY=client.key</code></pre>
-    <div class="proof-links"><a href="#direct-zeos-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zeos.pas">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2665-L2678">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-zeos-cert</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#direct-zeos-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zeos.pas">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2677-L2690">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-zeos-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-zeos-cert" class="observation" data-mode="zeoslib-pool">
    <summary><span>Cert + key paths<small><span class="trial-mode">ZeosLib pool</span>ZDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -97,8 +102,8 @@ PGSSLROOTCERT=root.crt
 PGUSER=reader
 PGSSLCERT=client.crt
 PGSSLKEY=client.key</code></pre>
-    <div class="proof-links"><a href="#pooled-zeos-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zeos.pas">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2665-L2678">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-zeos-cert</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-zeos-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zeos.pas">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2677-L2690">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-zeos-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></section><section class="result-field"><h3 id="password">Password</h3><div class="trial-group" data-label="All modes"><details id="direct-zeos-pass" class="observation" data-mode="direct">
    <summary><span>PGPASSFILE<small><span class="trial-mode">Direct</span>ZDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -114,8 +119,8 @@ PGPASSFILE=/run/postgres/pgpass
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-zeos-pass">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zeos.pas">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2679-L2692">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-zeos-pass</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#direct-zeos-pass">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zeos.pas">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2691-L2704">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-zeos-pass&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-zeos-pass" class="observation" data-mode="zeoslib-pool">
    <summary><span>PGPASSFILE<small><span class="trial-mode">ZeosLib pool</span>ZDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -131,8 +136,8 @@ PGPASSFILE=/run/postgres/pgpass
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-zeos-pass">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zeos.pas">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2679-L2692">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-zeos-pass</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-zeos-pass">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zeos.pas">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2691-L2704">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-zeos-pass&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div><div class="trial-group" data-label="All modes"><details id="direct-zeos-service" class="observation" data-mode="direct">
    <summary><span>Service + pgpass<small><span class="trial-mode">Direct</span>ZDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -153,8 +158,8 @@ user=app
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-zeos-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zeos.pas">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2693-L2708">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-zeos-service</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#direct-zeos-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zeos.pas">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2705-L2720">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-zeos-service&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-zeos-service" class="observation" data-mode="zeoslib-pool">
    <summary><span>Service + pgpass<small><span class="trial-mode">ZeosLib pool</span>ZDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -175,8 +180,8 @@ user=app
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-zeos-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zeos.pas">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2693-L2708">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-zeos-service</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-zeos-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zeos.pas">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2705-L2720">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-zeos-service&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></section><section class="result-field"><h3 id="username">Username</h3><div class="trial-group" data-label="All modes"><details id="direct-zeos-service-user" class="observation" data-mode="direct">
    <summary><span>Service user<small><span class="trial-mode">Direct</span>ZDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -197,8 +202,8 @@ user=app
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-zeos-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zeos.pas">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2693-L2708">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-zeos-service-user</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#direct-zeos-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zeos.pas">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2705-L2720">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-zeos-service-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-zeos-service-user" class="observation" data-mode="zeoslib-pool">
    <summary><span>Service user<small><span class="trial-mode">ZeosLib pool</span>ZDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -219,25 +224,8 @@ user=app
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-zeos-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zeos.pas">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2693-L2708">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-zeos-service-user</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="ZeosLib pool"><details id="pooled-zeos-pass-user" class="observation" data-mode="zeoslib-pool">
-   <summary><span>PGUSER<small><span class="trial-mode">ZeosLib pool</span>ZDBC URL</small></span><span class="state warn">Restart/reload required</span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
-    <pre><code>PGHOST=127.0.0.1
-PGPORT=5432
-PGDATABASE=postgres
-PGSSLMODE=verify-full
-PGSSLROOTCERT=root.crt
-PGUSER=app
-PGPASSFILE=/run/postgres/pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-zeos-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zeos.pas">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2679-L2692">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-zeos-pass-user</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-zeos-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zeos.pas">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2705-L2720">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-zeos-service-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></section><section class="result-field"><h3 id="server-ca">Server CA</h3><div class="trial-group" data-label="All modes"><details id="direct-zeos-trust" class="observation" data-mode="direct">
    <summary><span>Root CA path<small><span class="trial-mode">Direct</span>ZDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -251,8 +239,8 @@ PGSSLROOTCERT=root.crt
 PGUSER=reader
 PGSSLCERT=client.crt
 PGSSLKEY=client.key</code></pre>
-    <div class="proof-links"><a href="#direct-zeos-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zeos.pas">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2665-L2678">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-zeos-trust</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#direct-zeos-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zeos.pas">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2677-L2690">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-zeos-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-zeos-trust" class="observation" data-mode="zeoslib-pool">
    <summary><span>Root CA path<small><span class="trial-mode">ZeosLib pool</span>ZDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -266,17 +254,16 @@ PGSSLROOTCERT=root.crt
 PGUSER=reader
 PGSSLCERT=client.crt
 PGSSLKEY=client.key</code></pre>
-    <div class="proof-links"><a href="#pooled-zeos-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zeos.pas">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2665-L2678">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-zeos-trust</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-zeos-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zeos.pas">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2677-L2690">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-zeos-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></section>
-
   </div>
   <h2 id="interfaces">Connection interfaces</h2>
   <p><code>DriverManager.GetConnection</code></p>
 
   <dl class="choices"><dt>ZDBC URL<small>Environment</small></dt><dd><div>By reference · <a href="#direct-zeos-cert">Cert + key paths</a>, <a href="#direct-zeos-pass">PGPASSFILE</a>, <a href="#direct-zeos-service">Service + pgpass</a>, <a href="#direct-zeos-trust">Root CA path</a>, <a href="#direct-zeos-service-user">Service user</a></div><div>By value · <a href="#direct-zeos-pass-user">PGUSER</a></div></dd></dl>
-  <details class="input-checks length-replay"><summary>Fixed inputs on direct connections</summary>
+  <details class="input-checks length-replay"><summary>Fixed inputs used in supporting tests</summary>
           <div class="record"><details id="direct-zeos-pass-user" class="observation" data-mode="direct">
    <summary><span>PGUSER<small><span class="trial-mode">Direct</span>ZDBC URL</small></span></summary>
    <div class="record">
@@ -291,23 +278,42 @@ PGPASSFILE=/run/postgres/pgpass
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-zeos-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zeos.pas">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2679-L2692">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-zeos-pass-user</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#direct-zeos-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zeos.pas">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2691-L2704">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-zeos-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="pooled-zeos-pass-user" class="observation" data-mode="zeoslib-pool">
+   <summary><span>PGUSER<small><span class="trial-mode">ZeosLib pool</span>ZDBC URL</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
+    <pre><code>PGHOST=127.0.0.1
+PGPORT=5432
+PGDATABASE=postgres
+PGSSLMODE=verify-full
+PGSSLROOTCERT=root.crt
+PGUSER=app
+PGPASSFILE=/run/postgres/pgpass
+
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#pooled-zeos-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/zeos.pas">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2691-L2704">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-zeos-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></details>
-  <section class="precedence"><h2 id="precedence">How the driver selects the role</h2><dl class="choices"><dt>Role selection</dt><dd><code>PGUSER</code> selected the role. A new entry in the password file did not switch users. With that user omitted, the named service selected the replacement role.<div class="rule-links"><a href="#direct-zeos-pass-user">Fixed user</a> · <a href="#direct-zeos-service-user">Service user · Direct</a></div></dd></dl></section>
-  <h2 id="escaping">Quoting and escaping</h2>
-  <p>In the <a href="#direct-zeos-pass">password file</a>, have the helper escape each
+  <section class="precedence"><h2 id="precedence">How the driver selects the role</h2><dl class="choices"><dt>Role selection</dt><dd><code>PGUSER</code> selected the role. A new entry in the password file did not switch users. With that user omitted, the named service selected the replacement role.<div class="rule-links"><a href="#direct-zeos-pass-user">PGUSER · Direct</a> · <a href="#pooled-zeos-pass-user">PGUSER · ZeosLib pool</a> · <a href="#direct-zeos-service-user">Service user · Direct</a></div></dd></dl></section>
+  <section class="escaping">
+    <h2 id="escaping">Quoting and escaping</h2>
+    <p>In the <a href="#direct-zeos-pass">password file</a>, have the helper escape each
       colon and backslash with a backslash. For <code>a:b\c</code>, write <code>a\:b\\c</code> in the last field
       without quotes. This is the <a href="https://www.postgresql.org/docs/current/libpq-pgpass.html">libpq format</a>.</p>
 <p>In a <a href="https://www.postgresql.org/docs/current/libpq-pgservice.html">service file</a>,
       write <code>user=orders@shop</code> without quotes.</p>
-  <h2 id="lengths">Maximum password length</h2>
+  </section>
+  <h2 id="lengths">Password length at first login</h2>
   <div class="sizes"><div class="limit-group"><strong>≥ 1,048,576 bytes</strong><dl><dt>Password file</dt><dd><a data-measurement="direct-zeos-pass" href="#direct-zeos-pass">Direct</a> · <a data-measurement="pooled-zeos-pass" href="#pooled-zeos-pass">ZeosLib pool</a></dd><dt>Service file and password file</dt><dd><a data-measurement="direct-zeos-service" href="#direct-zeos-service">Direct</a> · <a data-measurement="pooled-zeos-service" href="#pooled-zeos-service">ZeosLib pool</a></dd></dl></div>
-    <p class="size-note">≥ marks the largest size tested successfully. <a href="../../testing/#lengths">How I measured length</a></p>
+    <p class="size-note">≥ marks the largest size tested successfully. <a href="../../about/#lengths">How I measured length</a></p>
     <details class="length-replay"><summary>Measurements and test commands</summary>
-      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-20</a></div>
-        <div class="replay"><code>bash tests/docker.sh --lengths direct-zeos-pass pooled-zeos-pass direct-zeos-service pooled-zeos-service</code><button class="copy">Copy command</button></div>
+      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-28</a></div>
+        <div class="replay"><code>CASES=&quot;direct-zeos-pass pooled-zeos-pass direct-zeos-service pooled-zeos-service&quot; docker buildx bake lengths</code><button class="copy">Copy command</button></div>
       </div>
     </details></div>
 
@@ -329,17 +335,17 @@ Connection := DriverManager.GetConnection(
       </div></section>
     <details class="length-replay"><summary>Tests and source code</summary>
       <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/fixed/check.py">ZeosLib pool tests ↗</a>
-        <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/fixed/results.json">Results · 2026-12-27</a>
+        <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/fixed/results.json">Results · 2026-12-28</a>
         <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/README.md">Setup ↗</a></div>
-        <div class="replay"><code>python tests/extensions/fixed/check.py</code><button class="copy">Copy command</button></div></div>
+        <div class="replay"><code>CASES=&quot;fixed&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></div>
     </details>
   </section>
   <div class="proof-links">
     <a href="../../guide/#live-reload">Restart or reload</a>
     <a href="../../helpers/#delivery">Helper design requirements</a>
-    <a href="../../testing/#reconnect">How I test rotation</a>
+    <a href="../../about/#reconnect">How I test rotation</a>
     <button class="share" data-share>Copy link</button>
   </div>
 </article>
 </main>
- <footer class="wrap"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../testing/">About</a></footer></body></html>
+ <footer class="wrap"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../about/">About</a></footer></body></html>

@@ -14,7 +14,10 @@ fn report(conn: *pg.Conn) !void {
 }
 pub fn main() !void {
     const allocator = std.heap.page_allocator;
-    const login = try std.fs.cwd().readFileAlloc(allocator, "secret", 16384);
+    const file = try std.fs.cwd().openFile("secret", .{});
+    defer file.close();
+    const login = try file.readToEndAlloc(allocator, @intCast(try file.getEndPos()));
+    defer allocator.free(login);
     const options = pg.Conn.Opts{ .host = "127.0.0.1", .port = try std.fmt.parseInt(u16, std.posix.getenv("TEST_PORT").?, 10), .tls = .{ .verify_full = "root.crt" } };
     const auth = pg.Conn.AuthOpts{ .username = "app", .password = std.mem.trimRight(u8, login, "\n"), .database = "postgres" };
     if (std.mem.eql(u8, std.posix.getenv("DIRECT").?, "yes")) {

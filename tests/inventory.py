@@ -90,7 +90,7 @@ def inventory(c, url):
     style, snippet = c.get("style"), c.get("snippet")
     tls = method in ("cert", "trust")
     jdbc = clients[group]["driver"] == "pgJDBC"
-    startup = c.get("startup") or snippet == "jdbc-static"
+    inline = c.get("inline") or snippet == "jdbc-static"
     service = c.get("service")
     direct = c["connection"] == "direct"
     if snippet in SNAPSHOTS:
@@ -159,10 +159,8 @@ def inventory(c, url):
             env.update(PGSERVICEFILE="pg_service.conf", PGPASSFILE="pgpass")
             if group == "ruby":
                 env["PGSERVICE"] = "rotation"
-        elif c["access"] == "config" and not startup:
+        elif c["access"] == "config" and not inline:
             env["PGPASSFILE"] = "pgpass"
-        if startup and group == "crystal":
-            env["PGPASSWORD"] = "VALUE"
     if method == "trust":
         source = "Root CA path"
     elif method == "cert":
@@ -178,14 +176,14 @@ def inventory(c, url):
                 source += " + passfile path"
             elif "password=" in url:
                 source += " + inline password"
-    elif startup:
-        source = "PGPASSWORD" if group == "crystal" else "Inline password"
+    elif inline:
+        source = "Inline password"
     elif service:
         source = "Service + pgpass"
     else:
         source = "PGPASSFILE" if "PGPASSFILE" in env else "Passfile path"
     delivery = (
-        "value" if startup or (method == "username" and not service) else "reference"
+        "value" if inline or (method == "username" and not service) else "reference"
     )
     controls = "Environment" if not url else "String + env" if env else "String"
     lines = [url] if url else []
@@ -195,7 +193,7 @@ def inventory(c, url):
         lines.append(f"{key}={val}")
     if service:
         lines.extend(["", "# pg_service.conf", "[rotation]", "user=app"])
-    if not tls and not startup:
+    if not tls and not inline:
         lines.extend(["", "# pgpass", "127.0.0.1:5432:postgres:app:VALUE"])
     return interface, controls, delivery, source, "\n".join(lines)
 
@@ -211,13 +209,13 @@ def describe(c, url):
         notes.append(
             "Change the username supplied at startup too. A replacement password file cannot select a different user."
         )
+    elif c.get("passfile") == "backslash":
+        notes.append(
+            "Omit PGPASSWORD and the URL password. Use a password without a colon and write backslashes literally."
+        )
     elif c["method"] == "password" and delivery == "reference":
         notes.append(
             "Omit the inline password. Match the host, port, database and role in the password file."
-        )
-    if c.get("passfile") == "literal":
-        notes.append(
-            "Use literal colons and backslashes in the last field for this version. The libpq escape format failed at first login."
         )
     if c["group"] in ("node", "ts") and source == "PGPASSFILE":
         notes.append("This pg release warned that password file support is deprecated.")
@@ -231,9 +229,7 @@ def describe(c, url):
         if c["method"] in ("cert", "trust"):
             notes.append("The client reused the parsed configuration in this test.")
     if c["group"] == "pgzig":
-        notes.append(
-            "This build has no client key pair option. Its startup file reader caps the password input at 16,384 bytes including the newline."
-        )
+        notes.append("This build has no client key pair option.")
     return {
         "interface": interface,
         "controls": controls,

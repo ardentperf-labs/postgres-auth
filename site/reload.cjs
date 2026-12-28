@@ -157,9 +157,11 @@ return pg8000.dbapi.connect(ssl_context=ctx, **options)</code></pre>
           implements <code>MakeTlsConnect</code> and builds a connector from the current files for each new socket.</p>`;
 
       case "crystal-crystal-pg":
-        return `<p>Move the ${result("pooled-crystal-startup-user", "username")} and
-          ${result("pooled-crystal-startup", "password")} read into the function that opens
-          a connection. Call it directly or use it as the pool’s factory.</p>
+        return `<p>For a fixed username, ${automatic("direct-crystal-pass", "DB.connect")}
+          reread the password file on each call. The ${result("pooled-crystal-pass", "DB.open pool")}
+          kept the first password, and the ${result("pooled-crystal-pass-user", "URL username")} stayed fixed.</p>
+        <p>To refresh either field, read the current pair inside the function that opens each
+          physical connection, including the first. Call it directly or use it as the pool’s factory.</p>
         <pre><code>pool = DB::Pool(DB::Connection).new(options) { open_login }</code></pre>
         <p>The ${both("tested open_login function", "login", "login-user")}
           builds <code>PQ::ConnInfo</code> from the current pair each time.</p>`;

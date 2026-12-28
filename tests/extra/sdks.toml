@@ -1,0 +1,15 @@
+# Ubuntu only packages Crystal for amd64. Use the same release on both platforms.
+["crystal.tar.gz"]
+url = "https://github.com/crystal-lang/crystal/releases/download/1.18.2/crystal-1.18.2-1-linux-{machine}.tar.gz"
+amd64 = "de73134563db840791bc85bacd4e7f1360dc9c04af6e32a9b104300c561716b6"
+arm64 = "4bc44af4d9eedff2980b62d57bd0cbc111dd68f5b5b5df22751056aca59948c6"
+
+["julia.tar.gz"]
+url = "https://julialang-s3.julialang.org/bin/linux/{julia}/1.13/julia-1.13.5-linux-{machine}.tar.gz"
+amd64 = "3e43b510e4174d2cf711d181eeb6980f87116224eac9d8c9a0ec21d6ec8acad1"
+arm64 = "eba63bd364782ad96fe27444ca9ae2b04f5d09d0fb81dd750404c5176929a21d"
+
+["dart.zip"]
+url = "https://storage.googleapis.com/dart-archive/channels/stable/release/3.14.4/sdk/dartsdk-linux-{dart}-release.zip"
+amd64 = "182f6749b1e8c5e3dd7befbed531e0ef99b63f6880b4caba99f6719b503d5070"
+arm64 = "be4cb7cfdcd6902e470ce964ade174194a6f5bbdff6eab4fc3fe163343088e40"

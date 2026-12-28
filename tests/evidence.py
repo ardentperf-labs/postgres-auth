@@ -30,12 +30,13 @@ def fingerprint(*extra):
             for p in sorted((folder / "reload").glob("*"))
             if p.is_file() and p.suffix != ".class"
         ],
-        "check.sh",
+        "check.py",
         "run.py",
         "suite.py",
+        "go/sdk.toml",
         "go/earlier.sh",
         "go/earlier.txt",
-        "providers/setup.sh",
+        "providers/downloads.toml",
         "issuers.py",
         "python_pool.py",
         "requirements.txt",

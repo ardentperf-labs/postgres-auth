@@ -1,6 +1,6 @@
 import com.zaxxer.hikari.*
 def config = new HikariConfig()
-config.jdbcUrl = System.getenv('DATABASE_URL')
+config.jdbcUrl = new File(System.getenv('DATABASE_URL_FILE')).text
 config.minimumIdle = 0
 config.maximumPoolSize = 2
 def pool = System.getenv('DIRECT') == 'yes' ? null : new HikariDataSource(config)

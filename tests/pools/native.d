@@ -1,4 +1,5 @@
 import postgresql;
+import std.file : readText;
 import std.process : environment;
 import std.stdio;
 
@@ -8,7 +9,7 @@ void report(Connection c) {
     readln();
 }
 void main() {
-    auto url = environment["DATABASE_URL"];
+    auto url = readText(environment["DATABASE_URL_FILE"]);
     if (environment["DIRECT"] == "yes") {
         auto first = new Connection(url);
         scope(exit) first.close();

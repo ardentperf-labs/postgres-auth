@@ -3,13 +3,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JavaScript · Node.js · pg credential rotation | Postgres Auth</title>
-<meta name="description" content="Connection settings, credential file formats, rotation results, reload and restart options and maximum password lengths for JavaScript · Node.js · pg.">
+<meta name="description" content="Connection settings, credential file formats, rotation results, reload and restart options and tested password lengths for JavaScript · Node.js · pg.">
 <link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/drivers/javascript-node-postgres/">
 <link rel="sitemap" type="application/xml" href="../../sitemap.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Postgres Auth">
 <meta property="og:title" content="JavaScript · Node.js · pg credential rotation">
-<meta property="og:description" content="Connection settings, credential file formats, rotation results, reload and restart options and maximum password lengths for JavaScript · Node.js · pg.">
+<meta property="og:description" content="Connection settings, credential file formats, rotation results, reload and restart options and tested password lengths for JavaScript · Node.js · pg.">
 <meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/drivers/javascript-node-postgres/">
 <meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -26,16 +26,16 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../../style.css?v=31">
+<link rel="stylesheet" href="../../style.css?v=32">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../../app.js?v=22"></script>
+<script defer src="../../app.js?v=23"></script>
 </head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
     <a class="brand" href="../../"
       ><img src="../../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
     >
-    <nav aria-label="Primary"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a aria-current="page" href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../testing/">About</a></nav>
+    <nav aria-label="Primary"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a aria-current="page" href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../about/">About</a></nav>
     <div class="actions">
       <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
         ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -62,7 +62,12 @@
   </div>
   <h1><img src="../../assets/javascript.svg" alt="JavaScript" aria-hidden="true"><em>JavaScript</em> · Node.js · pg</h1>
   <p class="lead">pg 8.23.1 · Knex 3.3.0 · tarn 3.1.2</p>
-  <div class="jump-list"><a href="#interfaces">Interfaces</a><a href="#precedence">Role selection</a><a href="#escaping">Escaping</a><a href="#lengths">Password length</a><a href="#live-reload">Live reload</a><a href="#app-credentials">App credentials</a></div>
+  <div class="contents">
+    <nav aria-labelledby="contents-title">
+      <strong id="contents-title">On this page</strong>
+      <ol><li><a href="#rotation">Rotation results</a></li><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#precedence">How the driver selects the role</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#live-reload">Live reload</a></li><li><a href="#app-credentials">App-supplied credentials</a></li></ol>
+    </nav>
+  </div>
   <h2 id="rotation">Rotation results</h2>
   <div id="observations">
     <div class="mode-picker" role="group" aria-label="Connection mode" hidden>
@@ -75,16 +80,16 @@
    <div class="record">
     <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. </p>
     <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
-    <div class="proof-links"><a href="#direct-node-path">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1566-L1579">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-node-path</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#direct-node-path">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1578-L1591">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-node-path&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-node-path" class="observation" data-mode="pg-pool">
    <summary><span>Cert + key paths<small><span class="trial-mode">pg.Pool</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. </p>
     <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
-    <div class="proof-links"><a href="#pooled-node-path">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1566-L1579">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-node-path</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-node-path">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1578-L1591">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-node-path&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div><div class="trial-group" data-label="Knex / tarn"><details id="native-knex-cert" class="observation" data-mode="knex-tarn">
    <summary><span>Cert + key paths<small><span class="trial-mode">Knex / tarn</span>Knex connection settings</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -95,16 +100,16 @@
   connection: { connectionString: &quot;postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key&quot; },
   pool: { min: 0, max: 2 }
 })</code></pre>
-    <div class="proof-links"><a href="#native-knex-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/node-shared.js">Client ↗</a><time>2026-12-27</time></div>
-    <div class="replay"><code>python tests/extensions/web/check.py</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#native-knex-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/node-shared.js">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;web&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
    </div>
   </details></div><div class="trial-group" data-label="pg.Pool"><details id="pooled-node-fixed" class="observation" data-mode="pg-pool">
    <summary><span>TLS buffers<small><span class="trial-mode">pg.Pool</span>TLS object</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
     <p><strong>By value.</strong> The new connection presented serial 101 again. The replacement was 202. </p>
     <pre><code>The app loads TLS material into a reusable object at startup.</code></pre>
-    <div class="proof-links"><a href="#pooled-node-fixed">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1505-L1518">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-node-fixed</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-node-fixed">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1517-L1530">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-node-fixed&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></section><section class="result-field"><h3 id="password">Password</h3><div class="trial-group" data-label="Direct · pg.Pool"><details id="direct-node-pass" class="observation" data-mode="direct">
    <summary><span>PGPASSFILE<small><span class="trial-mode">Direct</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -115,8 +120,8 @@ PGPASSFILE=/run/postgres/pgpass
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-node-pass">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1534-L1549">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-node-pass</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#direct-node-pass">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1546-L1561">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-node-pass&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-node-pass" class="observation" data-mode="pg-pool">
    <summary><span>PGPASSFILE<small><span class="trial-mode">pg.Pool</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -127,8 +132,8 @@ PGPASSFILE=/run/postgres/pgpass
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-node-pass">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1534-L1549">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-node-pass</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-node-pass">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1546-L1561">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-node-pass&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div><div class="trial-group" data-label="Knex / tarn"><details id="native-knex-password" class="observation" data-mode="knex-tarn">
    <summary><span>Passfile path<small><span class="trial-mode">Knex / tarn</span>Knex connection settings</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -140,8 +145,8 @@ PGPASSFILE=/run/postgres/pgpass
   pool: { min: 0, max: 2 }
 })
 // PGPASSFILE=pgpass</code></pre>
-    <div class="proof-links"><a href="#native-knex-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/node-shared.js">Client ↗</a><time>2026-12-27</time></div>
-    <div class="replay"><code>python tests/extensions/web/check.py</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#native-knex-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/node-shared.js">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;web&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></section><section class="result-field"><h3 id="username">Username</h3><div class="trial-group" data-label="pg.Pool"><details id="pooled-node-pass-user" class="observation" data-mode="pg-pool">
    <summary><span>Inline user<small><span class="trial-mode">pg.Pool</span>URI</small></span><span class="state warn">Restart/reload required</span></summary>
@@ -152,41 +157,40 @@ PGPASSFILE=/run/postgres/pgpass
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-node-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1534-L1549">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-node-pass-user</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-node-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1546-L1561">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-node-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></section><section class="result-field"><h3 id="server-ca">Server CA</h3><div class="trial-group" data-label="Direct · pg.Pool"><details id="direct-node-path-trust" class="observation" data-mode="direct">
    <summary><span>Root CA path<small><span class="trial-mode">Direct</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
     <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
-    <div class="proof-links"><a href="#direct-node-path-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1566-L1579">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-node-path-trust</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#direct-node-path-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1578-L1591">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-node-path-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-node-path-trust" class="observation" data-mode="pg-pool">
    <summary><span>Root CA path<small><span class="trial-mode">pg.Pool</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
     <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
-    <div class="proof-links"><a href="#pooled-node-path-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1566-L1579">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-node-path-trust</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-node-path-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1578-L1591">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-node-path-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div><div class="trial-group" data-label="pg.Pool"><details id="pooled-node-fixed-trust" class="observation" data-mode="pg-pool">
    <summary><span>TLS buffers<small><span class="trial-mode">pg.Pool</span>TLS object</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
     <p><strong>By value.</strong> TLS verification failed after the server changed signer and the client received the new root. </p>
     <pre><code>The app loads TLS material into a reusable object at startup.</code></pre>
-    <div class="proof-links"><a href="#pooled-node-fixed-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1505-L1518">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-node-fixed-trust</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-node-fixed-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1517-L1530">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-node-fixed-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></section>
-
   </div>
   <h2 id="interfaces">Connection interfaces</h2>
   <p><code>Client / Pool</code> · <code>knex({ client: 'pg', connection })</code></p>
 
   <dl class="choices"><dt>URI<small>String / String + env</small></dt><dd><div>By reference · <a href="#direct-node-path">Cert + key paths</a>, <a href="#direct-node-pass">PGPASSFILE</a>, <a href="#direct-node-path-trust">Root CA path</a></div><div>By value · <a href="#direct-node-pass-user">Inline user</a></div></dd><dt>TLS object<small>Fields</small></dt><dd><div>By value · <a href="#pooled-node-fixed">TLS buffers</a></div></dd><dt>Knex connection settings<small>String / String + env</small></dt><dd><div>By reference · <a href="#native-knex-cert">Cert + key paths</a>, <a href="#native-knex-password">Passfile path</a></div></dd></dl>
-  <details class="input-checks length-replay"><summary>Fixed inputs on direct connections</summary>
+  <details class="input-checks length-replay"><summary>Fixed inputs used in supporting tests</summary>
           <div class="record"><details id="direct-node-pass-user" class="observation" data-mode="direct">
    <summary><span>Inline user<small><span class="trial-mode">Direct</span>URI</small></span></summary>
    <div class="record">
@@ -196,21 +200,23 @@ PGPASSFILE=/run/postgres/pgpass
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-node-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1534-L1549">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-node-pass-user</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#direct-node-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1546-L1561">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-node-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></details>
   <section class="precedence"><h2 id="precedence">How the driver selects the role</h2><dl class="choices"><dt>Role selection</dt><dd>The username in the connection string selected the role. A new entry in the password file did not switch users.<div class="rule-links"><a href="#direct-node-pass-user">Fixed user</a></div></dd></dl></section>
-  <h2 id="escaping">Quoting and escaping</h2>
-  <p>In the <a href="#direct-node-pass">password file</a>, have the helper escape each
+  <section class="escaping">
+    <h2 id="escaping">Quoting and escaping</h2>
+    <p>In the <a href="#direct-node-pass">password file</a>, have the helper escape each
       colon and backslash with a backslash. For <code>a:b\c</code>, write <code>a\:b\\c</code> in the last field
       without quotes. This is the <a href="https://www.postgresql.org/docs/current/libpq-pgpass.html">libpq format</a>.</p>
-  <h2 id="lengths">Maximum password length</h2>
-  <div class="sizes"><div class="limit-group"><strong>≥ 1,048,576 bytes</strong><dl><dt>PGPASSFILE with no inline password</dt><dd><a data-measurement="direct-node-pass" href="#direct-node-pass">Direct</a> · <a data-measurement="pooled-node-pass" href="#pooled-node-pass">pg.Pool</a></dd><dt>Passfile path</dt><dd><a data-measurement="native-knex-password" href="#native-knex-password">Knex / tarn</a></dd></dl></div>
-    <p class="size-note">≥ marks the largest size tested successfully. <a href="../../testing/#lengths">How I measured length</a></p>
+  </section>
+  <h2 id="lengths">Password length at first login</h2>
+  <div class="sizes"><div class="limit-group"><strong>≥ 1,048,576 bytes</strong><dl><dt>Custom Client · Reload login</dt><dd><a data-measurement="direct-node-login" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js">Direct</a> · <a data-measurement="pooled-node-login" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js">pg.Pool</a></dd><dt>PGPASSFILE with no inline password</dt><dd><a data-measurement="direct-node-pass" href="#direct-node-pass">Direct</a> · <a data-measurement="pooled-node-pass" href="#pooled-node-pass">pg.Pool</a></dd><dt>Password function reading a file</dt><dd><a data-measurement="direct-node-password" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js">Direct</a> · <a data-measurement="pooled-node-password" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.js">pg.Pool</a></dd><dt>Passfile path</dt><dd><a data-measurement="native-knex-password" href="#native-knex-password">Knex / tarn</a></dd></dl></div>
+    <p class="size-note">≥ marks the largest size tested successfully. <a href="../../about/#lengths">How I measured length</a></p>
     <details class="length-replay"><summary>Measurements and test commands</summary>
-      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-20</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/results.json">Additional pools · web</a></div>
-        <div class="replay"><code>bash tests/docker.sh --lengths direct-node-pass pooled-node-pass</code><button class="copy">Copy command</button></div><div class="replay"><code>python tests/extensions/web/check.py</code><button class="copy">Copy command</button></div>
+      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-28</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/results.json">Additional pools · web</a></div>
+        <div class="replay"><code>CASES=&quot;direct-node-login pooled-node-login direct-node-pass pooled-node-pass direct-node-password pooled-node-password&quot; docker buildx bake lengths</code><button class="copy">Copy command</button></div><div class="replay"><code>CASES=&quot;web&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
       </div>
     </details></div>
   <section class="reload">
@@ -259,17 +265,17 @@ const pool = new Pool({ Client: CredentialClient, max: 2 })</code></pre>
       </div></section>
     <details class="length-replay"><summary>Tests and source code</summary>
       <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/check.py">Knex / tarn · pg.Pool tests ↗</a>
-        <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/results.json">Results · 2026-12-27</a>
+        <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/results.json">Results · 2026-12-28</a>
         <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/README.md">Setup ↗</a></div>
-        <div class="replay"><code>python tests/extensions/web/check.py</code><button class="copy">Copy command</button></div></div>
+        <div class="replay"><code>CASES=&quot;web&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></div>
     </details>
   </section>
   <div class="proof-links">
     <a href="../../guide/#live-reload">Restart or reload</a>
     <a href="../../helpers/#delivery">Helper design requirements</a>
-    <a href="../../testing/#reconnect">How I test rotation</a>
+    <a href="../../about/#reconnect">How I test rotation</a>
     <button class="share" data-share>Copy link</button>
   </div>
 </article>
 </main>
- <footer class="wrap"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../testing/">About</a></footer></body></html>
+ <footer class="wrap"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../about/">About</a></footer></body></html>

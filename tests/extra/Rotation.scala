@@ -2,7 +2,7 @@ import com.zaxxer.hikari.{HikariConfig,HikariDataSource}
 object ScalaPool {
   def main(args: Array[String]): Unit = {
     val config = new HikariConfig()
-    config.setJdbcUrl(sys.env("DATABASE_URL"))
+    config.setJdbcUrl(java.nio.file.Files.readString(java.nio.file.Paths.get(sys.env("DATABASE_URL_FILE"))))
     config.setMinimumIdle(0)
     config.setMaximumPoolSize(2)
     val pool = if(sys.env("DIRECT") == "yes") None else Some(new HikariDataSource(config))

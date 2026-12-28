@@ -7,7 +7,7 @@ base=$(realpath ../extra/bin)
 src=$base/sources
 ldc2 -i -I"$src/pgd/source" -I"$src/dbwire"/{client,crypto,types,io,tls,charset}/source \
     -I"$src/dbwire/source" reload.d -of=bin/pgd
-zig build-exe -lc -lcrypto -lssl --dep pg -Mroot=reload.zig --dep buffer --dep metrics --dep config \
+zig build-exe -O ReleaseSafe -lc -lcrypto -lssl --dep pg -Mroot=reload.zig --dep buffer --dep metrics --dep config \
     -Mpg="$src/pgzig/src/pg.zig" -Mbuffer="$src/buffer/src/buffer.zig" -Mmetrics="$src/metrics/src/metrics.zig" \
     -Mconfig="$base/pgconfig.zig" -femit-bin=bin/pgzig
 mkdir -p bin/rust/src/bin

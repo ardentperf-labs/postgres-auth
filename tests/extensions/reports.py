@@ -65,7 +65,9 @@ def load(postgres):
     for path in sorted(ROOT.glob("*/results.json")):
         folder = path.parent
         report = json.loads(path.read_text())
-        assert report["fingerprint"] == digest(folder), f"Rerun {folder}/check.py"
+        assert report["fingerprint"] == digest(folder), (
+            f"Stale {folder.name} results. Run docker buildx bake extensions"
+        )
         assert report["postgres"] == postgres
         manifest = folder / "sources.txt"
         if manifest.exists():

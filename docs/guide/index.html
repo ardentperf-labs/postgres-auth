@@ -26,16 +26,16 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../style.css?v=31">
+<link rel="stylesheet" href="../style.css?v=32">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../app.js?v=22"></script>
+<script defer src="../app.js?v=23"></script>
 </head><body data-route="guide"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
     <a class="brand" href="../"
       ><img src="../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
     >
-    <nav aria-label="Primary"><a aria-current="page" href="../guide/">Guide</a><a href="../providers/">Providers</a><a href="../helpers/">Helpers</a><a href="../drivers/">Drivers</a><a href="../matrix/">Matrix</a><a href="../testing/">About</a></nav>
+    <nav aria-label="Primary"><a aria-current="page" href="../guide/">Guide</a><a href="../providers/">Providers</a><a href="../helpers/">Helpers</a><a href="../drivers/">Drivers</a><a href="../matrix/">Matrix</a><a href="../about/">About</a></nav>
     <div class="actions">
       <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
         ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -61,10 +61,11 @@
     your database credentials up to date in local files.</p>
   <p>Can your app pick up changes without new code or a restart?
     <a href="../drivers/">Find a driver</a> or see the <a href="../matrix/">compatibility matrix</a>.</p>
-  <div class="jump-list">
-    <a href="#overview">How it works</a><a href="#setup">Passing credentials</a>
-    <a href="#decision">Rotation strategy</a><a href="#controls">Configuration</a>
-    <a href="#examples">Examples</a>
+  <div class="contents">
+    <nav aria-labelledby="contents-title">
+      <strong id="contents-title">On this page</strong>
+      <ol><li><a href="#overview">How credentials reach your app</a></li><li><a href="#setup">Credential values vs. file references</a></li><li><a href="#decision">Automatic rotation, reload or restart?</a></li><li><a href="#controls">App settings for credential files</a></li><li><a href="#examples">Java and Go examples</a></li></ol>
+    </nav>
   </div>
   <aside class="provider-notes" role="note" aria-labelledby="human-identity">
     <strong id="human-identity" style="display: block; margin-bottom: 6px; font-size: 18px">
@@ -84,7 +85,7 @@
     <a href="https://developer.hashicorp.com/vault/docs/auth/jwt">Vault</a> can also issue database
     credentials after an OpenID Connect (OIDC) sign-in.
   </aside>
-  <h2 id="overview">How it works</h2>
+  <h2 id="overview">How credentials reach your app</h2>
   <p>Applications connect to Postgres using a <strong>workload identity</strong> (not a human identity).
     For example, a username like <code>orders_api</code>.</p>
   <svg class="architecture" role="img" aria-labelledby="architecture-title" aria-describedby="architecture-description">
@@ -271,7 +272,7 @@
   </svg>
 </svg>
 
-  <h2 id="setup">Passing credentials</h2>
+  <h2 id="setup">Credential values vs. file references</h2>
   <p>Most apps read their settings once at startup. For each credential, check who reads
     the file and when they read it again.</p>
   <p>Both apps and drivers can receive a credential or a reference to it.
@@ -289,9 +290,8 @@
       <h3>Pass by reference</h3>
       <code>service=orders</code>
       <p>The app passes a service name once at startup.
-        If a connection pool later needs to grow by adding new connections,
-        by default it will dynamically read the rotated current/latest password
-        from the <a href="#named-service">service file</a>.</p>
+        A helper can replace the login in the <a href="#named-service">service file</a>.
+        Check whether the driver rereads the file when the pool opens a new connection.</p>
     </section>
   </div>
   <p>If you control the app’s source code, you can often
@@ -301,7 +301,7 @@
     that asks the app for the current password each time the pool opens a new connection.
     This avoids reusing the password from startup.
     <a href="../matrix/?controls=application-code">Check your pool</a>.</p>
-  <h2 id="decision">Choosing a rotation strategy</h2>
+  <h2 id="decision">Automatic rotation, reload or restart?</h2>
   <p>Most rotations of secrets keep the same username. Among <a href="../providers/">providers listed here</a>,
     only dynamic database roles and alternating users change it.</p>
   <figure class="rotation-flow">
@@ -449,9 +449,9 @@
 
   <p id="verify"><strong>Automatic rotation</strong> means the driver uses the new credentials
     on its next connection. With a pool, make sure the app
-    <a href="../testing/#reconnect">opens a new connection</a> instead of reusing an old one.</p>
+    <a href="../about/#reconnect">opens a new connection</a> instead of reusing an old one.</p>
   <p id="live-reload"><strong>Restart/reload required</strong> in the matrix means the driver or pool
-    didn’t pick up the change on its own. If your app supports <a href="../testing/#live-reload">live reload</a>
+    didn’t pick up the change on its own. If your app supports <a href="../about/#live-reload">live reload</a>
     for database logins, it can apply the new settings while running. Otherwise, restart the app.</p>
   <p>Restarting constantly is impractical.
     <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html">RDS IAM tokens</a>
@@ -467,7 +467,7 @@
   <p>Restarts are most often required with vendor-packaged commercial off-the-shelf (COTS)
     software that reads credentials only at startup.</p>
 
-  <h2 id="controls">Configuring your application</h2>
+  <h2 id="controls">App settings for credential files</h2>
   <p>Start with the database settings your application lets you change.</p>
   <dl class="choices">
     <dt id="named-service">Connection string</dt>
@@ -484,8 +484,11 @@
       If both fields are required, you’ll generally need to
       <a href="#live-reload">reload or restart the app</a>.</dd>
     <dt>Environment variables</dt>
-    <dd>Even if the app has no file settings, the driver may support <code>PGPASSFILE</code>,
-      <code>PGSERVICE</code>, <code>PGSERVICEFILE</code> or default file locations.</dd>
+    <dd>A helper can replace a file, but it can’t update a variable the app inherited at startup.
+      If only the password changes, keep <code>PGUSER</code> fixed and set
+      <code>PGPASSFILE=/run/db/pgpass</code>. Omit <code>PGPASSWORD</code>.
+      If the username also changes, omit <code>PGUSER</code> and use a named service
+      through <code>PGSERVICE</code> and <code>PGSERVICEFILE</code> where supported.</dd>
     <dt>Certificate settings</dt>
     <dd>If the app accepts paths to a client certificate and private key, have the helper
       replace those files. Check rotation of the server’s certificate authority (CA) separately.</dd>
@@ -499,7 +502,7 @@
   <p id="lengths">The <a href="../drivers/">driver pages</a> explain which settings take precedence,
     how to quote and escape special characters, and how long passwords can be.</p>
 
-  <h2 id="examples">Examples</h2>
+  <h2 id="examples">Java and Go examples</h2>
   <details class="guide-example">
     <summary><h3>Java with OpenBao or Vault</h3></summary>
     <div id="roles">
@@ -578,11 +581,11 @@ db.example.com:5432:orders:orders_api:JWT_SVID</code></pre>
         <a href="../drivers/go-pgx/#go-direct-jwt">pgx.Connect</a> also reread it.
         <a href="../drivers/go-pgx/#go-opendb-jwt">stdlib.OpenDB</a> with parsed settings
         and <a href="../drivers/go-pgx/#go-pool-jwt">pgxpool</a> kept the old token.</p>
-      <p>The <a href="../testing/#reconnect">local tests</a> used SPIFFE Helper 0.12.4 and checked
+      <p>The <a href="../about/#reconnect">local tests</a> used SPIFFE Helper 0.12.4 and checked
         token delivery with SCRAM. They didn’t test server-side JWT validation, SPIRE issuance
         or automatic renewal.</p>
     </div>
   </details>
 </article>
 </main>
- <footer class="wrap"><a href="../guide/">Guide</a><a href="../providers/">Providers</a><a href="../helpers/">Helpers</a><a href="../drivers/">Drivers</a><a href="../matrix/">Matrix</a><a href="../testing/">About</a></footer></body></html>
+ <footer class="wrap"><a href="../guide/">Guide</a><a href="../providers/">Providers</a><a href="../helpers/">Helpers</a><a href="../drivers/">Drivers</a><a href="../matrix/">Matrix</a><a href="../about/">About</a></footer></body></html>

@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(HERE.parent))
 import inventory
+import languages
 from catalog import definitions
 
 
@@ -21,7 +22,10 @@ def check_static_pages(browser):
     assert set(urls) == {
         INDEX + f.relative_to(DOCS).as_posix().removesuffix("index.html")
         for f in DOCS.rglob("index.html")
+        if f != DOCS / "testing/index.html"
     }
+    page.goto(INDEX + "testing/")
+    page.wait_for_url(INDEX + "about/")
     results = json.loads((HERE.parent / "results.json").read_text())["results"]
     sizes = json.loads((HERE.parent / "length-results.json").read_text())["results"]
     catalog = [c for c in definitions() if inventory.native(c)]
@@ -39,7 +43,14 @@ def check_static_pages(browser):
     sizes.update({c["id"]: c["sizes"] for c in additions if "sizes" in c})
     expected.update({c["id"]: c["result"] for c in additions})
     rotations = {key: value for key, value in expected.items() if value != "initial"}
-    # Delivery is determined by the test definition, independent of the example URL.
+    # Check the actual startup settings independently of the rendered source label.
+    inherited_users = {
+        c["id"]
+        for c in catalog
+        if c["method"] == "username"
+        and c["runner"] in languages.commands
+        and "PGUSER" in languages.settings(c, 5432)
+    }
     fixed = {
         c["id"]
         for c in catalog
@@ -47,17 +58,19 @@ def check_static_pages(browser):
         and inventory.describe(c, "postgresql://localhost/postgres")["delivery"]
         == "value"
     }
+    fixed.update(inherited_users)
     fixed.update(
         c["id"]
         for c in additions
-        if c["connection"] == "direct" and c["delivery"] == "value"
+        if (c["connection"] == "direct" and c["delivery"] == "value")
+        or (c["id"].startswith("go-") and c["id"].endswith("-environment"))
     )
     fixed &= rotations.keys()
     matrix_ids = rotations.keys() - fixed
     ids, evidence, links, titles, listed = {}, {}, [], set(), set()
     cited = set()
     directory = INDEX + "drivers/"
-    tabs = ("guide", "providers", "helpers", "drivers", "matrix", "testing")
+    tabs = ("guide", "providers", "helpers", "drivers", "matrix", "about")
     navigation = [INDEX + path + "/" for path in tabs]
     flagged, short_limits = set(), set()
     measured = set()
@@ -88,18 +101,30 @@ def check_static_pages(browser):
             assert (
                 page.locator("main > .article.client-guide > h1 + p.lead").count() == 1
             )
-            for region in ("nav", "footer"):
+            for region in ("header nav", "footer"):
                 assert page.locator(f"{region} a").all_text_contents() == [
-                    "About" if tab == "testing" else tab.title() for tab in tabs
+                    tab.title() for tab in tabs
                 ]
                 assert (
                     page.locator(f"{region} a").evaluate_all("els=>els.map(a=>a.href)")
                     == navigation
                 )
-            assert page.locator('nav a[aria-current="page"]').evaluate(
+            assert page.locator('header nav a[aria-current="page"]').evaluate(
                 "a => location.href.startsWith(a.href)"
             )
+        headings = page.locator("main h2").evaluate_all(
+            "titles => titles.map(h => ['#' + h.id, h.textContent])"
+        )
+        if headings:
+            contents = page.get_by_role("navigation", name="On this page")
+            assert contents.is_visible(), url
+            entries = contents.locator("li a").evaluate_all(
+                "links => links.map(a => [a.hash, a.textContent])"
+            )
+            assert entries == headings, url
         if url.startswith(directory) and url != directory:
+            assert "omission" not in ids[url]
+            assert "First-login failures" not in page.locator("article").text_content()
             assert {
                 "rotation",
                 "lengths",
@@ -107,11 +132,6 @@ def check_static_pages(browser):
                 "escaping",
                 "app-credentials",
             } <= ids[url]
-            if "live-reload" in ids[url]:
-                assert (
-                    page.locator(".reload ~ .app-providers #app-credentials").count()
-                    == 1
-                ), url
             provider_fields = page.locator(".app-field").evaluate_all(
                 "els=>els.map(el=>[el.id,el.dataset.outcome])"
             )
@@ -131,18 +151,19 @@ def check_static_pages(browser):
                 "your code" in context and "pool opens a new connection" in context
             ), url
             assert ("Only direct connections" in context) == (pool_modes == 0), url
-            assert page.locator('.jump-list a[href="#escaping"]').count() == 1
             formatting = page.locator("#escaping + p").inner_text()
             if "password file" in formatting:
                 assert r"a:b\c" in formatting and r"a\:b\\c" in formatting, url
                 assert ("failed at first login" in formatting) == (
-                    url.split("/")[-2] in ("python-asyncpg", "rust-sqlx")
+                    url.split("/")[-2]
+                    in ("python-asyncpg", "rust-sqlx", "crystal-crystal-pg")
                 ), url
             reload = "live-reload" in ids[url]
-            assert page.locator('.jump-list a[href="#live-reload"]').count() == int(
-                reload
-            )
             if reload:
+                assert (
+                    page.locator(".reload ~ .app-providers #app-credentials").count()
+                    == 1
+                ), url
                 assert page.locator(".sizes ~ .reload #live-reload").count() == 1, url
                 assert page.locator('.reload a[href*="/blob/main/tests/"]').count(), url
                 assert "Approach to test" not in page.locator(".reload").inner_text()
@@ -170,22 +191,25 @@ def check_static_pages(browser):
                 assert not reload, name
             limits = page.locator(".sizes [data-measurement]").evaluate_all(
                 """links=>links.map(a=>[a.dataset.measurement,
-                   a.closest('.limit-group').querySelector('strong').textContent])"""
+                   a.closest('.limit-group').querySelector('strong').textContent,
+                   a.closest('.limit-group').textContent])"""
             )
             assert limits
-            for key, text in limits:
-                assert key not in measured
+            limited_rows = set()
+            for key, text, group in limits:
+                assert key not in measured and expected.get(key) != "initial", key
                 measured.add(key)
                 values = sizes[key]
                 maximum = max(int(k) for k, v in values.items() if v == "accepted")
-                bound = "" if str(maximum + 1) in values else "≥ "
+                assert not {"file", "environment"} & set(values.values())
+                hard = values.get(str(maximum + 1)) == "authentication"
+                bound = "" if hard else "≥ "
                 assert text == f"{bound}{maximum:,} bytes", (key, text)
-                if maximum < 1024 * 1024 and values.get(str(maximum + 1)) in (
-                    "file",
-                    "environment",
-                    "authentication",
-                ):
+                if maximum < 1024 * 1024 and hard:
                     short_limits.add(url + "#lengths")
+                    limited_rows.add(key)
+                elif maximum < 1024 * 1024:
+                    assert "timed out" in group
 
             if url.split("/")[-2] in (
                 "go-pgx",
@@ -203,11 +227,25 @@ def check_static_pages(browser):
                 cited.add(link)
             details = page.locator(".observation").evaluate_all("""els=>els.map(d=>[
                 d.id, d.querySelector(".state")?.textContent, d.querySelector("pre").textContent,
-                !!d.closest(".input-checks"), !!d.closest("#observations")
+                !!d.closest(".input-checks"), !!d.closest("#observations"),
+                d.closest(".rule-tests")?.closest("section")?.className,
+                d.querySelector("summary .length-flag")?.textContent
             ])""")
-            for key, verdict, settings, supporting, in_results in details:
+            for key, verdict, settings, supporting, in_results, rule, badge in details:
                 assert key not in evidence and settings.strip(), key
-                assert supporting == (key in fixed) and in_results != supporting, key
+                assert supporting == (key in fixed) and in_results == (
+                    key in matrix_ids
+                ), key
+                assert badge == (
+                    "Below 1 MiB" if in_results and key in limited_rows else None
+                ), key
+                if expected[key] == "initial":
+                    assert key in cited
+                    assert rule == (
+                        "escaping" if key.endswith("-escaped") else "precedence"
+                    )
+                else:
+                    assert rule is None
                 evidence[key] = url + "#" + key
                 assert verdict == (
                     None
@@ -219,11 +257,11 @@ def check_static_pages(browser):
         if url == INDEX + "guide/":
             assert page.locator("h1").inner_text() == "Rotate Postgres credentials"
             assert page.locator("article > h2").all_text_contents() == [
-                "How it works",
-                "Passing credentials",
-                "Choosing a rotation strategy",
-                "Configuring your application",
-                "Examples",
+                "How credentials reach your app",
+                "Credential values vs. file references",
+                "Automatic rotation, reload or restart?",
+                "App settings for credential files",
+                "Java and Go examples",
             ]
             assert page.locator(
                 "#decision ~ .rotation-flow ~ #live-reload ~ #controls"
@@ -239,12 +277,21 @@ def check_static_pages(browser):
                 page.get_by_text("Find a driver", exact=True).evaluate("a=>a.href")
                 == directory
             )
-        if url == INDEX + "testing/":
+        if url == INDEX + "about/":
             assert page.title() == "About | Postgres Auth"
             assert page.locator("h1").inner_text() == "About"
+            assert page.locator("#about > h2").all_text_contents() == [
+                "Project origins",
+                "Scope and limitations",
+                "Testing automatic credential rotation",
+                "Testing app-supplied credentials",
+                "Testing live reload",
+                "Testing password length limits",
+                "Reproducing the tests",
+            ]
             assert (
                 page.locator(
-                    'p:has(a[href*="/message-id/flat/"]) ~ #methodology'
+                    '#origins + p:has(a[href*="/message-id/flat/"]) ~ #limitations'
                 ).count()
                 == 1
             )
@@ -309,6 +356,10 @@ def check_static_pages(browser):
         if url == INDEX + "matrix/":
             assert page.locator("h1").inner_text() == "Compatibility matrix"
             assert (
+                page.locator("#packing").evaluate("a => a.href")
+                == INDEX + "about/#methodology"
+            )
+            assert (
                 page.locator('[data-outcome="fails"]').text_content().strip()
                 == "Restart/reload required"
             )
@@ -331,20 +382,48 @@ def check_static_pages(browser):
         url for url in urls if url.startswith(directory) and url != directory
     }
     assert flagged == short_limits
-    assert all(c["id"] in measured for c in additions if "sizes" in c)
+    # Show every distinct input, even when a different path accepts more.
+    assert measured == {key for key in sizes if results.get(key) != "initial"}
+    for mode in ("direct", "pooled"):
+        for suffix in (
+            "pgzig-startup",
+            "erl-password",
+            "crystal-pass",
+            "crystal-login",
+            "dart-startup",
+            "dart-login",
+        ):
+            assert sizes[f"{mode}-{suffix}"]["1048576"] == "accepted"
+    assert rotations["direct-crystal-pass"] == "fresh"
+    assert rotations["pooled-crystal-pass"] == "rejected"
+    assert rotations["provider-tao-password"] == "fresh"
+    assert sizes["provider-tao-password"]["1048576"] == "accepted"
     assert set(evidence) == (expected.keys() - fixed) | (fixed & (cited | measured))
     assert len(rows) == len(matrix_ids) and {r[0] for r in rows} == matrix_ids
+    assert inherited_users <= fixed & cited
     assert {
         "go-direct-jwt",
+        "direct-crystal-pass",
+        "pooled-crystal-pass",
         "go-parsed-jwt",
         "go-parsed-service-username",
         "pooled-net-pass-user",
+        "pooled-amp-pass",
+        "pooled-amp-service-user",
+        "provider-tao-password",
+        "provider-tao-username",
     } <= matrix_ids
     assert {
         "jdbc-native-value",
         "go-direct-environment",
+        "go-pool-environment",
+        "go-pq-environment",
+        "go-sql-environment",
+        "go-opendb-environment",
         "psy-native-service-dsn-direct",
         "direct-net-pass-user",
+        "direct-amp-pass-user",
+        "pooled-amp-pass-user",
     } <= fixed & cited
     for (
         key,
@@ -520,23 +599,79 @@ def check_mobile_scroll(browser):
     page.close()
 
 
+def check_contents(page):
+    page.set_viewport_size({"width": 1280, "height": 900})
+    page.goto(INDEX + "testing/?from=bookmark#reconnect")
+    page.wait_for_url(INDEX + "about/?from=bookmark#reconnect")
+    assert page.locator("#reconnect:target").is_visible()
+    page.goto(INDEX + "about/")
+    page.evaluate("document.fonts.ready")
+    contents = page.get_by_role("navigation", name="On this page")
+    assert contents.evaluate("""nav => nav.getBoundingClientRect().left >
+        document.querySelector('h1').getBoundingClientRect().right""")
+    # Both links can land at the end of the page. Follow the requested section.
+    for target in ("origins", "limitations", "lengths", "dependencies"):
+        link = contents.locator(f'a[href="#{target}"]')
+        link.press("Enter")
+        page.wait_for_url(INDEX + "about/#" + target)
+        contents.locator(f'a[href="#{target}"][aria-current="location"]').wait_for()
+    page.locator("#methodology").evaluate("h => h.scrollIntoView()")
+    contents.locator('a[href="#methodology"][aria-current="location"]').wait_for()
+    assert contents.bounding_box()["y"] >= 0
+
+
 def check_pool_modes(page):
     page.set_viewport_size({"width": 320, "height": 720})
     picker = ".mode-picker select"
-    visible = page.locator(".observation:visible")
+    visible = page.locator("#observations .observation:visible")
     page.goto(INDEX + "drivers/go-pgx/")
     page.select_option(picker, "database-sql")
     assert page.url.endswith("?mode=database-sql#rotation")
     page.reload()
     assert page.input_value(picker) == "database-sql"
-    assert visible.count() == 14
+    assert visible.count() == 10
     assert visible.evaluate_all("els=>els.every(e=>e.dataset.mode==='database-sql')")
     assert page.inner_text("#go-sql-jwt .state") == "Automatic rotation"
     assert page.inner_text("#go-opendb-jwt .state") == "Restart/reload required"
+    page.evaluate("document.fonts.ready")
+    for width in (1280, 320):
+        page.set_viewport_size({"width": width, "height": 720})
+        for key in ("go-sql-jwt", "go-opendb-jwt"):
+            assert page.locator(f"#{key} summary").evaluate("""row => {
+                const flag = row.querySelector('.length-flag').getBoundingClientRect()
+                const state = row.querySelector('.state').getBoundingClientRect()
+                const right = row.getBoundingClientRect().right - parseFloat(getComputedStyle(row).paddingRight)
+                return Math.abs(state.right - right) < 1 && Math.abs(flag.top - state.top) < 1
+                    && flag.right < state.left && state.left - flag.right <= 10
+            }"""), (key, width)
+    page.click("#go-sql-jwt .length-flag")
+    assert "65,506 bytes" in page.inner_text("#go-sql-jwt .record")
+    page.click('#go-sql-jwt a[href="#lengths"]')
+    page.wait_for_selector("#lengths:target")
+    assert page.input_value(picker) == "database-sql"
+    page.click('.rule-links a[href="#go-sql-environment"]')
+    page.wait_for_selector(".input-checks[open] #go-sql-environment[open] pre")
+    assert page.input_value(picker) == "database-sql"
     check_width(page)
     page.click('.rule-links a[href="#go-direct-override"]')
     page.wait_for_selector("#go-direct-override[open]")
-    assert page.input_value(picker) == "direct"
+    assert page.input_value(picker) == "database-sql"
+    assert page.locator(".rule-tests .observation:visible").count() == 1
+    page.click('.rule-links a[href="#go-opendb-override"]')
+    page.wait_for_selector("#go-opendb-override[open] pre")
+    assert not page.is_visible("#go-direct-override")
+    for driver, case in (
+        ("crystal-crystal-pg", "crystal-pass"),
+        ("python-asyncpg", "async-passfile"),
+        ("rust-sqlx", "sqlx-pass"),
+    ):
+        page.goto(INDEX + "drivers/" + driver + "/#escaping")
+        for mode in ("direct", "pooled"):
+            key = f"{mode}-{case}-escaped"
+            page.click(f'.escaping a[href="#{key}"]')
+            page.wait_for_selector(f"#{key}[open] pre")
+            assert r"a\:b\\c" in page.inner_text(f"#{key} pre")
+            check_width(page)
 
     page.goto(INDEX + "drivers/python-psycopg/")
     page.select_option(picker, "sqlalchemy-asyncadaptedqueuepool")
@@ -777,7 +912,7 @@ def check(browser):
     detail.locator(".copy").click()
     assert (
         page.evaluate("navigator.clipboard.readText()")
-        == "python tests/native/go/check.py"
+        == 'CASES="go" docker buildx bake native'
     )
     page.go_back()
     assert page.url == filtered and rows.all_text_contents() == expected
@@ -791,13 +926,18 @@ def check(browser):
     page.click(".sizes .length-replay summary")
     page.locator(".sizes .length-replay .copy").first.click()
     assert "pooled-pgx-pass" in page.evaluate("navigator.clipboard.readText()")
-    page.click('.jump-list a[href="#precedence"]')
+    page.click('.contents a[href="#precedence"]')
     page.click('.rule-links a[href="#go-direct-override"]')
     page.wait_for_selector("details:target[open] pre")
     assert "PGPASSWORD" in page.locator("details:target[open] pre").inner_text()
+    check_contents(page)
     check_pool_modes(page)
     page.set_viewport_size({"width": 320, "height": 800})
-    page.goto(INDEX + "guide/#examples")
+    page.goto(INDEX + "guide/")
+    page.get_by_role("navigation", name="On this page").get_by_role(
+        "link", name="Java and Go examples"
+    ).click()
+    page.wait_for_selector("#examples:target")
     examples = page.locator(".guide-example")
     for example in examples.all():
         summary = example.locator("summary")
@@ -815,7 +955,7 @@ def check(browser):
         "providers/",
         "helpers/",
         "drivers/",
-        "testing/",
+        "about/",
         "drivers/go-pgx/#go-direct-cert",
         "drivers/go-lib-pq/#precedence",
         "drivers/java-pgjdbc/#jdbc-native-blank",

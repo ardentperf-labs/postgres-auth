@@ -38,7 +38,7 @@ fi
 if want pgzig; then
   fetch pgzig buffer metrics
   echo 'pub const openssl = true; pub const column_names = false;' >"$B/pgconfig.zig"
-  zig build-exe -lc -lcrypto -lssl --dep pg -Mroot=zigprobe.zig --dep buffer --dep metrics --dep config \
+  zig build-exe -O ReleaseSafe -lc -lcrypto -lssl --dep pg -Mroot=zigprobe.zig --dep buffer --dep metrics --dep config \
     -Mpg="$S/pgzig/src/pg.zig" -Mbuffer="$S/buffer/src/buffer.zig" -Mmetrics="$S/metrics/src/metrics.zig" \
     -Mconfig="$B/pgconfig.zig" -femit-bin="$B/pgzig"
 fi
@@ -56,7 +56,7 @@ if want amp; then composer install --working-dir=php --no-interaction --no-dev; 
 if want nav; then
   fetch ns nsdbpg
   prefix="$B/naviserver"
-  (cd "$S/ns" && sh autogen.sh && ./configure --prefix="$prefix" --with-tcl=/usr/lib/x86_64-linux-gnu && make -j2 && make install)
+  (cd "$S/ns" && sh autogen.sh && ./configure --prefix="$prefix" --with-tcl="$(pkg-config --variable=libdir tcl)" && make -j2 && make install)
   (cd "$S/nsdbpg" && make install NAVISERVER="$prefix" PGINCLUDE="$(pg_config --includedir)" PGLIB="$(pg_config --libdir)")
 fi
 if want pgjl; then

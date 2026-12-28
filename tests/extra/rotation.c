@@ -22,13 +22,18 @@ int main(void) {
     apr_pool_t *memory;
     apr_reslist_t *pool;
     void *held[2];
+    FILE *config = fopen(getenv("DATABASE_URL_FILE"), "r");
+    char *url = NULL;
+    size_t size = 0;
+    if (!config || getline(&url, &size, config) < 0) return 1;
+    fclose(config);
     apr_initialize();
     apr_pool_create(&memory, NULL);
     int direct = !strcmp(getenv("DIRECT"),"yes");
     if (!direct && apr_reslist_create(&pool, 0, 2, 2, 0, open_connection, close_connection,
-                           getenv("DATABASE_URL"), memory)) return 1;
+                           url, memory)) return 1;
     for (int i=0; i<2; ++i) {
-        if (direct) held[i] = PQconnectdb(getenv("DATABASE_URL"));
+        if (direct) held[i] = PQconnectdb(url);
         else if (apr_reslist_acquire(pool, &held[i])) return 1;
         printf("%d\n", PQbackendPID(held[i]));
         fflush(stdout);
@@ -41,4 +46,5 @@ int main(void) {
     }
     apr_pool_destroy(memory);
     apr_terminate();
+    free(url);
 }

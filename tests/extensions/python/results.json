@@ -1,7 +1,7 @@
 {
   "postgres": "19.0",
-  "date": "2026-12-27",
-  "fingerprint": "f051ace9723e4b2238d86b15008dc0ea59e6ce12337bb75580e493534a6ca0b6",
+  "date": "2026-12-28",
+  "fingerprint": "7f034f8c12e46d5e2918af5930dc3638da17373eb59b5f768320d2a3d2e22099",
   "cases": [
     {
       "id": "provider-psy-password",

@@ -1,7 +1,7 @@
 {
   "postgres": "19.0",
-  "date": "2026-12-27",
-  "fingerprint": "45deaf77c745ee1bcbcb18a5f9e1a56669972e36c65d02f505c93bd87b755723",
+  "date": "2026-12-28",
+  "fingerprint": "223158bceb2f8a7512727ea1bcc24bb1a247f290930051e5338f719efe8cad22",
   "cases": [
     {
       "id": "provider-net-password",

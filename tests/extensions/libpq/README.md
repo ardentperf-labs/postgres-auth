@@ -1,5 +1,7 @@
 # libpq-backed pool acquisition
 
+From the repository root, run `CASES=libpq docker buildx bake extensions` to replay this suite. [Run all pool suites](../README.md) to refresh the reports. The manual setup below is optional.
+
 Run from the repository root after installing the Ubuntu and Python test dependencies. Build prerequisites include GCC, a C++20 compiler, libpq, APR-util, GHC with `resource-pool` and `postgresql-simple`, ocamlfind with `postgresql` and `lwt.unix`, Nim, R with RPostgreSQL, Perl with Mojo::Pg and DBD::Pg, and PHP with ext-pgsql.
 
 ```sh

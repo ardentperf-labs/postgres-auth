@@ -11,7 +11,7 @@ fun report(c: Connection) {
 
 fun main() {
     val config = HikariConfig()
-    config.jdbcUrl = System.getenv("DATABASE_URL")
+    config.jdbcUrl = java.io.File(System.getenv("DATABASE_URL_FILE")).readText()
     config.minimumIdle = 0
     config.maximumPoolSize = 2
     val pool = if (System.getenv("DIRECT") == "yes") null else HikariDataSource(config)

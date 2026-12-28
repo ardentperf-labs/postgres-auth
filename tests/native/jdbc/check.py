@@ -83,8 +83,6 @@ def probe(directory, mode, expected, *, both=False, size=None):
     next_role = "orders_api_43" if change_user else first_role
     env = {k: v for k, v in os.environ.items() if not k.startswith("PG")}
     env["HOME"] = os.getcwd()
-    if not service:
-        env["STARTUP_PASSWORD"] = "jdbc-one"
     selected = mode.endswith("path")
     if selected:
         env["PGPASSFILE"] = str(Path("selected").resolve())
@@ -97,13 +95,15 @@ def probe(directory, mode, expected, *, both=False, size=None):
             )
             run.control(role, password=value)
             return
+        if mode in ("value", "override", "hikari-value"):
+            run.publish("secret", value)
         target = "selected" if selected else ".pgpass"
         if selected:
             run.publish(".pgpass", f"127.0.0.1:{run.port}:postgres:app:wrong\n")
         run.publish(target, f"127.0.0.1:{run.port}:postgres:app:{value}\n")
         run.control(passfile=target)
 
-    first_password = r"jdbc-one:a\Z+&%=" if service else env["STARTUP_PASSWORD"]
+    first_password = r"jdbc-one:a\Z+&%=" if service else "jdbc-one"
     if size:
         first_password = lengths.publish(size)
     next_password = r"jdbc-two:a\Z+&%=" if service else "jdbc-two"

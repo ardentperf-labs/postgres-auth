@@ -3,13 +3,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Java · pgJDBC credential rotation | Postgres Auth</title>
-<meta name="description" content="Connection settings, credential file formats, rotation results, reload and restart options and maximum password lengths for Java · pgJDBC.">
+<meta name="description" content="Connection settings, credential file formats, rotation results, reload and restart options and tested password lengths for Java · pgJDBC.">
 <link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/drivers/java-pgjdbc/">
 <link rel="sitemap" type="application/xml" href="../../sitemap.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Postgres Auth">
 <meta property="og:title" content="Java · pgJDBC credential rotation">
-<meta property="og:description" content="Connection settings, credential file formats, rotation results, reload and restart options and maximum password lengths for Java · pgJDBC.">
+<meta property="og:description" content="Connection settings, credential file formats, rotation results, reload and restart options and tested password lengths for Java · pgJDBC.">
 <meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/drivers/java-pgjdbc/">
 <meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -26,16 +26,16 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../../style.css?v=31">
+<link rel="stylesheet" href="../../style.css?v=32">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../../app.js?v=22"></script>
+<script defer src="../../app.js?v=23"></script>
 </head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
     <a class="brand" href="../../"
       ><img src="../../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
     >
-    <nav aria-label="Primary"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a aria-current="page" href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../testing/">About</a></nav>
+    <nav aria-label="Primary"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a aria-current="page" href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../about/">About</a></nav>
     <div class="actions">
       <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
         ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -62,7 +62,12 @@
   </div>
   <h1><img src="../../assets/java.svg" alt="Java" aria-hidden="true"><em>Java</em> · pgJDBC</h1>
   <p class="lead">A named service rotated the login with <a href="../../guide/#roles">HikariCP</a>. The legacy <a href="#jdbc-native-pgpool-service-user">PGPoolingDataSource</a> kept the original login with <code>setURL</code>.</p>
-  <div class="jump-list"><a href="#interfaces">Interfaces</a><a href="#precedence">Precedence</a><a href="#escaping">Escaping</a><a href="#lengths">Password length</a><a href="#live-reload">Live reload</a><a href="#app-credentials">App credentials</a></div>
+  <div class="contents">
+    <nav aria-labelledby="contents-title">
+      <strong id="contents-title">On this page</strong>
+      <ol><li><a href="#rotation">Rotation results</a></li><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#precedence">Credential precedence</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#live-reload">Live reload</a></li><li><a href="#app-credentials">App-supplied credentials</a></li></ol>
+    </nav>
+  </div>
   <h2 id="rotation">Rotation results</h2>
   <div id="observations">
     <div class="mode-picker" role="group" aria-label="Connection mode" hidden>
@@ -75,40 +80,40 @@
    <div class="record">
     <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. The client certificate is PEM. The private key is unencrypted PKCS#8 in DER format.</p>
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8</code></pre>
-    <div class="proof-links"><a href="#direct-jdbc-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1055-L1065">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-jdbc-cert</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#direct-jdbc-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1067-L1077">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-jdbc-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-c3p0-cert" class="observation" data-mode="c3p0">
    <summary><span>Cert + key paths<small><span class="trial-mode">c3p0</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. The client certificate is PEM. The private key is unencrypted PKCS#8 in DER format.</p>
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8</code></pre>
-    <div class="proof-links"><a href="#pooled-c3p0-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L255-L265">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-c3p0-cert</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-c3p0-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L255-L265">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-c3p0-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-dbcp-cert" class="observation" data-mode="commons-dbcp-2">
    <summary><span>Cert + key paths<small><span class="trial-mode">Commons DBCP 2</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. The client certificate is PEM. The private key is unencrypted PKCS#8 in DER format.</p>
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8</code></pre>
-    <div class="proof-links"><a href="#pooled-dbcp-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L541-L551">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-dbcp-cert</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-dbcp-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L553-L563">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-dbcp-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-hikari-cert" class="observation" data-mode="hikaricp">
    <summary><span>Cert + key paths<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. The client certificate is PEM. The private key is unencrypted PKCS#8 in DER format.</p>
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8</code></pre>
-    <div class="proof-links"><a href="#pooled-hikari-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L968-L978">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-hikari-cert</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-hikari-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L980-L990">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-hikari-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-tomcat-cert" class="observation" data-mode="tomcat-jdbc-pool">
    <summary><span>Cert + key paths<small><span class="trial-mode">Tomcat JDBC Pool</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. The client certificate is PEM. The private key is unencrypted PKCS#8 in DER format.</p>
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8</code></pre>
-    <div class="proof-links"><a href="#pooled-tomcat-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2500-L2510">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-tomcat-cert</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-tomcat-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2512-L2522">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-tomcat-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div><div class="trial-group" data-label="Agroal"><details id="native-agroal-cert" class="observation" data-mode="agroal">
    <summary><span>Certificate + PKCS#8 key<small><span class="trial-mode">Agroal</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -117,8 +122,8 @@
     <pre><code>factory.jdbcUrl(
     &quot;jdbc:postgresql://127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;user=reader&quot;
     + &quot;&amp;sslcert=client.crt&amp;sslkey=client.pk8&quot;);</code></pre>
-    <div class="proof-links"><a href="#native-agroal-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/PoolProbe.java">Client ↗</a><time>2026-12-27</time></div>
-    <div class="replay"><code>python tests/extensions/java/check.py</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#native-agroal-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/PoolProbe.java">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;java&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></section><section class="result-field"><h3 id="password">Password</h3><div class="trial-group" data-label="Direct"><details id="jdbc-native-omit" class="observation" data-mode="direct">
    <summary><span>Default .pgpass<small><span class="trial-mode">Direct</span>DriverManager</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -128,8 +133,8 @@
 Password omitted
 # ~/.pgpass, no PGPASSFILE
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-omit">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-27</time></div>
-    <div class="replay"><code>python tests/native/jdbc/check.py</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#jdbc-native-omit">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
    </div>
   </details></div><div class="trial-group" data-label="Direct + 4 pools"><details id="direct-jdbc-pass" class="observation" data-mode="direct">
    <summary><span>PGPASSFILE<small><span class="trial-mode">Direct</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -140,8 +145,8 @@ PGPASSFILE=/run/postgres/pgpass
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-jdbc-pass">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1079-L1090">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-jdbc-pass</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#direct-jdbc-pass">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1091-L1102">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-jdbc-pass&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-c3p0-pass" class="observation" data-mode="c3p0">
    <summary><span>PGPASSFILE<small><span class="trial-mode">c3p0</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -152,8 +157,8 @@ PGPASSFILE=/run/postgres/pgpass
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-c3p0-pass">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L266-L277">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-c3p0-pass</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-c3p0-pass">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L266-L277">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-c3p0-pass&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-dbcp-pass" class="observation" data-mode="commons-dbcp-2">
    <summary><span>PGPASSFILE<small><span class="trial-mode">Commons DBCP 2</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -164,8 +169,8 @@ PGPASSFILE=/run/postgres/pgpass
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-dbcp-pass">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L552-L563">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-dbcp-pass</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-dbcp-pass">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L564-L575">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-dbcp-pass&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-hikari-pass" class="observation" data-mode="hikaricp">
    <summary><span>PGPASSFILE<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -176,8 +181,8 @@ PGPASSFILE=/run/postgres/pgpass
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-hikari-pass">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L979-L990">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-hikari-pass</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-hikari-pass">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L991-L1002">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-hikari-pass&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-tomcat-pass" class="observation" data-mode="tomcat-jdbc-pool">
    <summary><span>PGPASSFILE<small><span class="trial-mode">Tomcat JDBC Pool</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -188,8 +193,8 @@ PGPASSFILE=/run/postgres/pgpass
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-tomcat-pass">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2511-L2522">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-tomcat-pass</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-tomcat-pass">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2523-L2534">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-tomcat-pass&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div><div class="trial-group" data-label="Direct"><details id="jdbc-native-path" class="observation" data-mode="direct">
    <summary><span>PGPASSFILE over home<small><span class="trial-mode">Direct</span>DriverManager</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -200,8 +205,8 @@ Password omitted
 PGPASSFILE=/run/db/selected
 # selected
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-path">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-27</time></div>
-    <div class="replay"><code>python tests/native/jdbc/check.py</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#jdbc-native-path">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
    </div>
   </details></div><div class="trial-group" data-label="Direct + 4 pools"><details id="direct-jdbc-service" class="observation" data-mode="direct">
    <summary><span>Service + pgpass<small><span class="trial-mode">Direct</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -217,8 +222,8 @@ user=app
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-jdbc-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1104-L1116">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-jdbc-service</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#direct-jdbc-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1116-L1128">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-jdbc-service&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-c3p0-service" class="observation" data-mode="c3p0">
    <summary><span>Service + pgpass<small><span class="trial-mode">c3p0</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -234,8 +239,8 @@ user=app
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-c3p0-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L291-L303">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-c3p0-service</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-c3p0-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L291-L303">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-c3p0-service&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-dbcp-service" class="observation" data-mode="commons-dbcp-2">
    <summary><span>Service + pgpass<small><span class="trial-mode">Commons DBCP 2</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -251,8 +256,8 @@ user=app
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-dbcp-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L577-L589">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-dbcp-service</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-dbcp-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L589-L601">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-dbcp-service&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-hikari-service" class="observation" data-mode="hikaricp">
    <summary><span>Service + pgpass<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -268,8 +273,8 @@ user=app
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-hikari-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1017-L1029">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-hikari-service</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-hikari-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1029-L1041">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-hikari-service&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-tomcat-service" class="observation" data-mode="tomcat-jdbc-pool">
    <summary><span>Service + pgpass<small><span class="trial-mode">Tomcat JDBC Pool</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -285,8 +290,8 @@ user=app
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-tomcat-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2536-L2548">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-tomcat-service</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-tomcat-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2548-L2560">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-tomcat-service&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div><div class="trial-group" data-label="Direct · HikariCP"><details id="jdbc-native-service-password" class="observation" data-mode="direct">
    <summary><span>Service file only<small><span class="trial-mode">Direct</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -300,8 +305,8 @@ password=VALUE
 
 # ~/.pgpass (test only, deliberately wrong)
 127.0.0.1:5432:postgres:*:wrong</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-service-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-27</time></div>
-    <div class="replay"><code>python tests/native/jdbc/check.py</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#jdbc-native-service-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="jdbc-native-hikari-service-password" class="observation" data-mode="hikaricp">
    <summary><span>Service file only<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -315,8 +320,8 @@ password=VALUE
 
 # ~/.pgpass (test only, deliberately wrong)
 127.0.0.1:5432:postgres:*:wrong</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-hikari-service-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-27</time></div>
-    <div class="replay"><code>python tests/native/jdbc/check.py</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#jdbc-native-hikari-service-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
    </div>
   </details></div><div class="trial-group" data-label="Agroal"><details id="native-agroal-password" class="observation" data-mode="agroal">
    <summary><span>PGPASSFILE<small><span class="trial-mode">Agroal</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -327,40 +332,40 @@ password=VALUE
 PGPASSFILE=pgpass
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#native-agroal-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/PoolProbe.java">Client ↗</a><time>2026-12-27</time></div>
-    <div class="replay"><code>python tests/extensions/java/check.py</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#native-agroal-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/PoolProbe.java">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;java&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
    </div>
   </details></div><div class="trial-group" data-label="4 pools"><details id="pooled-c3p0-static" class="observation" data-mode="c3p0">
    <summary><span>Inline password<small><span class="trial-mode">c3p0</span>JDBC URL</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
     <p><strong>By value.</strong> The next login was rejected after password rotation. </p>
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-c3p0-static">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L304-L315">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-c3p0-static</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-c3p0-static">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L304-L315">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-c3p0-static&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-dbcp-static" class="observation" data-mode="commons-dbcp-2">
    <summary><span>Inline password<small><span class="trial-mode">Commons DBCP 2</span>JDBC URL</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
     <p><strong>By value.</strong> The next login was rejected after password rotation. </p>
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-dbcp-static">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L590-L601">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-dbcp-static</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-dbcp-static">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L602-L613">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-dbcp-static&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-hikari-static" class="observation" data-mode="hikaricp">
    <summary><span>Inline password<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
     <p><strong>By value.</strong> The next login was rejected after password rotation. </p>
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-hikari-static">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1030-L1041">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-hikari-static</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-hikari-static">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1042-L1053">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-hikari-static&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-tomcat-static" class="observation" data-mode="tomcat-jdbc-pool">
    <summary><span>Inline password<small><span class="trial-mode">Tomcat JDBC Pool</span>JDBC URL</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
     <p><strong>By value.</strong> The next login was rejected after password rotation. </p>
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-tomcat-static">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2549-L2560">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-tomcat-static</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-tomcat-static">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2561-L2572">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-tomcat-static&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div><div class="trial-group" data-label="HikariCP"><details id="jdbc-native-hikari-omit" class="observation" data-mode="hikaricp">
    <summary><span>Default .pgpass<small><span class="trial-mode">HikariCP</span>HikariConfig</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -370,8 +375,8 @@ PGPASSFILE=pgpass
 Password omitted
 # ~/.pgpass, no PGPASSFILE
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-hikari-omit">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-27</time></div>
-    <div class="replay"><code>python tests/native/jdbc/check.py</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#jdbc-native-hikari-omit">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
    </div>
   </details></div><div class="trial-group" data-label="HikariCP"><details id="jdbc-native-hikari-path" class="observation" data-mode="hikaricp">
    <summary><span>PGPASSFILE over home<small><span class="trial-mode">HikariCP</span>HikariConfig</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -382,8 +387,8 @@ Password omitted
 PGPASSFILE=/run/db/selected
 # selected
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-hikari-path">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-27</time></div>
-    <div class="replay"><code>python tests/native/jdbc/check.py</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#jdbc-native-hikari-path">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
    </div>
   </details></div><div class="trial-group" data-label="HikariCP"><details id="jdbc-native-hikari-value" class="observation" data-mode="hikaricp">
    <summary><span>Pool password<small><span class="trial-mode">HikariCP</span>HikariConfig</small></span><span class="state warn">Restart/reload required</span></summary>
@@ -393,8 +398,8 @@ PGPASSFILE=/run/db/selected
 HikariConfig.setPassword at startup
 # ~/.pgpass, no PGPASSFILE
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-hikari-value">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-27</time></div>
-    <div class="replay"><code>python tests/native/jdbc/check.py</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#jdbc-native-hikari-value">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
    </div>
   </details></div><div class="trial-group" data-label="PGPoolingDataSource"><details id="jdbc-native-pgpool-omit" class="observation" data-mode="pgpoolingdatasource">
    <summary><span>Default .pgpass<small><span class="trial-mode">PGPoolingDataSource</span>setURL</small></span><span class="state warn">Restart/reload required</span></summary>
@@ -404,8 +409,8 @@ HikariConfig.setPassword at startup
 Password omitted
 # ~/.pgpass, no PGPASSFILE
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-pgpool-omit">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-27</time></div>
-    <div class="replay"><code>python tests/native/jdbc/check.py</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#jdbc-native-pgpool-omit">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
    </div>
   </details></div><div class="trial-group" data-label="PGPoolingDataSource"><details id="jdbc-native-pgpool-fields-path" class="observation" data-mode="pgpoolingdatasource">
    <summary><span>PGPASSFILE over home<small><span class="trial-mode">PGPoolingDataSource</span>Setters</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -421,8 +426,8 @@ Password omitted
 PGPASSFILE=/run/db/selected
 # selected
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-pgpool-fields-path">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-27</time></div>
-    <div class="replay"><code>python tests/native/jdbc/check.py</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#jdbc-native-pgpool-fields-path">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
    </div>
   </details></div><div class="trial-group" data-label="PGPoolingDataSource"><details id="jdbc-native-pgpool-path" class="observation" data-mode="pgpoolingdatasource">
    <summary><span>PGPASSFILE over home<small><span class="trial-mode">PGPoolingDataSource</span>setURL</small></span><span class="state warn">Restart/reload required</span></summary>
@@ -433,8 +438,8 @@ Password omitted
 PGPASSFILE=/run/db/selected
 # selected
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-pgpool-path">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-27</time></div>
-    <div class="replay"><code>python tests/native/jdbc/check.py</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#jdbc-native-pgpool-path">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
    </div>
   </details></div><div class="trial-group" data-label="PGPoolingDataSource"><details id="jdbc-native-pgpool-service-password" class="observation" data-mode="pgpoolingdatasource">
    <summary><span>Service file only<small><span class="trial-mode">PGPoolingDataSource</span>setURL</small></span><span class="state warn">Restart/reload required</span></summary>
@@ -448,8 +453,8 @@ password=VALUE
 
 # ~/.pgpass (test only, deliberately wrong)
 127.0.0.1:5432:postgres:*:wrong</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-pgpool-service-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-27</time></div>
-    <div class="replay"><code>python tests/native/jdbc/check.py</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#jdbc-native-pgpool-service-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></section><section class="result-field"><h3 id="username">Username</h3><div class="trial-group" data-label="Direct · HikariCP"><details id="jdbc-native-service-user" class="observation" data-mode="direct">
    <summary><span>Service file only<small><span class="trial-mode">Direct</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -463,8 +468,8 @@ password=VALUE
 
 # ~/.pgpass (test only, deliberately wrong)
 127.0.0.1:5432:postgres:*:wrong</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-27</time></div>
-    <div class="replay"><code>python tests/native/jdbc/check.py</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#jdbc-native-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="jdbc-native-hikari-service-user" class="observation" data-mode="hikaricp">
    <summary><span>Service file only<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -478,8 +483,8 @@ password=VALUE
 
 # ~/.pgpass (test only, deliberately wrong)
 127.0.0.1:5432:postgres:*:wrong</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-hikari-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-27</time></div>
-    <div class="replay"><code>python tests/native/jdbc/check.py</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#jdbc-native-hikari-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
    </div>
   </details></div><div class="trial-group" data-label="Direct + 4 pools"><details id="direct-jdbc-service-user" class="observation" data-mode="direct">
    <summary><span>Service user<small><span class="trial-mode">Direct</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -495,8 +500,8 @@ user=app
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-jdbc-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1104-L1116">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-jdbc-service-user</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#direct-jdbc-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1116-L1128">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-jdbc-service-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-c3p0-service-user" class="observation" data-mode="c3p0">
    <summary><span>Service user<small><span class="trial-mode">c3p0</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -512,8 +517,8 @@ user=app
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-c3p0-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L291-L303">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-c3p0-service-user</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-c3p0-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L291-L303">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-c3p0-service-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-dbcp-service-user" class="observation" data-mode="commons-dbcp-2">
    <summary><span>Service user<small><span class="trial-mode">Commons DBCP 2</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -529,8 +534,8 @@ user=app
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-dbcp-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L577-L589">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-dbcp-service-user</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-dbcp-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L589-L601">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-dbcp-service-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-hikari-service-user" class="observation" data-mode="hikaricp">
    <summary><span>Service user<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -546,8 +551,8 @@ user=app
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-hikari-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1017-L1029">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-hikari-service-user</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-hikari-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1029-L1041">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-hikari-service-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-tomcat-service-user" class="observation" data-mode="tomcat-jdbc-pool">
    <summary><span>Service user<small><span class="trial-mode">Tomcat JDBC Pool</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -563,8 +568,8 @@ user=app
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-tomcat-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2536-L2548">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-tomcat-service-user</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-tomcat-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2548-L2560">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-tomcat-service-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div><div class="trial-group" data-label="Agroal"><details id="native-agroal-username" class="observation" data-mode="agroal">
    <summary><span>Named service + PGPASSFILE<small><span class="trial-mode">Agroal</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
@@ -577,40 +582,40 @@ PGSERVICEFILE=pg_service.conf
 [rotation]
 user=app
 PGPASSFILE=pgpass</code></pre>
-    <div class="proof-links"><a href="#native-agroal-username">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/PoolProbe.java">Client ↗</a><time>2026-12-27</time></div>
-    <div class="replay"><code>python tests/extensions/java/check.py</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#native-agroal-username">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/PoolProbe.java">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;java&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
    </div>
   </details></div><div class="trial-group" data-label="4 pools"><details id="pooled-c3p0-static-user" class="observation" data-mode="c3p0">
    <summary><span>Inline user + inline password<small><span class="trial-mode">c3p0</span>JDBC URL</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
     <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-c3p0-static-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L304-L315">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-c3p0-static-user</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-c3p0-static-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L304-L315">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-c3p0-static-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-dbcp-static-user" class="observation" data-mode="commons-dbcp-2">
    <summary><span>Inline user + inline password<small><span class="trial-mode">Commons DBCP 2</span>JDBC URL</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
     <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-dbcp-static-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L590-L601">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-dbcp-static-user</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-dbcp-static-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L602-L613">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-dbcp-static-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-hikari-static-user" class="observation" data-mode="hikaricp">
    <summary><span>Inline user + inline password<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
     <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-hikari-static-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1030-L1041">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-hikari-static-user</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-hikari-static-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1042-L1053">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-hikari-static-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-tomcat-static-user" class="observation" data-mode="tomcat-jdbc-pool">
    <summary><span>Inline user + inline password<small><span class="trial-mode">Tomcat JDBC Pool</span>JDBC URL</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
     <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-tomcat-static-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2549-L2560">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-tomcat-static-user</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-tomcat-static-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2561-L2572">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-tomcat-static-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div><div class="trial-group" data-label="4 pools"><details id="pooled-c3p0-pass-user" class="observation" data-mode="c3p0">
    <summary><span>Inline user + PGPASSFILE<small><span class="trial-mode">c3p0</span>JDBC URL</small></span><span class="state warn">Restart/reload required</span></summary>
@@ -621,8 +626,8 @@ PGPASSFILE=/run/postgres/pgpass
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-c3p0-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L266-L277">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-c3p0-pass-user</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-c3p0-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L266-L277">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-c3p0-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-dbcp-pass-user" class="observation" data-mode="commons-dbcp-2">
    <summary><span>Inline user + PGPASSFILE<small><span class="trial-mode">Commons DBCP 2</span>JDBC URL</small></span><span class="state warn">Restart/reload required</span></summary>
@@ -633,8 +638,8 @@ PGPASSFILE=/run/postgres/pgpass
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-dbcp-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L552-L563">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-dbcp-pass-user</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-dbcp-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L564-L575">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-dbcp-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-hikari-pass-user" class="observation" data-mode="hikaricp">
    <summary><span>Inline user + PGPASSFILE<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span><span class="state warn">Restart/reload required</span></summary>
@@ -645,8 +650,8 @@ PGPASSFILE=/run/postgres/pgpass
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-hikari-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L979-L990">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-hikari-pass-user</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-hikari-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L991-L1002">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-hikari-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-tomcat-pass-user" class="observation" data-mode="tomcat-jdbc-pool">
    <summary><span>Inline user + PGPASSFILE<small><span class="trial-mode">Tomcat JDBC Pool</span>JDBC URL</small></span><span class="state warn">Restart/reload required</span></summary>
@@ -657,8 +662,8 @@ PGPASSFILE=/run/postgres/pgpass
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-tomcat-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2511-L2522">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-tomcat-pass-user</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-tomcat-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2523-L2534">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-tomcat-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div><div class="trial-group" data-label="PGPoolingDataSource"><details id="jdbc-native-pgpool-service-user" class="observation" data-mode="pgpoolingdatasource">
    <summary><span>Service file only<small><span class="trial-mode">PGPoolingDataSource</span>setURL</small></span><span class="state warn">Restart/reload required</span></summary>
@@ -672,71 +677,48 @@ password=VALUE
 
 # ~/.pgpass (test only, deliberately wrong)
 127.0.0.1:5432:postgres:*:wrong</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-pgpool-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-27</time></div>
-    <div class="replay"><code>python tests/native/jdbc/check.py</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#jdbc-native-pgpool-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></section><section class="result-field"><h3 id="server-ca">Server CA</h3><div class="trial-group" data-label="Direct + 4 pools"><details id="direct-jdbc-trust" class="observation" data-mode="direct">
    <summary><span>Root CA path<small><span class="trial-mode">Direct</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8</code></pre>
-    <div class="proof-links"><a href="#direct-jdbc-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1055-L1065">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-jdbc-trust</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#direct-jdbc-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1067-L1077">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-jdbc-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-c3p0-trust" class="observation" data-mode="c3p0">
    <summary><span>Root CA path<small><span class="trial-mode">c3p0</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8</code></pre>
-    <div class="proof-links"><a href="#pooled-c3p0-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L255-L265">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-c3p0-trust</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-c3p0-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L255-L265">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-c3p0-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-dbcp-trust" class="observation" data-mode="commons-dbcp-2">
    <summary><span>Root CA path<small><span class="trial-mode">Commons DBCP 2</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8</code></pre>
-    <div class="proof-links"><a href="#pooled-dbcp-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L541-L551">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-dbcp-trust</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-dbcp-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L553-L563">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-dbcp-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-hikari-trust" class="observation" data-mode="hikaricp">
    <summary><span>Root CA path<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8</code></pre>
-    <div class="proof-links"><a href="#pooled-hikari-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L968-L978">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-hikari-trust</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-hikari-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L980-L990">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-hikari-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-tomcat-trust" class="observation" data-mode="tomcat-jdbc-pool">
    <summary><span>Root CA path<small><span class="trial-mode">Tomcat JDBC Pool</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8</code></pre>
-    <div class="proof-links"><a href="#pooled-tomcat-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2500-L2510">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-tomcat-trust</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></section>
-    <section class="result-field"><h2 id="omission">First-login failures</h2><div class="trial-group" data-label="Direct"><details id="jdbc-native-blank" class="observation" data-mode="direct">
-   <summary><span>Empty property<small><span class="trial-mode">Direct</span>DriverManager</small></span></summary>
-   <div class="record">
-    <p>A blank password property prevented a successful first login with a valid default password file.</p>
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-Properties: password=&quot;&quot;
-# ~/.pgpass, no PGPASSFILE
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-blank">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-27</time></div>
-    <div class="replay"><code>python tests/native/jdbc/check.py</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="Direct"><details id="jdbc-native-override" class="observation" data-mode="direct">
-   <summary><span>URL over properties<small><span class="trial-mode">Direct</span>DriverManager</small></span></summary>
-   <div class="record">
-    <p>The wrong URL password took priority over the working property and file.</p>
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=wrong-url-value
-Properties.password=VALUE
-# ~/.pgpass, no PGPASSFILE
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-override">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-27</time></div>
-    <div class="replay"><code>python tests/native/jdbc/check.py</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-tomcat-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2512-L2522">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-tomcat-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></section>
   </div>
@@ -744,14 +726,14 @@ Properties.password=VALUE
   <p><code>DriverManager.getConnection / DataSource.getConnection</code> · <code>AgroalDataSource.getConnection</code> · <code>PGPoolingDataSource.getConnection</code></p>
   <p class="versions">pgJDBC 42.7.15 · Agroal 3.3 · c3p0 0.15.1 · Commons DBCP 2.14.0 · HikariCP 7.0.2 · Tomcat JDBC Pool 11.0.30</p>
   <dl class="choices"><dt>JDBC URL<small>String / String + env / String + home</small></dt><dd><div>By reference · <a href="#direct-jdbc-cert">Cert + key paths</a>, <a href="#direct-jdbc-pass">PGPASSFILE</a>, <a href="#direct-jdbc-service">Service + pgpass</a>, <a href="#jdbc-native-service-password">Service file only</a>, <a href="#direct-jdbc-trust">Root CA path</a>, <a href="#direct-jdbc-service-user">Service user</a>, <a href="#native-agroal-cert">Certificate + PKCS#8 key</a>, <a href="#native-agroal-username">Named service + PGPASSFILE</a></div><div>By value · <a href="#direct-jdbc-static">Inline password</a>, <a href="#pooled-c3p0-static-user">Inline user + inline password</a>, <a href="#direct-jdbc-pass-user">Inline user + PGPASSFILE</a></div></dd><dt>DriverManager<small>String + home / String + env / Fields + home</small></dt><dd><div>By reference · <a href="#jdbc-native-omit">Default .pgpass</a>, <a href="#jdbc-native-path">PGPASSFILE over home</a></div><div>By value · <a href="#jdbc-native-value">Password property</a></div></dd><dt>HikariConfig<small>String + home / String + env / Fields + home</small></dt><dd><div>By reference · <a href="#jdbc-native-hikari-omit">Default .pgpass</a>, <a href="#jdbc-native-hikari-path">PGPASSFILE over home</a></div><div>By value · <a href="#jdbc-native-hikari-value">Pool password</a></div></dd><dt>setURL<small>String + home / String + env</small></dt><dd><div>By reference · <a href="#jdbc-native-pgpool-omit">Default .pgpass</a>, <a href="#jdbc-native-pgpool-path">PGPASSFILE over home</a>, <a href="#jdbc-native-pgpool-service-password">Service file only</a></div></dd><dt>Setters<small>Fields + env</small></dt><dd><div>By reference · <a href="#jdbc-native-pgpool-fields-path">PGPASSFILE over home</a></div></dd></dl>
-  <details class="input-checks length-replay"><summary>Fixed inputs on direct connections</summary>
+  <details class="input-checks length-replay"><summary>Fixed inputs used in supporting tests</summary>
           <div class="record"><details id="direct-jdbc-static" class="observation" data-mode="direct">
    <summary><span>Inline password<small><span class="trial-mode">Direct</span>JDBC URL</small></span></summary>
    <div class="record">
     <p><strong>By value.</strong> The next login was rejected after password rotation. </p>
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-jdbc-static">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1117-L1128">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-jdbc-static</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#direct-jdbc-static">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1129-L1140">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-jdbc-static&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="jdbc-native-value" class="observation" data-mode="direct">
    <summary><span>Password property<small><span class="trial-mode">Direct</span>DriverManager</small></span></summary>
@@ -761,8 +743,8 @@ Properties.password=VALUE
 Properties.password=VALUE
 # ~/.pgpass, no PGPASSFILE
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-value">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-27</time></div>
-    <div class="replay"><code>python tests/native/jdbc/check.py</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#jdbc-native-value">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="direct-jdbc-pass-user" class="observation" data-mode="direct">
    <summary><span>Inline user + PGPASSFILE<small><span class="trial-mode">Direct</span>JDBC URL</small></span></summary>
@@ -773,13 +755,36 @@ PGPASSFILE=/run/postgres/pgpass
 
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-jdbc-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1079-L1090">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-jdbc-pass-user</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#direct-jdbc-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1091-L1102">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-jdbc-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></details>
-  <section class="precedence"><h2 id="precedence">Credential precedence</h2><dl class="choices"><dt>JDBC password</dt><dd>A password in the URL took priority over the DriverManager properties. A password in Properties or HikariConfig took priority over the default password file. Remove the explicit password to use that file.<div class="rule-links"><a href="#jdbc-native-override">URL over Properties</a> · <a href="#jdbc-native-value">Properties over file</a> · <a href="#jdbc-native-hikari-value">HikariCP over file</a></div></dd><dt>Omitted or blank</dt><dd>Omitting the password allowed lookup in the Java user’s home directory. An empty DriverManager password property blocked that lookup and the first login failed.<div class="rule-links"><a href="#jdbc-native-omit">Omitted</a> · <a href="#jdbc-native-blank">Empty string</a> · <a href="#jdbc-native-hikari-omit">HikariCP omission</a></div></dd><dt>Named service</dt><dd>With both fields omitted from the app, <code>service=orders</code> in the JDBC URL selected the login in <code>~/.pg_service.conf</code>. Its password took priority over a wrong entry in <code>~/.pgpass</code>.<div class="rule-links"><a href="#jdbc-native-service-user">Direct user</a> · <a href="#jdbc-native-service-password">Direct password</a> · <a href="#jdbc-native-hikari-service-user">HikariCP user</a> · <a href="#jdbc-native-hikari-service-password">HikariCP password</a></div></dd><dt>Password file</dt><dd><code>PGPASSFILE</code> selected a working file even with a wrong entry in the default <code>~/.pgpass</code>.<div class="rule-links"><a href="#jdbc-native-path">DriverManager</a> · <a href="#jdbc-native-hikari-path">HikariCP</a></div></dd><dt>PGPoolingDataSource</dt><dd>In this <a href="https://jdbc.postgresql.org/documentation/publicapi/org/postgresql/ds/PGPoolingDataSource.html">deprecated pool</a>, <code>setURL</code> kept the first password or service login. Setting the connection fields separately and omitting the password let the pool reread <code>PGPASSFILE</code>.<div class="rule-links"><a href="#jdbc-native-pgpool-path">setURL</a> · <a href="#jdbc-native-pgpool-fields-path">Separate fields</a> · <a href="#jdbc-native-pgpool-service-user">Service user</a> · <a href="#jdbc-native-pgpool-service-password">Service password</a></div></dd><dt>Role selection</dt><dd>The username in the connection string selected the role. A new entry in the password file did not switch users. With that user omitted, the named service selected the replacement role.<div class="rule-links"><a href="#direct-jdbc-pass-user">Fixed user</a> · <a href="#direct-jdbc-service-user">Service user · Direct</a></div></dd></dl></section>
-  <h2 id="escaping">Quoting and escaping</h2>
-  <p>In the <a href="#direct-jdbc-pass">password file</a>, have the helper escape each
+  <section class="precedence"><h2 id="precedence">Credential precedence</h2><dl class="choices"><dt>JDBC password</dt><dd>A wrong password in the JDBC URL overrode the working DriverManager property and Postgres rejected the login (<code>28P01</code>). A password in Properties or HikariConfig also took priority over the default password file. Omit both explicit passwords to use the file.<div class="rule-links"><a href="#jdbc-native-override">URL over Properties</a> · <a href="#jdbc-native-value">Properties over file</a> · <a href="#jdbc-native-hikari-value">HikariCP over file</a></div><div class="rule-tests"><details id="jdbc-native-override" class="observation" data-mode="direct">
+   <summary><span>URL over properties<small><span class="trial-mode">Direct</span>DriverManager</small></span></summary>
+   <div class="record">
+    <p>The wrong URL password took priority over the working property and file.</p>
+    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=wrong-url-value
+Properties.password=VALUE
+# ~/.pgpass, no PGPASSFILE
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#jdbc-native-override">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div></dd><dt>Omitted or blank</dt><dd>Omitting the password let pgJDBC use <code>~/.pgpass</code>. Setting the DriverManager password property to an empty string blocked that lookup. When the server requested SCRAM, pgJDBC refused the empty password (<code>08004</code>).<div class="rule-links"><a href="#jdbc-native-omit">Omitted</a> · <a href="#jdbc-native-blank">Empty string</a> · <a href="#jdbc-native-hikari-omit">HikariCP omission</a></div><div class="rule-tests"><details id="jdbc-native-blank" class="observation" data-mode="direct">
+   <summary><span>Empty property<small><span class="trial-mode">Direct</span>DriverManager</small></span></summary>
+   <div class="record">
+    <p>A blank password property prevented a successful first login with a valid default password file.</p>
+    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
+Properties: password=&quot;&quot;
+# ~/.pgpass, no PGPASSFILE
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#jdbc-native-blank">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div></dd><dt>Named service</dt><dd>With both fields omitted from the app, <code>service=orders</code> in the JDBC URL selected the login in <code>~/.pg_service.conf</code>. Its password took priority over a wrong entry in <code>~/.pgpass</code>.<div class="rule-links"><a href="#jdbc-native-service-user">Direct user</a> · <a href="#jdbc-native-service-password">Direct password</a> · <a href="#jdbc-native-hikari-service-user">HikariCP user</a> · <a href="#jdbc-native-hikari-service-password">HikariCP password</a></div></dd><dt>Password file</dt><dd><code>PGPASSFILE</code> selected a working file even with a wrong entry in the default <code>~/.pgpass</code>.<div class="rule-links"><a href="#jdbc-native-path">DriverManager</a> · <a href="#jdbc-native-hikari-path">HikariCP</a></div></dd><dt>PGPoolingDataSource</dt><dd>In this <a href="https://jdbc.postgresql.org/documentation/publicapi/org/postgresql/ds/PGPoolingDataSource.html">deprecated pool</a>, <code>setURL</code> kept the first password or service login. Setting the connection fields separately and omitting the password let the pool reread <code>PGPASSFILE</code>.<div class="rule-links"><a href="#jdbc-native-pgpool-path">setURL</a> · <a href="#jdbc-native-pgpool-fields-path">Separate fields</a> · <a href="#jdbc-native-pgpool-service-user">Service user</a> · <a href="#jdbc-native-pgpool-service-password">Service password</a></div></dd><dt>Role selection</dt><dd>The username in the connection string selected the role. A new entry in the password file did not switch users. With that user omitted, the named service selected the replacement role.<div class="rule-links"><a href="#direct-jdbc-pass-user">Fixed user</a> · <a href="#direct-jdbc-service-user">Service user · Direct</a></div></dd></dl></section>
+  <section class="escaping">
+    <h2 id="escaping">Quoting and escaping</h2>
+    <p>In the <a href="#direct-jdbc-pass">password file</a>, have the helper escape each
       colon and backslash with a backslash. For <code>a:b\c</code>, write <code>a\:b\\c</code> in the last field
       without quotes. This is the <a href="https://www.postgresql.org/docs/current/libpq-pgpass.html">libpq format</a>.</p>
 <p>In a <a href="https://jdbc.postgresql.org/documentation/use/">JDBC URL</a>,
@@ -789,12 +794,13 @@ PGPASSFILE=/run/postgres/pgpass
         the helper wrote colons and backslashes literally, as in <code>password=a:b\Z</code>.</p>
 <p>In the <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/spring/check.py">Spring properties file</a>,
         the helper doubles backslashes and puts a backslash before each space.</p>
-  <h2 id="lengths">Maximum password length</h2>
-  <div class="sizes"><div class="limit-group"><strong>≥ 1,048,576 bytes</strong><dl><dt>PGPASSFILE and a passwordless URL</dt><dd><a data-measurement="pooled-c3p0-pass" href="#pooled-c3p0-pass">c3p0</a> · <a data-measurement="pooled-dbcp-pass" href="#pooled-dbcp-pass">Commons DBCP 2</a> · <a data-measurement="pooled-hikari-pass" href="#pooled-hikari-pass">HikariCP</a> · <a data-measurement="direct-jdbc-pass" href="#direct-jdbc-pass">Direct</a> · <a data-measurement="pooled-tomcat-pass" href="#pooled-tomcat-pass">Tomcat JDBC Pool</a></dd><dt>Service file and PGPASSFILE</dt><dd><a data-measurement="pooled-c3p0-service" href="#pooled-c3p0-service">c3p0</a> · <a data-measurement="pooled-dbcp-service" href="#pooled-dbcp-service">Commons DBCP 2</a> · <a data-measurement="pooled-hikari-service" href="#pooled-hikari-service">HikariCP</a> · <a data-measurement="direct-jdbc-service" href="#direct-jdbc-service">Direct</a> · <a data-measurement="pooled-tomcat-service" href="#pooled-tomcat-service">Tomcat JDBC Pool</a></dd><dt>Password embedded at startup</dt><dd><a data-measurement="pooled-c3p0-static" href="#pooled-c3p0-static">c3p0</a> · <a data-measurement="pooled-dbcp-static" href="#pooled-dbcp-static">Commons DBCP 2</a> · <a data-measurement="pooled-hikari-static" href="#pooled-hikari-static">HikariCP</a> · <a data-measurement="direct-jdbc-static" href="#direct-jdbc-static">Direct</a> · <a data-measurement="pooled-tomcat-static" href="#pooled-tomcat-static">Tomcat JDBC Pool</a></dd><dt>Setters · PGPASSFILE</dt><dd><a data-measurement="jdbc-native-pgpool-fields-path" href="#jdbc-native-pgpool-fields-path">PGPoolingDataSource</a></dd><dt>setURL · PGPASSFILE</dt><dd><a data-measurement="jdbc-native-pgpool-path" href="#jdbc-native-pgpool-path">PGPoolingDataSource</a></dd><dt>PGPASSFILE</dt><dd><a data-measurement="native-agroal-password" href="#native-agroal-password">Agroal</a></dd></dl></div>
-    <p class="size-note">≥ marks the largest size tested successfully. <a href="../../testing/#lengths">How I measured length</a></p>
+  </section>
+  <h2 id="lengths">Password length at first login</h2>
+  <div class="sizes"><div class="limit-group"><strong>≥ 1,048,576 bytes</strong><dl><dt>PGPASSFILE and a passwordless URL</dt><dd><a data-measurement="pooled-c3p0-pass" href="#pooled-c3p0-pass">c3p0</a> · <a data-measurement="pooled-dbcp-pass" href="#pooled-dbcp-pass">Commons DBCP 2</a> · <a data-measurement="pooled-hikari-pass" href="#pooled-hikari-pass">HikariCP</a> · <a data-measurement="direct-jdbc-pass" href="#direct-jdbc-pass">Direct</a> · <a data-measurement="pooled-tomcat-pass" href="#pooled-tomcat-pass">Tomcat JDBC Pool</a></dd><dt>Username read at startup · pgJDBC AuthenticationPlugin</dt><dd><a data-measurement="pooled-c3p0-plugin" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">c3p0</a> · <a data-measurement="pooled-dbcp-plugin" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Commons DBCP 2</a> · <a data-measurement="pooled-hikari-plugin" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">HikariCP</a> · <a data-measurement="direct-jdbc-plugin" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Direct</a> · <a data-measurement="pooled-tomcat-plugin" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Tomcat JDBC Pool</a></dd><dt>Service file and PGPASSFILE</dt><dd><a data-measurement="pooled-c3p0-service" href="#pooled-c3p0-service">c3p0</a> · <a data-measurement="pooled-dbcp-service" href="#pooled-dbcp-service">Commons DBCP 2</a> · <a data-measurement="pooled-hikari-service" href="#pooled-hikari-service">HikariCP</a> · <a data-measurement="direct-jdbc-service" href="#direct-jdbc-service">Direct</a> · <a data-measurement="pooled-tomcat-service" href="#pooled-tomcat-service">Tomcat JDBC Pool</a></dd><dt>Password embedded at startup</dt><dd><a data-measurement="pooled-c3p0-static" href="#pooled-c3p0-static">c3p0</a> · <a data-measurement="pooled-dbcp-static" href="#pooled-dbcp-static">Commons DBCP 2</a> · <a data-measurement="pooled-hikari-static" href="#pooled-hikari-static">HikariCP</a> · <a data-measurement="direct-jdbc-static" href="#direct-jdbc-static">Direct</a> · <a data-measurement="pooled-tomcat-static" href="#pooled-tomcat-static">Tomcat JDBC Pool</a></dd><dt>HikariCredentialsProvider · Read both fields</dt><dd><a data-measurement="pooled-hikari-provider" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">HikariCP</a></dd><dt>setCredentials · Replace both fields</dt><dd><a data-measurement="pooled-hikari-update" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">HikariCP</a></dd><dt>DriverManager · Read both fields</dt><dd><a data-measurement="direct-jdbc-login" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Direct</a></dd><dt>Setters · PGPASSFILE</dt><dd><a data-measurement="jdbc-native-pgpool-fields-path" href="#jdbc-native-pgpool-fields-path">PGPoolingDataSource</a></dd><dt>setURL · PGPASSFILE</dt><dd><a data-measurement="jdbc-native-pgpool-path" href="#jdbc-native-pgpool-path">PGPoolingDataSource</a></dd><dt>PGPASSFILE</dt><dd><a data-measurement="native-agroal-password" href="#native-agroal-password">Agroal</a></dd></dl></div>
+    <p class="size-note">≥ marks the largest size tested successfully. <a href="../../about/#lengths">How I measured length</a></p>
     <details class="length-replay"><summary>Measurements and test commands</summary>
-      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-20</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native-results.json">Native pools · 2026-12-27</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/results.json">Additional pools · java</a></div>
-        <div class="replay"><code>bash tests/docker.sh --lengths pooled-c3p0-pass pooled-c3p0-service pooled-c3p0-static pooled-dbcp-pass pooled-dbcp-service pooled-dbcp-static pooled-hikari-pass pooled-hikari-service pooled-hikari-static direct-jdbc-pass direct-jdbc-service direct-jdbc-static pooled-tomcat-pass pooled-tomcat-service pooled-tomcat-static</code><button class="copy">Copy command</button></div><div class="replay"><code>python tests/extensions/java/check.py</code><button class="copy">Copy command</button></div><div class="replay"><code>python tests/native/jdbc/check.py</code><button class="copy">Copy command</button></div>
+      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-28</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native-results.json">Native pools · 2026-12-28</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/results.json">Additional pools · java</a></div>
+        <div class="replay"><code>CASES=&quot;pooled-c3p0-pass pooled-c3p0-plugin pooled-c3p0-service pooled-c3p0-static pooled-dbcp-pass pooled-dbcp-plugin pooled-dbcp-service pooled-dbcp-static pooled-hikari-pass pooled-hikari-plugin pooled-hikari-provider pooled-hikari-service pooled-hikari-static pooled-hikari-update direct-jdbc-login direct-jdbc-pass direct-jdbc-plugin direct-jdbc-service direct-jdbc-static pooled-tomcat-pass pooled-tomcat-plugin pooled-tomcat-service pooled-tomcat-static&quot; docker buildx bake lengths</code><button class="copy">Copy command</button></div><div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div><div class="replay"><code>CASES=&quot;java&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
       </div>
     </details></div>
   <section class="reload">
@@ -886,17 +892,17 @@ management.endpoints.web.exposure.include=health,refresh</code></pre>
       </div></section>
     <details class="length-replay"><summary>Tests and source code</summary>
       <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/check.py">Agroal · HikariCP · c3p0 · Tomcat JDBC Pool · Commons DBCP 2 · PGPoolingDataSource tests ↗</a>
-        <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/results.json">Results · 2026-12-27</a>
+        <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/results.json">Results · 2026-12-28</a>
         <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/README.md">Setup ↗</a></div>
-        <div class="replay"><code>python tests/extensions/java/check.py</code><button class="copy">Copy command</button></div></div>
+        <div class="replay"><code>CASES=&quot;java&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></div>
     </details>
   </section>
   <div class="proof-links">
     <a href="../../guide/#live-reload">Restart or reload</a>
     <a href="../../helpers/#delivery">Helper design requirements</a>
-    <a href="../../testing/#reconnect">How I test rotation</a>
+    <a href="../../about/#reconnect">How I test rotation</a>
     <button class="share" data-share>Copy link</button>
   </div>
 </article>
 </main>
- <footer class="wrap"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../testing/">About</a></footer></body></html>
+ <footer class="wrap"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../about/">About</a></footer></body></html>

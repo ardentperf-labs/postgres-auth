@@ -1,7 +1,7 @@
 {
   "postgres": "19.0",
-  "date": "2026-12-27",
-  "fingerprint": "c403c6fd31c8a756028f0e4f0d0b2b04c3cc4c7ae9ddc2820ac24f6fe38edcfb",
+  "date": "2026-12-28",
+  "fingerprint": "bc3d3db9ab09367b82e8912bb8b38c41e0291e35fb0ee1b1acd534e25b7ce899",
   "cases": [
     {
       "id": "native-bb8-username",

@@ -33,7 +33,7 @@ def add(
     files[key] = file if file.startswith("pools/") else "extra/" + file
 
 
-def connection(case, port):
+def base_connection(case, port):
     cert = case["method"] in ("cert", "trust")
     user = "reader" if cert else "app"
     root = "sslmode=verify-full&sslrootcert=root.crt"
@@ -55,11 +55,10 @@ def connection(case, port):
                 else "Passfile=pgpass"
             )
         )
-    if case.get("startup"):
-        url = f"postgresql://app@127.0.0.1:{port}/postgres?{root}"
-        return url + (
-            "&password=VALUE&max_connection_count=2" if case["group"] == "dart" else ""
-        )
+    if case["group"] == "crystal" and not cert:
+        return f"postgresql://app@127.0.0.1:{port}/postgres?{root}"
+    if case.get("inline"):
+        return f"postgresql://app@127.0.0.1:{port}/postgres?{root}&password=VALUE&max_connection_count=2"
     if case["group"] == "dart":
         return f"postgresql://reader@127.0.0.1:{port}/postgres?{root}&sslcert=client.crt&sslkey=client.key&max_connection_count=2"
     return f"postgresql://{user}@127.0.0.1:{port}/postgres?{root}" + (
@@ -67,42 +66,57 @@ def connection(case, port):
     )
 
 
-def add_keypair(case, keypair, env):
+def connection(case, port, keypair=None):
+    """The connection string the client passes to the driver."""
+    url = base_connection(case, port)
     style = case["style"]
-    if keypair["recipe"] == "dart-reload":
-        env["RELOAD"] = "yes"
-    if style == "env":
-        env.update(PGSSLCERT="client.crt", PGSSLKEY="client.key")
-    elif style == "net":
-        env["DATABASE_URL"] += ";SSL Certificate=client.crt;SSL Key=client.key"
-    elif style == "worker":
-        env["CLEAR_PEM"] = keypair.get("clear", "no")
-    elif style not in ("login", "fixed", "factory"):
-        key = "client.pk8" if style == "jdbc" else "client.key"
-        env["DATABASE_URL"] += "&sslcert=client.crt&sslkey=" + key
+    if case["connection"] == "direct":
+        if style == "net":
+            url += ";Pooling=false"
+        if case["group"] == "dart":
+            url = url.split("&max_")[0]
+    if keypair:
+        if style == "net":
+            url += ";SSL Certificate=client.crt;SSL Key=client.key"
+        else:
+            key = "client.pk8" if style == "jdbc" else "client.key"
+            url += "&sslcert=client.crt&sslkey=" + key
+    return url
+
+
+def prepare(case, port, keypair=None):
+    """Keep inline fields out of the inherited environment, even inside a URL."""
+    env = settings(case, port)
+    if case["style"] in ("url", "code", "jdbc", "net"):
+        # Read once in the app. Only the files referenced by this string rotate.
+        path = Path("connection.txt")
+        path.write_text(connection(case, port, keypair))
+        env["DATABASE_URL_FILE"] = str(path.resolve())
+    if keypair:
+        if keypair["recipe"] == "dart-reload":
+            env["RELOAD"] = "yes"
+        if case["style"] == "env":
+            env.update(PGSSLCERT="client.crt", PGSSLKEY="client.key")
+        elif case["style"] == "worker":
+            env["CLEAR_PEM"] = keypair.get("clear", "no")
+    return env
 
 
 def settings(case, port):
-    direct = case["connection"] == "direct"
     env = {
-        "DATABASE_URL": connection(case, port),
         "TEST_PORT": str(port),
         "ERL_LIBS": str(BIN),
         "ERL_FLAGS": "+S 2:2",
         "SSL_CERT_FILE": str(Path("root.crt").absolute()),
     }
-    if case.get("startup"):
-        env["STARTUP"] = "yes"
-    if case["style"] == "net" and direct:
-        env["DATABASE_URL"] += ";Pooling=false"
+    if case.get("inline"):
+        env["INLINE"] = "yes"
     env.update(
         METHOD="cert" if case["method"] == "trust" else case["method"],
         CLEAR_PEM=case.get("clear", "no"),
     )
     if case.get("mode", case["recipe"]) == "dart-reload":
         env["RELOAD"] = "yes"
-    if case["group"] == "dart" and direct:
-        env["DATABASE_URL"] = env["DATABASE_URL"].split("&max_")[0]
     if case["style"] == "env":
         env.update(
             PGHOST="127.0.0.1",

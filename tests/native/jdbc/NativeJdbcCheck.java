@@ -2,6 +2,8 @@ import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import org.postgresql.ds.PGPoolingDataSource;
 import javax.sql.DataSource;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.*;
 import java.util.Properties;
 import java.util.Scanner;
@@ -23,17 +25,16 @@ public class NativeJdbcCheck {
             + "/postgres?" + login + "&sslmode=verify-full&sslrootcert=root.crt";
         var props = new Properties();
         if (mode.equals("blank")) props.setProperty("password", "");
-        if (mode.equals("value")) props.setProperty("password", System.getenv("STARTUP_PASSWORD"));
-        if (mode.equals("override")) {
-            props.setProperty("password", System.getenv("STARTUP_PASSWORD"));
-            url += "&password=wrong-url-value";
+        if (mode.equals("value") || mode.equals("override")) {
+            props.setProperty("password", Files.readString(Path.of("secret")));
         }
+        if (mode.equals("override")) url += "&password=wrong-url-value";
         var cfg = new HikariConfig();
         cfg.setJdbcUrl(url);
         cfg.setMinimumIdle(0);
         cfg.setMaximumPoolSize(2);
         cfg.setConnectionTimeout(2000);
-        if (mode.equals("hikari-value")) cfg.setPassword(System.getenv("STARTUP_PASSWORD"));
+        if (mode.equals("hikari-value")) cfg.setPassword(Files.readString(Path.of("secret")));
         var input = new Scanner(System.in);
         var legacy = mode.startsWith("pgpool-") ? new PGPoolingDataSource() : null;
         if (legacy != null) {

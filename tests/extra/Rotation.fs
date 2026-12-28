@@ -3,7 +3,7 @@ open Npgsql
 
 [<EntryPoint>]
 let main _ =
-    use pool = NpgsqlDataSource.Create(Environment.GetEnvironmentVariable("DATABASE_URL"))
+    use pool = NpgsqlDataSource.Create(IO.File.ReadAllText(Environment.GetEnvironmentVariable("DATABASE_URL_FILE")))
     use first = pool.OpenConnection()
     printfn "%d" first.ProcessID
     Console.ReadLine() |> ignore

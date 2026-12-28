@@ -1,23 +1,40 @@
 // Keep password file examples tied to the punctuation tests, independent of
 // whether the driver reread the file on the second connection.
-module.exports = function renderEscaping(rows, initial, client, repo) {
+module.exports = function renderEscaping(rows, initial, client, repo, ruleTests) {
   const group = rows[0].group;
   const notes = [];
   const file = rows.find((r) => r.passfile);
-  const failure = initial.find((r) => r.passfile === "escaped-only");
+  const failures = initial.filter((r) => r.passfile === "escaped-only");
   const pgpass = "https://www.postgresql.org/docs/current/libpq-pgpass.html";
   const connect = "https://www.postgresql.org/docs/current/libpq-connect.html#LIBPQ-CONNSTRING";
   const example = String.raw`<code>a:b\c</code>`;
   const escaped = String.raw`<code>a\:b\\c</code>`;
-  if (file?.passfile === "literal" && failure) {
-    notes.push(`Have the helper write ${example} unchanged in the
-      <a href="#${file.id}">last field of the password file</a>. Keep colons and backslashes literal.
-      The libpq form ${escaped} <a href="#${failure.id}">failed at first login</a> in this version.`);
+  if (["literal", "backslash"].includes(file?.passfile) && failures.length) {
+    const backslashOnly = file.passfile === "backslash";
+    const links = failures.map((failure) => {
+      const control = rows.find(
+        (r) => r.group === failure.group && r.connection === failure.connection && r.passfile === file.passfile,
+      );
+      if (!control) throw Error("Missing literal password control for " + failure.id);
+      const mode = failure.connection === "direct" ? "Direct" : "Pooled";
+      return `<a href="#${control.id}">${mode} · ${backslashOnly ? "Literal backslash" : "Literal"}</a> · <a href="#${failure.id}">${mode} · Escaped</a>`;
+    });
+    const guidance = backslashOnly
+      ? String.raw`Write backslashes literally in the password file, as in <code>a\b</code>.
+      Crystal splits the line at every colon, including <code>\:</code>, and keeps doubled
+      backslashes. Both ${example} and the libpq form ${escaped} failed at first login.
+      For a password containing a colon, pass the original value in
+      <a href="#live-reload"><code>PQ::ConnInfo</code></a>.`
+      : `Write ${example} unchanged in the last field of the password file.
+      The libpq form ${escaped} failed at first login (<code>28P01</code>) because this
+      driver kept the extra backslashes. The same escaped file worked with libpq.`;
+    return `<p>${guidance}</p>
+      <div class="rule-links">${links.join("<br>")}</div>${ruleTests(failures)}`;
   } else if (file?.passfile === "escaped") {
     notes.push(`In the <a href="#${file.id}">password file</a>, have the helper escape each
       colon and backslash with a backslash. For ${example}, write ${escaped} in the last field
       without quotes. This is the <a href="${pgpass}">libpq format</a>.`);
-  } else if (file || failure) {
+  } else if (file || failures.length) {
     throw Error("Review password file escaping for " + group);
   }
 

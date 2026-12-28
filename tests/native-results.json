@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-27",
+  "date": "2026-12-28",
   "postgres": "19.0",
-  "fingerprint": "9bcde1d1f80418359ce201aec8c6c9ba508e66b900714a278eab210d54d52041",
+  "fingerprint": "869f293124b8db1a239a503d4422947b558aeb93caba74bf2056554b18f01af1",
   "cases": [
     {
       "id": "go-direct-cert",

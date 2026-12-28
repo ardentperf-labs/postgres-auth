@@ -55,7 +55,7 @@ def digest():
         *SOURCES.values(),
         "../run.py",
         "../issuers.py",
-        "../providers/setup.sh",
+        "../providers/downloads.toml",
         "../pools/sources",
         "../pools/swift/Package.swift",
         "../pools/swift/Package.resolved",

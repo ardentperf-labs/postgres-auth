@@ -1,7 +1,6 @@
 """Measure password size at first login independently of credential refresh."""
 
 import argparse
-import errno
 import os
 import signal
 import subprocess as sp
@@ -26,22 +25,20 @@ def digest():
 
 def login(case, password):
     cmd, env = r.command(case)
+    # A password copied through exec would measure the OS launch limit.
+    assert all(password not in str(arg) for arg in cmd), case["id"]
+    assert all(password not in value for value in env.values()), case["id"]
     offset = Path("pg.log").stat().st_size
     with tempfile.TemporaryFile() as errors:
-        try:
-            p = sp.Popen(
-                cmd,
-                env=env,
-                stdin=sp.PIPE,
-                stdout=sp.PIPE,
-                text=True,
-                stderr=errors,
-                start_new_session=True,
-            )
-        except OSError as exc:
-            if exc.errno == errno.E2BIG and case.get("startup"):
-                return "environment"
-            raise
+        p = sp.Popen(
+            cmd,
+            env=env,
+            stdin=sp.PIPE,
+            stdout=sp.PIPE,
+            text=True,
+            stderr=errors,
+            start_new_session=True,
+        )
         try:
             # Let slower SCRAM implementations finish on large inputs.
             try:
@@ -64,8 +61,6 @@ def login(case, password):
                 return "checkout"
             errors.seek(0)
             error = errors.read(2500).decode(errors="replace")
-            if "FileTooBig" in error:
-                return "file"
             raise RuntimeError((case["id"], len(password), pid[:80], error[:350]))
         finally:
             if p.poll() is None:
@@ -156,8 +151,6 @@ def validate(cases, results):
         assert set(obs.values()) <= {
             "accepted",
             "authentication",
-            "environment",
-            "file",
             *TIMEOUTS,
         }
         low = max(int(n) for n, v in obs.items() if v == "accepted")

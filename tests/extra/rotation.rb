@@ -1,16 +1,17 @@
 require 'pg'
 require 'connection_pool'
 
-pool = ConnectionPool.new(size: 2) { PG.connect(ENV.fetch('DATABASE_URL')) }
+url = File.read(ENV.fetch('DATABASE_URL_FILE'))
+pool = ConnectionPool.new(size: 2) { PG.connect(url) }
 def report(client)
   puts client.backend_pid
   STDOUT.flush
   STDIN.gets
 end
 if ENV["DIRECT"] == "yes"
-  PG.connect(ENV.fetch("DATABASE_URL")) do |first|
+  PG.connect(url) do |first|
     report(first)
-    PG.connect(ENV.fetch("DATABASE_URL")) { |second| report(second) }
+    PG.connect(url) { |second| report(second) }
   end
   exit
 end

@@ -1,5 +1,7 @@
 # Java pool credential acquisition
 
+From the repository root, run `CASES=java docker buildx bake extensions` to replay this suite. [Run all pool suites](../README.md) to refresh the reports. The manual setup below is optional.
+
 Run the probe with JDK 25, the Python dependencies in `tests/requirements.txt`, and a PostgreSQL 19 installation available to the shared test harness. From the repository root, run:
 
 ```sh

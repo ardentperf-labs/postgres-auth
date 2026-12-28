@@ -19,9 +19,16 @@ program rotation
     end subroutine
   end interface
   type(c_ptr) :: held(2)
-  integer :: i
-  character(512) :: url
-  call get_environment_variable("DATABASE_URL",url)
+  integer :: i, config, n
+  character(:), allocatable :: path, url
+  call get_environment_variable("DATABASE_URL_FILE",length=n)
+  allocate(character(n) :: path)
+  call get_environment_variable("DATABASE_URL_FILE",path)
+  open(newunit=config,file=path,status="old",access="stream",form="unformatted")
+  inquire(unit=config,size=n)
+  allocate(character(n) :: url)
+  read(config) url
+  close(config)
   do i=1,2
     held(i)=connectdb(trim(url)//c_null_char)
     print *,pid(held(i))

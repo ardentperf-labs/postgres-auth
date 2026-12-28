@@ -24,6 +24,32 @@ preference.onchange = applyTheme;
 applyTheme();
 
 if ($(".driver-page")) initializeDriver();
+if ($(".contents")) initializeContents();
+
+function initializeContents() {
+  const links = [...document.querySelectorAll(".contents a")];
+  const headings = links.map((link) => document.getElementById(link.hash.slice(1)));
+  let current;
+  function markSection() {
+    let index = headings.findLastIndex((heading) => heading.getBoundingClientRect().top <= 100);
+    // Short final sections can share the same scroll position.
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 1) {
+      const target = links.findIndex((link) => link.hash === location.hash);
+      index =
+        target >= 0 && headings[target].getBoundingClientRect().top >= 0
+          ? target
+          : links.length - 1;
+    }
+    if (current === links[index]) return;
+    current?.removeAttribute("aria-current");
+    current = links[index];
+    current?.setAttribute("aria-current", "location");
+  }
+  window.addEventListener("scroll", markSection, { passive: true });
+  window.addEventListener("resize", markSection);
+  window.addEventListener("hashchange", markSection);
+  markSection();
+}
 
 function initializeDriver() {
   const picker = $(".mode-picker");

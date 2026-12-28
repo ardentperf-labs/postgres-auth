@@ -7,7 +7,7 @@
     (flush)
     (read-line)))
 (let [config (doto (HikariConfig.)
-               (.setJdbcUrl (System/getenv "DATABASE_URL"))
+               (.setJdbcUrl (slurp (System/getenv "DATABASE_URL_FILE")))
                (.setMinimumIdle 0)
                (.setMaximumPoolSize 2))]
   (if (= "yes" (System/getenv "DIRECT"))

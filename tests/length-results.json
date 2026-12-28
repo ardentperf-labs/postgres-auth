@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-20",
+  "date": "2026-12-28",
   "postgres": "19.0",
-  "fingerprint": "59deed672b86439acfdc6164e28d31123c02530c31484f5358d354587dd3b803",
+  "fingerprint": "3ad7596260492ddda27bdb74602415171a76e192822e8ba451ee266946a4d769",
   "results": {
     "direct-amp-pass": {
       "8192": "accepted",
@@ -78,30 +78,15 @@
       "65536": "accepted",
       "1048576": "accepted"
     },
-    "direct-crystal-startup": {
+    "direct-crystal-pass": {
       "8192": "accepted",
       "65536": "accepted",
-      "1048576": "environment",
-      "557056": "environment",
-      "311296": "environment",
-      "188416": "environment",
-      "126976": "accepted",
-      "157696": "environment",
-      "142336": "environment",
-      "134656": "environment",
-      "130816": "accepted",
-      "132736": "environment",
-      "131776": "environment",
-      "131296": "environment",
-      "131056": "accepted",
-      "131176": "environment",
-      "131116": "environment",
-      "131086": "environment",
-      "131071": "environment",
-      "131063": "environment",
-      "131059": "accepted",
-      "131061": "environment",
-      "131060": "accepted"
+      "1048576": "accepted"
+    },
+    "direct-crystal-pass-escaped": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
     },
     "direct-d-password": {
       "8192": "accepted",
@@ -121,32 +106,12 @@
     "direct-dart-startup": {
       "8192": "accepted",
       "65536": "accepted",
-      "1048576": "environment",
-      "557056": "environment",
-      "311296": "environment",
-      "188416": "environment",
-      "126976": "accepted",
-      "157696": "environment",
-      "142336": "environment",
-      "134656": "environment",
-      "130816": "accepted",
-      "132736": "environment",
-      "131776": "environment",
-      "131296": "environment",
-      "131056": "environment",
-      "130936": "accepted",
-      "130996": "environment",
-      "130966": "accepted",
-      "130981": "environment",
-      "130973": "environment",
-      "130969": "environment",
-      "130967": "environment"
+      "1048576": "accepted"
     },
     "direct-dead-login": {
       "8192": "accepted",
       "65536": "accepted",
-      "1048576": "timeout",
-      "524288": "accepted"
+      "1048576": "accepted"
     },
     "direct-diesel-pass": {
       "8192": "accepted",
@@ -435,23 +400,8 @@
     },
     "direct-pgzig-startup": {
       "8192": "accepted",
-      "65536": "file",
-      "36864": "file",
-      "22528": "file",
-      "15360": "accepted",
-      "18944": "file",
-      "17152": "file",
-      "16256": "accepted",
-      "16704": "file",
-      "16480": "file",
-      "16368": "accepted",
-      "16424": "file",
-      "16396": "file",
-      "16382": "accepted",
-      "16389": "file",
-      "16385": "file",
-      "16383": "accepted",
-      "16384": "file"
+      "65536": "accepted",
+      "1048576": "accepted"
     },
     "direct-php-password": {
       "8192": "accepted",
@@ -698,30 +648,15 @@
       "65536": "accepted",
       "1048576": "accepted"
     },
-    "pooled-crystal-startup": {
+    "pooled-crystal-pass": {
       "8192": "accepted",
       "65536": "accepted",
-      "1048576": "environment",
-      "557056": "environment",
-      "311296": "environment",
-      "188416": "environment",
-      "126976": "accepted",
-      "157696": "environment",
-      "142336": "environment",
-      "134656": "environment",
-      "130816": "accepted",
-      "132736": "environment",
-      "131776": "environment",
-      "131296": "environment",
-      "131056": "accepted",
-      "131176": "environment",
-      "131116": "environment",
-      "131086": "environment",
-      "131071": "environment",
-      "131063": "environment",
-      "131059": "accepted",
-      "131061": "environment",
-      "131060": "accepted"
+      "1048576": "accepted"
+    },
+    "pooled-crystal-pass-escaped": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
     },
     "pooled-dart-login": {
       "8192": "accepted",
@@ -731,27 +666,7 @@
     "pooled-dart-startup": {
       "8192": "accepted",
       "65536": "accepted",
-      "1048576": "environment",
-      "557056": "environment",
-      "311296": "environment",
-      "188416": "environment",
-      "126976": "accepted",
-      "157696": "environment",
-      "142336": "environment",
-      "134656": "environment",
-      "130816": "accepted",
-      "132736": "environment",
-      "131776": "environment",
-      "131296": "environment",
-      "131056": "environment",
-      "130936": "accepted",
-      "130996": "environment",
-      "130966": "environment",
-      "130951": "environment",
-      "130943": "accepted",
-      "130947": "environment",
-      "130945": "environment",
-      "130944": "environment"
+      "1048576": "accepted"
     },
     "pooled-dbcp-pass": {
       "8192": "accepted",
@@ -776,8 +691,7 @@
     "pooled-dead-login": {
       "8192": "accepted",
       "65536": "accepted",
-      "1048576": "timeout",
-      "524288": "accepted"
+      "1048576": "accepted"
     },
     "pooled-diesel-pass": {
       "8192": "accepted",
@@ -792,10 +706,7 @@
     "pooled-erl-password": {
       "8192": "accepted",
       "65536": "accepted",
-      "1048576": "checkout",
-      "524288": "checkout",
-      "262144": "checkout",
-      "131072": "checkout"
+      "1048576": "accepted"
     },
     "pooled-ex-password": {
       "8192": "accepted",
@@ -1024,23 +935,8 @@
     },
     "pooled-pgzig-startup": {
       "8192": "accepted",
-      "65536": "file",
-      "36864": "file",
-      "22528": "file",
-      "15360": "accepted",
-      "18944": "file",
-      "17152": "file",
-      "16256": "accepted",
-      "16704": "file",
-      "16480": "file",
-      "16368": "accepted",
-      "16424": "file",
-      "16396": "file",
-      "16382": "accepted",
-      "16389": "file",
-      "16385": "file",
-      "16383": "accepted",
-      "16384": "file"
+      "65536": "accepted",
+      "1048576": "accepted"
     },
     "pooled-pq-pass": {
       "8192": "accepted",

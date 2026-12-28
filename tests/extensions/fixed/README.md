@@ -1,5 +1,7 @@
 # Zeos driver provider and startup credential checks
 
+From the repository root, run `CASES=fixed docker buildx bake extensions` to replay this suite. [Run all pool suites](../README.md) to refresh the reports. The manual setup below is optional.
+
 These probes run against a temporary PostgreSQL cluster. The Zeos probe
 checks the application provider's username, password, and client certificate
 in the same stock pool. The remaining probes check the startup configuration

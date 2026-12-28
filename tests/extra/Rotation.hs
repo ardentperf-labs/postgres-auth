@@ -16,7 +16,7 @@ report c = do
 
 main :: IO ()
 main = do
-  dsn <- B.pack <$> getEnv "DATABASE_URL"
+  dsn <- getEnv "DATABASE_URL_FILE" >>= B.readFile
   let config = defaultPoolConfig (connectPostgreSQL dsn) close 60 2
   direct <- getEnv "DIRECT"
   let single = bracket (connectPostgreSQL dsn) close

@@ -12,7 +12,7 @@ def open_login : DB::Connection
   PG::Connection.new(DB::Connection::Options.new, info)
 end
 
-if ENV["METHOD"] != "cert" && !ENV["STARTUP"]?
+if ENV["METHOD"] != "cert" && !ENV["PGPASSFILE"]?
   options = DB::Pool::Options.new(initial_pool_size: 0, max_pool_size: 2)
   pool = DB::Pool(DB::Connection).new(options) { open_login } unless ENV["DIRECT"] == "yes"
   held = [] of DB::Connection
@@ -28,10 +28,11 @@ if ENV["METHOD"] != "cert" && !ENV["STARTUP"]?
   exit
 end
 
+url = File.read(ENV["DATABASE_URL_FILE"])
 if ENV["DIRECT"] == "yes"
   held = [] of DB::Connection
   2.times do
-    client = DB.connect(ENV["DATABASE_URL"])
+    client = DB.connect(url)
     held << client
     puts client.scalar("select pg_backend_pid()")
     STDOUT.flush
@@ -40,7 +41,7 @@ if ENV["DIRECT"] == "yes"
   held.each(&.close)
   exit
 end
-DB.open(ENV["DATABASE_URL"]) do |db|
+DB.open(url) do |db|
   held = [] of DB::Connection
   2.times do
     client = db.checkout

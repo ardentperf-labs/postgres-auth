@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent
 def run(folder):
     env = os.environ.copy()
     if folder.name == "web" and (folder / "vendor/bundle").is_dir():
-        env.setdefault("BUNDLE_PATH", str(folder / "vendor/bundle"))
+        env.setdefault("BUNDLE_PATH", str(folder.resolve() / "vendor/bundle"))
     subprocess.run([sys.executable, folder / "check.py"], check=True, env=env)
     print(f"{folder.name} passed", flush=True)
 

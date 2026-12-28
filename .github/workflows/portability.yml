@@ -1,0 +1,44 @@
+name: Test portability
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portability-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker buildx bake --check test live extensions
+      - run: docker buildx bake smoke toolchain-check
+      - run: docker buildx bake site
+      - run: docker buildx bake native spring ui
+
+  checkout:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check for changed line endings and case collisions
+        shell: bash
+        run: |
+          git ls-files --format='%(objectname) %(path)' > .git/expected-hashes
+          git ls-files > .git/paths
+          git hash-object --no-filters --stdin-paths < .git/paths > .git/actual-hashes
+          paste -d ' ' .git/actual-hashes .git/paths | diff -u .git/expected-hashes -

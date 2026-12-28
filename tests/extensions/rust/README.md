@@ -1,5 +1,7 @@
 # Rust pool rotation probes
 
+From the repository root, run `CASES=rust docker buildx bake extensions` to replay this suite. [Run all pool suites](../README.md) to refresh the reports. The manual setup below is optional.
+
 Run from the repository root with Rust 1.93.1 or newer, the PostgreSQL fixture binaries required by `tests/run.py`, Python with `tests/requirements.txt` installed, and the OpenSSL and libpq development packages. Run as an unprivileged user who can start a temporary PostgreSQL cluster.
 
 ```sh

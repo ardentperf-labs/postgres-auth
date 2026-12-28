@@ -11,12 +11,12 @@ import shutil
 import socket
 import subprocess as sp
 import sys
+import sysconfig
 import tempfile
 import time
 from contextlib import chdir, contextmanager
 from functools import partial
 from pathlib import Path
-from urllib.parse import quote
 
 import languages
 import psycopg
@@ -39,7 +39,7 @@ BIN = Path(
 
 def psql_env():
     if BIN == PGDG / "postgresql/19/bin":
-        return {"LD_LIBRARY_PATH": str(PGDG / "x86_64-linux-gnu")}
+        return {"LD_LIBRARY_PATH": str(PGDG / sysconfig.get_config_var("MULTIARCH"))}
     return {}
 
 
@@ -201,7 +201,7 @@ def publish(path, text):
     replace("secret.tmp", path)
 
 
-def rotate(stage, method, issue, literal=False):
+def rotate(stage, method, issue, literal=False, *, punctuation=":\\"):
     if stage == "a" or method == "cert":
         for ext in ["crt", "key", "pk8"]:
             replace(stage + "." + ext, "client." + ext)
@@ -216,7 +216,7 @@ def rotate(stage, method, issue, literal=False):
         control(user, password=pwd)
     elif method == "username":
         if stage == "a":
-            pwd = long_password()
+            pwd = long_password(punctuation)
             set_password(pwd, "next_app")
             # Both identities must stay valid to make a cached username observable.
             for role in ("app", "next_app"):
@@ -333,7 +333,10 @@ def command(case, binary=None, keypair=None):
         str(port),
     ]
     env = {
-        k: v for k, v in os.environ.items() if not k.startswith("PG") and k != "KEYPAIR"
+        k: v
+        for k, v in os.environ.items()
+        if not k.startswith("PG")
+        and k not in ("KEYPAIR", "DATABASE_URL", "DATABASE_URL_FILE")
     }
     env.update(HOME=os.getcwd(), DIRECT="yes" if direct else "no")
     if case.get("service"):
@@ -342,20 +345,9 @@ def command(case, binary=None, keypair=None):
         env.update(PGPASSFILE=str(Path("pgpass").resolve()))
     if case["runner"] in languages.commands:
         cmd = commands[case["runner"]]
-        env.update(languages.settings(case, port))
-    if case.get("startup"):
-        password = Path("secret").read_text().rstrip("\n")
-        if case["group"] == "dart":
-            env["DATABASE_URL"] = env["DATABASE_URL"].replace(
-                "password=VALUE", "password=" + quote(password, safe="")
-            )
-        else:
-            env["PGPASSWORD"] = password
-            env.pop("PGPASSFILE", None)
+        env.update(languages.prepare(case, port, keypair))
     if keypair:
         env["KEYPAIR"] = keypair["recipe"]
-        if case["runner"] in languages.commands:
-            languages.add_keypair(case, keypair, env)
     return cmd, env
 
 
@@ -372,11 +364,16 @@ def check(
         keypair
     )
     first_role = "reader" if cert and not keypair else "app"
-    literal = case.get("passfile") == "literal"
+    # Crystal splits the password file on every colon, including escaped ones.
+    backslash = case.get("passfile") == "backslash"
+    literal = backslash or case.get("passfile") == "literal"
+    punctuation = "\\" if backslash else ":\\"
     setup = "password" if keypair and method == "cert" else method
+    if keypair and setup == "password":
+        issue = partial(long_password, punctuation)
     if case.get("passwordTLS"):
         setup, issue = "password", long_password
-    initial = rotate("a", setup, issue, literal)
+    initial = rotate("a", setup, issue, literal, punctuation=punctuation)
     if method == "username":
         first_role = initial
     cmd, env = command(case, binary, keypair)
@@ -384,14 +381,29 @@ def check(
     if case.get("passfile") == "escaped-only":
         # Confirm the password itself works and the same file works in libpq.
         control(passfile="pgpass")
-        result = sp.run(
-            cmd, check=False, env=env, capture_output=True, text=True, timeout=10
-        )
-        assert result.returncode and not result.stdout
-        assert 'password authentication failed for user "app"' in result.stderr or (
-            'code: "28P01"' in result.stderr
-            and "password authentication failed" in result.stderr
-        ), result.stderr[:400]
+        value = Path("secret").read_text().rstrip("\n")
+        # Crystal treats even an escaped colon as a field separator. Test both
+        # representations against the same password and require its parser warning.
+        colon = case["group"] == "crystal" and ":" in value
+        for raw in (False, True) if colon else (False,):
+            if raw:
+                publish("pgpass", f"127.0.0.1:{port}:postgres:app:{value}\n")
+            result = sp.run(
+                cmd, check=False, env=env, capture_output=True, text=True, timeout=10
+            )
+            assert result.returncode
+            if colon:
+                assert len(result.stdout.splitlines()) == 1
+                assert (
+                    "PGPass file does not appear to be properly formatted"
+                    in result.stdout
+                )
+            else:
+                assert not result.stdout
+            assert 'password authentication failed for user "app"' in result.stderr or (
+                'code: "28P01"' in result.stderr
+                and "password authentication failed" in result.stderr
+            ), result.stderr[:400]
         return "initial"
     with open("tls-errors", "w") as errors:
         p = sp.Popen(
@@ -402,7 +414,8 @@ def check(
             env=env,
             stderr=errors
             if trust
-            or case.get("startup")
+            or case.get("inline")
+            or backslash
             or case["group"] in ("pgzig", "nio", "moon", "nav")
             else None,
         )
@@ -450,7 +463,7 @@ def check(
             # The URL-only examples surface login errors by exiting. Require
             # PostgreSQL's SQLSTATE for this attempt, after the control probes.
             if (
-                case.get("startup") or case.get("style") == "fixed"
+                case.get("inline") or backslash or case.get("style") == "fixed"
             ) and method == "password":
                 with open("pg.log") as log:
                     log.seek(login_offset)
@@ -533,7 +546,6 @@ def combinations(cases, selected):
                 for axis in ("cert", "password", "username"):
                     result = check(
                         login,
-                        issue=None if axis == "username" else long_password,
                         binary=binary,
                         keypair=key,
                         axis=axis,
@@ -561,12 +573,14 @@ def rotations(selected):
     for case in selected:
         if case["method"] == "password":
             marks = [":\\"]
-            if "passfile" in case:
+            if case.get("passfile") == "backslash":
+                marks = ["", "\\"]
+            elif "passfile" in case:
                 marks.extend([":", "\\"])
             for mark in marks:
                 record(
                     case,
-                    "4096 " + mark,
+                    "4096 " + (mark or "plain"),
                     issue=partial(long_password, mark),
                 )
             continue

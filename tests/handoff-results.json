@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-20",
+  "date": "2026-12-28",
   "postgres": "19.0",
-  "fingerprint": "3bd10c499acdfc11abed6121f8d7f742938b28075623a76d53e2fe00d352c318",
+  "fingerprint": "a38f7ddaac385a06228c96d8696bd72025b59e02bc03f8ec662603ed132b775c",
   "psql": "19.0",
   "trust": {
     "originalRoot": "untrusted",

@@ -116,7 +116,7 @@ def main():
                 "connection_pool::v_create",
                 "auto pool = tao::pq::connection_pool::create<credential_pool>(info);",
                 (
-                    "The override supplied current libpq environment defaults during the base factory call. "
+                    "The override set libpq environment defaults inside the running process for every physical connection, including the first. "
                     "The pass-key constructor prevents the override from constructing the connection directly. "
                     "Mutating process-wide environment variables is unsafe when connections open concurrently."
                 ),
@@ -154,6 +154,7 @@ def main():
                     description,
                     cmd + [method],
                     env=env,
+                    sizes=group == "tao" and method == "password",
                     source="Process environment"
                     if group == "tao" or (group == "amp" and method == "cert")
                     else None,

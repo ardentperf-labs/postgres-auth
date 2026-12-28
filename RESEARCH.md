@@ -37,7 +37,11 @@ Publish each observed priority rule on that driver’s page. Name the field, win
 
 ## 3. Establish a viable first login
 
-Start with one known login over verified TLS. Document the precise startup settings, required omissions, effective user, helper output, field escaping, ownership and file mode. Repeat with punctuation and long tokens. Measure the first-login size independently with plain ASCII, bounded searches and adjacent failure checks. A timeout gives a lower bound. Preserve format failures and size measurements on the driver page outside the rotation matrix.
+Start with one known login over verified TLS. Document the precise startup settings, required omissions, effective user, helper output, field escaping, ownership and file mode. Repeat with punctuation and long tokens. Use a working control to isolate what the driver did. Keep first-login failures as evidence under the precedence or escaping rule they establish. Retain the individual test IDs and reproduction commands. Only successful first logins qualify for the rotation matrix.
+
+Measure password length separately with plain ASCII, bounded searches and repeated adjacent success and failure checks. Remove artificial limits from the test client and rerun the original case. A timeout establishes only a lower bound.
+
+Use the same credential source on the first and subsequent logins. For a callback or factory, fetch the initial password there too. A fixed URL can be assembled once inside the client. Keep the measured password out of the launch environment and command-line arguments. Test environment precedence and process launch limits separately. The directory flags a driver if any tested driver or pool input has a confirmed limit below 1 MiB. Name the limiting step on the driver page.
 
 ## 4. Change a single input
 
@@ -47,6 +51,8 @@ Use an isolated local server per worker. Hold the original session, publish a co
 * **Restart/reload required** means the working setup retained old state or failed after replacement. Assume a clean restart with refreshed effective inputs. Test application reloads separately. Updating a shadowed file cannot override a stale explicit value.
 
 Publish direct rotation results for credentials passed by reference, including files read only when parsing connection settings. Keep direct checks with fixed inputs on the driver page when they establish precedence, role selection or password limits. Include both delivery methods for pools to show caching and credential callbacks.
+
+Apply the startup environment rule to the field under test. Keep inherited passwords and usernames as precedence or role-selection evidence only. A fixed username can accompany a rotating password. File paths and service names can remain in the launch environment because the helper can replace their contents. When the application reads a connection string from a file once, classify each field by what the driver receives. Test callbacks that set process variables after launch separately, using the same callback for the initial and later connections.
 
 Preserve raw observations and versions. Do not show a third result for untested setups. Distinguish settings from application code in the matrix. Identify callback interfaces separately from explicit updates and checkout arguments. Keep pool replacement under live reload.
 

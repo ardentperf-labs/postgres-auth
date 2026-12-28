@@ -24,7 +24,7 @@ def digest():
         "src/main/java/demo/Probe.java",
         "../run.py",
         "../issuers.py",
-        "../providers/setup.sh",
+        "../providers/downloads.toml",
     )
     return hashlib.sha256(
         b"\0".join((HERE / f).read_bytes() for f in files)

@@ -17,11 +17,11 @@ if len(sys.argv) > 1:
         "group": key,
         "method": method,
         "connection": "pooled",
-        "style": "worker",
+        "style": "url" if key == "dart" and method == "cert" else "worker",
         "clear": "yes",
         "recipe": "dart-reload" if key == "dart" and method == "cert" else "login",
     }
-    env = lang.settings(case, os.environ["PORT"])
+    env = lang.prepare(case, os.environ["PORT"])
     env.update(DIRECT="no")
     cmd = lang.commands[key]
     os.execvpe(cmd[0], cmd, dict(os.environ, **env))

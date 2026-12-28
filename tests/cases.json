@@ -429,16 +429,28 @@
     "runner": "crystal",
     "access": "config",
     "style": "url",
-    "startup": true,
+    "passfile": "backslash",
     "cases": [
-      {"id": "direct-crystal-startup", "method": "password", "expect": "rejected",
-       "name": "PGPASSWORD at startup"},
-      {"id": "pooled-crystal-startup", "method": "password", "expect": "rejected",
-       "name": "PGPASSWORD at startup"},
-      {"id": "direct-crystal-startup-user", "method": "username", "expect": "oldUser", "mode": "crystal-startup",
-       "usernameOnly": true, "name": "Username in URL · Password in PGPASSWORD"},
-      {"id": "pooled-crystal-startup-user", "method": "username", "expect": "oldUser", "mode": "crystal-startup",
-       "usernameOnly": true, "name": "Username in URL · Password in PGPASSWORD"}
+      {"id": "direct-crystal-pass", "method": "password", "expect": "fresh",
+       "name": "DB.connect · PGPASSFILE"},
+      {"id": "pooled-crystal-pass", "method": "password", "expect": "rejected",
+       "name": "DB.open · PGPASSFILE"},
+      {"id": "direct-crystal-pass-user", "method": "username", "expect": "oldUser",
+       "usernameOnly": true, "name": "Username in URL · PGPASSFILE"},
+      {"id": "pooled-crystal-pass-user", "method": "username", "expect": "oldUser",
+       "usernameOnly": true, "name": "Username in URL · PGPASSFILE"}
+    ]
+  },
+  {
+    "group": "crystal",
+    "runner": "crystal",
+    "access": "config",
+    "style": "url",
+    "passfile": "escaped-only",
+    "name": "Password file with libpq escapes",
+    "cases": [
+      {"id": "direct-crystal-pass-escaped", "method": "password", "expect": "initial"},
+      {"id": "pooled-crystal-pass-escaped", "method": "password", "expect": "initial"}
     ]
   },
   {
@@ -526,16 +538,16 @@
     "runner": "dart",
     "access": "url",
     "style": "url",
-    "startup": true,
+    "inline": true,
     "cases": [
       {"id": "direct-dart-startup", "method": "password", "expect": "rejected",
-       "name": "Connection.openFromUrl · Password at startup"},
+       "name": "Connection.openFromUrl · Password in URL"},
       {"id": "pooled-dart-startup", "method": "password", "expect": "rejected",
-       "name": "Pool.withUrl · Password at startup"},
+       "name": "Pool.withUrl · Password in URL"},
       {"id": "direct-dart-startup-user", "method": "username", "expect": "oldUser", "mode": "dart-startup",
-       "usernameOnly": true, "name": "Username and password in startup URL"},
+       "usernameOnly": true, "name": "Username and password in URL"},
       {"id": "pooled-dart-startup-user", "method": "username", "expect": "oldUser", "mode": "dart-startup",
-       "usernameOnly": true, "name": "Username and password in startup URL"}
+       "usernameOnly": true, "name": "Username and password in URL"}
     ]
   },
   {

@@ -33,7 +33,12 @@ main() ->
         false -> {ok,P} = poolboy:start_link([{worker_module,?MODULE},{size,0},{max_overflow,2}], []), P
     end,
     Held = [begin
-        Client = case Direct of true -> {ok,C}=start_link([]), C; false -> poolboy:checkout(Pool) end,
+        %% Let the test harness enforce its login deadline. The default five-second
+        %% checkout can expire while a new worker authenticates a long password.
+        Client = case Direct of
+            true -> {ok,C}=start_link([]), C;
+            false -> poolboy:checkout(Pool, true, infinity)
+        end,
         io:format("~p~n",[epgsql:get_backend_pid(Client)]),
         io:get_line(""),
         Client

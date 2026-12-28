@@ -1,12 +1,14 @@
 // Only compare sources exercised together. Keep the evidence on this binding's page.
-module.exports = function precedence(driver, cases, mode) {
+module.exports = function precedence(driver, cases, mode, ruleTests) {
   const rules = [];
   const cited = new Set();
   const add = (field, finding, checks) => {
+    const trials = [];
     const evidence = checks
       .map(([id, label, expected]) => {
         const trial = cases.find((c) => c.id === id);
         if (!trial || trial.result !== expected) throw Error("Review precedence for " + id);
+        trials.push(trial);
         cited.add(id);
         return '<a href="#' + id + '">' + label + "</a>";
       })
@@ -18,13 +20,15 @@ module.exports = function precedence(driver, cases, mode) {
         finding +
         '<div class="rule-links">' +
         evidence +
-        "</div></dd>",
+        "</div>" +
+        ruleTests(trials) +
+        "</dd>",
     );
   };
   if (driver === "java-pgjdbc") {
     add(
       "JDBC password",
-      "A password in the URL took priority over the DriverManager properties. A password in Properties or HikariConfig took priority over the default password file. Remove the explicit password to use that file.",
+      "A wrong password in the JDBC URL overrode the working DriverManager property and Postgres rejected the login (<code>28P01</code>). A password in Properties or HikariConfig also took priority over the default password file. Omit both explicit passwords to use the file.",
       [
         ["jdbc-native-override", "URL over Properties", "initial"],
         ["jdbc-native-value", "Properties over file", "rejected"],
@@ -33,7 +37,7 @@ module.exports = function precedence(driver, cases, mode) {
     );
     add(
       "Omitted or blank",
-      "Omitting the password allowed lookup in the Java user’s home directory. An empty DriverManager password property blocked that lookup and the first login failed.",
+      "Omitting the password let pgJDBC use <code>~/.pgpass</code>. Setting the DriverManager password property to an empty string blocked that lookup. When the server requested SCRAM, pgJDBC refused the empty password (<code>08004</code>).",
       [
         ["jdbc-native-omit", "Omitted", "fresh"],
         ["jdbc-native-blank", "Empty string", "initial"],
@@ -84,7 +88,7 @@ module.exports = function precedence(driver, cases, mode) {
       variants.map(([name, label]) => ["go-" + name + "-" + test, label, expected]);
     add(
       pgx ? "DSN password · 5.13.0" : "DSN password",
-      "An explicit password in the keyword DSN took priority over both <code>PGPASSWORD</code> and the password file. A wrong DSN password stopped the first login.",
+      "The password in the keyword DSN took priority over both <code>PGPASSWORD</code> and the password file. With a wrong DSN password, Postgres rejected the login (<code>28P01</code>) even though both other sources held the working token.",
       checks("override", "initial"),
     );
     const path = pgx ? "<code>passfile</code>" : "<code>PGPASSFILE</code>";
@@ -159,7 +163,12 @@ module.exports = function precedence(driver, cases, mode) {
     const services = cases.filter((c) => c.source === "Service user" && !c.suite);
     const field =
       pinned.source === "PGUSER" ? "<code>PGUSER</code>" : "The username in the connection string";
-    const checks = [[pinned.id, "Fixed user", "oldUser"]];
+    const checks =
+      pinned.source === "PGUSER"
+        ? cases
+            .filter((c) => c.source === "PGUSER")
+            .map((c) => [c.id, "PGUSER · " + mode(c), "oldUser"])
+        : [[pinned.id, "Fixed user", "oldUser"]];
     let note = field + " selected the role. A new entry in the password file did not switch users.";
     const fresh = services.find((c) => c.result === "fresh");
     if (fresh) {
@@ -173,12 +182,11 @@ module.exports = function precedence(driver, cases, mode) {
     }
     add("Role selection", note, checks);
   }
-  if (!rules.length) return { html: "", jump: "", cited };
+  if (!rules.length) return { html: "", cited };
   const roleOnly = rules.length === 1 && pinned;
   const heading = roleOnly ? "How the driver selects the role" : "Credential precedence";
   return {
     cited,
-    jump: '<a href="#precedence">' + (roleOnly ? "Role selection" : "Precedence") + "</a>",
     html:
       '<section class="precedence"><h2 id="precedence">' +
       heading +

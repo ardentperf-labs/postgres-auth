@@ -3,13 +3,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crystal · crystal-pg credential rotation | Postgres Auth</title>
-<meta name="description" content="Connection settings, credential file formats, rotation results, reload and restart options and maximum password lengths for Crystal · crystal-pg.">
+<meta name="description" content="Connection settings, credential file formats, rotation results, reload and restart options and tested password lengths for Crystal · crystal-pg.">
 <link rel="canonical" href="https://ardentperf-labs.github.io/postgres-auth/drivers/crystal-crystal-pg/">
 <link rel="sitemap" type="application/xml" href="../../sitemap.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Postgres Auth">
 <meta property="og:title" content="Crystal · crystal-pg credential rotation">
-<meta property="og:description" content="Connection settings, credential file formats, rotation results, reload and restart options and maximum password lengths for Crystal · crystal-pg.">
+<meta property="og:description" content="Connection settings, credential file formats, rotation results, reload and restart options and tested password lengths for Crystal · crystal-pg.">
 <meta property="og:url" content="https://ardentperf-labs.github.io/postgres-auth/drivers/crystal-crystal-pg/">
 <meta property="og:image" content="https://ardentperf-labs.github.io/postgres-auth/assets/elephant-engraving.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -26,16 +26,16 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../../style.css?v=31">
+<link rel="stylesheet" href="../../style.css?v=32">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../../app.js?v=22"></script>
+<script defer src="../../app.js?v=23"></script>
 </head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
     <a class="brand" href="../../"
       ><img src="../../assets/mark.svg" width="32" height="36" alt="" />Postgres Auth</a
     >
-    <nav aria-label="Primary"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a aria-current="page" href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../testing/">About</a></nav>
+    <nav aria-label="Primary"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a aria-current="page" href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../about/">About</a></nav>
     <div class="actions">
       <a href="https://github.com/ardentperf-labs/postgres-auth" aria-label="GitHub repository"
         ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -61,8 +61,13 @@
     <a class="back" href="../../drivers/">All drivers</a>
   </div>
   <h1><img src="../../assets/crystal.svg" alt="Crystal" aria-hidden="true"><em>Crystal</em> · crystal-pg</h1>
-  <p class="lead">crystal-pg 0.32.0 · crystal-db 0.15.0</p>
-  <div class="jump-list"><a href="#interfaces">Interfaces</a><a href="#escaping">Escaping</a><a href="#lengths">Password length</a><a href="#live-reload">Live reload</a><a href="#app-credentials">App credentials</a></div>
+  <p class="lead"><a href="#direct-crystal-pass">DB.connect</a> reread the password file. A pool created with <a href="#pooled-crystal-pass">DB.open</a> kept the first password. For passwords containing a colon, use the <a href="#live-reload">connection factory</a>.</p>
+  <div class="contents">
+    <nav aria-labelledby="contents-title">
+      <strong id="contents-title">On this page</strong>
+      <ol><li><a href="#rotation">Rotation results</a></li><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#precedence">How the driver selects the role</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#live-reload">Live reload</a></li><li><a href="#app-credentials">App-supplied credentials</a></li></ol>
+    </nav>
+  </div>
   <h2 id="rotation">Rotation results</h2>
   <div id="observations">
     <div class="mode-picker" role="group" aria-label="Connection mode" hidden>
@@ -75,86 +80,138 @@
    <div class="record">
     <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. </p>
     <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
-    <div class="proof-links"><a href="#direct-crystal-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L397-L410">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-crystal-cert</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#direct-crystal-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L397-L410">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-crystal-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-crystal-cert" class="observation" data-mode="db-pool">
    <summary><span>Cert + key paths<small><span class="trial-mode">DB::Pool</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. </p>
     <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
-    <div class="proof-links"><a href="#pooled-crystal-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L397-L410">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-crystal-cert</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-crystal-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L397-L410">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-crystal-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
-  </details></div></section><section class="result-field"><h3 id="password">Password</h3><div class="trial-group" data-label="DB::Pool"><details id="pooled-crystal-startup" class="observation" data-mode="db-pool">
-   <summary><span>PGPASSWORD<small><span class="trial-mode">DB::Pool</span>URI</small></span><span class="state warn">Restart/reload required</span></summary>
+  </details></div></section><section class="result-field"><h3 id="password">Password</h3><div class="trial-group" data-label="Direct"><details id="direct-crystal-pass" class="observation" data-mode="direct">
+   <summary><span>PGPASSFILE<small><span class="trial-mode">Direct</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
-    <p><strong>By value.</strong> The next login was rejected after password rotation. </p>
+    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Omit PGPASSWORD and the URL password. Use a password without a colon and write backslashes literally.</p>
     <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt
-PGPASSWORD=VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-crystal-startup">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L427-L443">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-crystal-startup</code><button class="copy">Copy command</button></div>
+PGPASSFILE=/run/postgres/pgpass
+
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#direct-crystal-pass">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L427-L443">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-crystal-pass&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
-  </details></div></section><section class="result-field"><h3 id="username">Username</h3><div class="trial-group" data-label="DB::Pool"><details id="pooled-crystal-startup-user" class="observation" data-mode="db-pool">
+  </details></div><div class="trial-group" data-label="DB::Pool"><details id="pooled-crystal-pass" class="observation" data-mode="db-pool">
+   <summary><span>PGPASSFILE<small><span class="trial-mode">DB::Pool</span>URI</small></span><span class="state warn">Restart/reload required</span></summary>
+   <div class="record">
+    <p><strong>By reference.</strong> The next login was rejected after password rotation. Omit PGPASSWORD and the URL password. Use a password without a colon and write backslashes literally.</p>
+    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt
+PGPASSFILE=/run/postgres/pgpass
+
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#pooled-crystal-pass">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L427-L443">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-crystal-pass&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div></section><section class="result-field"><h3 id="username">Username</h3><div class="trial-group" data-label="DB::Pool"><details id="pooled-crystal-pass-user" class="observation" data-mode="db-pool">
    <summary><span>Inline user<small><span class="trial-mode">DB::Pool</span>URI</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
     <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
     <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt
-PGPASSWORD=VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-crystal-startup-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L427-L443">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-crystal-startup-user</code><button class="copy">Copy command</button></div>
+PGPASSFILE=/run/postgres/pgpass
+
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#pooled-crystal-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L427-L443">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-crystal-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></section><section class="result-field"><h3 id="server-ca">Server CA</h3><div class="trial-group" data-label="All modes"><details id="direct-crystal-trust" class="observation" data-mode="direct">
    <summary><span>Root CA path<small><span class="trial-mode">Direct</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
     <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
-    <div class="proof-links"><a href="#direct-crystal-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L397-L410">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-crystal-trust</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#direct-crystal-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L397-L410">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-crystal-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-crystal-trust" class="observation" data-mode="db-pool">
    <summary><span>Root CA path<small><span class="trial-mode">DB::Pool</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
     <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
-    <div class="proof-links"><a href="#pooled-crystal-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L397-L410">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh pooled-crystal-trust</code><button class="copy">Copy command</button></div>
+    <div class="proof-links"><a href="#pooled-crystal-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L397-L410">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-crystal-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></section>
-
   </div>
   <h2 id="interfaces">Connection interfaces</h2>
   <p><code>DB.connect / DB.open</code></p>
-
-  <dl class="choices"><dt>URI<small>String / String + env</small></dt><dd><div>By reference · <a href="#direct-crystal-cert">Cert + key paths</a>, <a href="#direct-crystal-trust">Root CA path</a></div><div>By value · <a href="#direct-crystal-startup">PGPASSWORD</a>, <a href="#pooled-crystal-startup-user">Inline user</a></div></dd></dl>
-  <details class="input-checks length-replay"><summary>Fixed inputs on direct connections</summary>
-          <div class="record"><details id="direct-crystal-startup" class="observation" data-mode="direct">
-   <summary><span>PGPASSWORD<small><span class="trial-mode">Direct</span>URI</small></span></summary>
+  <p class="versions">crystal-pg 0.32.0 · crystal-db 0.15.0</p>
+  <dl class="choices"><dt>URI<small>String / String + env</small></dt><dd><div>By reference · <a href="#direct-crystal-cert">Cert + key paths</a>, <a href="#direct-crystal-pass">PGPASSFILE</a>, <a href="#direct-crystal-trust">Root CA path</a></div><div>By value · <a href="#direct-crystal-pass-user">Inline user</a></div></dd></dl>
+  <details class="input-checks length-replay"><summary>Fixed inputs used in supporting tests</summary>
+          <div class="record"><details id="direct-crystal-pass-user" class="observation" data-mode="direct">
+   <summary><span>Inline user<small><span class="trial-mode">Direct</span>URI</small></span></summary>
    <div class="record">
-    <p><strong>By value.</strong> The next login was rejected after password rotation. </p>
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
     <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt
-PGPASSWORD=VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-crystal-startup">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L427-L443">Definition ↗</a><time>2026-12-20</time></div>
-    <div class="replay"><code>bash tests/docker.sh direct-crystal-startup</code><button class="copy">Copy command</button></div>
+PGPASSFILE=/run/postgres/pgpass
+
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#direct-crystal-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L427-L443">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-crystal-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></details>
+  <section class="precedence"><h2 id="precedence">How the driver selects the role</h2><dl class="choices"><dt>Role selection</dt><dd>The username in the connection string selected the role. A new entry in the password file did not switch users.<div class="rule-links"><a href="#direct-crystal-pass-user">Fixed user</a></div></dd></dl></section>
+  <section class="escaping">
+    <h2 id="escaping">Quoting and escaping</h2>
+    <p>Write backslashes literally in the password file, as in <code>a\b</code>.
+      Crystal splits the line at every colon, including <code>\:</code>, and keeps doubled
+      backslashes. Both <code>a:b\c</code> and the libpq form <code>a\:b\\c</code> failed at first login.
+      For a password containing a colon, pass the original value in
+      <a href="#live-reload"><code>PQ::ConnInfo</code></a>.</p>
+      <div class="rule-links"><a href="#direct-crystal-pass">Direct · Literal backslash</a> · <a href="#direct-crystal-pass-escaped">Direct · Escaped</a><br><a href="#pooled-crystal-pass">Pooled · Literal backslash</a> · <a href="#pooled-crystal-pass-escaped">Pooled · Escaped</a></div><div class="rule-tests"><details id="direct-crystal-pass-escaped" class="observation" data-mode="direct">
+   <summary><span>Escaped password field<small><span class="trial-mode">Direct</span>URI</small></span></summary>
+   <div class="record">
+    <p>Postgres rejected all three 4,096-byte passwords with libpq escaping. The tests covered a colon, a backslash and both together. The example below uses a short password.</p>
+    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt
+PGPASSFILE=/run/postgres/pgpass
 
-  <h2 id="escaping">Quoting and escaping</h2>
-  <p>If you use <code>PGPASSWORD</code>, the environment variable takes the
-      original value, such as <code>a:b\c</code>.</p>
-  <h2 id="lengths">Maximum password length</h2>
-  <div class="sizes"><div class="limit-group"><strong>131,060 bytes</strong> · Process limit at 131,061<dl><dt>PGPASSWORD at startup</dt><dd><a data-measurement="direct-crystal-startup" href="#direct-crystal-startup">Direct</a> · <a data-measurement="pooled-crystal-startup" href="#pooled-crystal-startup">DB::Pool</a></dd></dl></div>
-    <p class="size-note"><a href="../../testing/#lengths">How I measured length</a></p>
+# pgpass
+127.0.0.1:5432:postgres:app:a\:b\\c</code></pre>
+    <div class="proof-links"><a href="#direct-crystal-pass-escaped">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L444-L455">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-crystal-pass-escaped&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="pooled-crystal-pass-escaped" class="observation" data-mode="db-pool">
+   <summary><span>Escaped password field<small><span class="trial-mode">DB::Pool</span>URI</small></span></summary>
+   <div class="record">
+    <p>Postgres rejected all three 4,096-byte passwords with libpq escaping. The tests covered a colon, a backslash and both together. The example below uses a short password.</p>
+    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt
+PGPASSFILE=/run/postgres/pgpass
+
+# pgpass
+127.0.0.1:5432:postgres:app:a\:b\\c</code></pre>
+    <div class="proof-links"><a href="#pooled-crystal-pass-escaped">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L444-L455">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-crystal-pass-escaped&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div>
+  </section>
+  <h2 id="lengths">Password length at first login</h2>
+  <div class="sizes"><div class="limit-group"><strong>≥ 1,048,576 bytes</strong><dl><dt>Read login before connecting</dt><dd><a data-measurement="direct-crystal-login" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">Direct</a></dd><dt>DB::Pool · Read login in the factory</dt><dd><a data-measurement="pooled-crystal-login" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">DB::Pool</a></dd><dt>DB.connect · PGPASSFILE</dt><dd><a data-measurement="direct-crystal-pass" href="#direct-crystal-pass">Direct</a></dd><dt>DB.open · PGPASSFILE</dt><dd><a data-measurement="pooled-crystal-pass" href="#pooled-crystal-pass">DB::Pool</a></dd></dl></div>
+    <p class="size-note">≥ marks the largest size tested successfully. <a href="../../about/#lengths">How I measured length</a></p>
     <details class="length-replay"><summary>Measurements and test commands</summary>
-      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-20</a></div>
-        <div class="replay"><code>bash tests/docker.sh --lengths direct-crystal-startup pooled-crystal-startup</code><button class="copy">Copy command</button></div>
+      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-28</a></div>
+        <div class="replay"><code>CASES=&quot;direct-crystal-login pooled-crystal-login direct-crystal-pass pooled-crystal-pass&quot; docker buildx bake lengths</code><button class="copy">Copy command</button></div>
       </div>
     </details></div>
   <section class="reload">
     <h2 id="live-reload">Live reload</h2>
-    <p>Move the <a href="#pooled-crystal-startup-user">username</a> and
-          <a href="#pooled-crystal-startup">password</a> read into the function that opens
-          a connection. Call it directly or use it as the pool’s factory.</p>
+    <p>For a fixed username, <a href="#direct-crystal-pass">DB.connect</a>
+          reread the password file on each call. The <a href="#pooled-crystal-pass">DB.open pool</a>
+          kept the first password, and the <a href="#pooled-crystal-pass-user">URL username</a> stayed fixed.</p>
+        <p>To refresh either field, read the current pair inside the function that opens each
+          physical connection, including the first. Call it directly or use it as the pool’s factory.</p>
         <pre><code>pool = DB::Pool(DB::Connection).new(options) { open_login }</code></pre>
         <p>The <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.cr">tested open_login function</a>
           builds <code>PQ::ConnInfo</code> from the current pair each time.</p>
@@ -173,17 +230,17 @@ PGPASSWORD=VALUE</code></pre>
       </div></section>
     <details class="length-replay"><summary>Tests and source code</summary>
       <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/other/check.py">DB::Pool tests ↗</a>
-        <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/other/results.json">Results · 2026-12-27</a>
+        <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/other/results.json">Results · 2026-12-28</a>
         <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/README.md">Setup ↗</a></div>
-        <div class="replay"><code>python tests/extensions/other/check.py</code><button class="copy">Copy command</button></div></div>
+        <div class="replay"><code>CASES=&quot;other&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></div>
     </details>
   </section>
   <div class="proof-links">
     <a href="../../guide/#live-reload">Restart or reload</a>
     <a href="../../helpers/#delivery">Helper design requirements</a>
-    <a href="../../testing/#reconnect">How I test rotation</a>
+    <a href="../../about/#reconnect">How I test rotation</a>
     <button class="share" data-share>Copy link</button>
   </div>
 </article>
 </main>
- <footer class="wrap"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../testing/">About</a></footer></body></html>
+ <footer class="wrap"><a href="../../guide/">Guide</a><a href="../../providers/">Providers</a><a href="../../helpers/">Helpers</a><a href="../../drivers/">Drivers</a><a href="../../matrix/">Matrix</a><a href="../../about/">About</a></footer></body></html>

@@ -1,7 +1,7 @@
 {
   "postgres": "19.0",
-  "date": "2026-12-27",
-  "fingerprint": "bba4fb8b61f1ef00331093dbe1686a99138708d915bd390d67a4992040fa45c0",
+  "date": "2026-12-28",
+  "fingerprint": "dbf19d26484b6db0e81611b506d527d910a89e1c8b798fd22f9f7dbae701a244",
   "cases": [
     {
       "id": "native-ar-password",

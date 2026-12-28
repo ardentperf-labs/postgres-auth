@@ -1,5 +1,5 @@
 {
-  "fingerprint": "421a691ee17e4394be6ed79d013193d2bd8d60ebc5d48b465b7a3784a3e639a7",
+  "fingerprint": "216a010610bc7b9c6e59dc4468eacac95024cf45fb140e06a68339784295f0d0",
   "postgres": "19.0",
   "results": {
     "direct-amp-pass+direct-amp-cert": {
@@ -97,9 +97,9 @@
       "password": "fresh",
       "username": "fresh"
     },
-    "direct-crystal-startup+direct-crystal-cert": {
+    "direct-crystal-pass+direct-crystal-cert": {
       "cert": "fresh",
-      "password": "rejected",
+      "password": "fresh",
       "username": "oldUser"
     },
     "direct-d-password+direct-d-cert": {
@@ -1427,7 +1427,7 @@
       "password": "fresh",
       "username": "fresh"
     },
-    "pooled-crystal-startup+pooled-crystal-cert": {
+    "pooled-crystal-pass+pooled-crystal-cert": {
       "cert": "fresh",
       "password": "rejected",
       "username": "oldUser"

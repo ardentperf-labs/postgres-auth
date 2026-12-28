@@ -1,11 +1,12 @@
 """Compare psycopg2 direct connections and a single ThreadedConnectionPool."""
 
 import os
+from pathlib import Path
 
 import psycopg2
 from psycopg2.pool import ThreadedConnectionPool
 
-url = os.environ["DATABASE_URL"]
+url = Path(os.environ["DATABASE_URL_FILE"]).read_text()
 pool = None if os.environ["DIRECT"] == "yes" else ThreadedConnectionPool(0, 2, url)
 held = []
 try:
