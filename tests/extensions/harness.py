@@ -12,10 +12,16 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parent))
 import lengths
 import run as pg
+from observations import receipt
 
 
 def digest(folder):
-    paths = [ROOT / "harness.py", ROOT.parent / "run.py", ROOT.parent / "lengths.py"]
+    paths = [
+        ROOT / "harness.py",
+        ROOT.parent / "observations.py",
+        ROOT.parent / "run.py",
+        ROOT.parent / "lengths.py",
+    ]
     shared = {
         "other": (
             "languages.py",
@@ -29,6 +35,9 @@ def digest(folder):
             "languages.py",
             "cases.json",
             "pools/zigprobe.zig",
+            "pools/sources",
+            "pools/swift/Package.swift",
+            "pools/swift/Package.resolved",
             "pools/swift/Sources/Probe/main.swift",
         ),
     }
@@ -53,7 +62,7 @@ def rotate(stage, method, literal):
     pg.publish("keypair", f"{stage}.crt\n{stage}.pk8\n")
 
 
-def probe(cmd, env, method, literal, size=None, *, keep_root=False):
+def probe(cmd, env, method, literal, size=None, *, keep_root=False, proof=None):
     if size:
         lengths.publish(size)
     else:
@@ -69,9 +78,13 @@ def probe(cmd, env, method, literal, size=None, *, keep_root=False):
             assert pg.observe(first) == initial_serial
             if size:
                 return "accepted"
+            if proof is not None:
+                proof["first"] = initial_serial or role
             if method == "trust":
                 # Change only the server signer. Keep the client identity fixed.
                 pg.reload_server("alternate", "other", keep_root)
+                if not keep_root:
+                    pg.publish("stage", "b\n")
             else:
                 rotate("b", method, literal)
             start = pg.admin.execute("select clock_timestamp()").fetchone()[0]
@@ -80,6 +93,8 @@ def probe(cmd, env, method, literal, size=None, *, keep_root=False):
             child.stdin.flush()
             second = pg.read(child)
             assert pg.identity(first) == role
+            if proof is not None and second in ("untrusted", "rejected"):
+                proof["second"] = second
             if second == "untrusted":
                 assert method == "trust"
                 return second
@@ -96,6 +111,8 @@ def probe(cmd, env, method, literal, size=None, *, keep_root=False):
             ).fetchone() == (True,)
             user = pg.identity(second)
             serial = pg.observe(second)
+            if proof is not None:
+                proof["second"] = serial or user
             if method == "cert":
                 assert user == role and serial in (101, 202)
                 return "fresh" if serial == 202 else "stale"
@@ -134,6 +151,10 @@ class Suite:
         cmd,
         *,
         case_id=None,
+        connection="pooled",
+        idle=None,
+        generations=False,
+        mechanism=None,
         native=False,
         source=None,
         controls=None,
@@ -151,7 +172,14 @@ class Suite:
         if delivery is None:
             delivery = "reference" if native or method == "cert" else "value"
         assert delivery in ("reference", "value")
+        if mechanism is None:
+            mechanism = (
+                ("reference" if delivery == "reference" else "startup")
+                if native
+                else "callback"
+            )
         row = {
+            "mechanism": mechanism,
             "id": case_id or f"{'native' if native else 'provider'}-{group}-{method}",
             "group": group,
             "method": method,
@@ -159,16 +187,20 @@ class Suite:
             "setting": setup,
             "note": note,
             "source": source or "Direct Credential Provider",
-            "connection": "pooled",
+            "connection": connection,
             "controls": controls or ("Fields" if native else "Application code"),
             "delivery": delivery,
             "provider": not native,
         }
+        if idle is not None:
+            row["idle"] = idle
+        if generations:
+            row["generations"] = []
         if native and method == "password" and delivery == "reference":
             row["passfile"] = "literal" if literal else "escaped"
         self.pending.append((row, cmd, env or {}, sizes, expect, literal, service))
 
-    def finish(self):
+    def finish(self, *, extra=()):
         fingerprint = digest(self.folder)
         rows = []
         with pg.cluster(auth_timeout=180) as version:
@@ -186,7 +218,13 @@ class Suite:
                     assert control == "untrusted", (row["id"], control)
                     pg.reload_server("server", "ca")
                     row["oldRoot"] = control
-                result = probe(cmd, env, row["method"], literal)
+                trace = Path("callbacks")
+                trace.unlink(missing_ok=True)
+                row["observed"] = {}
+                result = probe(cmd, env, row["method"], literal, proof=row["observed"])
+                if "generations" in row:
+                    row["generations"] = trace.read_text().splitlines()
+                    assert row["generations"] == ["a", "b"], row["id"]
                 assert result == expected, (row["id"], result, expected)
                 if row["method"] == "trust":
                     pg.reload_server("server", "ca")
@@ -198,6 +236,7 @@ class Suite:
                         for n in lengths.SIZES
                     }
                 rows.append(row)
+        rows.extend(extra)
         assert len({r["id"] for r in rows}) == len(rows) and rows
         assert fingerprint == digest(self.folder)
         report = {
@@ -205,5 +244,6 @@ class Suite:
             "date": str(datetime.date.today()),
             "fingerprint": fingerprint,
             "cases": rows,
+            "measurements": receipt(rows),
         }
         (self.folder / "results.json").write_text(json.dumps(report, indent=2) + "\n")

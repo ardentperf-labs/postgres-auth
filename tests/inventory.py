@@ -129,13 +129,11 @@ def inventory(c, url):
         source = (
             "TLS context"
             if value
-            else "Root CA path"
-            if method == "trust"
-            else "Cert + key paths"
+            else "Root CA path" if method == "trust" else "Cert + key paths"
         )
         return (
             "TLS options",
-            "Fields",
+            "Fields + env" if group == "lisp" and method == "trust" else "Fields",
             "value" if value else "reference",
             source,
             TLS_OPTIONS[group],
@@ -205,7 +203,7 @@ def describe(c, url):
         notes.append(
             "Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together."
         )
-    elif c["method"] == "username" and delivery == "value":
+    elif c["method"] == "username" and delivery == "value" and "# pgpass" in setting:
         notes.append(
             "Change the username supplied at startup too. A replacement password file cannot select a different user."
         )
@@ -228,8 +226,6 @@ def describe(c, url):
         source += " · " + version
         if c["method"] in ("cert", "trust"):
             notes.append("The client reused the parsed configuration in this test.")
-    if c["group"] == "pgzig":
-        notes.append("This build has no client key pair option.")
     return {
         "interface": interface,
         "controls": controls,
@@ -237,4 +233,96 @@ def describe(c, url):
         "source": source,
         "setting": setting,
         "note": " ".join(notes),
+    }
+
+
+def application(case):
+    """Describe the call that actually changes the credential in a code probe."""
+    key = case["id"]
+    action, delivery = "callback", "value"
+    if key in (
+        "pooled-async-login",
+        "pooled-async-login-user",
+        "pooled-async-startup-user",
+        "pooled-async-startup",
+    ):
+        action = "startup" if "startup" in key else "update"
+        interface = "Pool.set_connect_args"
+        setting = "pool.set_connect_args(**settings())"
+        note = "Reread both user and password. Pass the complete options, including the host, database and TLS settings."
+        if action == "startup":
+            setting = "pool.set_connect_args(**startup)"
+            note = "App kept the startup value. Passing the original options again left the login unchanged."
+    elif key in ("pooled-hikari-update", "pooled-hikari-update-user"):
+        action = "update"
+        interface = "HikariConfigMXBean.setCredentials"
+        setting = "config.setCredentials(login());\n// After publication\npool.getHikariConfigMXBean().setCredentials(login());"
+        note = "Return Credentials.of(user, password) from login(). Omit both login fields from the JDBC URL."
+    elif key in ("pooled-hikari-provider", "pooled-hikari-provider-user"):
+        interface = "HikariConfig.setCredentialsProvider"
+        setting = "config.setCredentialsProvider(Rotation::login);"
+        note = "Return the current Credentials pair at each physical open. Omit both fields from the URL. The username trial also used new pairs from Vault and OpenBao."
+    elif key in ("pooled-hikari-plugin", "pooled-hikari-plugin-user"):
+        interface = "pgJDBC AuthenticationPlugin"
+        setting = "user=app&authenticationPluginClassName=Rotation$FilePassword"
+        note = "Set the plugin class in the JDBC URL and omit the password. getPassword returns the current password for the configured role."
+        if case["method"] == "username":
+            action = "password-only"
+    elif key == "pooled-pgx-trust-refresh":
+        interface = "Config.BeforeConnect"
+        setting = "cfg.BeforeConnect = func(ctx context.Context, c *pgx.ConnConfig) error {\n    latest, err := pgx.ParseConfig(dsn)\n    if err != nil { return err }\n    *c = *latest\n    return nil\n}"
+        note = "Reparse the DSN with sslmode=verify-full and sslrootcert before each physical connection. Assign the new configuration to *c."
+    elif key == "pooled-pg8000-fresh-trust":
+        interface = "QueuePool creator"
+        setting = 'def connect():\n    ctx = ssl.create_default_context(cafile="root.crt")\n    ctx.load_cert_chain("client.crt", "client.key")\n    return pg8000.dbapi.connect(**login, ssl_context=ctx)\n\npool = QueuePool(connect, pool_size=2)'
+        note = (
+            "Construct the SSL context inside the factory so it reads the current CA."
+        )
+    elif key == "pooled-dead-fresh-trust":
+        interface = "MakeTlsConnect::make_tls_connect"
+        setting = "Manager::new(cfg, Reload)"
+        note = "Implement MakeTlsConnect on Reload. Build the connector with the current root each time the manager opens a connection."
+    elif key in ("pooled-node-password", "pooled-ts-password"):
+        interface = "Pool password function"
+        setting = "new Pool({ ...options, password: () => currentPassword() })"
+        note = "Supply the current password on demand. Keep the username in the connection settings."
+    elif key == "pooled-net-fixed":
+        interface = "UseSslClientAuthenticationOptionsCallback"
+        setting = "options.ClientCertificates = new X509CertificateCollection { certificate };"
+        note = "App kept the startup value. The callback returned the same X509Certificate2 after the file changed."
+        action = "startup"
+    else:
+        return {
+            "catalogAction": "research",
+            "interface": case.get("snippet") or case.get("recipe") or key,
+            "source": case.get("name", key),
+            "setting": case.get("name", key),
+            "note": "",
+            "controls": "Application code",
+            "delivery": "value",
+        }
+    if key.endswith("-user"):
+        field = "username"
+    elif key.endswith(("-trust", "-trust-refresh")):
+        field = "trust"
+    elif key == "pooled-net-fixed":
+        field = "cert"
+    else:
+        field = "password"
+    assert case["method"] == field, f"{key} supplies {field}, not {case['method']}"
+    source = {
+        "callback": "Direct Credential Provider",
+        "update": "Application update",
+        "startup": "Startup settings",
+        "password-only": "Password-only callback",
+    }[action]
+    return {
+        "catalogAction": action,
+        "interface": interface,
+        "controls": "Application code",
+        "source": source,
+        "setting": setting,
+        "delivery": delivery,
+        "note": note,
+        "provider": action in ("callback", "update"),
     }

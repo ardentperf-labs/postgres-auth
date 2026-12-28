@@ -1,9 +1,10 @@
 {
   "postgres": "19.0",
   "date": "2026-12-28",
-  "fingerprint": "87c32989dea96b87ca832c97db4c2ef0fc1762b3fb47857c20e9e552f6c351bf",
+  "fingerprint": "42a4fac3482550e15859942cadaf23285e2b8c739aad51d4253db9e2ba8ea4b3",
   "cases": [
     {
+      "mechanism": "reference",
       "id": "rails-passfile",
       "group": "ar",
       "method": "password",
@@ -16,6 +17,10 @@
       "delivery": "reference",
       "provider": false,
       "passfile": "escaped",
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh",
       "sizes": {
         "8192": "accepted",
@@ -24,6 +29,7 @@
       }
     },
     {
+      "mechanism": "reference",
       "id": "rails-service",
       "group": "ar",
       "method": "username",
@@ -35,9 +41,14 @@
       "controls": "Fields + env",
       "delivery": "reference",
       "provider": false,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "reference",
       "id": "rails-cert",
       "group": "ar",
       "method": "cert",
@@ -49,9 +60,14 @@
       "controls": "Fields",
       "delivery": "reference",
       "provider": false,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "reference",
       "id": "rails-trust",
       "group": "ar",
       "method": "trust",
@@ -64,9 +80,14 @@
       "delivery": "reference",
       "provider": false,
       "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "startup",
       "id": "rails-url",
       "group": "ar",
       "method": "username",
@@ -78,9 +99,14 @@
       "controls": "Fields + env",
       "delivery": "value",
       "provider": false,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "oldUser"
     },
     {
+      "mechanism": "startup",
       "id": "rails-erb",
       "group": "ar",
       "method": "password",
@@ -92,9 +118,14 @@
       "controls": "Fields",
       "delivery": "value",
       "provider": false,
+      "observed": {
+        "first": "app",
+        "second": "rejected"
+      },
       "result": "rejected"
     },
     {
+      "mechanism": "reference",
       "id": "native-ar-password",
       "group": "ar",
       "method": "password",
@@ -107,6 +138,10 @@
       "delivery": "reference",
       "provider": false,
       "passfile": "escaped",
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh",
       "sizes": {
         "8192": "accepted",
@@ -115,6 +150,7 @@
       }
     },
     {
+      "mechanism": "reference",
       "id": "native-ar-username",
       "group": "ar",
       "method": "username",
@@ -126,9 +162,14 @@
       "controls": "Fields + env",
       "delivery": "reference",
       "provider": false,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "reference",
       "id": "native-ar-cert",
       "group": "ar",
       "method": "cert",
@@ -140,21 +181,50 @@
       "controls": "Fields",
       "delivery": "reference",
       "provider": false,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "reference",
+      "id": "native-ar-trust",
+      "group": "ar",
+      "method": "trust",
+      "interface": "Active Record settings",
+      "setting": "ActiveRecord::Base.establish_connection(\n  adapter: \"postgresql\", host: \"127.0.0.1\", port: 5432,\n  database: \"postgres\", pool: 2, sslmode: \"verify-full\", sslrootcert: \"root.crt\",\n  username: \"reader\", sslcert: \"client.crt\", sslkey: \"client.key\"\n)",
+      "note": "Replace the file at sslrootcert. With the client identity unchanged, the old CA failed to verify the new server signer.",
+      "source": "Root CA path",
+      "connection": "pooled",
+      "controls": "Fields",
+      "delivery": "reference",
+      "provider": false,
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "reference",
       "id": "native-knex-password",
       "group": "knex",
       "method": "password",
       "interface": "Knex connection settings",
       "setting": "knex({\n  client: \"pg\",\n  connection: { connectionString: \"postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&sslrootcert=root.crt\" },\n  pool: { min: 0, max: 2 }\n})\n// PGPASSFILE=pgpass",
       "note": "pg 8.23.1 reads PGPASSFILE during authentication and warns that pgpass support is deprecated.",
-      "source": "Passfile path",
+      "source": "PGPASSFILE",
       "connection": "pooled",
       "controls": "String + env",
       "delivery": "reference",
       "provider": false,
       "passfile": "escaped",
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh",
       "sizes": {
         "8192": "accepted",
@@ -163,32 +233,85 @@
       }
     },
     {
+      "mechanism": "reference",
       "id": "native-knex-cert",
       "group": "knex",
       "method": "cert",
       "interface": "Knex connection settings",
       "setting": "knex({\n  client: \"pg\",\n  connection: { connectionString: \"postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&sslrootcert=root.crt&sslcert=client.crt&sslkey=client.key\" },\n  pool: { min: 0, max: 2 }\n})",
-      "note": "The nested connectionString reaches pg.Client, which reads the PEM files when it creates a physical connection.",
+      "note": "Set connection.connectionString so each new pg.Client reads the TLS files. Keep sslmode=verify-full and replace the files at the same paths.",
       "source": "Cert + key paths",
       "connection": "pooled",
       "controls": "String",
       "delivery": "reference",
       "provider": false,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "reference",
+      "id": "native-knex-trust",
+      "group": "knex",
+      "method": "trust",
+      "interface": "Knex connection settings",
+      "setting": "knex({\n  client: \"pg\",\n  connection: { connectionString: \"postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&sslrootcert=root.crt&sslcert=client.crt&sslkey=client.key\" },\n  pool: { min: 0, max: 2 }\n})",
+      "note": "Set connection.connectionString so each new pg.Client reads the TLS files. Keep sslmode=verify-full and replace the files at the same paths.",
+      "source": "Root CA path",
+      "connection": "pooled",
+      "controls": "String",
+      "delivery": "reference",
+      "provider": false,
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
+      "id": "provider-knex-pg-password",
+      "group": "knex",
+      "method": "password",
+      "interface": "pg password function",
+      "setting": "knex({\n  client: \"pg\",\n  connection: {\n    host, port, database, user, ssl,\n    password: () => currentPassword()\n  },\n  pool: { min: 0, max: 2 }\n})",
+      "note": "For a stable role, pass a password function directly in the connection fields. pg calls it during authentication. The test uses no URL or inline password.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "reference",
       "id": "native-knexts-password",
       "group": "knexts",
       "method": "password",
       "interface": "Knex connection settings",
       "setting": "knex({\n  client: \"pg\",\n  connection: { connectionString: \"postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&sslrootcert=root.crt\" },\n  pool: { min: 0, max: 2 }\n})\n// PGPASSFILE=pgpass",
       "note": "pg 8.23.1 reads PGPASSFILE during authentication and warns that pgpass support is deprecated.",
-      "source": "Passfile path",
+      "source": "PGPASSFILE",
       "connection": "pooled",
       "controls": "String + env",
       "delivery": "reference",
       "provider": false,
       "passfile": "escaped",
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh",
       "sizes": {
         "8192": "accepted",
@@ -197,20 +320,69 @@
       }
     },
     {
+      "mechanism": "reference",
       "id": "native-knexts-cert",
       "group": "knexts",
       "method": "cert",
       "interface": "Knex connection settings",
       "setting": "knex({\n  client: \"pg\",\n  connection: { connectionString: \"postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&sslrootcert=root.crt&sslcert=client.crt&sslkey=client.key\" },\n  pool: { min: 0, max: 2 }\n})",
-      "note": "The nested connectionString reaches pg.Client, which reads the PEM files when it creates a physical connection.",
+      "note": "Set connection.connectionString so each new pg.Client reads the TLS files. Keep sslmode=verify-full and replace the files at the same paths.",
       "source": "Cert + key paths",
       "connection": "pooled",
       "controls": "String",
       "delivery": "reference",
       "provider": false,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "reference",
+      "id": "native-knexts-trust",
+      "group": "knexts",
+      "method": "trust",
+      "interface": "Knex connection settings",
+      "setting": "knex({\n  client: \"pg\",\n  connection: { connectionString: \"postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&sslrootcert=root.crt&sslcert=client.crt&sslkey=client.key\" },\n  pool: { min: 0, max: 2 }\n})",
+      "note": "Set connection.connectionString so each new pg.Client reads the TLS files. Keep sslmode=verify-full and replace the files at the same paths.",
+      "source": "Root CA path",
+      "connection": "pooled",
+      "controls": "String",
+      "delivery": "reference",
+      "provider": false,
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
+      "id": "provider-knexts-pg-password",
+      "group": "knexts",
+      "method": "password",
+      "interface": "pg password function",
+      "setting": "knex({\n  client: \"pg\",\n  connection: {\n    host, port, database, user, ssl,\n    password: () => currentPassword()\n  },\n  pool: { min: 0, max: 2 }\n})",
+      "note": "For a stable role, pass a password function directly in the connection fields. pg calls it during authentication. The test uses no URL or inline password.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
       "id": "provider-ar-username",
       "group": "ar",
       "method": "username",
@@ -222,9 +394,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-ruby-username",
       "group": "ruby",
       "method": "username",
@@ -236,9 +417,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-knex-username",
       "group": "knex",
       "method": "username",
@@ -250,9 +440,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-knexts-username",
       "group": "knexts",
       "method": "username",
@@ -264,9 +463,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-node-username",
       "group": "node",
       "method": "username",
@@ -278,9 +486,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-ts-username",
       "group": "ts",
       "method": "username",
@@ -292,9 +509,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-ar-password",
       "group": "ar",
       "method": "password",
@@ -306,9 +532,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-ruby-password",
       "group": "ruby",
       "method": "password",
@@ -320,9 +555,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-knex-password",
       "group": "knex",
       "method": "password",
@@ -334,9 +578,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-knexts-password",
       "group": "knexts",
       "method": "password",
@@ -348,9 +601,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-node-password",
       "group": "node",
       "method": "password",
@@ -362,9 +624,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-ts-password",
       "group": "ts",
       "method": "password",
@@ -376,9 +647,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-ar-cert",
       "group": "ar",
       "method": "cert",
@@ -390,9 +670,18 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-ruby-cert",
       "group": "ruby",
       "method": "cert",
@@ -404,9 +693,18 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-knex-cert",
       "group": "knex",
       "method": "cert",
@@ -418,9 +716,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-knexts-cert",
       "group": "knexts",
       "method": "cert",
@@ -432,9 +739,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-node-cert",
       "group": "node",
       "method": "cert",
@@ -446,9 +762,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-ts-cert",
       "group": "ts",
       "method": "cert",
@@ -460,7 +785,203 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
+      "id": "provider-ar-trust",
+      "group": "ar",
+      "method": "trust",
+      "interface": "PostgreSQLAdapter.new_client",
+      "setting": "class CredentialPostgreSQLAdapter < ActiveRecord::ConnectionAdapters::PostgreSQLAdapter\n  def self.new_client(params)\n    super(params.merge(current_credentials))\n  end\nend\nActiveRecord::ConnectionAdapters.register(\n  \"credential_postgresql\", \"CredentialPostgreSQLAdapter\"\n)\n# Set adapter: credential_postgresql in the connection configuration.",
+      "note": "A registered adapter calls the application\u2019s provider before each physical connection.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
+      "id": "provider-ruby-trust",
+      "group": "ruby",
+      "method": "trust",
+      "interface": "ConnectionPool factory block",
+      "setting": "ConnectionPool.new(size: 2) do\n  PG.connect(**base_options.merge(current_credentials))\nend",
+      "note": "The factory block fetches current connection fields when the pool needs a physical connection.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
+      "id": "provider-knex-trust",
+      "group": "knex",
+      "method": "trust",
+      "interface": "Knex connection provider",
+      "setting": "knex({\n  client: \"pg\",\n  connection: () => {\n    const generation = credentialGeneration()\n    return {\n      ...currentConnectionSettings(),\n      expirationChecker: () => credentialGeneration() !== generation\n    }\n  },\n  pool: { min: 0, max: 2 }\n})",
+      "note": "Knex refreshes its cached settings when expirationChecker detects the provider\u2019s new generation.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
+      "id": "provider-knexts-trust",
+      "group": "knexts",
+      "method": "trust",
+      "interface": "Knex connection provider",
+      "setting": "knex({\n  client: \"pg\",\n  connection: () => {\n    const generation = credentialGeneration()\n    return {\n      ...currentConnectionSettings(),\n      expirationChecker: () => credentialGeneration() !== generation\n    }\n  },\n  pool: { min: 0, max: 2 }\n})",
+      "note": "Knex refreshes its cached settings when expirationChecker detects the provider\u2019s new generation.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
+      "id": "provider-node-trust",
+      "group": "node",
+      "method": "trust",
+      "interface": "pg.Pool Client constructor",
+      "setting": "class CredentialClient extends Client {\n  constructor() {\n    super(currentConnectionSettings())\n  }\n}\nconst pool = new Pool({ Client: CredentialClient, max: 2 })",
+      "note": "pg.Pool constructs the application\u2019s Client subclass for each physical connection.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
+      "id": "provider-ts-trust",
+      "group": "ts",
+      "method": "trust",
+      "interface": "pg.Pool Client constructor",
+      "setting": "class CredentialClient extends Client {\n  constructor() {\n    super(currentConnectionSettings())\n  }\n}\nconst pool = new Pool({ Client: CredentialClient, max: 2 })",
+      "note": "pg.Pool constructs the application\u2019s Client subclass for each physical connection.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
       "result": "fresh"
     }
-  ]
+  ],
+  "measurements": {
+    "rails-passfile": "fb4e84b1dda17769a5efd7b662caf3eb3f640b71ad395a6572c8b826efbf0b23",
+    "rails-service": "7ed3fe5afdb06f23980d8e6431fbec5b63d133b084ccec8b80a89463e917eeb9",
+    "rails-cert": "baf9cb6e9c90de786d707954af4de19858537a8db7108e2130433badd6929c75",
+    "rails-trust": "10c88bf063f82f3201ab94c7e2657b466bc4a750a22e69c471ecfc44c05795ff",
+    "rails-url": "bec27a0f49f3c6c4368de25f76ad9037b84d3e39604a751126594c3956122b47",
+    "rails-erb": "23d18b0685126757318bde5e498376b409e0ff57e85693135adc2ed4a5e26763",
+    "native-ar-password": "8ddaed2c50436793f855af67cc1a8524514de3d641fc4057a42973929daa3d3b",
+    "native-ar-username": "bf3d05f7bf0d024d97371135b9763db2af17568deba9b6bb403c876f5cd6ebb7",
+    "native-ar-cert": "1994cd6293681baebf6f2c3ceff98f2eafae041fa51bbdc6060f8a6688d1b330",
+    "native-ar-trust": "f077ffad393800bd9ffef2c4bb4bbc722b47308d65d36628ffacccbd7d05dba3",
+    "native-knex-password": "3299b8fe52e7109b0b337aef807d518bff7ec381bdc8be7770c22e1c54158925",
+    "native-knex-cert": "53288e701c140fb6e20ee72b93ddb8c020522a32f41422fa02b2f0c9315acf11",
+    "native-knex-trust": "122b8c9a8b2cbbd1c62da5c1b7d8511741e035ba2d8c4c641de52bb81ab4490e",
+    "provider-knex-pg-password": "80061033c9ca6663538674636763bf482f1334fdf6c1578afa9d0dba4e1a8979",
+    "native-knexts-password": "24ce0a1ba73facf5c2f98071f87472d33658fed1000260c0ba23a0c7d91b8286",
+    "native-knexts-cert": "7b1a0dc80864c34efa30ac19c9042dc0fafced583857a6a76592ae791f68125d",
+    "native-knexts-trust": "2ce7b051ec13b35face540a400dd7362b3366306e5a9fdef369485b02d29f747",
+    "provider-knexts-pg-password": "7d70d283a7c2ece82990c72cd1a1f1c59c2a255921196d0e434adf3b0ff709f0",
+    "provider-ar-username": "3e5f8477530a83b5909a8b5f2135f5b8c85de04d11127b333654fd60a6edfc6b",
+    "provider-ruby-username": "b7f69ac104d69e38dd7320d88bc287993955e3d78cfe37e928c111d9e290fa3b",
+    "provider-knex-username": "3b1b88b72855525787b2d7b069e2fd85437477ce6ffe0cdbe495bbbe67de2329",
+    "provider-knexts-username": "3819f4997c727c555983e37c1b4340aebecc45038aa4e8b2eba98b8df6fa0461",
+    "provider-node-username": "c1d877b000161b1a6ff678dade4b7bf68a53f8e7588268dc37229b5b0339adbf",
+    "provider-ts-username": "0c561b83e10fe83c5f6e80b06dfaa7d5298b057964fc00f471693782043db21e",
+    "provider-ar-password": "cf6063269444cf71afaac88d848a0e12278218f44b596f171d4aa80818e75cdf",
+    "provider-ruby-password": "84927278a97ba61921dbd9a18f30d0b02e8968945cd30c6a8431d2cc5d644fb7",
+    "provider-knex-password": "40109828c3440d8215a785aecdc16d28fa23239ff42b05a70b908e13ae332650",
+    "provider-knexts-password": "fd1679e6aa43bdff512614a44c4dfad9014d90259657ff4ef9507ba961243a2f",
+    "provider-node-password": "a0af1f01023edc1e8fd868394b0b9e01a52a7e4d04d66485b0b59bd4b4251570",
+    "provider-ts-password": "c8e86d58462718aef28926e0e543440593e55213b7ce4a000aae76a5ce069db6",
+    "provider-ar-cert": "190be5e6fe2497e3f967e9f9a335765b360f678b58ac3e75277d7f997aa99b57",
+    "provider-ruby-cert": "96bc195287130dcab9651c4c59d14bdb4d3b68f927339f8fa8fd4ff40ce6ad19",
+    "provider-knex-cert": "f6961d9bbd41a5a7902bcd3ab836803e2871b5c8806b081cbb35cf6b1eb3d870",
+    "provider-knexts-cert": "a6bf583298ec0d5d068900723ac9aca1c5e9ce095dcecf488a361f8d1ffec317",
+    "provider-node-cert": "e3b95935179c485d4cb16e5ed2ed027551d6545c807b73fb885897a84cd5de60",
+    "provider-ts-cert": "c524ddfad282108437d40353fe59ef7a65d2a5494a0695cfe4757d8ceac88b8c",
+    "provider-ar-trust": "6f4d843562e55ec94ae836fe0805adfd146aa5427bb84b807ac89a93d0b54f0a",
+    "provider-ruby-trust": "0cf544275ea20b06c3e58cd1f203cd7afa84bef3e7946c7922bf52288a36ac64",
+    "provider-knex-trust": "19e8e11b4bbd27747ff66fb35d38acf231622ec616c27ff52460246b53549bb0",
+    "provider-knexts-trust": "35c8d02e1f90895350b421f6758d497b2dc05e0d242c60492055fbf6104f748f",
+    "provider-node-trust": "d5e782154cf375d417738dcdc6dc765aa8adfd65f87aeab84e6aabcdad1829d1",
+    "provider-ts-trust": "54a4537316c2932d587e202dfeb530b100d04dbe494faaf0266384da96f12381"
+  }
 }

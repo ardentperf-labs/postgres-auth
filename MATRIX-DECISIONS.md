@@ -30,6 +30,10 @@ The area and path labels are navigation aids. Paths are relative to the project 
 | [MD-018](#md-018) What a test reveals | `testing` `matrix` | `tests/` `RESEARCH.md` `MATRIX.md` |
 | [MD-019](#md-019) Postmodern checkout and idle sessions | `postmodern` `pooling` `driver-pages` | `tests/extensions/other/lisp.lisp` `tests/extensions/other/check.py` `site/build.cjs` |
 | [MD-020](#md-020) Publication and build validation | `validation` `matrix` `pooling` | `tests/build.py` `tests/extensions/reports.py` `tests/ui/check.py` `MATRIX.md` `MATRIX-DECISIONS.md` |
+| [MD-021](#md-021) Ways to supply a replacement credential | `testing` `matrix` `delivery` `pooling` `callbacks` `tls` `driver-pages` | `RESEARCH.md` `MATRIX.md` `tests/` `site/driver.html` `site/build.cjs` |
+| [MD-022](#md-022) Leverage features of existing poolers | `testing` `matrix` `pooling` `callbacks` `live-reload` `driver-pages` | `RESEARCH.md` `MATRIX.md` `tests/pools/` `tests/extensions/` `tests/live/` `tests/reload/` `site/driver.html` `site/reload.cjs` |
+| [MD-023](#md-023) Demonstrate the working configuration | `testing` `matrix` `pooling` `driver-pages` | `RESEARCH.md` `MATRIX.md` `tests/` `tests/extensions/java/` `site/driver.html` `site/build.cjs` |
+| [MD-024](#md-024) Implement the local matrix review | `testing` `matrix` `validation` `pooling` `driver-pages` | `MATRIX.md` `tests/` `tests/extensions/` `tests/publication.py` `tests/runtime_limits.py` `site/` `site/build.cjs` |
 
 ### MD-001
 
@@ -332,3 +336,47 @@ Rotation requires a successful first login. Keep these tests for regression cove
 **Maintainer** · 2026-12-28 02:33:45 UTC · position 290
 
 > The decision log only needs to document my own decisions. It does not need to document the state of the code repo at some particular commit. Pre-launch, this code is a moving target.
+
+### MD-021
+
+**Could the driver or pool have used the replacement credential?**
+
+**Maintainer** · 2026-12-28 02:47:35 UTC · position 401
+
+> Is there an opportunity to recall with a new value but the new value is not being used somehow? It's not a particularly profound insight if a new value is never passed into the system that the new value is not used.
+
+**Maintainer** · 2026-12-28 02:59:48 UTC · position 417
+
+> "**Could the driver or pool reasonably have used the replacement credential given what the experiment actually supplied?**" this is a good original principle. and we should search for and catalog all possible means where a replacement credential could possibly be supplied to a driver (both direct and with pooling). There may be cases where a driver or connection pool simply doesn't provide any function that could conceivably provide a replacement credential. That is something to document on the driver pages if there's no possible way to do it. (for username, password, certificate or server CA)
+
+The quoted question came from the assistant’s proposal at 2026-12-28 02:49:09 UTC, position 415. This clarifies the [earlier discussion of pooled values](#md-015) and [what a test reveals](#md-018).
+
+**Maintainer** · 2026-12-28 03:21:55 UTC · position 548
+
+> One final thing. I want to make sure for every single driver/poolconfig that if the driver doesn't provide any possible API for giving it an updated username password certificate or server CA at runtime then I want to make sure we document that fact for that particular driver/poolconfig.
+
+### MD-022
+
+**Leverage features of existing poolers**
+
+**Maintainer** · 2026-12-28 03:08:27 UTC · position 474
+
+> bias toward tests that don't require a lot of bespoke code for managing pools (where basically we're implementing a whole conn mgmt system ourselves). we don't want to end up almost writing our own conn pooling system layered on top of the existing conn pool library. ideally we're leveraging features of existing poolers. we can note on a driver page if a more complex approach might work, but i dont think we should have test matrix entries for almost writing our own pooling implementation
+
+### MD-023
+
+**Document and test the working configuration**
+
+**Maintainer** · 2026-12-28 03:10:19 UTC · position 486
+
+> in cases where specific configuration is required for rotation to work correctly (alternateUsernameAllowed=true sounds like maybe this?) just be sure to document the "correct" config on the driver page and then test with the correct config. if there's a working correct config then we just demonstrate that - we dont need to prove that incorrect configs dont work (one would expect that)
+
+### MD-024
+
+**Implement the local matrix review**
+
+**Maintainer** · 2026-12-28 03:38:04 UTC · position 706
+
+> carefully read  /home/worker/.t3/projects/postgres-auth/MATRIX-REVIEW.md and use subagents to review and implement all recommendations
+
+This refers to the 2026-12-28 local review of the matrix at `a7a579d`. It covers the proposed moves to supporting evidence, repeated setups, new credential interfaces, runtime limits and the separation of experiment validation from publication. The individual investigations remain subject to [the testing requirement](#md-001), [what the test reveals](#md-018) and [the replacement question](#md-021).

@@ -7,7 +7,10 @@ physical connection after the fixture rotates the credential. PostgreSQL
 identifies the two backends by PID and verifies the new role or client
 certificate serial. The password fixture invalidates the previous password
 before the second login. The provider callbacks use local fixture files as
-their credential source.
+their credential source and record the generation at each invocation. Each
+server CA trial keeps the client certificate at serial 101 and changes the
+server signer. The test requires a verification error with the old CA and
+successful verification with the replacement.
 
 From this directory, run the following with Ruby 3.3 and its development
 headers, Bundler 2.5.22, Node.js 22, and the PostgreSQL and Python prerequisites
@@ -66,21 +69,35 @@ and leave role switching between database configurations untested.
   `PGSERVICE=rotation` and `PGSERVICEFILE=pg_service.conf` for service role
   selection. The asynchronous ruby-pg connection path consults libpq defaults
   before initiating each physical connection. The application provider uses a
-  registered adapter subclass with a `new_client` override.
+  registered adapter subclass with a `new_client` override. In Active Record
+  8.1.4.1, `PostgreSQLAdapter#connect` calls that method with the mapped
+  connection fields. The override merges the new fields before `PG.connect`.
+  The stock adapter also passes the server CA check with a stable
+  `sslrootcert` path in the configuration hash (`native-ar-trust`).
   [Active Record PostgreSQL adapter](https://api.rubyonrails.org/classes/ActiveRecord/ConnectionAdapters/PostgreSQLAdapter.html)
   [ruby-pg connection implementation](https://github.com/ged/ruby-pg/blob/v1.6.3/lib/pg/connection.rb)
 - ConnectionPool calls its factory when it needs a physical connection. The
   factory passes the application provider's current fields to `PG.connect`.
+  The [probe](probe.rb) uses a second thread because nested calls to
+  `ConnectionPool#checkout` on one thread reuse the held connection.
   [ConnectionPool](https://github.com/mperham/connection_pool)
 - Knex accepts `connection: { connectionString: url }` and forwards the nested
   string to each `pg.Client`, which parses the URL and opens the TLS paths
-  during connection setup. Passing the URL directly as `connection` makes
-  Knex parse it during configuration. The application provider supplies an
-  `expirationChecker` so Knex can refresh its cached settings. The tested
-  JavaScript driver reads `PGPASSFILE`, emits a pgpass deprecation warning,
-  and provides no PostgreSQL service-file lookup.
+  during connection setup. Both [JavaScript](probe.js) and
+  [TypeScript](probe.ts) test this path with a replacement server CA.
+  Passing the URL directly as `connection` makes Knex parse it during
+  configuration. For a changing username or in-memory TLS material, the
+  [connection provider](node-shared.js) supplies an `expirationChecker`
+  so Knex can refresh the settings cached by `knex/lib/client.js`.
+  For a password alone, set `password: () => currentPassword()` in the
+  connection fields. The `pg` client invokes that function during
+  authentication. The separate `PGPASSFILE` tests omit the password.
+  This pg release emits a pgpass deprecation warning.
   [Knex connection configuration](https://knexjs.org/guide/#connection)
   [node-postgres connection configuration](https://node-postgres.com/features/connecting)
-- `pg.Pool` uses a `Client` subclass whose constructor fetches the current
-  role, password, or PEM data from the application provider.
+- `pg.Pool` calls `new this.Client(this.options)` in `pg-pool/index.js`.
+  The probe supplies a subclass whose constructor fetches current login
+  fields or PEM data before calling `super`. For a password alone see
+  the built-in function in the [JavaScript](../../node/rotation.js) and
+  [TypeScript](../../node/rotation.ts) catalog probes.
   [node-postgres Pool](https://node-postgres.com/apis/pool)

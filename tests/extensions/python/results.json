@@ -1,9 +1,243 @@
 {
   "postgres": "19.0",
   "date": "2026-12-28",
-  "fingerprint": "9ac0c407798223819c1b07e1a7d32ffb14099186bc84998ccdd8bc294d9754ff",
+  "fingerprint": "5bf6b8bd2c1285cd02b4804f847432cd7ef52fa525db21e3b7f8d4bd25420112",
   "cases": [
     {
+      "mechanism": "update",
+      "id": "update-async-cert",
+      "group": "async",
+      "method": "cert",
+      "interface": "set_connect_args",
+      "setting": "def current():\n    ctx = ssl.create_default_context(cafile=current_root())\n    ctx.load_cert_chain(*current_pair())\n    return dict(host=host, port=port, database=database, user=user, ssl=ctx)\n\npool = await asyncpg.create_pool(**current(), min_size=0, max_size=2)\n# After rotation, before the next physical login\npool.set_connect_args(**current())",
+      "note": "Supply the full connection settings with a newly built SSLContext. The existing pool uses them for new physical connections. An open session keeps its original TLS connection.",
+      "source": "Application update",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "update",
+      "id": "update-async-trust",
+      "group": "async",
+      "method": "trust",
+      "interface": "set_connect_args",
+      "setting": "def current():\n    ctx = ssl.create_default_context(cafile=current_root())\n    ctx.load_cert_chain(*current_pair())\n    return dict(host=host, port=port, database=database, user=user, ssl=ctx)\n\npool = await asyncpg.create_pool(**current(), min_size=0, max_size=2)\n# After rotation, before the next physical login\npool.set_connect_args(**current())",
+      "note": "Supply the full connection settings with a newly built SSLContext. The existing pool uses them for new physical connections. An open session keeps its original TLS connection.",
+      "source": "Application update",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
+      "id": "provider-psy-kwargs-password",
+      "group": "psy",
+      "method": "password",
+      "interface": "Callable kwargs",
+      "setting": "ConnectionPool(kwargs=current, min_size=0, max_size=2)",
+      "note": "Pass the function itself. The pool calls it for a fresh dictionary of connection fields before each physical login. Supply user and password, sslcert and sslkey paths for client identity, or sslrootcert with sslmode=verify-full for server trust.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
+      "id": "provider-psy-kwargs-username",
+      "group": "psy",
+      "method": "username",
+      "interface": "Callable kwargs",
+      "setting": "ConnectionPool(kwargs=current, min_size=0, max_size=2)",
+      "note": "Pass the function itself. The pool calls it for a fresh dictionary of connection fields before each physical login. Supply user and password, sslcert and sslkey paths for client identity, or sslrootcert with sslmode=verify-full for server trust.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
+      "id": "provider-psy-kwargs-cert",
+      "group": "psy",
+      "method": "cert",
+      "interface": "Callable kwargs",
+      "setting": "ConnectionPool(kwargs=current, min_size=0, max_size=2)",
+      "note": "Pass the function itself. The pool calls it for a fresh dictionary of connection fields before each physical login. Supply user and password, sslcert and sslkey paths for client identity, or sslrootcert with sslmode=verify-full for server trust.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
+      "id": "provider-psy-kwargs-trust",
+      "group": "psy",
+      "method": "trust",
+      "interface": "Callable kwargs",
+      "setting": "ConnectionPool(kwargs=current, min_size=0, max_size=2)",
+      "note": "Pass the function itself. The pool calls it for a fresh dictionary of connection fields before each physical login. Supply user and password, sslcert and sslkey paths for client identity, or sslrootcert with sslmode=verify-full for server trust.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
+      "id": "provider-psy-conninfo-password",
+      "group": "psy",
+      "method": "password",
+      "interface": "Callable conninfo",
+      "setting": "ConnectionPool(conninfo=current_conninfo, min_size=0, max_size=2)",
+      "note": "Pass the function itself. The pool calls it for a fresh libpq connection string before each physical login. Supply user and password, sslcert and sslkey paths for client identity, or sslrootcert with sslmode=verify-full for server trust.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
+      "id": "provider-psy-conninfo-username",
+      "group": "psy",
+      "method": "username",
+      "interface": "Callable conninfo",
+      "setting": "ConnectionPool(conninfo=current_conninfo, min_size=0, max_size=2)",
+      "note": "Pass the function itself. The pool calls it for a fresh libpq connection string before each physical login. Supply user and password, sslcert and sslkey paths for client identity, or sslrootcert with sslmode=verify-full for server trust.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
+      "id": "provider-psy-conninfo-cert",
+      "group": "psy",
+      "method": "cert",
+      "interface": "Callable conninfo",
+      "setting": "ConnectionPool(conninfo=current_conninfo, min_size=0, max_size=2)",
+      "note": "Pass the function itself. The pool calls it for a fresh libpq connection string before each physical login. Supply user and password, sslcert and sslkey paths for client identity, or sslrootcert with sslmode=verify-full for server trust.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
+      "id": "provider-psy-conninfo-trust",
+      "group": "psy",
+      "method": "trust",
+      "interface": "Callable conninfo",
+      "setting": "ConnectionPool(conninfo=current_conninfo, min_size=0, max_size=2)",
+      "note": "Pass the function itself. The pool calls it for a fresh libpq connection string before each physical login. Supply user and password, sslcert and sslkey paths for client identity, or sslrootcert with sslmode=verify-full for server trust.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
       "id": "provider-psy-password",
       "group": "psy",
       "method": "password",
@@ -15,9 +249,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-psy-username",
       "group": "psy",
       "method": "username",
@@ -29,9 +272,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-psy-cert",
       "group": "psy",
       "method": "cert",
@@ -43,9 +295,204 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
+      "id": "provider-psyasync-kwargs-password",
+      "group": "psyasync",
+      "method": "password",
+      "interface": "Callable kwargs",
+      "setting": "AsyncConnectionPool(kwargs=current, min_size=0, max_size=2)",
+      "note": "Pass the function itself. The pool calls it for a fresh dictionary of connection fields before each physical login. Supply user and password, sslcert and sslkey paths for client identity, or sslrootcert with sslmode=verify-full for server trust.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
+      "id": "provider-psyasync-kwargs-username",
+      "group": "psyasync",
+      "method": "username",
+      "interface": "Callable kwargs",
+      "setting": "AsyncConnectionPool(kwargs=current, min_size=0, max_size=2)",
+      "note": "Pass the function itself. The pool calls it for a fresh dictionary of connection fields before each physical login. Supply user and password, sslcert and sslkey paths for client identity, or sslrootcert with sslmode=verify-full for server trust.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
+      "id": "provider-psyasync-kwargs-cert",
+      "group": "psyasync",
+      "method": "cert",
+      "interface": "Callable kwargs",
+      "setting": "AsyncConnectionPool(kwargs=current, min_size=0, max_size=2)",
+      "note": "Pass the function itself. The pool calls it for a fresh dictionary of connection fields before each physical login. Supply user and password, sslcert and sslkey paths for client identity, or sslrootcert with sslmode=verify-full for server trust.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
+      "id": "provider-psyasync-kwargs-trust",
+      "group": "psyasync",
+      "method": "trust",
+      "interface": "Callable kwargs",
+      "setting": "AsyncConnectionPool(kwargs=current, min_size=0, max_size=2)",
+      "note": "Pass the function itself. The pool calls it for a fresh dictionary of connection fields before each physical login. Supply user and password, sslcert and sslkey paths for client identity, or sslrootcert with sslmode=verify-full for server trust.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
+      "id": "provider-psyasync-conninfo-password",
+      "group": "psyasync",
+      "method": "password",
+      "interface": "Callable conninfo",
+      "setting": "AsyncConnectionPool(conninfo=current_conninfo, min_size=0, max_size=2)",
+      "note": "Pass the function itself. The pool calls it for a fresh libpq connection string before each physical login. Supply user and password, sslcert and sslkey paths for client identity, or sslrootcert with sslmode=verify-full for server trust.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
+      "id": "provider-psyasync-conninfo-username",
+      "group": "psyasync",
+      "method": "username",
+      "interface": "Callable conninfo",
+      "setting": "AsyncConnectionPool(conninfo=current_conninfo, min_size=0, max_size=2)",
+      "note": "Pass the function itself. The pool calls it for a fresh libpq connection string before each physical login. Supply user and password, sslcert and sslkey paths for client identity, or sslrootcert with sslmode=verify-full for server trust.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
+      "id": "provider-psyasync-conninfo-cert",
+      "group": "psyasync",
+      "method": "cert",
+      "interface": "Callable conninfo",
+      "setting": "AsyncConnectionPool(conninfo=current_conninfo, min_size=0, max_size=2)",
+      "note": "Pass the function itself. The pool calls it for a fresh libpq connection string before each physical login. Supply user and password, sslcert and sslkey paths for client identity, or sslrootcert with sslmode=verify-full for server trust.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
+      "id": "provider-psyasync-conninfo-trust",
+      "group": "psyasync",
+      "method": "trust",
+      "interface": "Callable conninfo",
+      "setting": "AsyncConnectionPool(conninfo=current_conninfo, min_size=0, max_size=2)",
+      "note": "Pass the function itself. The pool calls it for a fresh libpq connection string before each physical login. Supply user and password, sslcert and sslkey paths for client identity, or sslrootcert with sslmode=verify-full for server trust.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
       "id": "provider-psyasync-password",
       "group": "psyasync",
       "method": "password",
@@ -57,9 +504,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-psyasync-username",
       "group": "psyasync",
       "method": "username",
@@ -71,9 +527,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-psyasync-cert",
       "group": "psyasync",
       "method": "cert",
@@ -85,9 +550,18 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-psy2-password",
       "group": "psy2",
       "method": "password",
@@ -99,9 +573,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-psy2-username",
       "group": "psy2",
       "method": "username",
@@ -113,9 +596,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-psy2-cert",
       "group": "psy2",
       "method": "cert",
@@ -127,9 +619,42 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
+      "id": "provider-psy2-trust",
+      "group": "psy2",
+      "method": "trust",
+      "interface": "connection_factory",
+      "setting": "connection_factory=lambda dsn: psycopg2.connect(**current())",
+      "note": "Pass the factory to the pool and leave credentials out of the initial DSN.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
       "id": "provider-psy2simple-password",
       "group": "psy2simple",
       "method": "password",
@@ -141,9 +666,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-psy2simple-username",
       "group": "psy2simple",
       "method": "username",
@@ -155,9 +689,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-psy2simple-cert",
       "group": "psy2simple",
       "method": "cert",
@@ -169,9 +712,42 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
+      "id": "provider-psy2simple-trust",
+      "group": "psy2simple",
+      "method": "trust",
+      "interface": "connection_factory",
+      "setting": "connection_factory=lambda dsn: psycopg2.connect(**current())",
+      "note": "Pass the factory to the pool and leave credentials out of the initial DSN.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
       "id": "provider-async-password",
       "group": "async",
       "method": "password",
@@ -183,9 +759,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-async-username",
       "group": "async",
       "method": "username",
@@ -197,9 +782,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-async-cert",
       "group": "async",
       "method": "cert",
@@ -211,9 +805,42 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
+      "id": "provider-async-trust",
+      "group": "async",
+      "method": "trust",
+      "interface": "create_pool(connect=\u2026)",
+      "setting": "async def factory(*args, **kwargs):\n    return await asyncpg.connect(**kwargs, **current())",
+      "note": "Pass the factory as connect. It supplies the login or a new TLS context before authentication.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
       "id": "provider-psysa-password",
       "group": "psysa",
       "method": "password",
@@ -225,9 +852,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-psysa-username",
       "group": "psysa",
       "method": "username",
@@ -239,9 +875,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-psysa-cert",
       "group": "psysa",
       "method": "cert",
@@ -253,9 +898,42 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
+      "id": "provider-psysa-trust",
+      "group": "psysa",
+      "method": "trust",
+      "interface": "creator",
+      "setting": "creator=lambda: psycopg.connect(**current())",
+      "note": "Pass this factory to the SQLAlchemy engine. It opens the underlying driver connection with fresh settings.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
       "id": "provider-psy2sa-password",
       "group": "psy2sa",
       "method": "password",
@@ -267,9 +945,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-psy2sa-username",
       "group": "psy2sa",
       "method": "username",
@@ -281,9 +968,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-psy2sa-cert",
       "group": "psy2sa",
       "method": "cert",
@@ -295,9 +991,42 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
+      "id": "provider-psy2sa-trust",
+      "group": "psy2sa",
+      "method": "trust",
+      "interface": "creator",
+      "setting": "creator=lambda: psycopg2.connect(**current())",
+      "note": "Pass this factory to the SQLAlchemy engine. It opens the underlying driver connection with fresh settings.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
       "id": "provider-pg8000-password",
       "group": "pg8000",
       "method": "password",
@@ -309,9 +1038,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-pg8000-username",
       "group": "pg8000",
       "method": "username",
@@ -323,9 +1061,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-pg8000-cert",
       "group": "pg8000",
       "method": "cert",
@@ -337,9 +1084,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-asyncsa-password",
       "group": "asyncsa",
       "method": "password",
@@ -351,9 +1107,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-asyncsa-username",
       "group": "asyncsa",
       "method": "username",
@@ -365,9 +1130,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-asyncsa-cert",
       "group": "asyncsa",
       "method": "cert",
@@ -379,9 +1153,42 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
+      "id": "provider-asyncsa-trust",
+      "group": "asyncsa",
+      "method": "trust",
+      "interface": "async_creator",
+      "setting": "async_creator=lambda: asyncpg.connect(**current())",
+      "note": "Pass this factory to the SQLAlchemy engine. It opens the underlying driver connection with fresh settings.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
       "id": "provider-psyasyncsa-password",
       "group": "psyasyncsa",
       "method": "password",
@@ -393,9 +1200,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-psyasyncsa-username",
       "group": "psyasyncsa",
       "method": "username",
@@ -407,9 +1223,18 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-psyasyncsa-cert",
       "group": "psyasyncsa",
       "method": "cert",
@@ -421,7 +1246,96 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
+      "id": "provider-psyasyncsa-trust",
+      "group": "psyasyncsa",
+      "method": "trust",
+      "interface": "async_creator",
+      "setting": "async_creator=lambda: psycopg.AsyncConnection.connect(**current())",
+      "note": "Pass this factory to the SQLAlchemy engine. It opens the underlying driver connection with fresh settings.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
       "result": "fresh"
     }
-  ]
+  ],
+  "measurements": {
+    "update-async-cert": "3b0e733c98ccb72a83d1f95c69730579d97fd4125f4c0178500810d95c0728bf",
+    "update-async-trust": "4d4f02f3a30ea0f754fe178a6075cb48a3eebd8a03cd63a8afe7f0b73cb56608",
+    "provider-psy-kwargs-password": "3f92c7ec7277adde80bd09032ecd3d1f3c811456395724bd53d0d92d02ab6a24",
+    "provider-psy-kwargs-username": "4be9e8fd6f18b9a6790f2f92be97f208b6aa5e706953dbe6529058313fd3403b",
+    "provider-psy-kwargs-cert": "0262f37e4fae6f15c84bf11c49776ba712cb2c2686af5c4f5b5c136d5a978f90",
+    "provider-psy-kwargs-trust": "dd193c77043c15a283789ff9233096dc75f3f6f6a1c8c0699b27e9b95fc4ab48",
+    "provider-psy-conninfo-password": "1d29399bfb5b52fe2313a390e3331e976172236b8cd5769b5997fdb004eb66cd",
+    "provider-psy-conninfo-username": "865c9cb0b87189dc81ac5fe4875f188b20af099a850861666567efe83f032e93",
+    "provider-psy-conninfo-cert": "2a194266ac5167060bfe59f39ccd9791b900e863da69cf36b69b6d03b5dc53e6",
+    "provider-psy-conninfo-trust": "cab417cc35079ef5a151444a40e7071ecbc1732bf2d96c148fdec12aad85a661",
+    "provider-psy-password": "acac5636df8d37947dd22d81c167e085d0defef8f0f15d1989e118187a993108",
+    "provider-psy-username": "38b1a71ec7d91392dbcc7af4791b50a657765c61ed3ac9cef94963759c563ef4",
+    "provider-psy-cert": "2998fb0d8f7c283df4bbefd9076a6423a8ef2a37c33fa85ca26ddbf10ab1022d",
+    "provider-psyasync-kwargs-password": "fad3497e9b7636a0c2cbcc04de677186905963e5337f55b3747840e0894bf918",
+    "provider-psyasync-kwargs-username": "1f2a6202306dc694157fccddb2dbf38acbc980d23a8783b576159a172a181e87",
+    "provider-psyasync-kwargs-cert": "df1b587355a2b89de116ddd8e4f7ef508e9914d31d05d94119668f7c33dc0e4d",
+    "provider-psyasync-kwargs-trust": "2262cc76553fcc6739ed9a36c3beb253e42db6a069dde8055e2af96e0c9c44af",
+    "provider-psyasync-conninfo-password": "f394710512887289768e6fb243cd1f46a38ebf3f5dfe10f90237beb1468fd6fa",
+    "provider-psyasync-conninfo-username": "8b1b9e9ee216d3d1e85fe750d3f6eef127d75d26752838aae50631ff09f23d58",
+    "provider-psyasync-conninfo-cert": "3ddc9546e19690eb7e4f1d2e4793fae6fff366240824afffa9175770d84deab8",
+    "provider-psyasync-conninfo-trust": "5d5d5bd05423407c526798ff954d886761b5aadf14324046cb86e031563f5e30",
+    "provider-psyasync-password": "f30d73bd2e307e2799ca13311d00ea97d7cd743c504cbd4c283a79bd055efa31",
+    "provider-psyasync-username": "137ae5bbb001e10ad7831ce5aa331239b018e51cecc301bb14cdb5d181f7629d",
+    "provider-psyasync-cert": "534db93b22344bda0d93860d53c46a268d76094297754b09faec215885e3d365",
+    "provider-psy2-password": "405678ff125bdfb0070becaf912d83f4852e4ad780e6ff180d986e0ef3d5c47a",
+    "provider-psy2-username": "d7a714ff411878e8e1e202d4b88e7c629a7c9913486172748640a688d704dce5",
+    "provider-psy2-cert": "2c75c4637eb1a9ba1fe1dd6f7648bdb51aeaba014dd37e1b30e41fe694676b04",
+    "provider-psy2-trust": "c46f4485855ee60b5c173718721cc776d1e35e8ec2523436cc651dc3fc11dada",
+    "provider-psy2simple-password": "d52e46ee42d3ef3790f2b4bf62fb38ad9fd2623f73d60dd5e3e53db69af9c015",
+    "provider-psy2simple-username": "cf7c8a7c27552a6bc482dd2d25c11554819abd04205855c4d4e09d8221b5e707",
+    "provider-psy2simple-cert": "4ac7e916a0d6da91e3c0ab8f05e1c46787f9505e97146d6d490461a2e834f26b",
+    "provider-psy2simple-trust": "588bd7331fa6a705a6c1563e8c195e24454d5bd9dda1aea969584a4b1a675374",
+    "provider-async-password": "ca8fcbc1b52d25306bfe3743d316f5423d791715ae3ccabfe0034057b2f5e29c",
+    "provider-async-username": "42d313323bc563e4dd5846af20fe018fc3b6f3f7153b46a8b6ab304fb10cbbfc",
+    "provider-async-cert": "8162d47d900b261e86221f696f85b83ffec5b7bcee69d3392bb0b153fce442e2",
+    "provider-async-trust": "bc982c3b76e1c6a083f01829419d72072449f8ce927e7a25d2970fe92feaf630",
+    "provider-psysa-password": "5841d302219b1565d86bd11396e15c6ebb8b37423d6fa504185f69fa92acca23",
+    "provider-psysa-username": "959377023b411395c1d6dda2f0d39b70d9f10ade513d5e93b243816cc9c687be",
+    "provider-psysa-cert": "674c057b3ff59c56dd24ff447b7375cd7b775334c05ed31e3fb190e0c3df7f9a",
+    "provider-psysa-trust": "3bfa699658e8844e77c18884799b2435fd56e2801a235808806f2ef145409398",
+    "provider-psy2sa-password": "a73dc25ac4761ba8100af7cf685b470e06d4b6f3d9d5df3bd8c85a3d295b312f",
+    "provider-psy2sa-username": "47672957bd9677c02e7b8e6adea10829164a241394e89fabd4dee2779ab40c38",
+    "provider-psy2sa-cert": "9f6928c99f970f0c03466f5f6693963b6fa0282da08e30c59945be0b988a3855",
+    "provider-psy2sa-trust": "6acd1f0e206d90f17c216f1d0dab34f8d68ded0ea47904d70c153a95f9c1d9f7",
+    "provider-pg8000-password": "288810ee14c969a3c5486fb7b10de407af2ed4a940e602b7e03ff128d6968f26",
+    "provider-pg8000-username": "c073d21e9bc339b5f51a2465538d618187bd43e2d81b1a9e331b9ba3b1bbb576",
+    "provider-pg8000-cert": "1c5c436f3d4fb8c7d8dd29d7d41a901fb97acd6f90c04fc18e52c0a7a90737a7",
+    "provider-asyncsa-password": "6a9a96757096850a4c1f36916c788e8b62feaf421f7496e2e29deecc6f2e0aad",
+    "provider-asyncsa-username": "3a3334617ac5d87a921e44e387ff5439ca58d4541736f0558d47316f2d81a083",
+    "provider-asyncsa-cert": "a416195f9d6b0dc2e806e29dd98e9bb497f58f17ce237ef657d957fe231ac684",
+    "provider-asyncsa-trust": "724751cd1c35475560823c652d37a5684e2192ec2f4a81ee24c1c08002187040",
+    "provider-psyasyncsa-password": "6fe4b867e39935d18b55da650b82e069b934ac52d87bba7294bc210d380aab88",
+    "provider-psyasyncsa-username": "62c5df734cddc856ea81dc1b44e044d1e39884f67b8a4e2025baa370d7d195be",
+    "provider-psyasyncsa-cert": "c21eaad8420ca01defa00567bf5d2dad38c4e330702d3b1f9c5fb8c4965183e5",
+    "provider-psyasyncsa-trust": "28cb619b0d86cb8ff914631648651d745e250ceab3caf17f86f7ac934958a706"
+  }
 }

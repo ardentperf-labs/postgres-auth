@@ -72,6 +72,26 @@ def main():
                     "Hikari calls the injected DataSource to fetch credentials for a new physical connection.",
                     [*cmd, method],
                 )
+            update = {
+                "kotlin": "pool.hikariConfigMXBean.setCredentials(Bridge.currentLogin())",
+                "scala": "pool.getHikariConfigMXBean().setCredentials(Bridge.currentLogin())",
+                "groovy": "pool.getHikariConfigMXBean().setCredentials(Bridge.currentLogin())",
+                "clojure": "(.setCredentials (.getHikariConfigMXBean pool) (Bridge/currentLogin))",
+            }[group]
+            for method in ("username", "password"):
+                suite.test(
+                    group,
+                    method,
+                    "HikariConfigMXBean.setCredentials",
+                    update,
+                    "Omit both login fields from the JDBC URL. Call setCredentials on "
+                    "the config at startup and on the running pool’s configuration "
+                    "bean after the login changes.",
+                    [*cmd, "update"],
+                    mechanism="update",
+                    source="Application update",
+                    case_id=f"update-{group}-{method}",
+                )
         for group, project in DOTNET.items():
             output = build / group
             subprocess.run(
@@ -107,6 +127,7 @@ def main():
                     note,
                     [*cmd, method],
                     delivery="value",
+                    mechanism="password-only" if method == "username" else "callback",
                     expect="oldUser" if method == "username" else "fresh",
                 )
         suite.finish()

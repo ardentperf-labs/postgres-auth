@@ -1,50 +1,35 @@
-# Zeos driver provider and startup credential checks
+# Startup controls, TLS callbacks and connection options
 
-From the repository root, run `CASES=fixed docker buildx bake extensions` to replay this suite. [Run all pool suites](../README.md) to refresh the reports. The manual setup below is optional.
+From the repository root, run `CASES=fixed docker buildx bake extensions` to replay [these checks](check.py). [Run all pool suites](../README.md) to regenerate the [report](results.json). Docker builds the clients from [pinned sources](../../pools/sources) and the [Swift lockfile](../../pools/swift/Package.resolved).
 
-These probes run against a temporary PostgreSQL cluster. The Zeos probe
-checks the application provider's username, password, and client certificate
-in the same stock pool. The remaining probes check the startup configuration
-of each named pool after the fixture publishes a new credential.
+The [harness](../harness.py) holds the first connection while it changes one field and checks a second physical login. The `attempt-*` cases preserve startup values. The Swift and Zig attempts rerun the original [catalog definitions](../../cases.json). Use `CASES=<case-id> docker buildx bake test` to replay catalog cases, and `docker buildx bake live` for the separate [reloads](../../live/results.json).
 
-Build the pinned dependencies with [the pool setup script](../../pools/setup.sh)
-for `zeos`, `pgd`, `nav`, `nio`, and `pgzig`. From this directory, run the
-following with Free Pascal, an LDC compiler, and the Python environment used by
-[the main test runner](../../run.py).
+## Swift PostgresNIO 1.33.3
 
-```sh
-bash build.sh
-python3 check.py
-```
+[PostgresClient](https://github.com/vapor/postgres-nio/blob/1.33.3/Sources/PostgresNIO/Pool/PostgresClient.swift#L251-L323) takes the username, password and TLS settings at construction. Its [connection factory](https://github.com/vapor/postgres-nio/blob/1.33.3/Sources/PostgresNIO/Pool/ConnectionFactory.swift#L52-L120) reuses those login fields and caches the TLS context. There is no public configuration setter, replacement factory or credential argument to `withConnection`. Changing either login field requires a new client for this configuration.
 
-- In ZeosLib 8.0.0, the driver registry supports an additional protocol.
-  Register a PostgreSQL driver subclass for `postgresql-provider` and use
-  `pooled.postgresql-provider` as the URL protocol. The stock pool key stays
-  constant and the subclass reads the current fields inside `Connect(TZURL)`
-  for each new physical connection. All three rotation checks passed.
-  [Zeos pooled driver](https://github.com/frones/ZeosLib/blob/8.0.0-stable/src/dbc/ZDbcPooled.pas)
-- The postgresql-native 0.8.1 `ConnectionPool` is final. Its constructors use
-  one connection string or `ConnectionOptions` to configure its private
-  factory. The probe sets `user`, `password`, and TLS file names through the
-  startup options.
-  [postgresql-native pool](https://github.com/buggins/postgresql-native/blob/v0.8.1/source/postgresql/pool.d)
-- NaviServer 5.1.2 with nsdbpg 9d0290e keeps the startup user and password in
-  its pool handle and passes them to libpq. The Tcl probe reads the initial
-  values in the configuration script and selects the initial versioned TLS
-  file paths before starting the pool.
-  [NaviServer database configuration](https://github.com/naviserver-project/naviserver/blob/naviserver-5.1.2/nsdb/doc/mann/ns_db.man)
-  [nsdbpg driver](https://github.com/naviserver-project/nsdbpg/blob/9d0290e269/nsdbpg.c)
-- Swift PostgresNIO 1.33.3 initializes its private factory from the supplied
-  `PostgresClient.Configuration`. The probe supplies startup username and
-  password fields and a TLS configuration with a preloaded PEM pair.
-  [PostgresClient](https://github.com/vapor/postgres-nio/blob/1.33.3/Sources/PostgresNIO/Pool/PostgresClient.swift)
-- Zig pg.zig 6655fd9 uses the startup `pg.Pool.Opts` on reconnect.
-  Its TLS options cover server verification. The tested revision exposes
-  no client certificate configuration, so the probe covers username and
-  password.
-  [pg.zig pool](https://github.com/karlseguin/pg.zig/blob/6655fd9927979468a7e46725cf5d98adb7865a8b/src/pool.zig)
+- **Client certificate and key.** [The Swift probe](main.swift) installs `TLSConfiguration.sslContextCallback` before the first handshake. It reads the current PEM files off the event loop and supplies an [NIOSSLContextConfigurationOverride](https://github.com/apple/swift-nio-ssl/blob/2.37.8/Sources/NIOSSL/SSLCallbacks.swift#L293-L320). `provider-nio-cert` recorded calls for generations A and B and certificate serials 101 and 202. The probe kept one `PostgresClient`. The [startup probe](../../pools/swift/Sources/Probe/main.swift) loads the pair just once.
+- **Server CA.** The override accepts a certificate chain and private key only. NIOSSL 2.37.8 [loads the trust file into the context](https://github.com/apple/swift-nio-ssl/blob/2.37.8/Sources/NIOSSL/SSLContext.swift#L646-L663). The running client has no trust reload API. In `pooled-nio-trust` the new signer was rejected after replacing the file. The [reload probe](../../live/main.swift) creates a new client for pooled login or trust changes. Direct callers can pass new settings to `PostgresConnection.connect`.
 
-PostgreSQL 19.0 rejected the old passwords and reported the original role
-on new connections in each startup check. The three startup certificate
-checks presented the initial certificate. These results carry
-`attempt: true` in the report.
+## Zig pg.zig 6655fd9
+
+- **Direct.** [`Conn.openWithContext`](https://github.com/karlseguin/pg.zig/blob/6655fd9927979468a7e46725cf5d98adb7865a8b/src/conn.zig#L139-L163) accepts an application-built OpenSSL context before `auth`. Supplying a fresh context for a direct call is outside the rotation matrix.
+- **Stock pool.** [`Pool.init` and `Pool.initUri`](https://github.com/karlseguin/pg.zig/blob/6655fd9927979468a7e46725cf5d98adb7865a8b/src/pool.zig#L25-L81) retain the authentication options. `acquire()` takes no credentials. [New connections](https://github.com/karlseguin/pg.zig/blob/6655fd9927979468a7e46725cf5d98adb7865a8b/src/pool.zig#L271-L300) call `Conn.open` followed by `auth`. The [TLS options](https://github.com/karlseguin/pg.zig/blob/6655fd9927979468a7e46725cf5d98adb7865a8b/src/conn.zig#L77-L107) accept a root path, with no client pair, external context or provider input. `pooled-pgzig-trust` and `direct-pgzig-trust` both accepted the new signer after a root file replacement. There is no supported setter for a new login. The [reload probe](../../live/reload.zig) passes fresh auth options to `Conn.openAndAuth` or constructs another pool. Mutating the memory behind an in-use slice offers no synchronization guarantee.
+
+## D postgresql-native 0.8.1
+
+[ConnectionPool](https://github.com/buggins/postgresql-native/blob/v0.8.1/source/postgresql/pool.d#L51-L105) is final. The string constructor [resolves the service](https://github.com/buggins/postgresql-native/blob/v0.8.1/source/postgresql/settings.d#L612-L644) and delegates to the options constructor. Its private factory captures one set of options. `lockConnection()` takes no arguments and the pool exposes no setter or factory override.
+
+- **Login.** `direct-pgd-service-user` used the new role. `pooled-pgd-service-user` kept the initial role. Omit the password to allow [password-file lookup](https://github.com/buggins/postgresql-native/blob/v0.8.1/source/postgresql/connection.d#L2825-L2838) during authentication. Both `direct-pgd-pass` and `pooled-pgd-pass` accepted the replacement password.
+- **Explicit TLS paths.** [dbwire 0.9.13](https://github.com/buggins/dbwire/blob/v0.9.13/tls/source/dbwire/tls/transport.d#L85-L132) caches the client context by options including file names. Its public API offers no invalidation for these paths. `attempt-pgd-cert` pointed at untouched `a.crt` and `a.key`. In [`fixed-pgd-cert`](postgresql_native.d) both configured files changed and the new backend still reported serial 101, consistent with `pooled-pgd-cert`. `direct-pgd-trust` and `pooled-pgd-trust` rejected the new signer after replacement at the original path. The [reload probe](../../live/reload.d) uses fresh TLS file names on a new connection or pool, or a new pool with the original service URL to change roles.
+- **Process defaults, research only.** In a separate configuration, [omitting the role](https://github.com/buggins/postgresql-native/blob/v0.8.1/source/postgresql/connection.d#L2707-L2719) and setting `USER` inside the running process before each checkout changed the role in `environment-pgd-username`. When the corresponding TLS paths were omitted, [default file discovery](https://github.com/buggins/postgresql-native/blob/v0.8.1/source/postgresql/connection.d#L2554-L2573) followed the application's changes to `HOME`. `environment-pgd-cert` loaded a new pair from `.postgresql` and `environment-pgd-trust` accepted the new signer only with the updated root. All three kept the same pool. These serialized experiments change process-wide state. Concurrent callers can pick up another caller's settings. A separate helper cannot change these variables inside the application.
+
+## NaviServer 5.1.2 with nsdbpg 9d0290e
+
+[Pool initialization](https://github.com/naviserver-project/naviserver/blob/naviserver-5.1.2/nsdb/dbinit.c#L1386-L1449) copies the configured login into the handles. [`ns_db gethandle`](https://github.com/naviserver-project/naviserver/blob/naviserver-5.1.2/nsdb/doc/mann/ns_db.man#L118-L143) takes a pool name, timeout and count. The `user` and `password` subcommands read the handle. [nsdbpg](https://github.com/naviserver-project/nsdbpg/blob/9d0290e269/nsdbpg.c#L412-L417) supplies these fields to libpq. To let the service and password file provide the login, omit both fields from the [pool settings](../../pools/nsconfig.tcl), omit `PGUSER` and set `PGSERVICE`, `PGSERVICEFILE` and `PGPASSFILE`. See `pooled-nav-service-user` and `pooled-nav-service`.
+
+The [Tcl controls](nsconfig.tcl) distinguish untouched `a.crt` and `a.key` in `attempt-nav-cert` from replacing both files named by `PGSSLCERT` and `PGSSLKEY` in `fixed-nav-cert`. The second backend presented serial 202 only in the latter case, consistent with `pooled-nav-cert`. `pooled-nav-trust` separately verified replacement at the `PGSSLROOTCERT` path.
+
+## Pascal ZeosLib 8.0.0
+
+The [stock pool](https://github.com/frones/ZeosLib/blob/8.0.0-stable/src/dbc/ZDbcPooled.pas#L966-L1008) selects pools by URL and [asks DriverManager for each physical connection](https://github.com/frones/ZeosLib/blob/8.0.0-stable/src/dbc/ZDbcPooled.pas#L500-L509). Keep the URL stable. [The libpq settings probe](../../pools/zeos.pas) used service, password and TLS file references for all four fields, both direct and pooled. Where an application already has a credential provider, [the registration probe](zeos.pas) registers a PostgreSQL driver subclass for `postgresql-provider` and uses `pooled.postgresql-provider` in the URL. Its `Connect(TZURL)` supplies current login fields or certificate paths. Zeos retains ownership of checkout and reuse.

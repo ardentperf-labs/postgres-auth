@@ -11,6 +11,7 @@ TESTS = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(TESTS))
 import lengths
 import run
+from native.controls import reject_password
 
 SOURCE = Path(__file__).with_name("NativeJdbcCheck.java")
 CASES = {
@@ -139,6 +140,8 @@ def probe(directory, mode, expected, *, both=False, size=None):
                 publish(next_role, next_password)
                 if change_user:
                     run.control(first_role, password=first_password)
+                else:
+                    reject_password(first_role, first_password)
                 offset = log.stat().st_size
                 after = run.admin.execute("SELECT clock_timestamp()").fetchone()[0]
                 p.stdin.write("next\n")
@@ -196,7 +199,7 @@ def check(directory, mode):
         interface = "Setters" if fields else "setURL"
         if service:
             expected = "oldUser" if change_user else "rejected"
-            note = "PGPoolingDataSource resolved the service credentials when the URL was set at startup."
+            note = "PGPoolingDataSource retained the original service credentials after the first login. This test cannot distinguish resolution in setURL from resolution on first use."
     probe(directory, mode, expected)
     if change_user:
         probe(directory, mode, expected, both=True)
@@ -220,19 +223,26 @@ def check(directory, mode):
         "group": "pgpool" if legacy else "hikari" if pooled else "jdbc",
         "connection": "pooled" if pooled else "direct",
         "method": "username" if change_user else "password",
-        "controls": "Fields + env"
-        if fields
-        else "String + env"
-        if selected
-        else "Fields + home"
-        if mode in ("hikari-value", "value", "blank", "override")
-        else "String + home",
+        "controls": (
+            "Fields + env"
+            if fields
+            else (
+                "String + env"
+                if selected
+                else (
+                    "Fields + home"
+                    if mode in ("hikari-value", "value", "blank", "override")
+                    else "String + home"
+                )
+            )
+        ),
         "interface": interface,
         "source": source,
         "delivery": delivery,
         "setting": url + "\n" + setting,
         "note": note,
         "result": expected,
+        **({} if change_user or expected == "initial" else {"oldPassword": "rejected"}),
     }
     if legacy and selected:
         row["sizes"] = {}

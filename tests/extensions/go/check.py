@@ -34,5 +34,13 @@ for group, hook, setting, note in [
     ),
 ]:
     for method in ("password", "username", "cert"):
-        suite.test(group, method, hook, setting, note, [exe, group, method])
+        suite.test(
+            group,
+            method,
+            hook,
+            setting,
+            note,
+            [exe, group, method],
+            generations=group != "pq",
+        )
 suite.finish()

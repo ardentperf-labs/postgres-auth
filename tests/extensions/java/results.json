@@ -1,9 +1,10 @@
 {
   "postgres": "19.0",
   "date": "2026-12-28",
-  "fingerprint": "1bee1ce857626c84063777a1b9131f47cae3e227e5b7cfe56d00fc88f100b18e",
+  "fingerprint": "f038a80bb70a5c1f8c0077fbfafc129953cc6f04fcac76b99f317c71288bb8b4",
   "cases": [
     {
+      "mechanism": "reference",
       "id": "native-agroal-password",
       "group": "agroal",
       "method": "password",
@@ -16,6 +17,10 @@
       "delivery": "reference",
       "provider": false,
       "passfile": "escaped",
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh",
       "sizes": {
         "8192": "accepted",
@@ -24,6 +29,7 @@
       }
     },
     {
+      "mechanism": "reference",
       "id": "native-agroal-username",
       "group": "agroal",
       "method": "username",
@@ -35,9 +41,14 @@
       "controls": "String + env",
       "delivery": "reference",
       "provider": false,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "reference",
       "id": "native-agroal-cert",
       "group": "agroal",
       "method": "cert",
@@ -49,9 +60,156 @@
       "controls": "String",
       "delivery": "reference",
       "provider": false,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "reference",
+      "id": "native-agroal-trust",
+      "group": "agroal",
+      "method": "trust",
+      "interface": "JDBC URL",
+      "setting": "factory.jdbcUrl(\n    \"jdbc:postgresql://127.0.0.1:5432/postgres?sslmode=verify-full&sslrootcert=root.crt&user=reader\"\n    + \"&sslcert=client.crt&sslkey=client.pk8\");",
+      "note": "After the server signer changed, the old root failed verification. pgJDBC opened the replacement root at the same path.",
+      "source": "sslrootcert",
+      "connection": "pooled",
+      "controls": "String",
+      "delivery": "reference",
+      "provider": false,
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "reference",
+      "id": "native-pgpool-trust",
+      "group": "pgpool",
+      "method": "trust",
+      "interface": "JDBC URL",
+      "setting": "pool.setURL(\n    \"jdbc:postgresql://127.0.0.1:5432/postgres?sslmode=verify-full&sslrootcert=root.crt&user=reader\"\n    + \"&sslcert=client.crt&sslkey=client.pk8\");",
+      "note": "After the server signer changed, the old root failed verification. pgJDBC opened the replacement root at the same path.",
+      "source": "sslrootcert",
+      "connection": "pooled",
+      "controls": "String",
+      "delivery": "reference",
+      "provider": false,
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "checkout-tomcat-username",
+      "group": "tomcat",
+      "method": "username",
+      "interface": "getConnection(user, password)",
+      "setting": "pool.setAlternateUsernameAllowed(true);\nvar login = currentLogin();\ntry (var connection = pool.getConnection(login.user(), login.password())) {\n    // Use the connection.\n}",
+      "note": "Enable alternateUsernameAllowed before initializing the pool. Leave the pool and JDBC URL login fields unset. Supply the current login on every checkout, including the first.",
+      "source": "Application checkout",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "checkout-tomcat-password",
+      "group": "tomcat",
+      "method": "password",
+      "interface": "getConnection(user, password)",
+      "setting": "pool.setAlternateUsernameAllowed(true);\nvar login = currentLogin();\ntry (var connection = pool.getConnection(login.user(), login.password())) {\n    // Use the connection.\n}",
+      "note": "Enable alternateUsernameAllowed before initializing the pool. Leave the pool and JDBC URL login fields unset. Supply the current login on every checkout, including the first.",
+      "source": "Application checkout",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "checkout-c3p0-username",
+      "group": "c3p0",
+      "method": "username",
+      "interface": "getConnection(user, password)",
+      "setting": "pool.setMaxPoolSize(1);\nvar login = currentLogin();\ntry (var connection = pool.getConnection(login.user(), login.password())) {\n    // Use the connection.\n}",
+      "note": "c3p0 selects a separate pool for each login pair. The pool size limit applies to each pair separately. Supply the current login on every checkout, including the first.",
+      "source": "Application checkout",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "idle": {
+        "maxPoolSize": 1,
+        "reused": true,
+        "idleAfterReturn": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "afterResetPoolManager": 1,
+        "afterLateReturn": 0,
+        "afterClose": 0
+      },
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "checkout-c3p0-password",
+      "group": "c3p0",
+      "method": "password",
+      "interface": "getConnection(user, password)",
+      "setting": "pool.setMaxPoolSize(1);\nvar login = currentLogin();\ntry (var connection = pool.getConnection(login.user(), login.password())) {\n    // Use the connection.\n}",
+      "note": "c3p0 selects a separate pool for each login pair. The pool size limit applies to each pair separately. Supply the current login on every checkout, including the first.",
+      "source": "Application checkout",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "idle": {
+        "maxPoolSize": 1,
+        "reused": true,
+        "idleAfterReturn": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "afterResetPoolManager": 1,
+        "afterLateReturn": 0,
+        "afterClose": 0
+      },
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
       "id": "provider-agroal-username",
       "group": "agroal",
       "method": "username",
@@ -63,9 +221,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-agroal-password",
       "group": "agroal",
       "method": "password",
@@ -77,9 +240,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-agroal-cert",
       "group": "agroal",
       "method": "cert",
@@ -91,9 +259,14 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-hikari-username",
       "group": "hikari",
       "method": "username",
@@ -105,9 +278,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-hikari-password",
       "group": "hikari",
       "method": "password",
@@ -119,9 +297,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-hikari-cert",
       "group": "hikari",
       "method": "cert",
@@ -133,9 +316,14 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-c3p0-username",
       "group": "c3p0",
       "method": "username",
@@ -147,9 +335,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-c3p0-password",
       "group": "c3p0",
       "method": "password",
@@ -161,9 +354,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-c3p0-cert",
       "group": "c3p0",
       "method": "cert",
@@ -175,9 +373,14 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-tomcat-username",
       "group": "tomcat",
       "method": "username",
@@ -189,9 +392,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-tomcat-password",
       "group": "tomcat",
       "method": "password",
@@ -203,9 +411,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-tomcat-cert",
       "group": "tomcat",
       "method": "cert",
@@ -217,9 +430,14 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-dbcp-username",
       "group": "dbcp",
       "method": "username",
@@ -231,9 +449,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-dbcp-password",
       "group": "dbcp",
       "method": "password",
@@ -245,9 +468,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-dbcp-cert",
       "group": "dbcp",
       "method": "cert",
@@ -259,9 +487,14 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-pgpool-username",
       "group": "pgpool",
       "method": "username",
@@ -273,9 +506,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-pgpool-password",
       "group": "pgpool",
       "method": "password",
@@ -287,9 +525,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-pgpool-cert",
       "group": "pgpool",
       "method": "cert",
@@ -301,7 +544,40 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     }
-  ]
+  ],
+  "measurements": {
+    "native-agroal-password": "2a974cc708b80829e1ec6bcd214b2a98fb4b38424df611c025564e6b29f1dad2",
+    "native-agroal-username": "92bb58b9488dc6e921844e6631c7e6c5cb031e1e690c6fc60a961bb563da0996",
+    "native-agroal-cert": "33af88e189a6482413916c32808291c2adf3c8d516b834f74168b7d063ed92e4",
+    "native-agroal-trust": "100ab901f023a448218a852cdc894c161e33c06fb67dac81b9b331651e790543",
+    "native-pgpool-trust": "43f462c10042156b481f21fe9d8c6bdfbbb04bdcad57555e10e28de664924478",
+    "checkout-tomcat-username": "5464116be00eb1815ad8f3a98ef40ea3ade5be94c7350a4ebcb1b4c5f8e2c9ff",
+    "checkout-tomcat-password": "c49634d0211fbeb8b33bf4e13e79ae0d959397d6aca0d1211c6689ea1bf39e3d",
+    "checkout-c3p0-username": "8925cbc020814dcfe6824d13d3dbc32d99175f95a8e4330c3ddb0f0f7738be96",
+    "checkout-c3p0-password": "b2cf61eecd9af86b9b31e6dfde475cb0f5d08b74ee1fe32d4d0ea3cd20da5b68",
+    "provider-agroal-username": "5c1a10c1bced479c5b7debebefe03266dc35588d846b03d770f4ae0257385e16",
+    "provider-agroal-password": "726d4300166dd57555797c4f6ae8aa1f207ee554f20e7556572497f604503423",
+    "provider-agroal-cert": "3362ebe9cc36aad3e33335aa31c91cec105a9e4a787313c666bc051cfc303553",
+    "provider-hikari-username": "1fd630cf5a894fafe5469bfc2b986f522d3f9d4b853649ecb44d3672f56654ec",
+    "provider-hikari-password": "c9cd2595eade4020f766d3bd3f58819bc36099018157fac1a583b15c980e3734",
+    "provider-hikari-cert": "062f33280e659cd0639f020ba736618638ee937fdb585649e800702f491b7950",
+    "provider-c3p0-username": "20df8e38aa838c5330b268ef882b412eaf6e58f8871de4bd22993b02606fc091",
+    "provider-c3p0-password": "21ae24a10f20b9b3e9a7d791eb66f35841bf2e892cd93bdedebc9839f1412132",
+    "provider-c3p0-cert": "96adb7b4b78337e527c0905f9ca2859db20385a398168e9828ad279240001e2b",
+    "provider-tomcat-username": "63c47df632359ae6f7d5690a580429c488ff7c8f5066d7b59c846e7aaf216dce",
+    "provider-tomcat-password": "3d9fb18862dae6042112637c3afaf6108bad41dc990b902f1568668ae73a4067",
+    "provider-tomcat-cert": "de4b7b75aefdefd50836e0a864d32d5eda52811d43adc1800f26117a0a3409d6",
+    "provider-dbcp-username": "bbc36ca4054d1c830ebeb35582118fb1e58473e29afa9bd835c0c7c12abe5969",
+    "provider-dbcp-password": "713b49e054c873c58c4718641a55c6d6d8f9067b5d665ca8a15e971ff8ab0419",
+    "provider-dbcp-cert": "cf24c9671b0c3874c9c539a282c36dc6ff47f088ce13e12aac0c21553c8e5b9d",
+    "provider-pgpool-username": "ac4239a328ca1ef466cdf9de9c2c0742b4de5bf7c0bdd98e29c2be29e0dbc198",
+    "provider-pgpool-password": "17b1fbcc1c5c8d69ea9cab902df360c08422368078f7842f80cf51e21fd05dbe",
+    "provider-pgpool-cert": "75789bb3958f41351bc03392de053a950db217f5e60cf236c6f57c07ec45b664"
+  }
 }

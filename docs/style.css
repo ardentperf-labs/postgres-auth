@@ -196,7 +196,7 @@ label > span {
   pointer-events: none;
   display: flex;
 }
-label:not(.search):after {
+label:has(select):after {
   content: "";
   width: 6px;
   height: 6px;
@@ -1417,6 +1417,41 @@ footer a:hover {
 .choices dd {
   color: var(--muted);
 }
+.rotation-filters {
+  margin: 20px 0;
+  padding: 8px 16px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-width: 0;
+}
+.rotation-filters legend {
+  padding: 0 6px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.rotation-filters div {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0 8px;
+}
+.rotation-filters label {
+  gap: 8px;
+  min-height: 40px;
+  cursor: pointer;
+  font-size: 15px;
+}
+.rotation-filters input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--sky);
+}
+@media (max-width: 680px) {
+  .rotation-filters div {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
 .driver-list {
   gap: 0 32px;
   padding: 0;
@@ -1424,22 +1459,26 @@ footer a:hover {
 }
 .driver-list li {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  align-content: start;
+  gap: 0 8px;
   border-top: 1px solid var(--line);
 }
 .article .driver-list a {
   text-decoration: none;
 }
 .driver-list li > a:first-child {
-  flex: 1;
+  flex: 1 0 145px;
   display: flex;
   align-items: center;
   gap: 12px;
   padding-block: 12px;
   overflow-wrap: anywhere;
 }
-.article .length-flag {
+.article .length-flag,
+.article .reload-flag,
+.article .restart-flag {
   display: inline-block;
   white-space: nowrap;
   background: var(--gold);
@@ -1448,6 +1487,17 @@ footer a:hover {
   font-size: 12px;
   font-weight: 650;
   padding: 4px 8px;
+}
+.article .reload-flag {
+  background: var(--purple);
+  color: var(--violet);
+}
+.article .restart-flag {
+  background: var(--blue);
+  color: var(--sky);
+}
+.driver-list .reload-flag:has(~ .restart-flag:not([hidden])) {
+  display: none;
 }
 .article .driver-list a:hover {
   text-decoration: underline;
@@ -1915,4 +1965,111 @@ footer a:hover {
 }
 .driver-page .choices dd div + div {
   margin-top: 6px;
+}
+
+/* A field link and the password size flag have independent targets. */
+.runtime > div {
+  scroll-margin-top: 5rem;
+}
+.runtime li p {
+  margin: 0.25em 0 0.8em;
+}
+.runtime small {
+  color: var(--muted);
+}
+.runtime li {
+  overflow-wrap: anywhere;
+}
+
+.capabilities {
+  margin: 0 0 20px;
+  --yes: #147343;
+  --no: #b23337;
+}
+.dark .capabilities {
+  --yes: #7be6a6;
+  --no: #ff9397;
+}
+.capabilities table {
+  table-layout: fixed;
+  text-align: center;
+  line-height: 1.25;
+}
+.capabilities col {
+  width: 22%;
+}
+.capabilities :is(th, td) {
+  padding: 0;
+  vertical-align: middle;
+}
+.capabilities th {
+  padding: 7px 2px;
+  font-size: 13px;
+}
+.capabilities th[scope="row"],
+.capabilities th[rowspan] {
+  text-align: left;
+  overflow-wrap: anywhere;
+  padding-inline: 6px;
+  color: var(--ink);
+}
+.capabilities th[scope="row"] {
+  background: transparent;
+}
+.capabilities th[scope="colgroup"] {
+  background: var(--green);
+  color: var(--teal);
+}
+.capabilities th[scope="colgroup"]:last-child {
+  background: var(--blue);
+  color: var(--sky);
+}
+.capabilities thead tr:last-child th:nth-child(5),
+.capabilities td:nth-child(6) {
+  border-left: 1px solid var(--line);
+}
+.capabilities td :is(a, span) {
+  display: block;
+  font: bold 19px/36px system-ui, sans-serif;
+  color: var(--no);
+}
+.capabilities .tested,
+.capabilities td a {
+  color: var(--yes);
+  text-decoration: none;
+}
+.capabilities .assumed {
+  color: var(--sky);
+}
+.capabilities .unproven {
+  color: var(--no);
+}
+.capabilities td a:hover {
+  background: var(--green);
+}
+.capabilities figcaption {
+  margin-top: 7px;
+  font-size: 13px;
+  color: var(--muted);
+}
+@media (max-width: 840px) {
+  .capabilities col {
+    width: 28%;
+  }
+  .capabilities th[scope="row"] {
+    padding-inline: 3px;
+  }
+  .capabilities th {
+    font-size: 12px;
+  }
+  .capabilities thead tr:last-child span {
+    display: inline-block;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+  .capabilities thead tr:last-child th {
+    vertical-align: bottom;
+  }
 }

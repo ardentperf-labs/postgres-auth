@@ -27,6 +27,32 @@ for field in ("password", "username", "cert"):
         note,
         ["dotnet", here / "bin/out/Provider.dll", field],
         delivery="value",
+        mechanism="password-only" if field == "username" else "callback",
         expect="oldUser" if field == "username" else "fresh",
+    )
+for method, interface, setup, note in [
+    (
+        "setter",
+        "NpgsqlDataSource.Password",
+        "dataSource.Password = currentPassword;",
+        "Assign the password before the first open and again after rotation. Leave it out of the connection string.",
+    ),
+    (
+        "periodic",
+        "UsePeriodicPasswordProvider",
+        "builder.UsePeriodicPasswordProvider(current, refreshInterval, retryInterval);",
+        "The timer refreshes a cached password independently of checkout. The test waited for the new value before opening the second connection.",
+    ),
+]:
+    suite.test(
+        "net",
+        "password",
+        interface,
+        setup,
+        note,
+        ["dotnet", here / "bin/out/Provider.dll", method],
+        case_id=f"{method}-net-password",
+        mechanism="update" if method == "setter" else "periodic",
+        source="Application update" if method == "setter" else "Periodic provider",
     )
 suite.finish()

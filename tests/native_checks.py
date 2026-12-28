@@ -11,6 +11,7 @@ from pathlib import Path
 import lengths
 import run
 from evidence import fingerprint
+from observations import receipt, verify_run
 
 ROOT = Path(__file__).resolve().parent
 REPORT = ROOT / "native-results.json"
@@ -23,7 +24,7 @@ def digest():
         for path in (ROOT / "native").rglob("*")
         if path.suffix in (".go", ".py", ".java", ".mod", ".sum")
     )
-    return fingerprint("native_checks.py", "lengths.py", *sources)
+    return fingerprint("native_checks.py", "observations.py", "lengths.py", *sources)
 
 
 def probe(suite):
@@ -43,7 +44,10 @@ def probe(suite):
 
 
 def validate(report):
-    assert report["fingerprint"] == digest(), "Run python tests/native_checks.py"
+    assert (
+        report["fingerprint"] == digest()
+    ), "Stale native run. Run docker buildx bake native"
+    verify_run(report, "docker buildx bake native")
     rows = report["cases"]
     assert {r["suite"] for r in rows} == set(EXPECTED)
     for suite, count in EXPECTED.items():
@@ -64,6 +68,12 @@ def validate(report):
     }
     lengths.validate(samples, {r["id"]: r["sizes"] for r in samples})
     for row in rows:
+        if (
+            row["suite"] in {"jdbc", "psy"}
+            and row["method"] == "password"
+            and row["result"] != "initial"
+        ):
+            assert row["oldPassword"] == "rejected", row["id"]
         assert row["result"] in {
             "fresh",
             "initial",
@@ -94,6 +104,7 @@ if __name__ == "__main__":
         "postgres": version,
         "fingerprint": before,
         "cases": rows,
+        "measurements": receipt(rows),
     }
     validate(report)
     temp = REPORT.with_suffix(".tmp")

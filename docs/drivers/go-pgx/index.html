@@ -27,9 +27,9 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../../style.css?v=32">
+<link rel="stylesheet" href="../../style.css?v=41">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../../app.js?v=23"></script>
+<script defer src="../../app.js?v=29"></script>
 </head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
@@ -62,6 +62,19 @@
     <a class="back" href="../../drivers/">All drivers</a>
   </div>
   <h1><img src="../../assets/go.svg" alt="Go" aria-hidden="true"><em>Go</em> · pgx</h1>
+  <figure class="capabilities">
+    <table aria-label="Credential rotation by connection mode">
+      <colgroup><col></colgroup><colgroup span="4"></colgroup><colgroup span="4"></colgroup>
+      <thead><tr><th rowspan="2" scope="col">Mode</th>
+        <th colspan="4" scope="colgroup">Settings only</th><th colspan="4" scope="colgroup">Application code</th>
+      </tr><tr><th scope="col"><span>Username</span></th><th scope="col"><span>Password</span></th><th scope="col"><span>Certificate</span></th><th scope="col"><span>Server CA</span></th><th scope="col"><span>Username</span></th><th scope="col"><span>Password</span></th><th scope="col"><span>Certificate</span></th><th scope="col"><span>Server CA</span></th></tr></thead>
+      <tbody><tr data-group="pgx" data-connection="direct"><th scope="row" title="Direct">Direct</th><td title="Direct · Settings only · Username · Working example"><a href="#go-direct-service-username" aria-label="Direct · Settings only · Username · Working example">✓</a></td><td title="Direct · Settings only · Password · Working example"><a href="#go-direct-jwt" aria-label="Direct · Settings only · Password · Working example">✓</a></td><td title="Direct · Settings only · Certificate · Working example"><a href="#direct-pgx-cert" aria-label="Direct · Settings only · Certificate · Working example">✓</a></td><td title="Direct · Settings only · Server CA · No working example in the matrix"><span role="img" aria-label="Direct · Settings only · Server CA · No working example in the matrix">✕</span></td><td title="Direct · Application code · Username · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Username · Assumed support">✓</a></td><td title="Direct · Application code · Password · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Password · Assumed support">✓</a></td><td title="Direct · Application code · Certificate · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Certificate · Assumed support">✓</a></td><td title="Direct · Application code · Server CA · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Server CA · Assumed support">✓</a></td></tr><tr data-group="pgxsql" data-connection="pooled"><th scope="row" title="database/sql">database/sql</th><td title="database/sql · Settings only · Username · Working example"><a href="#go-sql-service-username" aria-label="database/sql · Settings only · Username · Working example">✓</a></td><td title="database/sql · Settings only · Password · Working example"><a href="#go-sql-jwt" aria-label="database/sql · Settings only · Password · Working example">✓</a></td><td title="database/sql · Settings only · Certificate · Working example"><a href="#go-sql-cert" aria-label="database/sql · Settings only · Certificate · Working example">✓</a></td><td title="database/sql · Settings only · Server CA · Working example"><a href="#go-sql-trust" aria-label="database/sql · Settings only · Server CA · Working example">✓</a></td><td title="database/sql · Application code · Username · Working example"><a href="#provider-pgxsql-username" aria-label="database/sql · Application code · Username · Working example">✓</a></td><td title="database/sql · Application code · Password · Working example"><a href="#provider-pgxsql-password" aria-label="database/sql · Application code · Password · Working example">✓</a></td><td title="database/sql · Application code · Certificate · Working example"><a href="#provider-pgxsql-cert" aria-label="database/sql · Application code · Certificate · Working example">✓</a></td><td title="database/sql · Application code · Server CA · No working example in the matrix"><span role="img" aria-label="database/sql · Application code · Server CA · No working example in the matrix">✕</span></td></tr><tr data-group="pgx" data-connection="pooled"><th scope="row" title="pgxpool">pgxpool</th><td title="pgxpool · Settings only · Username · No working example in the matrix"><span role="img" aria-label="pgxpool · Settings only · Username · No working example in the matrix">✕</span></td><td title="pgxpool · Settings only · Password · No working example in the matrix"><span role="img" aria-label="pgxpool · Settings only · Password · No working example in the matrix">✕</span></td><td title="pgxpool · Settings only · Certificate · Working example"><a href="#pooled-pgx-cert" aria-label="pgxpool · Settings only · Certificate · Working example">✓</a></td><td title="pgxpool · Settings only · Server CA · No working example in the matrix"><span role="img" aria-label="pgxpool · Settings only · Server CA · No working example in the matrix">✕</span></td><td title="pgxpool · Application code · Username · Working example"><a href="#provider-pgx-username" aria-label="pgxpool · Application code · Username · Working example">✓</a></td><td title="pgxpool · Application code · Password · Working example"><a href="#provider-pgx-password" aria-label="pgxpool · Application code · Password · Working example">✓</a></td><td title="pgxpool · Application code · Certificate · Working example"><a href="#provider-pgx-cert" aria-label="pgxpool · Application code · Certificate · Working example">✓</a></td><td title="pgxpool · Application code · Server CA · Working example"><a href="#pooled-pgx-trust-refresh" aria-label="pgxpool · Application code · Server CA · Working example">✓</a></td></tr></tbody>
+    </table>
+    <figcaption>Settings only assumes the app loads its settings once at startup. The driver must pick up the change through the original reference on a new connection.<br>
+      <span class="tested">✓</span> Working example in the matrix.
+      <span class="assumed">✓</span> Assumed for direct connections with application code.
+      <span class="unproven">✕</span> No working example in the matrix, including untested cases.</figcaption>
+  </figure>
   <p class="lead">With pgx 5.13.0, <code>sql.Open("pgx", dsn)</code> and <code>pgx.Connect</code> reread the password and service files. <code>stdlib.OpenDB</code> with parsed settings and <code>pgxpool</code> kept the original login. <a href="../../guide/#spiffe">SPIFFE example</a></p>
   <div class="contents">
     <nav aria-labelledby="contents-title">
@@ -69,6 +82,7 @@
       <ol><li><a href="#rotation">Rotation results</a></li><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#precedence">Credential precedence</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#live-reload">Live reload</a></li><li><a href="#app-credentials">App-supplied credentials</a></li></ol>
     </nav>
   </div>
+
   <h2 id="rotation">Rotation results</h2>
   <div id="observations">
     <div class="mode-picker" role="group" aria-label="Connection mode" hidden>
@@ -76,26 +90,20 @@
       <button type="button" value="" aria-pressed="true">All</button>
       <button type="button" value="direct" aria-pressed="false">Direct</button><button type="button" value="database-sql" aria-pressed="false">database/sql</button><button type="button" value="pgxpool" aria-pressed="false">pgxpool</button>
     </div>
-    <section class="result-field"><h3 id="certificate">Certificate</h3><div class="trial-group" data-label="Direct · pgxpool"><details id="direct-pgx-old-cert" class="observation" data-mode="direct">
+    <section class="result-field"><h3 id="certificate">Certificate</h3><div class="trial-group" data-label="Direct"><details id="direct-pgx-old-cert" class="observation" data-mode="direct">
    <summary><span>Cert + key paths · 5.0.0–5.12.0<small><span class="trial-mode">Direct</span>URI</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
-    <p><strong>By reference.</strong> The new connection presented serial 101 again. The replacement was 202. The client reused the parsed configuration in this test.</p>
+    <p><strong>By reference.</strong> The parsed configuration retained the previous TLS material. Reparse the file settings for a new connection. The client reused the parsed configuration in this test. <a href="#direct-pgx-cert">Working example</a></p>
+    <p>Call <code>pgx 5.0–5.12 parsed config</code></p>
     <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
     <div class="proof-links"><a href="#direct-pgx-old-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1970-L1982">Definition ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;direct-pgx-old-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-pgx-old-cert" class="observation" data-mode="pgxpool">
-   <summary><span>Cert + key paths · 5.0.0–5.12.0<small><span class="trial-mode">pgxpool</span>URI</small></span><span class="state warn">Restart/reload required</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection presented serial 101 again. The replacement was 202. The client reused the parsed configuration in this test.</p>
-    <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
-    <div class="proof-links"><a href="#pooled-pgx-old-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1970-L1982">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-pgx-old-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div><div class="trial-group" data-label="Direct · pgxpool"><details id="direct-pgx-cert" class="observation" data-mode="direct">
    <summary><span>Cert + key paths · 5.13.0<small><span class="trial-mode">Direct</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. The client reused the parsed configuration in this test.</p>
+    <p>Call <code>pgx.ConnectConfig</code></p>
     <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
     <div class="proof-links"><a href="#direct-pgx-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1884-L1897">Definition ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;direct-pgx-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
@@ -104,6 +112,7 @@
    <summary><span>Cert + key paths · 5.13.0<small><span class="trial-mode">pgxpool</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. The client reused the parsed configuration in this test.</p>
+    <p>Call <code>pgxpool.NewWithConfig</code></p>
     <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
     <div class="proof-links"><a href="#pooled-pgx-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1884-L1897">Definition ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;pooled-pgx-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
@@ -112,6 +121,7 @@
    <summary><span>SPIFFE PEM<small><span class="trial-mode">Direct</span>Keyword DSN</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. Postgres matched the common name reader on the certificate from SPIFFE Helper 0.12.4.</p>
+    <p>Call <code>pgx.Connect</code></p>
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres user=reader sslmode=verify-full sslrootcert=root.crt sslcert=svid.pem sslkey=svid_key.pem</code></pre>
     <div class="proof-links"><a href="#go-direct-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/probe.go">Client ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;go&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
@@ -120,6 +130,7 @@
    <summary><span>SPIFFE PEM<small><span class="trial-mode">pgxpool</span>Keyword DSN</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. Postgres matched the common name reader on the certificate from SPIFFE Helper 0.12.4.</p>
+    <p>Call <code>pgxpool.New</code></p>
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres user=reader sslmode=verify-full sslrootcert=root.crt sslcert=svid.pem sslkey=svid_key.pem</code></pre>
     <div class="proof-links"><a href="#go-pool-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/probe.go">Client ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;go&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
@@ -128,6 +139,7 @@
    <summary><span>SPIFFE PEM<small><span class="trial-mode">Direct</span>Parsed DSN</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. Postgres matched the common name reader on the certificate from SPIFFE Helper 0.12.4.</p>
+    <p>Call <code>pgx.ConnectConfig</code></p>
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres user=reader sslmode=verify-full sslrootcert=root.crt sslcert=svid.pem sslkey=svid_key.pem</code></pre>
     <div class="proof-links"><a href="#go-parsed-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/probe.go">Client ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;go&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
@@ -136,6 +148,7 @@
    <summary><span>SPIFFE PEM<small><span class="trial-mode">database/sql</span>sql.Open</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. Postgres matched the common name reader on the certificate from SPIFFE Helper 0.12.4.</p>
+
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres user=reader sslmode=verify-full sslrootcert=root.crt sslcert=svid.pem sslkey=svid_key.pem</code></pre>
     <div class="proof-links"><a href="#go-sql-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/probe.go">Client ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;go&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
@@ -144,14 +157,25 @@
    <summary><span>SPIFFE PEM<small><span class="trial-mode">database/sql</span>stdlib.OpenDB</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. Postgres matched the common name reader on the certificate from SPIFFE Helper 0.12.4.</p>
+
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres user=reader sslmode=verify-full sslrootcert=root.crt sslcert=svid.pem sslkey=svid_key.pem</code></pre>
     <div class="proof-links"><a href="#go-opendb-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/probe.go">Client ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;go&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div><div class="trial-group" data-label="pgxpool"><details id="pooled-pgx-old-cert" class="observation" data-mode="pgxpool">
+   <summary><span>Cert + key paths · 5.0.0–5.12.0<small><span class="trial-mode">pgxpool</span>URI</small></span><span class="state warn">Restart/reload required</span></summary>
+   <div class="record">
+    <p><strong>By reference.</strong> The parsed configuration retained the previous TLS material. Reparse the file settings for a new connection. The client reused the parsed configuration in this test. <a href="#pooled-pgx-cert">Working example</a></p>
+    <p>Call <code>pgx 5.0–5.12 parsed config</code></p>
+    <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
+    <div class="proof-links"><a href="#pooled-pgx-old-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1970-L1982">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-pgx-old-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></section><section class="result-field"><h3 id="password">Password</h3><div class="trial-group" data-label="Direct"><details id="go-direct-jwt" class="observation" data-mode="direct">
    <summary><span>JWT via pgpass<small><span class="trial-mode">Direct</span>Keyword DSN</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new connection authenticated with the replacement password. The fixture put the JWT-SVID from SPIFFE Helper 0.12.4 into the password file. Postgres checked the string through SCRAM without validating JWT claims.</p>
+    <p>Call <code>pgx.Connect</code></p>
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres user=app sslmode=verify-full sslrootcert=root.crt passfile=pgpass
 # pgpass at startup
 127.0.0.1:5432:postgres:app:JWT_SVID</code></pre>
@@ -161,7 +185,8 @@
   </details></div><div class="trial-group" data-label="Direct"><details id="go-parsed-jwt" class="observation" data-mode="direct">
    <summary><span>JWT via pgpass<small><span class="trial-mode">Direct</span>Parsed DSN</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
-    <p><strong>By reference.</strong> The next login was rejected after password rotation. The fixture put the JWT-SVID from SPIFFE Helper 0.12.4 into the password file. Postgres checked the string through SCRAM without validating JWT claims.</p>
+    <p><strong>By reference.</strong> Postgres rejected the original password after the file changed. The fixture put the JWT-SVID from SPIFFE Helper 0.12.4 into the password file. Postgres checked the string through SCRAM without validating JWT claims. <a href="#go-direct-jwt">Working example</a></p>
+    <p>Call <code>pgx.ConnectConfig</code></p>
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres user=app sslmode=verify-full sslrootcert=root.crt passfile=pgpass
 # pgpass at startup
 127.0.0.1:5432:postgres:app:JWT_SVID</code></pre>
@@ -172,6 +197,7 @@
    <summary><span>Passfile path · 5.13.0<small><span class="trial-mode">Direct</span>URI</small></span><span class="rotation-labels"><span class="length-flag">Below 1 MiB</span><span class="state fresh">Automatic rotation</span></span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Omit the inline password. Match the host, port, database and role in the password file. The <a href="#lengths">password limit at first login</a> was 65,506 bytes.</p>
+    <p>Call <code>pgx.Connect</code></p>
     <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
 
 # pgpass
@@ -183,6 +209,7 @@
    <summary><span>PGPASSFILE · 5.13.0<small><span class="trial-mode">Direct</span>URI</small></span><span class="rotation-labels"><span class="length-flag">Below 1 MiB</span><span class="state fresh">Automatic rotation</span></span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Omit the inline password. Match the host, port, database and role in the password file. The <a href="#lengths">password limit at first login</a> was 65,506 bytes.</p>
+    <p>Call <code>pgx.Connect</code></p>
     <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt
 PGPASSFILE=/run/postgres/pgpass
 
@@ -195,6 +222,7 @@ PGPASSFILE=/run/postgres/pgpass
    <summary><span>Service file only<small><span class="trial-mode">Direct</span>Keyword DSN</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new connection authenticated with the replacement password. The service supplied both fields despite conflicting PGUSER and PGPASSWORD.</p>
+    <p>Call <code>pgx.Connect</code></p>
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres sslmode=verify-full sslrootcert=root.crt servicefile=pg_service.conf service=orders
 PGUSER=wrong
 PGPASSWORD=wrong
@@ -208,7 +236,8 @@ password=VALUE</code></pre>
   </details></div><div class="trial-group" data-label="Direct"><details id="go-parsed-service-password" class="observation" data-mode="direct">
    <summary><span>Service file only<small><span class="trial-mode">Direct</span>Parsed DSN</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
-    <p><strong>By reference.</strong> The next login was rejected after password rotation. The service supplied both fields despite conflicting PGUSER and PGPASSWORD.</p>
+    <p><strong>By reference.</strong> Postgres rejected the original password after the file changed. The service supplied both fields despite conflicting PGUSER and PGPASSWORD. <a href="#go-direct-service-password">Working example</a></p>
+    <p>Call <code>pgx.ConnectConfig</code></p>
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres sslmode=verify-full sslrootcert=root.crt servicefile=pg_service.conf service=orders
 PGUSER=wrong
 PGPASSWORD=wrong
@@ -223,6 +252,7 @@ password=VALUE</code></pre>
    <summary><span>JWT via pgpass<small><span class="trial-mode">database/sql</span>sql.Open</small></span><span class="rotation-labels"><span class="length-flag">Below 1 MiB</span><span class="state fresh">Automatic rotation</span></span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new connection authenticated with the replacement password. The fixture put the JWT-SVID from SPIFFE Helper 0.12.4 into the password file. Postgres checked the string through SCRAM without validating JWT claims. The <a href="#lengths">password limit at first login</a> was 65,506 bytes.</p>
+
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres user=app sslmode=verify-full sslrootcert=root.crt passfile=pgpass
 # pgpass at startup
 127.0.0.1:5432:postgres:app:JWT_SVID</code></pre>
@@ -232,7 +262,8 @@ password=VALUE</code></pre>
   </details></div><div class="trial-group" data-label="database/sql"><details id="go-opendb-jwt" class="observation" data-mode="database-sql">
    <summary><span>JWT via pgpass<small><span class="trial-mode">database/sql</span>stdlib.OpenDB</small></span><span class="rotation-labels"><span class="length-flag">Below 1 MiB</span><span class="state warn">Restart/reload required</span></span></summary>
    <div class="record">
-    <p><strong>By reference.</strong> The next login was rejected after password rotation. The fixture put the JWT-SVID from SPIFFE Helper 0.12.4 into the password file. Postgres checked the string through SCRAM without validating JWT claims. The <a href="#lengths">password limit at first login</a> was 65,506 bytes.</p>
+    <p><strong>By reference.</strong> Postgres rejected the original password after the file changed. The fixture put the JWT-SVID from SPIFFE Helper 0.12.4 into the password file. Postgres checked the string through SCRAM without validating JWT claims. The <a href="#lengths">password limit at first login</a> was 65,506 bytes. <a href="#go-sql-jwt">Working example</a></p>
+
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres user=app sslmode=verify-full sslrootcert=root.crt passfile=pgpass
 # pgpass at startup
 127.0.0.1:5432:postgres:app:JWT_SVID</code></pre>
@@ -243,6 +274,7 @@ password=VALUE</code></pre>
    <summary><span>Service file only<small><span class="trial-mode">database/sql</span>sql.Open</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new connection authenticated with the replacement password. The service supplied both fields despite conflicting PGUSER and PGPASSWORD.</p>
+
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres sslmode=verify-full sslrootcert=root.crt servicefile=pg_service.conf service=orders
 PGUSER=wrong
 PGPASSWORD=wrong
@@ -256,7 +288,8 @@ password=VALUE</code></pre>
   </details></div><div class="trial-group" data-label="database/sql"><details id="go-opendb-service-password" class="observation" data-mode="database-sql">
    <summary><span>Service file only<small><span class="trial-mode">database/sql</span>stdlib.OpenDB</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
-    <p><strong>By reference.</strong> The next login was rejected after password rotation. The service supplied both fields despite conflicting PGUSER and PGPASSWORD.</p>
+    <p><strong>By reference.</strong> Postgres rejected the original password after the file changed. The service supplied both fields despite conflicting PGUSER and PGPASSWORD. <a href="#go-sql-service-password">Working example</a></p>
+
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres sslmode=verify-full sslrootcert=root.crt servicefile=pg_service.conf service=orders
 PGUSER=wrong
 PGPASSWORD=wrong
@@ -270,7 +303,8 @@ password=VALUE</code></pre>
   </details></div><div class="trial-group" data-label="pgxpool"><details id="go-pool-jwt" class="observation" data-mode="pgxpool">
    <summary><span>JWT via pgpass<small><span class="trial-mode">pgxpool</span>Keyword DSN</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
-    <p><strong>By reference.</strong> The next login was rejected after password rotation. The fixture put the JWT-SVID from SPIFFE Helper 0.12.4 into the password file. Postgres checked the string through SCRAM without validating JWT claims.</p>
+    <p><strong>By reference.</strong> Postgres rejected the original password after the file changed. The fixture put the JWT-SVID from SPIFFE Helper 0.12.4 into the password file. Postgres checked the string through SCRAM without validating JWT claims. <a href="#provider-pgx-password">Working example</a></p>
+    <p>Call <code>pgxpool.New</code></p>
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres user=app sslmode=verify-full sslrootcert=root.crt passfile=pgpass
 # pgpass at startup
 127.0.0.1:5432:postgres:app:JWT_SVID</code></pre>
@@ -280,7 +314,8 @@ password=VALUE</code></pre>
   </details></div><div class="trial-group" data-label="pgxpool"><details id="pooled-pgx-passfile" class="observation" data-mode="pgxpool">
    <summary><span>Passfile path · 5.13.0<small><span class="trial-mode">pgxpool</span>URI</small></span><span class="rotation-labels"><span class="length-flag">Below 1 MiB</span><span class="state warn">Restart/reload required</span></span></summary>
    <div class="record">
-    <p><strong>By reference.</strong> The next login was rejected after password rotation. Omit the inline password. Match the host, port, database and role in the password file. The <a href="#lengths">password limit at first login</a> was 65,506 bytes.</p>
+    <p><strong>By reference.</strong> The parsed settings kept the old password. Read the login in BeforeConnect. Omit the inline password. Match the host, port, database and role in the password file. The <a href="#lengths">password limit at first login</a> was 65,506 bytes. <a href="#provider-pgx-password">Working example</a></p>
+    <p>Call <code>pgxpool.NewWithConfig</code></p>
     <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
 
 # pgpass
@@ -291,7 +326,8 @@ password=VALUE</code></pre>
   </details></div><div class="trial-group" data-label="pgxpool"><details id="pooled-pgx-pass" class="observation" data-mode="pgxpool">
    <summary><span>PGPASSFILE · 5.13.0<small><span class="trial-mode">pgxpool</span>URI</small></span><span class="rotation-labels"><span class="length-flag">Below 1 MiB</span><span class="state warn">Restart/reload required</span></span></summary>
    <div class="record">
-    <p><strong>By reference.</strong> The next login was rejected after password rotation. Omit the inline password. Match the host, port, database and role in the password file. The <a href="#lengths">password limit at first login</a> was 65,506 bytes.</p>
+    <p><strong>By reference.</strong> The parsed settings kept the old password. Read the login in BeforeConnect. Omit the inline password. Match the host, port, database and role in the password file. The <a href="#lengths">password limit at first login</a> was 65,506 bytes. <a href="#provider-pgx-password">Working example</a></p>
+    <p>Call <code>pgxpool.NewWithConfig</code></p>
     <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt
 PGPASSFILE=/run/postgres/pgpass
 
@@ -303,7 +339,8 @@ PGPASSFILE=/run/postgres/pgpass
   </details></div><div class="trial-group" data-label="pgxpool"><details id="go-pool-service-password" class="observation" data-mode="pgxpool">
    <summary><span>Service file only<small><span class="trial-mode">pgxpool</span>Keyword DSN</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
-    <p><strong>By reference.</strong> The next login was rejected after password rotation. The service supplied both fields despite conflicting PGUSER and PGPASSWORD.</p>
+    <p><strong>By reference.</strong> Postgres rejected the original password after the file changed. The service supplied both fields despite conflicting PGUSER and PGPASSWORD. <a href="#provider-pgx-password">Working example</a></p>
+    <p>Call <code>pgxpool.New</code></p>
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres sslmode=verify-full sslrootcert=root.crt servicefile=pg_service.conf service=orders
 PGUSER=wrong
 PGPASSWORD=wrong
@@ -318,6 +355,7 @@ password=VALUE</code></pre>
    <summary><span>Service file only<small><span class="trial-mode">Direct</span>Keyword DSN</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new connection authenticated as the replacement role. The service supplied both fields despite conflicting PGUSER and PGPASSWORD.</p>
+    <p>Call <code>pgx.Connect</code></p>
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres sslmode=verify-full sslrootcert=root.crt servicefile=pg_service.conf service=orders
 PGUSER=wrong
 PGPASSWORD=wrong
@@ -331,7 +369,8 @@ password=VALUE</code></pre>
   </details></div><div class="trial-group" data-label="Direct"><details id="go-parsed-service-username" class="observation" data-mode="direct">
    <summary><span>Service file only<small><span class="trial-mode">Direct</span>Parsed DSN</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
-    <p><strong>By reference.</strong> The new connection still used the original role. The old role was deliberately kept valid. The service supplied both fields despite conflicting PGUSER and PGPASSWORD.</p>
+    <p><strong>By reference.</strong> The new connection still used the original role after the service user changed. The service supplied both fields despite conflicting PGUSER and PGPASSWORD. <a href="#go-direct-service-username">Working example</a></p>
+    <p>Call <code>pgx.ConnectConfig</code></p>
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres sslmode=verify-full sslrootcert=root.crt servicefile=pg_service.conf service=orders
 PGUSER=wrong
 PGPASSWORD=wrong
@@ -346,6 +385,7 @@ password=VALUE</code></pre>
    <summary><span>Service file only<small><span class="trial-mode">database/sql</span>sql.Open</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new connection authenticated as the replacement role. The service supplied both fields despite conflicting PGUSER and PGPASSWORD.</p>
+
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres sslmode=verify-full sslrootcert=root.crt servicefile=pg_service.conf service=orders
 PGUSER=wrong
 PGPASSWORD=wrong
@@ -359,7 +399,8 @@ password=VALUE</code></pre>
   </details></div><div class="trial-group" data-label="database/sql"><details id="go-opendb-service-username" class="observation" data-mode="database-sql">
    <summary><span>Service file only<small><span class="trial-mode">database/sql</span>stdlib.OpenDB</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
-    <p><strong>By reference.</strong> The new connection still used the original role. The old role was deliberately kept valid. The service supplied both fields despite conflicting PGUSER and PGPASSWORD.</p>
+    <p><strong>By reference.</strong> The new connection still used the original role after the service user changed. The service supplied both fields despite conflicting PGUSER and PGPASSWORD. <a href="#go-sql-service-username">Working example</a></p>
+
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres sslmode=verify-full sslrootcert=root.crt servicefile=pg_service.conf service=orders
 PGUSER=wrong
 PGPASSWORD=wrong
@@ -373,7 +414,8 @@ password=VALUE</code></pre>
   </details></div><div class="trial-group" data-label="pgxpool"><details id="go-pool-service-username" class="observation" data-mode="pgxpool">
    <summary><span>Service file only<small><span class="trial-mode">pgxpool</span>Keyword DSN</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
-    <p><strong>By reference.</strong> The new connection still used the original role. The old role was deliberately kept valid. The service supplied both fields despite conflicting PGUSER and PGPASSWORD.</p>
+    <p><strong>By reference.</strong> The new connection still used the original role after the service user changed. The service supplied both fields despite conflicting PGUSER and PGPASSWORD. <a href="#provider-pgx-username">Working example</a></p>
+    <p>Call <code>pgxpool.New</code></p>
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres sslmode=verify-full sslrootcert=root.crt servicefile=pg_service.conf service=orders
 PGUSER=wrong
 PGPASSWORD=wrong
@@ -384,65 +426,29 @@ password=VALUE</code></pre>
     <div class="proof-links"><a href="#go-pool-service-username">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/probe.go">Client ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;go&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
    </div>
-  </details></div><div class="trial-group" data-label="pgxpool"><details id="pooled-pgx-passfile-user" class="observation" data-mode="pgxpool">
-   <summary><span>Inline user + passfile path · 5.13.0<small><span class="trial-mode">pgxpool</span>URI</small></span><span class="state warn">Restart/reload required</span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
-    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-pgx-passfile-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1927-L1942">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-pgx-passfile-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="pgxpool"><details id="pooled-pgx-pass-user" class="observation" data-mode="pgxpool">
-   <summary><span>Inline user + PGPASSFILE · 5.13.0<small><span class="trial-mode">pgxpool</span>URI</small></span><span class="state warn">Restart/reload required</span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
-    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt
-PGPASSFILE=/run/postgres/pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-pgx-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1913-L1926">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-pgx-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></section><section class="result-field"><h3 id="server-ca">Server CA</h3><div class="trial-group" data-label="Direct · pgxpool"><details id="direct-pgx-old-trust" class="observation" data-mode="direct">
+  </details></div></section><section class="result-field"><h3 id="server-ca">Server CA</h3><div class="trial-group" data-label="Direct"><details id="direct-pgx-old-trust" class="observation" data-mode="direct">
    <summary><span>Root CA path · 5.0.0–5.12.0<small><span class="trial-mode">Direct</span>URI</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
-    <p><strong>By reference.</strong> TLS verification failed after the server changed signer and the client received the new root. The client reused the parsed configuration in this test.</p>
+    <p><strong>By reference.</strong> The parsed configuration retained the previous TLS material. Reparse the file settings for a new connection. The client reused the parsed configuration in this test.</p>
+    <p>Call <code>pgx 5.0–5.12 parsed config</code></p>
     <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
     <div class="proof-links"><a href="#direct-pgx-old-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1970-L1982">Definition ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;direct-pgx-old-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
-  </details><details id="pooled-pgx-old-trust" class="observation" data-mode="pgxpool">
-   <summary><span>Root CA path · 5.0.0–5.12.0<small><span class="trial-mode">pgxpool</span>URI</small></span><span class="state warn">Restart/reload required</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> TLS verification failed after the server changed signer and the client received the new root. The client reused the parsed configuration in this test.</p>
-    <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
-    <div class="proof-links"><a href="#pooled-pgx-old-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1970-L1982">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-pgx-old-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="Direct · pgxpool"><details id="direct-pgx-trust" class="observation" data-mode="direct">
+  </details></div><div class="trial-group" data-label="Direct"><details id="direct-pgx-trust" class="observation" data-mode="direct">
    <summary><span>Root CA path · 5.13.0<small><span class="trial-mode">Direct</span>URI</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
-    <p><strong>By reference.</strong> TLS verification failed after the server changed signer and the client received the new root. The client reused the parsed configuration in this test.</p>
+    <p><strong>By reference.</strong> The parsed configuration retained the previous TLS material. Reparse the file settings for a new connection. The client reused the parsed configuration in this test.</p>
+    <p>Call <code>pgx.ConnectConfig</code></p>
     <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
     <div class="proof-links"><a href="#direct-pgx-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1884-L1897">Definition ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;direct-pgx-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-pgx-trust" class="observation" data-mode="pgxpool">
-   <summary><span>Root CA path · 5.13.0<small><span class="trial-mode">pgxpool</span>URI</small></span><span class="state warn">Restart/reload required</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> TLS verification failed after the server changed signer and the client received the new root. The client reused the parsed configuration in this test.</p>
-    <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
-    <div class="proof-links"><a href="#pooled-pgx-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1884-L1897">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-pgx-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div><div class="trial-group" data-label="database/sql"><details id="go-sql-trust" class="observation" data-mode="database-sql">
    <summary><span>Root CA path<small><span class="trial-mode">database/sql</span>sql.Open</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new session verified the server using the replacement root. Keeping the old CA failed verification in the control run.</p>
+
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres user=reader sslmode=verify-full sslrootcert=root.crt sslcert=client.crt sslkey=client.key</code></pre>
     <div class="proof-links"><a href="#go-sql-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/probe.go">Client ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;go&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
@@ -450,22 +456,42 @@ PGPASSFILE=/run/postgres/pgpass
   </details></div><div class="trial-group" data-label="database/sql"><details id="go-opendb-trust" class="observation" data-mode="database-sql">
    <summary><span>Root CA path<small><span class="trial-mode">database/sql</span>stdlib.OpenDB</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
-    <p><strong>By reference.</strong> TLS verification failed after the server changed signer and the client received the new root. Keeping the old CA failed verification in the control run.</p>
+    <p><strong>By reference.</strong> Reusing parsed settings kept the old root. sql.Open reparsed the DSN. Keeping the old CA failed verification in the control run. <a href="#go-sql-trust">Working example</a></p>
+
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres user=reader sslmode=verify-full sslrootcert=root.crt sslcert=client.crt sslkey=client.key</code></pre>
     <div class="proof-links"><a href="#go-opendb-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/probe.go">Client ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;go&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div><div class="trial-group" data-label="pgxpool"><details id="pooled-pgx-old-trust" class="observation" data-mode="pgxpool">
+   <summary><span>Root CA path · 5.0.0–5.12.0<small><span class="trial-mode">pgxpool</span>URI</small></span><span class="state warn">Restart/reload required</span></summary>
+   <div class="record">
+    <p><strong>By reference.</strong> The parsed configuration retained the previous TLS material. Reparse the file settings for a new connection. The client reused the parsed configuration in this test. <a href="#pooled-pgx-trust-refresh">Working example</a></p>
+    <p>Call <code>pgx 5.0–5.12 parsed config</code></p>
+    <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
+    <div class="proof-links"><a href="#pooled-pgx-old-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1970-L1982">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-pgx-old-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div><div class="trial-group" data-label="pgxpool"><details id="pooled-pgx-trust" class="observation" data-mode="pgxpool">
+   <summary><span>Root CA path · 5.13.0<small><span class="trial-mode">pgxpool</span>URI</small></span><span class="state warn">Restart/reload required</span></summary>
+   <div class="record">
+    <p><strong>By reference.</strong> The parsed configuration retained the previous TLS material. Reparse the file settings for a new connection. The client reused the parsed configuration in this test. <a href="#pooled-pgx-trust-refresh">Working example</a></p>
+    <p>Call <code>pgxpool.NewWithConfig</code></p>
+    <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
+    <div class="proof-links"><a href="#pooled-pgx-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1884-L1897">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-pgx-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></section>
   </div>
   <h2 id="interfaces">Connection interfaces</h2>
   <p><code>pgx.Connect / pgx.ConnectConfig / pgxpool.New / pgxpool.NewWithConfig</code> · <code>sql.Open(&quot;pgx&quot;, dsn) / stdlib.OpenDB(*cfg)</code></p>
   <p class="versions">pgx 5.0.0 – 5.13.0 · pgx stdlib 5.13.0 · Go 1.27.5</p>
-  <dl class="choices"><dt>URI<small>String / String + env</small></dt><dd><div>By reference · <a href="#direct-pgx-old-cert">Cert + key paths · 5.0.0–5.12.0</a>, <a href="#direct-pgx-cert">Cert + key paths · 5.13.0</a>, <a href="#direct-pgx-passfile">Passfile path · 5.13.0</a>, <a href="#direct-pgx-pass">PGPASSFILE · 5.13.0</a>, <a href="#direct-pgx-old-trust">Root CA path · 5.0.0–5.12.0</a>, <a href="#direct-pgx-trust">Root CA path · 5.13.0</a></div><div>By value · <a href="#direct-pgx-passfile-user">Inline user + passfile path · 5.13.0</a>, <a href="#pooled-pgx-pass-user">Inline user + PGPASSFILE · 5.13.0</a></div></dd><dt>Keyword DSN<small>String / String + env</small></dt><dd><div>By reference · <a href="#go-direct-cert">SPIFFE PEM</a>, <a href="#go-direct-jwt">JWT via pgpass</a>, <a href="#go-direct-service-password">Service file only</a></div><div>By value · <a href="#go-direct-environment">PGPASSWORD</a></div></dd><dt>Parsed DSN<small>String / String + env</small></dt><dd><div>By reference · <a href="#go-parsed-cert">SPIFFE PEM</a>, <a href="#go-parsed-jwt">JWT via pgpass</a>, <a href="#go-parsed-service-password">Service file only</a></div><div>By value · <a href="#go-parsed-environment">PGPASSWORD</a></div></dd><dt>sql.Open<small>String / String + env</small></dt><dd><div>By reference · <a href="#go-sql-cert">SPIFFE PEM</a>, <a href="#go-sql-jwt">JWT via pgpass</a>, <a href="#go-sql-service-password">Service file only</a>, <a href="#go-sql-trust">Root CA path</a></div><div>By value · <a href="#go-sql-environment">PGPASSWORD</a></div></dd><dt>stdlib.OpenDB<small>String / String + env</small></dt><dd><div>By reference · <a href="#go-opendb-cert">SPIFFE PEM</a>, <a href="#go-opendb-jwt">JWT via pgpass</a>, <a href="#go-opendb-service-password">Service file only</a>, <a href="#go-opendb-trust">Root CA path</a></div><div>By value · <a href="#go-opendb-environment">PGPASSWORD</a></div></dd></dl>
-  <details class="input-checks length-replay"><summary>Fixed inputs used in supporting tests</summary>
+  <dl class="choices"><dt>URI<small>String / String + env</small></dt><dd><div>By reference · <a href="#direct-pgx-old-cert">Cert + key paths · 5.0.0–5.12.0</a>, <a href="#direct-pgx-cert">Cert + key paths · 5.13.0</a>, <a href="#direct-pgx-passfile">Passfile path · 5.13.0</a>, <a href="#direct-pgx-pass">PGPASSFILE · 5.13.0</a>, <a href="#direct-pgx-old-trust">Root CA path · 5.0.0–5.12.0</a>, <a href="#direct-pgx-trust">Root CA path · 5.13.0</a></div><div>By value · <a href="#direct-pgx-passfile-user">Inline user + passfile path · 5.13.0</a>, <a href="#direct-pgx-pass-user">Inline user + PGPASSFILE · 5.13.0</a></div></dd><dt>Keyword DSN<small>String / String + env</small></dt><dd><div>By reference · <a href="#go-direct-cert">SPIFFE PEM</a>, <a href="#go-direct-jwt">JWT via pgpass</a>, <a href="#go-direct-service-password">Service file only</a></div><div>By value · <a href="#go-direct-environment">PGPASSWORD</a></div></dd><dt>Parsed DSN<small>String / String + env</small></dt><dd><div>By reference · <a href="#go-parsed-cert">SPIFFE PEM</a>, <a href="#go-parsed-jwt">JWT via pgpass</a>, <a href="#go-parsed-service-password">Service file only</a></div><div>By value · <a href="#go-parsed-environment">PGPASSWORD</a></div></dd><dt>sql.Open<small>String / String + env</small></dt><dd><div>By reference · <a href="#go-sql-cert">SPIFFE PEM</a>, <a href="#go-sql-jwt">JWT via pgpass</a>, <a href="#go-sql-service-password">Service file only</a>, <a href="#go-sql-trust">Root CA path</a></div><div>By value · <a href="#go-sql-environment">PGPASSWORD</a></div></dd><dt>stdlib.OpenDB<small>String / String + env</small></dt><dd><div>By reference · <a href="#go-opendb-cert">SPIFFE PEM</a>, <a href="#go-opendb-jwt">JWT via pgpass</a>, <a href="#go-opendb-service-password">Service file only</a>, <a href="#go-opendb-trust">Root CA path</a></div><div>By value · <a href="#go-opendb-environment">PGPASSWORD</a></div></dd></dl>
+  <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
           <div class="record"><details id="go-direct-environment" class="observation" data-mode="direct">
    <summary><span>PGPASSWORD<small><span class="trial-mode">Direct</span>Keyword DSN</small></span></summary>
    <div class="record">
     <p><strong>By value.</strong> The next login was rejected after password rotation. PGPASSWORD took priority over the file. Update or remove it before restarting.</p>
+    <p>Call <code>pgx.Connect</code></p>
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres user=app sslmode=verify-full sslrootcert=root.crt passfile=pgpass
 PGPASSWORD=JWT_SVID
 # pgpass at startup
@@ -477,6 +503,7 @@ PGPASSWORD=JWT_SVID
    <summary><span>PGPASSWORD<small><span class="trial-mode">Direct</span>Parsed DSN</small></span></summary>
    <div class="record">
     <p><strong>By value.</strong> The next login was rejected after password rotation. PGPASSWORD took priority over the file. Update or remove it before restarting.</p>
+    <p>Call <code>pgx.ConnectConfig</code></p>
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres user=app sslmode=verify-full sslrootcert=root.crt passfile=pgpass
 PGPASSWORD=JWT_SVID
 # pgpass at startup
@@ -488,6 +515,7 @@ PGPASSWORD=JWT_SVID
    <summary><span>Inline user + passfile path · 5.13.0<small><span class="trial-mode">Direct</span>URI</small></span></summary>
    <div class="record">
     <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
+    <p>Call <code>pgx.Connect</code></p>
     <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
 
 # pgpass
@@ -495,10 +523,24 @@ PGPASSWORD=JWT_SVID
     <div class="proof-links"><a href="#direct-pgx-passfile-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1927-L1942">Definition ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;direct-pgx-passfile-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
+  </details><details id="direct-pgx-pass-user" class="observation" data-mode="direct">
+   <summary><span>Inline user + PGPASSFILE · 5.13.0<small><span class="trial-mode">Direct</span>URI</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
+    <p>Call <code>pgx.Connect</code></p>
+    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt
+PGPASSFILE=/run/postgres/pgpass
+
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#direct-pgx-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1913-L1926">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-pgx-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
   </details><details id="go-sql-environment" class="observation" data-mode="database-sql">
    <summary><span>PGPASSWORD<small><span class="trial-mode">database/sql</span>sql.Open</small></span></summary>
    <div class="record">
     <p><strong>By value.</strong> The next login was rejected after password rotation. PGPASSWORD took priority over the file. Update or remove it before restarting.</p>
+
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres user=app sslmode=verify-full sslrootcert=root.crt passfile=pgpass
 PGPASSWORD=JWT_SVID
 # pgpass at startup
@@ -510,6 +552,7 @@ PGPASSWORD=JWT_SVID
    <summary><span>PGPASSWORD<small><span class="trial-mode">database/sql</span>stdlib.OpenDB</small></span></summary>
    <div class="record">
     <p><strong>By value.</strong> The next login was rejected after password rotation. PGPASSWORD took priority over the file. Update or remove it before restarting.</p>
+
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres user=app sslmode=verify-full sslrootcert=root.crt passfile=pgpass
 PGPASSWORD=JWT_SVID
 # pgpass at startup
@@ -521,6 +564,7 @@ PGPASSWORD=JWT_SVID
    <summary><span>PGPASSWORD<small><span class="trial-mode">pgxpool</span>Keyword DSN</small></span></summary>
    <div class="record">
     <p><strong>By value.</strong> The next login was rejected after password rotation. PGPASSWORD took priority over the file. Update or remove it before restarting.</p>
+    <p>Call <code>pgxpool.New</code></p>
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres user=app sslmode=verify-full sslrootcert=root.crt passfile=pgpass
 PGPASSWORD=JWT_SVID
 # pgpass at startup
@@ -528,11 +572,44 @@ PGPASSWORD=JWT_SVID
     <div class="proof-links"><a href="#go-pool-environment">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/probe.go">Client ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;go&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
    </div>
+  </details><details id="pooled-pgx-passfile-user" class="observation" data-mode="pgxpool">
+   <summary><span>Inline user + passfile path · 5.13.0<small><span class="trial-mode">pgxpool</span>URI</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
+    <p>Call <code>pgxpool.NewWithConfig</code></p>
+    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
+
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#pooled-pgx-passfile-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1927-L1942">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-pgx-passfile-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="pooled-pgx-pass-user" class="observation" data-mode="pgxpool">
+   <summary><span>Inline user + PGPASSFILE · 5.13.0<small><span class="trial-mode">pgxpool</span>URI</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
+    <p>Call <code>pgxpool.NewWithConfig</code></p>
+    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt
+PGPASSFILE=/run/postgres/pgpass
+
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#pooled-pgx-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1913-L1926">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-pgx-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
   </details></div></details>
+  <details class="length-replay additional-tests"><summary>Additional application examples and replay commands</summary>
+      <div class="record"><div data-proof="direct-pgx-trust-refresh" data-field="trust"
+        data-group="pgx" data-connection="direct" data-kind="reload">
+      <p><strong>Direct · Server CA</strong> · pgx 5.13.0 · Reparse before connecting
+        <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Tested code ↗</a></p>
+      <div class="replay"><code>CASES=&quot;direct-pgx-trust-refresh&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+    </div></div></details>
   <section class="precedence"><h2 id="precedence">Credential precedence</h2><dl class="choices"><dt>DSN password · 5.13.0</dt><dd>The password in the keyword DSN took priority over both <code>PGPASSWORD</code> and the password file. With a wrong DSN password, Postgres rejected the login (<code>28P01</code>) even though both other sources held the working token.<div class="rule-links"><a href="#go-direct-override">pgx.Connect</a> · <a href="#go-parsed-override">ConnectConfig</a> · <a href="#go-pool-override">pgxpool</a> · <a href="#go-sql-override">sql.Open</a> · <a href="#go-opendb-override">stdlib.OpenDB</a></div><div class="rule-tests"><details id="go-direct-override" class="observation" data-mode="direct">
    <summary><span>Inline password<small><span class="trial-mode">Direct</span>Keyword DSN</small></span></summary>
    <div class="record">
     <p>The wrong DSN password prevented login even though PGPASSWORD and the password file both held the working token.</p>
+    <p>Call <code>pgx.Connect</code></p>
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres user=app sslmode=verify-full sslrootcert=root.crt passfile=pgpass password=wrong
 PGPASSWORD=JWT_SVID
 # pgpass at startup
@@ -544,6 +621,7 @@ PGPASSWORD=JWT_SVID
    <summary><span>Inline password<small><span class="trial-mode">Direct</span>Parsed DSN</small></span></summary>
    <div class="record">
     <p>The wrong DSN password prevented login even though PGPASSWORD and the password file both held the working token.</p>
+    <p>Call <code>pgx.ConnectConfig</code></p>
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres user=app sslmode=verify-full sslrootcert=root.crt passfile=pgpass password=wrong
 PGPASSWORD=JWT_SVID
 # pgpass at startup
@@ -555,6 +633,7 @@ PGPASSWORD=JWT_SVID
    <summary><span>Inline password<small><span class="trial-mode">pgxpool</span>Keyword DSN</small></span></summary>
    <div class="record">
     <p>The wrong DSN password prevented login even though PGPASSWORD and the password file both held the working token.</p>
+    <p>Call <code>pgxpool.New</code></p>
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres user=app sslmode=verify-full sslrootcert=root.crt passfile=pgpass password=wrong
 PGPASSWORD=JWT_SVID
 # pgpass at startup
@@ -566,6 +645,7 @@ PGPASSWORD=JWT_SVID
    <summary><span>Inline password<small><span class="trial-mode">database/sql</span>sql.Open</small></span></summary>
    <div class="record">
     <p>The wrong DSN password prevented login even though PGPASSWORD and the password file both held the working token.</p>
+
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres user=app sslmode=verify-full sslrootcert=root.crt passfile=pgpass password=wrong
 PGPASSWORD=JWT_SVID
 # pgpass at startup
@@ -577,6 +657,7 @@ PGPASSWORD=JWT_SVID
    <summary><span>Inline password<small><span class="trial-mode">database/sql</span>stdlib.OpenDB</small></span></summary>
    <div class="record">
     <p>The wrong DSN password prevented login even though PGPASSWORD and the password file both held the working token.</p>
+
     <pre><code>host=127.0.0.1 port=5432 dbname=postgres user=app sslmode=verify-full sslrootcert=root.crt passfile=pgpass password=wrong
 PGPASSWORD=JWT_SVID
 # pgpass at startup
@@ -584,7 +665,7 @@ PGPASSWORD=JWT_SVID
     <div class="proof-links"><a href="#go-opendb-override">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/probe.go">Client ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;go&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
    </div>
-  </details></div></dd><dt>Environment</dt><dd>With no DSN password, <code>PGPASSWORD</code> took priority over the file selected by <code>passfile</code>. Remove both password values to use the file.<div class="rule-links"><a href="#go-direct-environment">pgx.Connect</a> · <a href="#go-parsed-environment">ConnectConfig</a> · <a href="#go-pool-environment">pgxpool</a> · <a href="#go-sql-environment">sql.Open</a> · <a href="#go-opendb-environment">stdlib.OpenDB</a></div></dd><dt>Named service</dt><dd>With both fields omitted from the DSN, <code>service=orders servicefile=pg_service.conf</code> selected the service login over <code>PGUSER</code> and <code>PGPASSWORD</code>.<div class="rule-links"><a href="#go-direct-service-username">pgx.Connect</a> · <a href="#go-parsed-service-username">ConnectConfig</a> · <a href="#go-pool-service-username">pgxpool</a> · <a href="#go-sql-service-username">sql.Open user</a> · <a href="#go-sql-service-password">sql.Open password</a> · <a href="#go-opendb-service-username">OpenDB user</a> · <a href="#go-opendb-service-password">OpenDB password</a></div></dd><dt>Role selection</dt><dd>The username in the connection string selected the role. A new entry in the password file did not switch users.<div class="rule-links"><a href="#direct-pgx-passfile-user">Fixed user</a></div></dd></dl></section>
+  </details></div></dd><dt>Environment</dt><dd>With no DSN password, <code>PGPASSWORD</code> took priority over the file selected by <code>passfile</code>. Remove both password values to use the file.<div class="rule-links"><a href="#go-direct-environment">pgx.Connect</a> · <a href="#go-parsed-environment">ConnectConfig</a> · <a href="#go-pool-environment">pgxpool</a> · <a href="#go-sql-environment">sql.Open</a> · <a href="#go-opendb-environment">stdlib.OpenDB</a></div></dd><dt>Named service</dt><dd>With both fields omitted from the DSN, <code>service=orders servicefile=pg_service.conf</code> selected the service login over <code>PGUSER</code> and <code>PGPASSWORD</code>.<div class="rule-links"><a href="#go-direct-service-username">pgx.Connect</a> · <a href="#go-parsed-service-username">ConnectConfig</a> · <a href="#go-pool-service-username">pgxpool</a> · <a href="#go-sql-service-username">sql.Open user</a> · <a href="#go-sql-service-password">sql.Open password</a> · <a href="#go-opendb-service-username">OpenDB user</a> · <a href="#go-opendb-service-password">OpenDB password</a></div></dd><dt>Role selection</dt><dd>The password file matches the requested role. Adding a password for a second role left the original username in use. <div class="rule-links"><a href="#direct-pgx-pass-user">Explicit user · Direct</a> · <a href="#pooled-pgx-pass-user">Explicit user · pgxpool</a> · <a href="#direct-pgx-passfile-user">Explicit user · Direct</a> · <a href="#pooled-pgx-passfile-user">Explicit user · pgxpool</a> · <a href="#provider-pgx-username">Application code · pgxpool</a></div></dd></dl></section>
   <section class="escaping">
     <h2 id="escaping">Quoting and escaping</h2>
     <p>In the <a href="#direct-pgx-passfile">password file</a>, have the helper escape each
@@ -627,31 +708,51 @@ PGPASSWORD=JWT_SVID
           <code>pgx.ConnectConfig</code> call. See the <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">login example</a>.</p>
   </section>
   <section class="app-providers"><h2 id="app-credentials">App-supplied credentials</h2>
-    <p>These tests show whether your code can supply a fresh username, password or certificate
-      each time the pool opens a new connection.
+    <p>These tests show how your code can supply a new login, client identity or server CA
+      when a pool opens a new connection.
       <a href="../../matrix/?controls=application-code&amp;driver=go-pgx">Compare results</a></p>
     <section class="app-pool"><h3>pgxpool</h3><div class="app-config">
         <code>Config.Before<wbr>Connect</code>
+        <div class="app-fields"><a id="pooled-pgx-trust-refresh" href="#pooled-pgx-trust-refresh" data-outcome="fresh" class="app-field fresh" aria-label="pgxpool · Server CA · Refreshed">✓ Server CA<small>Refreshed</small></a></div>
+        <p>Reparse the DSN with sslmode=verify-full and sslrootcert before each physical connection. Assign the new configuration to *c.</p>
+        <details class="length-replay"><summary>Example and evidence</summary>
+        <pre><code>cfg.BeforeConnect = func(ctx context.Context, c *pgx.ConnConfig) error {
+    latest, err := pgx.ParseConfig(dsn)
+    if err != nil { return err }
+    *c = *latest
+    return nil
+}</code></pre>
+        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Tested code ↗</a>
+          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/results.json">Results · 2026-12-28</a>
+        </div>
+        <div class="replay"><code>CASES=&quot;pooled-pgx-trust-refresh&quot; docker buildx bake test</code><button class="copy">Copy command</button></div></details>
+      </div><div class="app-config">
+        <code>Config.Before<wbr>Connect</code>
         <div class="app-fields"><a id="provider-pgx-username" href="#provider-pgx-username" data-outcome="fresh" class="app-field fresh" aria-label="pgxpool · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="provider-pgx-password" href="#provider-pgx-password" data-outcome="fresh" class="app-field fresh" aria-label="pgxpool · Password · Refreshed">✓ Password<small>Refreshed</small></a><a id="provider-pgx-cert" href="#provider-pgx-cert" data-outcome="fresh" class="app-field fresh" aria-label="pgxpool · Certificate · Refreshed">✓ Certificate<small>Refreshed</small></a></div>
         <p>In refresh, parse a new pgx config with the current login or TLS settings. Assign it to *c before the pool connects.</p>
-        <details class="length-replay"><summary>Example</summary>
+        <details class="length-replay"><summary>Example and evidence</summary>
         <pre><code>cfg.BeforeConnect = refresh</code></pre>
-        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/go/provider.go">Tested code ↗</a></div></details>
+        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/go/provider.go">Tested code ↗</a>
+          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/go/results.json">Results · 2026-12-28</a>
+        </div>
+        <div class="replay"><code>CASES=&quot;go&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
       </div></section><section class="app-pool"><h3>database/sql</h3><div class="app-config">
         <code>stdlib.Option<wbr>Before<wbr>Connect</code>
         <div class="app-fields"><a id="provider-pgxsql-username" href="#provider-pgxsql-username" data-outcome="fresh" class="app-field fresh" aria-label="database/sql · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="provider-pgxsql-password" href="#provider-pgxsql-password" data-outcome="fresh" class="app-field fresh" aria-label="database/sql · Password · Refreshed">✓ Password<small>Refreshed</small></a><a id="provider-pgxsql-cert" href="#provider-pgxsql-cert" data-outcome="fresh" class="app-field fresh" aria-label="database/sql · Certificate · Refreshed">✓ Certificate<small>Refreshed</small></a></div>
         <p>The pgx adapter runs refresh before each physical login. Replace the supplied config with a freshly parsed one.</p>
-        <details class="length-replay"><summary>Example</summary>
+        <details class="length-replay"><summary>Example and evidence</summary>
         <pre><code>db := stdlib.OpenDB(*cfg, stdlib.OptionBeforeConnect(refresh))</code></pre>
-        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/go/provider.go">Tested code ↗</a></div></details>
+        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/go/provider.go">Tested code ↗</a>
+          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/go/results.json">Results · 2026-12-28</a>
+        </div>
+        <div class="replay"><code>CASES=&quot;go&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
       </div></section>
-    <details class="length-replay"><summary>Tests and source code</summary>
-      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/go/check.py">pgxpool · database/sql tests ↗</a>
-        <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/go/results.json">Results · 2026-12-28</a>
-        <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/README.md">Setup ↗</a></div>
-        <div class="replay"><code>CASES=&quot;go&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></div>
-    </details>
   </section>
+  <p id="direct-inputs"><strong>Direct connections with application code.</strong>
+    The app opens a connection when it needs one and closes it when done.
+    Each time, it can supply the current username and password and build a fresh TLS context
+    with the current client certificate, private key and server CA.
+    Blue checks indicate assumed support. We don’t test each combination individually.</p>
   <div class="proof-links">
     <a href="../../guide/#live-reload">Restart or reload</a>
     <a href="../../helpers/#delivery">Helper design requirements</a>

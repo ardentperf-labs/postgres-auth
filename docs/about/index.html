@@ -27,9 +27,9 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../style.css?v=32">
+<link rel="stylesheet" href="../style.css?v=41">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../app.js?v=23"></script>
+<script defer src="../app.js?v=29"></script>
 </head><body data-route="about"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
@@ -131,8 +131,10 @@
     A driver can read a file when it parses a connection string, when a pool starts or when it
     opens a session. A file path counts as a reference even if the driver caches the contents.
     A preloaded TLS context counts as a value.</p>
-  <p>For direct connections, the matrix covers credentials passed by reference. For pools,
-    I test both values and references because the pool itself can cache credentials.</p>
+  <p>A rotation result requires a real opportunity to use the replacement. The matrix includes
+    changing file references, callbacks, updates to a running pool and credentials supplied at checkout.
+    The driver pages keep startup values as supporting checks. Repeating the original username
+    cannot show how a driver would handle a new one.</p>
   <p>A startup environment variable can tell the app or driver where to find a credential.
     For example, with a fixed <code>PGUSER</code>, a helper can replace the password file
     named by <code>PGPASSFILE</code>. To test a changing username, I omit <code>PGUSER</code>
@@ -174,11 +176,16 @@
   <h2 id="app-credentials">Testing app-supplied credentials</h2>
   <p>In the <a href="../matrix/?controls=application-code">application code tests</a>,
     a local fixture stands in for a credential service. I keep the first connection checked out,
-    change one field and check the next physical login through the same pool.</p>
+    change one field and check the next physical login through the same application-facing pool. <a href="../drivers/common-lisp-cl-postgres/#idle-connections">Postmodern</a>
+    and <a href="../drivers/java-pgjdbc/#idle-connections">c3p0</a> can select a different internal
+    pool when the login changes.</p>
+  <p>These tests cover pools. For direct connections, we assume the app can pass fresh
+    credentials each time it connects. Driver pages show this assumption with blue checks.
+    The matrix still includes direct tests of settings such as file paths.</p>
   <p>I test whether a callback or factory can supply fresh credentials before authentication.
     For example, a callback can pass a certificate path by reference or a loaded certificate by value.
-    I also test updates to a running pool, settings supplied at checkout and values fixed at startup.
-    I check each field separately because a password callback can leave the username unchanged.</p>
+    The callbacks filter includes only hooks run before a physical login. Explicit updates, checkout
+    arguments and timers have their own entries. A password callback alone cannot supply a new role.</p>
   <p>Two <a href="../matrix/?interface=callbacks">callbacks</a> set environment variables inside the
     running app. For example, the <a href="../drivers/cpp-taopq/#provider-tao-password">taoPQ factory</a>
     set <code>PGPASSWORD</code> for the first connection and every new connection after that.

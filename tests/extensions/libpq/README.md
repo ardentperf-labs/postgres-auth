@@ -21,3 +21,12 @@ APR, Haskell resource-pool, Lwt_pool, Norm, R pool, and Mojo::Pg supply paramete
 TaoPQ's protected `v_create` returns a unique connection. The connection constructor requires a private pass-key available to the base factory. The probe supplies current credentials to that base factory through scoped libpq environment defaults. Amp’s `PostgresConfig` has no certificate or private key fields, so its certificate case uses the same mechanism inside the custom connector. An attempted PostgreSQL URI in the database field reached PostgreSQL as the literal database name. These probes serialize connections and restore the environment after each call. Process-wide environment mutation is unsafe when connection attempts can overlap.
 
 The test writes the measured outcomes to `results.json`.
+
+## Updating a running Mojo::Pg pool
+
+The [setter probe](mojo_update.pl) uses the public methods on one Mojo::Pg 4.28 object. It holds the first database handle while changing the settings. This is simpler than overriding [the DSN accessor](mojo.pl) when the app already knows when a new credential is available.
+
+- For login changes, omit the credentials from the DSN and apply `$pool->username($user)->password($password)` before the next checkout.
+- For TLS changes, use `$pool->dsn($dsn)` with `sslmode=verify-full` and the current file names. The client identity test changes the certificate and key paths together. The server trust test changes only the root path and separately verifies rejection with the old root.
+
+The four `update-perl-*` cases record the generation applied before each login. Updates and checkouts run in sequence. The tests do not exercise concurrent writes or expire existing handles.

@@ -155,10 +155,39 @@ def main():
                     cmd + [method],
                     env=env,
                     sizes=group == "tao" and method == "password",
-                    source="Process environment"
-                    if group == "tao" or (group == "amp" and method == "cert")
-                    else None,
+                    source=(
+                        "Process environment"
+                        if group == "tao" or (group == "amp" and method == "cert")
+                        else None
+                    ),
                 )
+        for field in ("username", "password", "cert", "trust"):
+            tls = field in ("cert", "trust")
+            suite.test(
+                "perl",
+                field,
+                (
+                    "Mojo::Pg dsn setter"
+                    if tls
+                    else "Mojo::Pg username and password setters"
+                ),
+                (
+                    '$pool->dsn("$base;sslrootcert=$root;sslcert=$pair.crt;sslkey=$pair.key");'
+                    if tls
+                    else "$pool->username($user)->password($password);"
+                ),
+                (
+                    "Keep sslmode=verify-full in the DBI DSN. Set the current file paths before checkout. Each test changed only the client pair or only the root."
+                    if tls
+                    else "Apply the current pair before checkout. Omit both login fields from the DBI DSN. The probe serialized updates and checkouts."
+                ),
+                ["perl", HERE / "mojo_update.pl", field],
+                case_id=f"update-perl-{field}",
+                source="Application update",
+                mechanism="update",
+                delivery="reference" if tls else "value",
+                generations=True,
+            )
         suite.finish()
 
 

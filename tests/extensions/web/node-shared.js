@@ -1,4 +1,4 @@
-const { readFileSync, statSync } = require('node:fs')
+const { appendFileSync, readFileSync, statSync } = require('node:fs')
 const { createInterface } = require('node:readline')
 
 const [group, mode, method] = process.argv.slice(2)
@@ -9,14 +9,21 @@ const base = {
   connectionTimeoutMillis: 5000,
 }
 
+function generation() {
+  const stage = readFileSync('stage', 'utf8').trim()
+  appendFileSync('callbacks', stage + '\n')
+  return stage
+}
+
 function credentialSettings() {
+  const stage = generation()
   const ca = readFileSync('root.crt')
-  if (method === 'cert') {
-    const stage = readFileSync('stage', 'utf8').trim()
+  if (method === 'cert' || method === 'trust') {
+    const pair = method === 'cert' ? stage : 'a'
     return {
       ...base,
       user: 'reader',
-      ssl: { ca, cert: readFileSync(stage + '.crt'), key: readFileSync(stage + '.key') },
+      ssl: { ca, cert: readFileSync(pair + '.crt'), key: readFileSync(pair + '.key') },
     }
   }
   const { user, password } = JSON.parse(readFileSync('login.json', 'utf8'))
@@ -24,8 +31,19 @@ function credentialSettings() {
 }
 
 function knexSettings() {
+  if (mode === 'pgpassword') {
+    return {
+      ...base,
+      user: 'app',
+      ssl: { ca: readFileSync('root.crt') },
+      password: () => {
+        generation()
+        return readFileSync('secret', 'utf8').trimEnd()
+      },
+    }
+  }
   if (mode === 'provider') {
-    const path = method === 'cert' ? 'stage' : 'login.json'
+    const path = method === 'cert' || method === 'trust' ? 'stage' : 'login.json'
     // These test inputs are atomically replaced. Capture their generation
     // before reading so a concurrent replacement expires the old snapshot.
     return () => {
@@ -54,9 +72,17 @@ async function check(acquire, close) {
   const held = []
   try {
     for (let i = 0; i < 2; i++) {
-      const conn = await acquire()
-      held.push(conn)
-      console.log(conn.pid)
+      try {
+        const conn = await acquire()
+        held.push(conn)
+        console.log(conn.pid)
+      } catch (error) {
+        if (i !== 1 || method !== 'trust' ||
+            !['UNABLE_TO_VERIFY_LEAF_SIGNATURE', 'UNABLE_TO_GET_ISSUER_CERT_LOCALLY'].includes(error.code)) {
+          throw error
+        }
+        console.log('untrusted')
+      }
       if ((await input.next()).done) break
     }
   } finally {

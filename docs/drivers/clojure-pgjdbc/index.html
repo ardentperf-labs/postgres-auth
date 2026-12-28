@@ -27,9 +27,9 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../../style.css?v=32">
+<link rel="stylesheet" href="../../style.css?v=41">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../../app.js?v=23"></script>
+<script defer src="../../app.js?v=29"></script>
 </head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
@@ -62,6 +62,19 @@
     <a class="back" href="../../drivers/">All drivers</a>
   </div>
   <h1><img src="../../assets/clojure.svg" alt="Clojure" aria-hidden="true"><em>Clojure</em> · pgJDBC</h1>
+  <figure class="capabilities">
+    <table aria-label="Credential rotation by connection mode">
+      <colgroup><col></colgroup><colgroup span="4"></colgroup><colgroup span="4"></colgroup>
+      <thead><tr><th rowspan="2" scope="col">Mode</th>
+        <th colspan="4" scope="colgroup">Settings only</th><th colspan="4" scope="colgroup">Application code</th>
+      </tr><tr><th scope="col"><span>Username</span></th><th scope="col"><span>Password</span></th><th scope="col"><span>Certificate</span></th><th scope="col"><span>Server CA</span></th><th scope="col"><span>Username</span></th><th scope="col"><span>Password</span></th><th scope="col"><span>Certificate</span></th><th scope="col"><span>Server CA</span></th></tr></thead>
+      <tbody><tr data-group="clojure" data-connection="direct"><th scope="row" title="Direct">Direct</th><td title="Direct · Settings only · Username · Working example"><a href="#direct-clojure-service-user" aria-label="Direct · Settings only · Username · Working example">✓</a></td><td title="Direct · Settings only · Password · Working example"><a href="#direct-clojure-password" aria-label="Direct · Settings only · Password · Working example">✓</a></td><td title="Direct · Settings only · Certificate · Working example"><a href="#direct-clojure-cert" aria-label="Direct · Settings only · Certificate · Working example">✓</a></td><td title="Direct · Settings only · Server CA · Working example"><a href="#direct-clojure-trust" aria-label="Direct · Settings only · Server CA · Working example">✓</a></td><td title="Direct · Application code · Username · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Username · Assumed support">✓</a></td><td title="Direct · Application code · Password · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Password · Assumed support">✓</a></td><td title="Direct · Application code · Certificate · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Certificate · Assumed support">✓</a></td><td title="Direct · Application code · Server CA · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Server CA · Assumed support">✓</a></td></tr><tr data-group="clojure" data-connection="pooled"><th scope="row" title="HikariCP">Hikari<wbr>CP</th><td title="HikariCP · Settings only · Username · Working example"><a href="#pooled-clojure-service-user" aria-label="HikariCP · Settings only · Username · Working example">✓</a></td><td title="HikariCP · Settings only · Password · Working example"><a href="#pooled-clojure-password" aria-label="HikariCP · Settings only · Password · Working example">✓</a></td><td title="HikariCP · Settings only · Certificate · Working example"><a href="#pooled-clojure-cert" aria-label="HikariCP · Settings only · Certificate · Working example">✓</a></td><td title="HikariCP · Settings only · Server CA · Working example"><a href="#pooled-clojure-trust" aria-label="HikariCP · Settings only · Server CA · Working example">✓</a></td><td title="HikariCP · Application code · Username · Working example"><a href="#update-clojure-username" aria-label="HikariCP · Application code · Username · Working example">✓</a></td><td title="HikariCP · Application code · Password · Working example"><a href="#update-clojure-password" aria-label="HikariCP · Application code · Password · Working example">✓</a></td><td title="HikariCP · Application code · Certificate · Working example"><a href="#provider-clojure-cert" aria-label="HikariCP · Application code · Certificate · Working example">✓</a></td><td title="HikariCP · Application code · Server CA · No working example in the matrix"><span role="img" aria-label="HikariCP · Application code · Server CA · No working example in the matrix">✕</span></td></tr></tbody>
+    </table>
+    <figcaption>Settings only assumes the app loads its settings once at startup. The driver must pick up the change through the original reference on a new connection.<br>
+      <span class="tested">✓</span> Working example in the matrix.
+      <span class="assumed">✓</span> Assumed for direct connections with application code.
+      <span class="unproven">✕</span> No working example in the matrix, including untested cases.</figcaption>
+  </figure>
   <p class="lead">HikariCP 7.0.2 · pgJDBC 42.7.15</p>
   <div class="contents">
     <nav aria-labelledby="contents-title">
@@ -69,6 +82,7 @@
       <ol><li><a href="#rotation">Rotation results</a></li><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#precedence">How the driver selects the role</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#app-credentials">App-supplied credentials</a></li></ol>
     </nav>
   </div>
+
   <h2 id="rotation">Rotation results</h2>
   <div id="observations">
     <div class="mode-picker" role="group" aria-label="Connection mode" hidden>
@@ -80,6 +94,7 @@
    <summary><span>Cert + key paths<small><span class="trial-mode">Direct</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. The client certificate is PEM. The private key is unencrypted PKCS#8 in DER format.</p>
+
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8</code></pre>
     <div class="proof-links"><a href="#direct-clojure-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.clj">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L316-L329">Definition ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;direct-clojure-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
@@ -88,6 +103,7 @@
    <summary><span>Cert + key paths<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. The client certificate is PEM. The private key is unencrypted PKCS#8 in DER format.</p>
+
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8</code></pre>
     <div class="proof-links"><a href="#pooled-clojure-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.clj">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L316-L329">Definition ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;pooled-clojure-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
@@ -96,6 +112,7 @@
    <summary><span>PGPASSFILE<small><span class="trial-mode">Direct</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Omit the inline password. Match the host, port, database and role in the password file.</p>
+
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
 PGPASSFILE=/run/postgres/pgpass
 
@@ -108,6 +125,7 @@ PGPASSFILE=/run/postgres/pgpass
    <summary><span>PGPASSFILE<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Omit the inline password. Match the host, port, database and role in the password file.</p>
+
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
 PGPASSFILE=/run/postgres/pgpass
 
@@ -120,6 +138,7 @@ PGPASSFILE=/run/postgres/pgpass
    <summary><span>Service + pgpass<small><span class="trial-mode">Direct</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together.</p>
+
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt
 PGSERVICEFILE=/run/postgres/pg_service.conf
 PGPASSFILE=/run/postgres/pgpass
@@ -137,6 +156,7 @@ user=app
    <summary><span>Service + pgpass<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together.</p>
+
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt
 PGSERVICEFILE=/run/postgres/pg_service.conf
 PGPASSFILE=/run/postgres/pgpass
@@ -154,6 +174,7 @@ user=app
    <summary><span>Service user<small><span class="trial-mode">Direct</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate Vault and OpenBao trials with two new login pairs used the replacement role.</p>
+
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt
 PGSERVICEFILE=/run/postgres/pg_service.conf
 PGPASSFILE=/run/postgres/pgpass
@@ -171,6 +192,7 @@ user=app
    <summary><span>Service user<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate Vault and OpenBao trials with two new login pairs used the replacement role.</p>
+
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt
 PGSERVICEFILE=/run/postgres/pg_service.conf
 PGPASSFILE=/run/postgres/pgpass
@@ -184,22 +206,11 @@ user=app
     <div class="proof-links"><a href="#pooled-clojure-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.clj">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L346-L361">Definition ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;pooled-clojure-service-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
-  </details></div><div class="trial-group" data-label="HikariCP"><details id="pooled-clojure-password-user" class="observation" data-mode="hikaricp">
-   <summary><span>Inline user + PGPASSFILE<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span><span class="state warn">Restart/reload required</span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-PGPASSFILE=/run/postgres/pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-clojure-password-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.clj">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L330-L345">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-clojure-password-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
   </details></div></section><section class="result-field"><h3 id="server-ca">Server CA</h3><div class="trial-group" data-label="All modes"><details id="direct-clojure-trust" class="observation" data-mode="direct">
    <summary><span>Root CA path<small><span class="trial-mode">Direct</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
+
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8</code></pre>
     <div class="proof-links"><a href="#direct-clojure-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.clj">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L316-L329">Definition ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;direct-clojure-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
@@ -208,6 +219,7 @@ PGPASSFILE=/run/postgres/pgpass
    <summary><span>Root CA path<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
+
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8</code></pre>
     <div class="proof-links"><a href="#pooled-clojure-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.clj">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L316-L329">Definition ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;pooled-clojure-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
@@ -218,11 +230,12 @@ PGPASSFILE=/run/postgres/pgpass
   <p><code>DriverManager.getConnection / DataSource.getConnection</code></p>
 
   <dl class="choices"><dt>JDBC URL<small>String / String + env</small></dt><dd><div>By reference · <a href="#direct-clojure-cert">Cert + key paths</a>, <a href="#direct-clojure-password">PGPASSFILE</a>, <a href="#direct-clojure-service">Service + pgpass</a>, <a href="#direct-clojure-trust">Root CA path</a>, <a href="#direct-clojure-service-user">Service user</a></div><div>By value · <a href="#direct-clojure-password-user">Inline user + PGPASSFILE</a></div></dd></dl>
-  <details class="input-checks length-replay"><summary>Fixed inputs used in supporting tests</summary>
+  <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
           <div class="record"><details id="direct-clojure-password-user" class="observation" data-mode="direct">
    <summary><span>Inline user + PGPASSFILE<small><span class="trial-mode">Direct</span>JDBC URL</small></span></summary>
    <div class="record">
     <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
+
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
 PGPASSFILE=/run/postgres/pgpass
 
@@ -231,8 +244,22 @@ PGPASSFILE=/run/postgres/pgpass
     <div class="proof-links"><a href="#direct-clojure-password-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.clj">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L330-L345">Definition ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;direct-clojure-password-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
+  </details><details id="pooled-clojure-password-user" class="observation" data-mode="hikaricp">
+   <summary><span>Inline user + PGPASSFILE<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
+
+    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
+PGPASSFILE=/run/postgres/pgpass
+
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#pooled-clojure-password-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.clj">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L330-L345">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-clojure-password-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
   </details></div></details>
-  <section class="precedence"><h2 id="precedence">How the driver selects the role</h2><dl class="choices"><dt>Role selection</dt><dd>The username in the connection string selected the role. A new entry in the password file did not switch users. With that user omitted, the named service selected the replacement role.<div class="rule-links"><a href="#direct-clojure-password-user">Fixed user</a> · <a href="#direct-clojure-service-user">Service user · Direct</a></div></dd></dl></section>
+
+  <section class="precedence"><h2 id="precedence">How the driver selects the role</h2><dl class="choices"><dt>Role selection</dt><dd>The password file matches the requested role. Adding a password for a second role left the original username in use. Omit the explicit username and PGUSER to let a named service choose the role.<div class="rule-links"><a href="#direct-clojure-password-user">Explicit user · Direct</a> · <a href="#pooled-clojure-password-user">Explicit user · HikariCP</a> · <a href="#direct-clojure-service-user">Service user · Direct</a> · <a href="#pooled-clojure-service-user">Service user · HikariCP</a></div></dd></dl></section>
   <section class="escaping">
     <h2 id="escaping">Quoting and escaping</h2>
     <p>In the <a href="#direct-clojure-password">password file</a>, have the helper escape each
@@ -252,24 +279,36 @@ PGPASSFILE=/run/postgres/pgpass
     </details></div>
 
   <section class="app-providers"><h2 id="app-credentials">App-supplied credentials</h2>
-    <p>These tests show whether your code can supply a fresh username, password or certificate
-      each time the pool opens a new connection.
+    <p>These tests show how your code can supply a new login, client identity or server CA
+      when a pool opens a new connection.
       <a href="../../matrix/?controls=application-code&amp;driver=clojure-pgjdbc">Compare results</a></p>
     <section class="app-pool"><h3>HikariCP</h3><div class="app-config">
+        <code>Hikari<wbr>Config<wbr>MXBean.set<wbr>Credentials</code>
+        <div class="app-fields"><a id="update-clojure-username" href="#update-clojure-username" data-outcome="fresh" class="app-field fresh" aria-label="HikariCP · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="update-clojure-password" href="#update-clojure-password" data-outcome="fresh" class="app-field fresh" aria-label="HikariCP · Password · Refreshed">✓ Password<small>Refreshed</small></a></div>
+        <p>Omit both login fields from the JDBC URL. Call setCredentials on the config at startup and on the running pool’s configuration bean after the login changes.</p>
+        <details class="length-replay"><summary>Example and evidence</summary>
+        <pre><code>(.setCredentials (.getHikariConfigMXBean pool) (Bridge/currentLogin))</code></pre>
+        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/bindings/bindings.clj">Tested code ↗</a>
+          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/bindings/results.json">Results · 2026-12-28</a>
+        </div>
+        <div class="replay"><code>CASES=&quot;bindings&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
+      </div><div class="app-config">
         <code>Hikari<wbr>Config.set<wbr>Data<wbr>Source</code>
         <div class="app-fields"><a id="provider-clojure-username" href="#provider-clojure-username" data-outcome="fresh" class="app-field fresh" aria-label="HikariCP · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="provider-clojure-password" href="#provider-clojure-password" data-outcome="fresh" class="app-field fresh" aria-label="HikariCP · Password · Refreshed">✓ Password<small>Refreshed</small></a><a id="provider-clojure-cert" href="#provider-clojure-cert" data-outcome="fresh" class="app-field fresh" aria-label="HikariCP · Certificate · Refreshed">✓ Certificate<small>Refreshed</small></a></div>
         <p>Hikari calls the injected DataSource to fetch credentials for a new physical connection.</p>
-        <details class="length-replay"><summary>Example</summary>
+        <details class="length-replay"><summary>Example and evidence</summary>
         <pre><code>(.setDataSource config (Bridge/credentials method))</code></pre>
-        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/bindings/bindings.clj">Tested code ↗</a></div></details>
+        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/bindings/bindings.clj">Tested code ↗</a>
+          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/bindings/results.json">Results · 2026-12-28</a>
+        </div>
+        <div class="replay"><code>CASES=&quot;bindings&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
       </div></section>
-    <details class="length-replay"><summary>Tests and source code</summary>
-      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/bindings/check.py">HikariCP tests ↗</a>
-        <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/bindings/results.json">Results · 2026-12-28</a>
-        <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/README.md">Setup ↗</a></div>
-        <div class="replay"><code>CASES=&quot;bindings&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></div>
-    </details>
   </section>
+  <p id="direct-inputs"><strong>Direct connections with application code.</strong>
+    The app opens a connection when it needs one and closes it when done.
+    Each time, it can supply the current username and password and build a fresh TLS context
+    with the current client certificate, private key and server CA.
+    Blue checks indicate assumed support. We don’t test each combination individually.</p>
   <div class="proof-links">
     <a href="../../guide/#live-reload">Restart or reload</a>
     <a href="../../helpers/#delivery">Helper design requirements</a>

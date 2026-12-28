@@ -1,9 +1,5 @@
 <article class="wrap article client-guide">
   <h1>Rotate Postgres credentials</h1>
-  <p class="lead">A <a href="@/helpers/">credential helper</a> is a separate process that keeps
-    your database credentials up to date in local files.</p>
-  <p>Can your app pick up changes without new code or a restart?
-    <a href="@/drivers/">Find a driver</a> or see the <a href="@/matrix/">compatibility matrix</a>.</p>
   <!-- contents -->
   <aside class="provider-notes" role="note" aria-labelledby="human-identity">
     <strong id="human-identity" style="display: block; margin-bottom: 6px; font-size: 18px">
@@ -25,7 +21,9 @@
   </aside>
   <h2 id="overview">How credentials reach your app</h2>
   <p>Applications connect to Postgres using a <strong>workload identity</strong> (not a human identity).
-    For example, a username like <code>orders_api</code>.</p>
+    Depending on the platform, this might be a service account, service principal,
+    managed identity or IAM role. For example, an order-processing application might
+    connect to Postgres as <code>orders_api</code>.</p>
   {{architecture}}
   <h2 id="setup">Credential values vs. file references</h2>
   <p>Most apps read their settings once at startup. For each credential, check who reads
@@ -52,10 +50,11 @@
   <p>If you control the app’s source code, you can often
     fetch credentials directly from the provider.
     For automatic rotation, the driver and pool must accept updated credentials.
-    Most pools we tested support a <a href="@/matrix/?interface=callbacks&amp;rotation=password">callback</a>
+    Most pools we tested support a callback
     that asks the app for the current password each time the pool opens a new connection.
     This avoids reusing the password from startup.
-    <a href="@/matrix/?controls=application-code">Check your pool</a>.</p>
+    On <a href="@/drivers/">your driver’s page</a>, check the <strong>Application code</strong>
+    columns for your pool.</p>
   <h2 id="decision">Automatic rotation, reload or restart?</h2>
   <p>Most rotations of secrets keep the same username. Among <a href="@/providers/">providers listed here</a>,
     only dynamic database roles and alternating users change it.</p>
@@ -107,13 +106,15 @@
       replace those files. Check rotation of the server’s certificate authority (CA) separately.</dd>
   </dl>
   <h3>Check compatibility</h3>
-  <p>Open the <a href="@/matrix/?controls=settings">matrix</a> with <strong>Settings only</strong>
-    selected. Choose your driver, the credential that changes and your pool.
-    If you don’t use a pool, select <strong>Direct</strong>.</p>
+  <p><a href="@/drivers/">Find your driver</a>. In the table at the top of its page,
+    find the row for your pool or use <strong>Direct</strong> if you don’t use a pool.
+    Under <strong>Settings only</strong>, look for a check mark for each credential that changes.</p>
   <p><strong>A driver that accepts a file may still cache its contents.</strong>
-    Check which connection interface and settings worked in our tests.</p>
-  <p id="lengths">The <a href="@/drivers/">driver pages</a> explain which settings take precedence,
+    See the rotation results on the same page for the exact settings we tested.</p>
+  <p id="lengths">Driver pages also explain which settings take precedence,
     how to quote and escape special characters, and how long passwords can be.</p>
+
+  <p>To compare drivers and pools, use the <a href="@/matrix/">compatibility matrix</a>.</p>
 
   <h2 id="examples">Java and Go examples</h2>
   <details class="guide-example">

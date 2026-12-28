@@ -9,9 +9,13 @@ OPTIONS = {
 }.freeze
 
 def current_credentials
+  stage = File.read("stage").strip
+  File.open("callbacks", "a") { |trace| trace.puts(stage) }
   if METHOD == "cert"
-    stage = File.read("stage").strip
     { user: "reader", sslcert: "#{stage}.crt", sslkey: "#{stage}.key" }
+  elsif METHOD == "trust"
+    root = stage == "a" ? "ca.crt" : "other.crt"
+    { user: "reader", sslcert: "a.crt", sslkey: "a.key", sslrootcert: root }
   else
     login = JSON.parse(File.read("login.json"))
     { user: login.fetch("user"), password: login.fetch("password") }
@@ -135,6 +139,9 @@ def check_connection_pool
       # A nested checkout on one thread returns that thread's existing lease.
       Thread.new do
         pool.with { |second| second_checkout(second.backend_pid) }
+      rescue PG::ConnectionBad => error
+        raise unless METHOD == "trust" && error.message.match?(/certificate verify failed/i)
+        second_checkout("untrusted")
       end.value
     end
   end

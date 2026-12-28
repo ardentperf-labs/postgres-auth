@@ -1,9 +1,10 @@
 {
   "postgres": "19.0",
   "date": "2026-12-28",
-  "fingerprint": "dd22fe804295b8786a856a25defdb7e6a60c05b3cedb9b496cbd3c237b6cda08",
+  "fingerprint": "92294409834d97978818989cab7dc2501ece14181565286d3cb631c5c82e3ca6",
   "cases": [
     {
+      "mechanism": "startup",
       "id": "native-bb8-username",
       "group": "bb8",
       "method": "username",
@@ -15,9 +16,14 @@
       "controls": "Fields",
       "delivery": "value",
       "provider": false,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "oldUser"
     },
     {
+      "mechanism": "startup",
       "id": "native-bb8-password",
       "group": "bb8",
       "method": "password",
@@ -29,6 +35,10 @@
       "controls": "Fields",
       "delivery": "value",
       "provider": false,
+      "observed": {
+        "first": "app",
+        "second": "rejected"
+      },
       "result": "rejected",
       "sizes": {
         "8192": "accepted",
@@ -37,6 +47,7 @@
       }
     },
     {
+      "mechanism": "startup",
       "id": "native-bb8-cert",
       "group": "bb8",
       "method": "cert",
@@ -48,9 +59,73 @@
       "controls": "Fields",
       "delivery": "value",
       "provider": false,
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
       "result": "stale"
     },
     {
+      "mechanism": "startup",
+      "id": "native-bb8-trust",
+      "group": "bb8",
+      "method": "trust",
+      "interface": "PostgresConnectionManager::new",
+      "setting": "TlsConnector::builder().add_root_certificate(initial_root)\nPostgresConnectionManager::new(config, tls)",
+      "note": "The original connector kept its startup root and rejected the new server signer after the root file changed.",
+      "source": "Preloaded server CA",
+      "connection": "pooled",
+      "controls": "Fields",
+      "delivery": "value",
+      "provider": false,
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": "untrusted"
+      },
+      "result": "untrusted"
+    },
+    {
+      "mechanism": "callback",
+      "id": "tls-bb8-cert",
+      "group": "bb8",
+      "method": "cert",
+      "interface": "MakeTlsConnect::make_tls_connect",
+      "setting": "PostgresConnectionManager::new(config, ReloadTls)\n// ReloadTls implements MakeTlsConnect<Socket>.",
+      "note": "Read client.crt and client.key for each new TLS handshake. The stock manager keeps the login and calls the TLS factory.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
+      "id": "tls-bb8-trust",
+      "group": "bb8",
+      "method": "trust",
+      "interface": "MakeTlsConnect::make_tls_connect",
+      "setting": "PostgresConnectionManager::new(config, ReloadTls)\n// ReloadTls implements MakeTlsConnect<Socket>.",
+      "note": "Read root.crt for each new TLS handshake. The old root failed verification after the signer changed. The stock manager keeps the login and calls the TLS factory.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "startup",
       "id": "native-mobc-username",
       "group": "mobc",
       "method": "username",
@@ -62,9 +137,14 @@
       "controls": "Fields",
       "delivery": "value",
       "provider": false,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "oldUser"
     },
     {
+      "mechanism": "startup",
       "id": "native-mobc-password",
       "group": "mobc",
       "method": "password",
@@ -76,6 +156,10 @@
       "controls": "Fields",
       "delivery": "value",
       "provider": false,
+      "observed": {
+        "first": "app",
+        "second": "rejected"
+      },
       "result": "rejected",
       "sizes": {
         "8192": "accepted",
@@ -84,6 +168,7 @@
       }
     },
     {
+      "mechanism": "startup",
       "id": "native-mobc-cert",
       "group": "mobc",
       "method": "cert",
@@ -95,9 +180,93 @@
       "controls": "Fields",
       "delivery": "value",
       "provider": false,
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
       "result": "stale"
     },
     {
+      "mechanism": "startup",
+      "id": "native-mobc-trust",
+      "group": "mobc",
+      "method": "trust",
+      "interface": "PgConnectionManager::new",
+      "setting": "TlsConnector::builder().add_root_certificate(initial_root)\nPgConnectionManager::new(config, tls)",
+      "note": "The original connector kept its startup root and rejected the new server signer after the root file changed.",
+      "source": "Preloaded server CA",
+      "connection": "pooled",
+      "controls": "Fields",
+      "delivery": "value",
+      "provider": false,
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": "untrusted"
+      },
+      "result": "untrusted"
+    },
+    {
+      "mechanism": "callback",
+      "id": "tls-mobc-cert",
+      "group": "mobc",
+      "method": "cert",
+      "interface": "MakeTlsConnect::make_tls_connect",
+      "setting": "PgConnectionManager::new(config, ReloadTls)\n// ReloadTls implements MakeTlsConnect<Socket>.",
+      "note": "Read client.crt and client.key for each new TLS handshake. The stock manager keeps the login and calls the TLS factory.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
+      "id": "tls-mobc-trust",
+      "group": "mobc",
+      "method": "trust",
+      "interface": "MakeTlsConnect::make_tls_connect",
+      "setting": "PgConnectionManager::new(config, ReloadTls)\n// ReloadTls implements MakeTlsConnect<Socket>.",
+      "note": "Read root.crt for each new TLS handshake. The old root failed verification after the signer changed. The stock manager keeps the login and calls the TLS factory.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
+      "id": "provider-bb8-trust",
+      "group": "bb8",
+      "method": "trust",
+      "interface": "bb8::ManageConnection::connect",
+      "setting": "impl bb8::ManageConnection for ReloadBb8\n// In connect, rebuild TlsConnector with the current root.crt.",
+      "note": "Read the new root into a fresh TLS connector in the manager. The pool still handles checkout, reuse and limits.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
       "id": "provider-bb8-username",
       "group": "bb8",
       "method": "username",
@@ -109,9 +278,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-bb8-password",
       "group": "bb8",
       "method": "password",
@@ -123,9 +297,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-bb8-cert",
       "group": "bb8",
       "method": "cert",
@@ -137,9 +316,34 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
+      "id": "provider-mobc-trust",
+      "group": "mobc",
+      "method": "trust",
+      "interface": "mobc::Manager::connect",
+      "setting": "impl mobc::Manager for ReloadMobc\n// In connect, rebuild TlsConnector with the current root.crt.",
+      "note": "Read the new root into a fresh TLS connector in the manager. The pool still handles checkout, reuse and limits.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
       "id": "provider-mobc-username",
       "group": "mobc",
       "method": "username",
@@ -151,9 +355,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-mobc-password",
       "group": "mobc",
       "method": "password",
@@ -165,9 +374,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-mobc-cert",
       "group": "mobc",
       "method": "cert",
@@ -179,9 +393,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-dead-username",
       "group": "dead",
       "method": "username",
@@ -193,9 +412,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-dead-password",
       "group": "dead",
       "method": "password",
@@ -207,9 +431,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-dead-cert",
       "group": "dead",
       "method": "cert",
@@ -221,9 +450,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-diesel-username",
       "group": "diesel",
       "method": "username",
@@ -235,9 +469,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-diesel-password",
       "group": "diesel",
       "method": "password",
@@ -249,9 +488,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "callback",
       "id": "provider-diesel-cert",
       "group": "diesel",
       "method": "cert",
@@ -263,9 +507,14 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "update",
       "id": "provider-sqlx-username",
       "group": "sqlx",
       "method": "username",
@@ -277,9 +526,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "update",
       "id": "provider-sqlx-password",
       "group": "sqlx",
       "method": "password",
@@ -291,9 +545,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "update",
       "id": "provider-sqlx-cert",
       "group": "sqlx",
       "method": "cert",
@@ -305,7 +564,42 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     }
-  ]
+  ],
+  "measurements": {
+    "native-bb8-username": "a464c9a171f118242091f2643de88ee604dec15bc372436b074300f0cfea9554",
+    "native-bb8-password": "70180784954c35909451a9ff29a78a18f69dc412a1c3d78a5b84feb5f8ecc04e",
+    "native-bb8-cert": "82bea5dd25e6254e199cea5ca1fb8167cab20c9c7b7a9cb1a91e351c0de4554c",
+    "native-bb8-trust": "295f72b60d1f82ac59ecc99b69b3c3732cca9c9f18453f87f0b8dd814d548b01",
+    "tls-bb8-cert": "d807d7ebf2604a2f870cfab80d48d80fcb1894e22fae531c50da0e46ebb08f78",
+    "tls-bb8-trust": "6a0f734a1d135cc122a054a6f040c933b36fc667ed0307541f9d752338085dad",
+    "native-mobc-username": "b37d51af6a3b23356668f7f75abaf5ae0de22a3a0f38d8cbee3a71e526cb6157",
+    "native-mobc-password": "3fe90ca2d31cf0a5b6251dfa5e89a67eab37b473b6873656169d2bde32aa9484",
+    "native-mobc-cert": "6c5a45dec6cd7049b54697cd4aa0127ac74ffb295dde3b9e87c4234f5a757b59",
+    "native-mobc-trust": "abc320584ab440582a7bc4df2b98d61e6591e2b0d9ce6e2dfff50ce63cc37bc1",
+    "tls-mobc-cert": "b8445a2967da3793c4621ee6dedbfb65a37b05551bc6f64ca1134a4b2b53c875",
+    "tls-mobc-trust": "a2db5981705afd471fe90caf369635a8b645f8754b6a424c23c065ebae7bf51e",
+    "provider-bb8-trust": "1705be6a3fb6c7a9ce957523fafa0e13c74fb19bfd9e1caf1df5ca614b411f0e",
+    "provider-bb8-username": "2ca1182406a518464bdba4a11d56fcaa8814b9dd75322b011529d0990a94c2ab",
+    "provider-bb8-password": "de5efb35be93a0f3b7a4cf5d1a3805318fe5a04f237a5b330166eb5b132bf30f",
+    "provider-bb8-cert": "f619e92eecaf872af7ca7376746359623bbe7a8c68673e2b5acb6ff8f85a0946",
+    "provider-mobc-trust": "b3dbd1d504d717c8d2b2f4922e414632bcb3328a6735212154842e1d6169d1a2",
+    "provider-mobc-username": "4c9c544ccf59e24019e9fc5427df4708957683a167a839d8682ee5e47778e6ce",
+    "provider-mobc-password": "e5b104496f84a1226260e973392bf01bc568ea4767a2d6a3a9818c6813856f05",
+    "provider-mobc-cert": "845d48a2d297e8374f2d394116dd2dea2f8ee9b28f610a66510d67e88646e07b",
+    "provider-dead-username": "e8067d645750f869f9d2e6a0990626e89c14651779633d93ff10bd2f9f004852",
+    "provider-dead-password": "847887e630dc8a06a832375a073e889aca7be90c3c6d4b03c831957bd860d154",
+    "provider-dead-cert": "5fbb7c9e709a556c104a1f1d79b1b8c6161adcde3574ab80a93fce9a14e492dd",
+    "provider-diesel-username": "749e9a57578e74cf623b97f85f1ffa7cbd32e76e588f5d7d0b3ec640cda83a12",
+    "provider-diesel-password": "08703a8796b2cf8a8fc94b726d37e8691cb0071f8ddb7c21014d556831aba737",
+    "provider-diesel-cert": "6f145996ccb99a59953dbd003c46869d3f95392abb2aee033135aa6c27f24559",
+    "provider-sqlx-username": "a120ef3e8e167e5104115480e5e782ce45135ecd854595aa864424bddaec17aa",
+    "provider-sqlx-password": "15a9ec187c97fa27ab3fa31f62e585872bd162ea2a9e8e25c7300a03052ba7d5",
+    "provider-sqlx-cert": "e338fa38345ffb083344ea061065d49f8901910ee733f1dbe765e765262fe47e"
+  }
 }

@@ -11,6 +11,7 @@ from psycopg_pool import ConnectionPool
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import run
+from native.controls import reject_password
 
 
 def check(mode, key, conninfo, options, expected):
@@ -63,6 +64,7 @@ def check(mode, key, conninfo, options, expected):
                 publish("other", "first")
             else:
                 publish("app", "second")
+                reject_password("app", "first")
             after = run.admin.execute("SELECT clock_timestamp()").fetchone()[0]
             with open_session() as second:
                 new = second.info.backend_pid
@@ -109,6 +111,7 @@ def check(mode, key, conninfo, options, expected):
         "group": "psy",
         "connection": mode,
         "method": field,
+        **({} if rotate_user else {"oldPassword": "rejected"}),
         "interface": "Keyword DSN" if conninfo else "Arguments",
         "source": source,
         "controls": "String + env" if conninfo else "Fields + env",

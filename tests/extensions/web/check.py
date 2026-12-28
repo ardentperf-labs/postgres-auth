@@ -128,6 +128,13 @@ def main():
             'username: "reader", sslcert: "client.crt", sslkey: "client.key"',
             "The stock PostgreSQL adapter reused the paths and libpq opened the replacement files.",
         ),
+        (
+            "trust",
+            "cert",
+            "Root CA path",
+            'username: "reader", sslcert: "client.crt", sslkey: "client.key"',
+            "Replace the file at sslrootcert. With the client identity unchanged, the old CA failed to verify the new server signer.",
+        ),
     ):
         setup = (
             f"ActiveRecord::Base.establish_connection(\n  {ar_base},\n  {settings}\n)"
@@ -153,18 +160,19 @@ def main():
         ("knex", HERE / "probe.js"),
         ("knexts", HERE / "dist/probe.js"),
     ):
-        for method in ("password", "cert"):
-            user = "reader" if method == "cert" else "app"
+        for method in ("password", "cert", "trust"):
+            tls = method in ("cert", "trust")
+            user = "reader" if tls else "app"
             url = (
                 f"postgresql://{user}@127.0.0.1:5432/postgres"
                 "?sslmode=verify-full&sslrootcert=root.crt"
             )
-            if method == "cert":
+            if tls:
                 url += "&sslcert=client.crt&sslkey=client.key"
-                source = "Cert + key paths"
-                note = "The nested connectionString reaches pg.Client, which reads the PEM files when it creates a physical connection."
+                source = "Root CA path" if method == "trust" else "Cert + key paths"
+                note = "Set connection.connectionString so each new pg.Client reads the TLS files. Keep sslmode=verify-full and replace the files at the same paths."
             else:
-                source = "Passfile path"
+                source = "PGPASSFILE"
                 note = "pg 8.23.1 reads PGPASSFILE during authentication and warns that pgpass support is deprecated."
             setup = f"""knex({{
   client: "pg",
@@ -183,7 +191,7 @@ def main():
                     "node",
                     str(script),
                     group,
-                    "cert" if method == "cert" else "passfile",
+                    "cert" if tls else "passfile",
                     method,
                 ],
                 native=True,
@@ -193,7 +201,25 @@ def main():
                 sizes=method == "password",
             )
 
-    for method in ("username", "password", "cert"):
+        suite.test(
+            group,
+            "password",
+            "pg password function",
+            """knex({
+  client: "pg",
+  connection: {
+    host, port, database, user, ssl,
+    password: () => currentPassword()
+  },
+  pool: { min: 0, max: 2 }
+})""",
+            "For a stable role, pass a password function directly in the connection fields. pg calls it during authentication. The test uses no URL or inline password.",
+            ["node", str(script), group, "pgpassword", "password"],
+            case_id=f"provider-{group}-pg-password",
+            generations=True,
+        )
+
+    for method in ("username", "password", "cert", "trust"):
         suite.test(
             "ar",
             method,
@@ -210,6 +236,8 @@ ActiveRecord::ConnectionAdapters.register(
             "A registered adapter calls the application’s provider before each physical connection.",
             ["ruby", str(HERE / "probe.rb"), "ar", "provider", method],
             env=ruby_env,
+            delivery="reference" if method in ("cert", "trust") else "value",
+            generations=True,
         )
         suite.test(
             "ruby",
@@ -221,6 +249,8 @@ end""",
             "The factory block fetches current connection fields when the pool needs a physical connection.",
             ["ruby", str(HERE / "probe.rb"), "ruby", "provider", method],
             env=ruby_env,
+            delivery="reference" if method in ("cert", "trust") else "value",
+            generations=True,
         )
         for group, script in (
             ("knex", HERE / "probe.js"),
@@ -244,6 +274,7 @@ end""",
                 "Knex refreshes its cached settings when expirationChecker detects the provider’s new generation.",
                 ["node", str(script), group, "provider", method],
                 delivery="value",
+                generations=True,
             )
         for group, script in (
             ("node", HERE / "probe.js"),
@@ -262,6 +293,7 @@ const pool = new Pool({ Client: CredentialClient, max: 2 })""",
                 "pg.Pool constructs the application’s Client subclass for each physical connection.",
                 ["node", str(script), group, "provider", method],
                 delivery="value",
+                generations=True,
             )
     suite.finish()
 

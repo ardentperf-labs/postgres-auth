@@ -30,6 +30,14 @@ Read the matching entries before applying them. Keep one Markdown table row per 
 
 Go one by one through the entries under review and evaluate each against [MATRIX.md](MATRIX.md). Check what was tested, what the result shows and whether there’s a recorded reason for including or leaving out that particular case. Ask the [original question](MATRIX-DECISIONS.md#md-018) about what the test reveals. Read the [driver-page request](MATRIX-DECISIONS.md#md-013) and the [later clarification about build validation](MATRIX-DECISIONS.md#md-020) together.
 
+> **Could the driver or pool reasonably have used the replacement credential given what the experiment actually supplied?**
+
+[Search for and catalog](RESEARCH.md#ways-to-supply-a-replacement) all possible ways to supply a replacement username, password, client certificate or server CA at runtime. Check every direct interface and every pool configuration separately. If there’s no way to supply a particular field, [document that fact for that configuration on the driver page](MATRIX-DECISIONS.md#md-021). A missing test or an unchanged startup value alone cannot establish that.
+
+[Bias toward tests that leverage features of existing poolers](MATRIX-DECISIONS.md#md-022). Keep approaches that amount to writing our own pooling implementation out of the matrix.
+
+[Document and test the working configuration](MATRIX-DECISIONS.md#md-023). Include required settings on the driver page. There’s no need to prove that an incorrectly configured version fails.
+
 > I don't want you to infer past decisions. I want you to go directly read the transcripts from the chats.
 
 Record only the maintainer’s own decisions. Read the original messages first. Keep repository snapshots, case inventories and implementation reports out of the log. In this file, [MATRIX.md](MATRIX.md) and the [decision log](MATRIX-DECISIONS.md), try to use or stay close to the maintainer’s own exact wording from prompts as much as possible. Quote the reason if given. Include the date, time and message position. For a reply such as “Make these changes”, read the preceding proposal and briefly identify the approved scope and its source. If the transcript is unavailable or a point is unresolved, say so. Keep recommendations in the local `MATRIX-REVIEW.md` file.

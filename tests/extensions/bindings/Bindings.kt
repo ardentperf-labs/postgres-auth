@@ -3,7 +3,13 @@ import com.zaxxer.hikari.HikariDataSource
 
 fun main(args: Array<String>) {
     val config = HikariConfig()
-    config.dataSource = Bridge.credentials(args[0])
+    val update = args[0] == "update"
+    if (update) {
+        config.jdbcUrl = Bridge.jdbcUrl()
+        config.setCredentials(Bridge.currentLogin())
+    } else {
+        config.dataSource = Bridge.credentials(args[0])
+    }
     config.minimumIdle = 0
     config.maximumPoolSize = 2
     config.initializationFailTimeout = -1
@@ -13,6 +19,7 @@ fun main(args: Array<String>) {
         try {
             println(Bridge.pid(first))
             if (readLine() == null) return
+            if (update) pool.hikariConfigMXBean.setCredentials(Bridge.currentLogin())
             val second = pool.connection
             try {
                 println(Bridge.pid(second))

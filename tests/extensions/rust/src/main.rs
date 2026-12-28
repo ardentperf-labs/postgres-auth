@@ -10,7 +10,7 @@ use std::sync::{Arc, Mutex};
 use std::{env, fs, io, pin::Pin, time::Duration};
 use tokio::sync::Notify;
 use tokio::task::JoinHandle;
-use tokio_postgres::{Client, Config, config::SslMode};
+use tokio_postgres::{Client, Config, Socket, config::SslMode, tls::MakeTlsConnect};
 
 const PID: &str = "select pg_backend_pid() as pid";
 const TIMEOUT: Duration = Duration::from_secs(30);
@@ -19,6 +19,7 @@ const TIMEOUT: Duration = Duration::from_secs(30);
 struct Provider {
     port: u16,
     cert: bool,
+    trust: bool,
 }
 
 impl Provider {
@@ -37,6 +38,9 @@ impl Provider {
     fn identity(self) -> Result<Option<(String, String)>> {
         if !self.cert {
             return Ok(None);
+        }
+        if self.trust {
+            return Ok(Some(("a.crt".to_owned(), "a.key".to_owned())));
         }
         let stage = fs::read_to_string("stage")?;
         let stage = stage.trim();
@@ -113,6 +117,28 @@ impl Provider {
         let (client, connection) = config.connect(tls).await?;
         tokio::spawn(connection);
         Ok(client)
+    }
+}
+
+// Leave login and connection management with the stock manager. Rebuild
+// only the TLS inputs when tokio-postgres prepares a new connection.
+#[derive(Clone)]
+struct ReloadTls;
+
+impl MakeTlsConnect<Socket> for ReloadTls {
+    type Stream = <MakeTlsConnector as MakeTlsConnect<Socket>>::Stream;
+    type TlsConnect = postgres_native_tls::TlsConnector;
+    type Error = Box<dyn std::error::Error + Send + Sync>;
+
+    fn make_tls_connect(&mut self, domain: &str) -> Result<Self::TlsConnect, Self::Error> {
+        let tls = TlsConnector::builder()
+            .add_root_certificate(Certificate::from_pem(&fs::read("root.crt")?)?)
+            .identity(Identity::from_pkcs8(
+                &fs::read("client.crt")?,
+                &fs::read("client.key")?,
+            )?)
+            .build()?;
+        Ok(postgres_native_tls::TlsConnector::new(tls, domain))
     }
 }
 
@@ -225,6 +251,14 @@ async fn report_tokio(client: &Client) -> Result<bool> {
 fn rejected(error: &(dyn std::error::Error + 'static)) -> Result<()> {
     let mut cause = Some(error);
     while let Some(error) = cause {
+        if error
+            .downcast_ref::<native_tls::Error>()
+            .is_some_and(|failure| failure.to_string().contains("certificate verify failed"))
+        {
+            println!("untrusted");
+            io::stdin().read_line(&mut String::new())?;
+            return Ok(());
+        }
         if error
             .downcast_ref::<tokio_postgres::Error>()
             .and_then(tokio_postgres::Error::code)
@@ -386,9 +420,11 @@ async fn main() -> Result<()> {
     let mut args = env::args().skip(1);
     let group = args.next().context("pool name")?;
     let mode = args.next().context("pool setup")?;
+    let method = args.next().context("field")?;
     let provider = Provider {
         port: env::var("PORT")?.parse()?,
-        cert: args.next().as_deref() == Some("cert"),
+        cert: matches!(method.as_str(), "cert" | "trust"),
+        trust: method == "trust",
     };
     match (group.as_str(), mode.as_str()) {
         ("bb8", "fixed") => {
@@ -398,6 +434,15 @@ async fn main() -> Result<()> {
         ("mobc", "fixed") => {
             let (config, tls) = provider.tokio_options(provider.tokio_config())?;
             test_mobc(PgConnectionManager::new(config, tls)).await
+        }
+        ("bb8" | "mobc", "tls") if provider.cert => {
+            let mut config = provider.tokio_config();
+            config.user("reader");
+            if group == "bb8" {
+                test_bb8(PostgresConnectionManager::new(config, ReloadTls)).await
+            } else {
+                test_mobc(PgConnectionManager::new(config, ReloadTls)).await
+            }
         }
         ("bb8", "app") => test_bb8(ReloadBb8(provider)).await,
         ("mobc", "app") => test_mobc(ReloadMobc(provider)).await,

@@ -27,9 +27,9 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../style.css?v=32">
+<link rel="stylesheet" href="../style.css?v=41">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../app.js?v=23"></script>
+<script defer src="../app.js?v=29"></script>
 </head><body data-route="providers"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
@@ -58,16 +58,15 @@
 </header>
 <template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><article class="wrap article client-guide">
   <h1 id="providers">Credential providers</h1>
-  <p class="lead">A provider issues credentials. A <a href="../helpers/">credential helper</a>
-    saves them in local files.</p>
-  <p>Plan refreshes around the actual expiry or password rotation schedule.
-    The username column assumes the workload keeps its identity and role mapping.</p>
-  <p>For <a href="https://www.postgresql.org/docs/19/auth-pg-hba-conf.html">Postgres 19 certificate authentication</a>,
-    Postgres must trust the issuer and match the certificate’s common name or distinguished name
-    to a database role, directly or through a user map.</p>
+  <p><strong>Provider</strong> identifies the service that issues passwords, tokens or
+    client certificates.
+    <strong>Credential lifetime</strong> shows how long a credential is valid by default or what sets its rotation schedule.
+    <strong>Username after rotation</strong> shows whether the Postgres username stays the same,
+    alternates between two users or changes with each new lease, assuming the workload identity
+    and role mapping stay the same.</p>
   <table id="lifetimes" class="resource-list" aria-labelledby="providers">
     <thead>
-      <tr><th scope="col">Provider</th><th scope="col">Default lifetime</th><th scope="col">Username</th></tr>
+      <tr><th scope="col">Provider</th><th scope="col">Credential lifetime</th><th scope="col">Username after rotation</th></tr>
     </thead>
     <tbody>
       <tr id="alibaba">
@@ -82,7 +81,7 @@
       </tr>
       <tr id="aws-private-ca">
         <th scope="row"><a href="https://docs.aws.amazon.com/privateca/latest/userguide/PcaKubernetes-get-started.html">AWS Private CA</a>
-          <small>Client certificate via <a href="../helpers/#cert-manager">cert-manager</a></small></th>
+          <small>Client certificate<a href="#certificate-note" aria-label="Postgres certificate authentication note">†</a> via <a href="../helpers/#cert-manager">cert-manager</a></small></th>
         <td><a href="https://cert-manager.io/docs/usage/certificate/">90 days requested</a></td>
         <td>Same</td>
       </tr>
@@ -121,13 +120,13 @@
       </tr>
       <tr id="cert-manager">
         <th scope="row"><a href="https://cert-manager.io/docs/configuration/ca/">cert-manager</a>
-          <small>CA issuer · Client certificate</small></th>
+          <small>CA issuer · Client certificate<a href="#certificate-note" aria-label="Postgres certificate authentication note">†</a></small></th>
         <td><a href="https://cert-manager.io/docs/usage/certificate/">90 days requested</a></td>
         <td>Same</td>
       </tr>
       <tr id="cnpg">
         <th scope="row"><a href="https://cloudnative-pg.io/docs/1.31/declarative_role_management/">CloudNativePG</a>
-          <small>Role certificate · <a href="../helpers/#cnpg">Kubernetes Secret</a></small></th>
+          <small>Role certificate<a href="#certificate-note" aria-label="Postgres certificate authentication note">†</a> · <a href="../helpers/#cnpg">Kubernetes Secret</a></small></th>
         <td>90 days<small>Renews 7 days before expiry</small></td>
         <td>Same</td>
       </tr>
@@ -149,13 +148,13 @@
       </tr>
       <tr id="freeipa">
         <th scope="row"><a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html/managing_certificates_in_idm/managing-the-validity-of-certificates-in-idm">FreeIPA / Red Hat IdM</a>
-          <small>Service certificate via <a href="../helpers/#certmonger">certmonger</a></small></th>
+          <small>Service certificate<a href="#certificate-note" aria-label="Postgres certificate authentication note">†</a> via <a href="../helpers/#certmonger">certmonger</a></small></th>
         <td>Set by certificate profile</td>
         <td>Same</td>
       </tr>
       <tr id="google-ca">
         <th scope="row"><a href="https://docs.cloud.google.com/compute/docs/access/authenticate-workloads-over-mtls">Google Cloud CA Service</a>
-          <small>Compute Engine · SPIFFE certificate<a href="#spiffe-note" aria-label="SPIFFE certificate note">*</a></small></th>
+          <small>Compute Engine · SPIFFE certificate<a href="#certificate-note" aria-label="Postgres certificate authentication note">†</a><a href="#spiffe-note" aria-label="SPIFFE certificate note">*</a></small></th>
         <td><a href="https://docs.cloud.google.com/iam/docs/reference/rest/v1/projects.locations.workloadIdentityPools">24 hours</a></td>
         <td>Same</td>
       </tr>
@@ -190,7 +189,7 @@
       </tr>
       <tr id="pod-certificate">
         <th scope="row"><a href="https://kubernetes.io/docs/concepts/storage/projected-volumes/#podcertificate-projected-volumes">Kubernetes</a>
-          <small>Pod certificate · <a href="../helpers/#pod-certificate">External signer</a></small></th>
+          <small>Pod certificate<a href="#certificate-note" aria-label="Postgres certificate authentication note">†</a> · <a href="../helpers/#pod-certificate">External signer</a></small></th>
         <td>Up to 24 hours<small>The signer may set a shorter lifetime</small></td>
         <td>Same</td>
       </tr>
@@ -211,13 +210,13 @@
       </tr>
       <tr id="openbao-pki">
         <th scope="row"><a href="https://openbao.org/docs/secrets/pki/setup/">OpenBao</a>
-          <small>PKI · Client certificate</small></th>
+          <small>PKI · Client certificate<a href="#certificate-note" aria-label="Postgres certificate authentication note">†</a></small></th>
         <td>Role or PKI engine default</td>
         <td>Same</td>
       </tr>
       <tr id="smallstep">
         <th scope="row"><a href="https://smallstep.com/docs/step-ca/certificate-authority-server-production/">Smallstep</a>
-          <small>step-ca · Client certificate</small></th>
+          <small>step-ca · Client certificate<a href="#certificate-note" aria-label="Postgres certificate authentication note">†</a></small></th>
         <td>24 hours</td>
         <td>Same</td>
       </tr>
@@ -237,7 +236,7 @@
         <td>Same</td>
       </tr>
       <tr>
-        <th scope="row"><a href="https://spiffe.io/docs/latest/deploying/spire_server/">SPIRE</a><small>SPIFFE X.509-SVID<a href="#spiffe-note" aria-label="SPIFFE certificate note">*</a></small></th>
+        <th scope="row"><a href="https://spiffe.io/docs/latest/deploying/spire_server/">SPIRE</a><small>SPIFFE X.509-SVID<a href="#certificate-note" aria-label="Postgres certificate authentication note">†</a><a href="#spiffe-note" aria-label="SPIFFE certificate note">*</a></small></th>
         <td>1 hour</td>
         <td>Same</td>
       </tr>
@@ -258,12 +257,15 @@
       </tr>
       <tr id="vault-pki">
         <th scope="row"><a href="https://developer.hashicorp.com/vault/api-docs/secret/pki">Vault</a>
-          <small>PKI · Client certificate</small></th>
+          <small>PKI · Client certificate<a href="#certificate-note" aria-label="Postgres certificate authentication note">†</a></small></th>
         <td>Role or PKI engine default</td>
         <td>Same</td>
       </tr>
     </tbody>
   </table>
+  <p id="certificate-note"><strong>†</strong> For <a href="https://www.postgresql.org/docs/19/auth-pg-hba-conf.html">Postgres 19 certificate authentication</a>,
+    Postgres must trust the issuer and match the certificate’s common name or distinguished name
+    to a database role, directly or through a user map.</p>
   <p id="spiffe-note"><strong>* SPIFFE certificates.</strong> Matching a database role directly
     to the SPIFFE URI in a certificate is
     <a href="https://commitfest.postgresql.org/patch/7333/">proposed for a future Postgres release</a>.

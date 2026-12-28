@@ -3,6 +3,7 @@
 import json
 import re
 import subprocess
+import sys
 import textwrap
 from pathlib import Path
 
@@ -11,12 +12,17 @@ import inventory
 import languages
 import lengths
 import native_checks
+import publication
+import runtime_limits
+from catalog import certificates
 from catalog import definitions as load_cases
 from clients import clients
+from coverage_report import coverage
 from evidence import fingerprint
 from extensions import reports
 from live import check as live
 from spring import check as spring
+from verify_site import check_pages, read_report
 
 base = Path(__file__).resolve().parent
 groups = {
@@ -183,11 +189,34 @@ for key, driver in (
         "create_async_engine" if asynchronous else "create_engine",
         groups[driver][2] + " · SQLAlchemy 2.1.10",
     )
-report = json.loads((base / "results.json").read_text())
-assert report.pop("fingerprint") == fingerprint(), (
-    "Integration suite has changed. Rerun docker buildx bake."
-)
-assert len(cases) == len(report["results"])
+report = read_report(base / "results.json", "test", fingerprint())
+expected = {c["id"] for c in cases}
+for section in ("results", "observations"):
+    assert (
+        report[section].keys() == expected
+    ), f"Base {section} differ for {expected ^ report[section].keys()}. Run docker buildx bake test"
+assert report["postgres"].startswith("19.")
+versions = [*(base / "go/earlier.txt").read_text().splitlines(), "v5.12.0"]
+combined = read_report(base / "combined-results.json", "combined", fingerprint())
+pairs = set()
+for login in cases:
+    if login["method"] != "password" or login.get("passfile") == "escaped-only":
+        continue
+    for cert in certificates(definitions, login):
+        releases = (
+            versions
+            if cert["recipe"] == "pgx-old-cert"
+            else ["v5.12.0"] if cert["runner"] == "oldgo" else [None]
+        )
+        for version in releases:
+            pairs.add("+".join(filter(None, [login["id"], cert["id"], version])))
+assert pairs == combined["results"].keys(), pairs ^ combined["results"].keys()
+for pair, outcomes in combined["results"].items():
+    assert outcomes.keys() == {"username", "password", "cert"}, pair
+    assert all(
+        value in ("fresh", publication.FAILURES[field])
+        for field, value in outcomes.items()
+    ), pair
 
 
 def excerpt(source, key):
@@ -225,15 +254,34 @@ def url_for(case):
     return url
 
 
-sizes = json.loads(lengths.REPORT.read_text())
-assert sizes["fingerprint"] == lengths.digest()
+sizes = read_report(lengths.REPORT, "lengths", lengths.digest())
 lengths.validate([c for c in cases if c["method"] == "password"], sizes["results"])
-extra = json.loads(handoff.REPORT.read_text())
-assert extra["fingerprint"] == handoff.digest()
-assert extra["login"]["file"] and extra["login"]["uri"]
+extra = read_report(handoff.REPORT, "test", handoff.digest())
+assert extra["login"] == {
+    "uri": True,
+    "file": True,
+    "existingSession": True,
+    "expiredLogin": False,
+}
 assert extra["trust"] == {"originalRoot": "untrusted", "replacementRoot": "fresh"}
-boot = json.loads(spring.REPORT.read_text())
-assert boot["fingerprint"] == spring.digest(), "Run docker buildx bake spring"
+assert extra["psql"] == report["postgres"]
+assert extra["lengths"] == {
+    str(n): {
+        source: True
+        for source in ("environment", "file", "prompt")
+        if source != "prompt" or n < 4096
+    }
+    for n in handoff.LENGTHS
+}
+handoffs = [c for c in definitions if c["runner"] == "handoff"]
+assert extra["username"] == {
+    c["id"]: c["expect"] for c in handoffs if c.get("usernameOnly")
+}
+assert extra["dynamic"] == {
+    issuer: {c["id"]: c["expect"] for c in handoffs if not c.get("usernameOnly")}
+    for issuer in handoff.ISSUERS.values()
+}
+boot = read_report(spring.REPORT, "spring", spring.digest())
 assert boot["results"] == {
     name: {"default": "oldUser", "extraRefreshable": "fresh"}
     for name in handoff.ISSUERS.values()
@@ -250,12 +298,12 @@ for issuer in handoff.ISSUERS.values():
         "Go database/sql",
     ):
         assert extra["replacement"][issuer][client] == "fresh", (issuer, client)
-additional = json.loads(native_checks.REPORT.read_text())
-reload_report = json.loads(live.REPORT.read_text())
+additional = read_report(native_checks.REPORT, "native")
+reload_report = read_report(live.REPORT, "live", live.digest())
 live.validate(reload_report)
 assert all(
     r["postgres"] == report["postgres"]
-    for r in (sizes, extra, additional, boot, reload_report)
+    for r in (sizes, extra, additional, boot, reload_report, combined)
 )
 
 
@@ -283,8 +331,27 @@ reload_examples = {
 for case in cases:
     key = case["id"]
     result = report["results"][key]
-    assert result == case["expect"]
+    assert (
+        result == case["expect"]
+    ), f"Unexpected result for {key}. Run CASES={key} docker buildx bake test"
     observations = report["observations"][key]
+    if case["method"] == "password":
+        samples = {"4096 :\\"}
+        if case.get("passfile") == "backslash":
+            samples = {"4096 plain", "4096 \\"}
+        elif "passfile" in case:
+            samples.update({"4096 :", "4096 \\"})
+        if case.get("passfile") != "escaped-only":
+            samples.update(handoff.ISSUERS.values())
+    elif case["recipe"] in ("pgx-old-cert", "pgx-old-trust"):
+        samples = set(versions)
+    elif case["method"] == "username":
+        samples = {"PostgreSQL"}
+        if "dynamicExpect" in case:
+            samples.update(handoff.ISSUERS.values())
+    else:
+        samples = {"TLS"}
+    assert observations.keys() == samples, (key, observations.keys() ^ samples)
     if "dynamicExpect" in case:
         assert observations["PostgreSQL"] == result
         assert {observations[name] for name in handoff.ISSUERS.values()} == {
@@ -303,22 +370,18 @@ for case in cases:
             "file": files[case["runner"]],
         }
         limits.append({**size, **measurement(sizes["results"][key])})
-    if not inventory.native(case):
-        # Driver pages can cite working application code without adding matrix rows.
+    row = {k: case[k] for k in ("id", "connection", "group", "method", "definition")}
+    if inventory.native(case):
+        row.update(inventory.describe(case, url_for(case)))
+        if case["method"] == "password" and row["delivery"] == "reference":
+            row["passfile"] = case.get("passfile", "escaped")
+            assert "# pgpass" in row["setting"], key
+    else:
+        row.update(inventory.application(case))
         if result == "fresh":
             reload_examples[key] = files[case["runner"]]
-        continue
-    row = {k: case[k] for k in ("id", "connection", "group", "method", "definition")}
-    row.update(inventory.describe(case, url_for(case)))
-    # Require the punctuation probe for every reference in this catalog.
-    if case["method"] == "password" and row["delivery"] == "reference":
-        row["passfile"] = case.get("passfile", "escaped")
-        required = {"4096 :\\"}
-        if row["passfile"] == "backslash":
-            required = {"4096 plain", "4096 \\"}
-        elif "passfile" in case:
-            required.update({"4096 :", "4096 \\"})
-        assert required <= observations.keys() and "# pgpass" in row["setting"], key
+    if row.get("provider"):
+        row["clientFile"] = files[case["runner"]]
     row.update(
         result=result,
         date=report["date"],
@@ -362,40 +425,49 @@ for row in reports.load(report["postgres"]):
                 "extension": row["extension"],
                 "file": row["file"],
                 "date": row["date"],
-                "name": row["interface"] + " · " + row["source"]
-                if row["provider"]
-                else row["source"],
+                "name": (
+                    row["interface"] + " · " + row["source"]
+                    if row["provider"]
+                    else row["source"]
+                ),
                 **measurement(row["sizes"]),
                 "native": not row["provider"],
             }
         )
     rows.append(row)
 
-# Every tested pool needs one application configuration per supported field.
-pool_groups = {
-    r["group"] for r in rows if r["connection"] == "pooled" and not r.get("provider")
+assert set(groups) == set(inventory.CALLS) == set(clients)
+measurements = publication.select(rows, inventory.CALLS)
+for row in rows:
+    for name in ("file", "clientFile", "definition"):
+        if name in row:
+            assert (base / row[name].split("#")[0]).is_file(), (
+                row["id"],
+                name,
+                row[name],
+            )
+for key, source in reload_examples.items():
+    assert (base / source).is_file(), (key, source)
+    if not key.startswith("live-"):
+        assert measurements[key]["result"] == "fresh", key
+reload_examples = {
+    key: path
+    for key, path in reload_examples.items()
+    if key.startswith("live-") or measurements[key]["placement"] in ("matrix", "reload")
 }
-expected_fields = {
-    (group, method)
-    for group in pool_groups
-    for method in ("username", "password", "cert")
-}
-expected_fields.remove(
-    ("pgzig", "cert")
-)  # This revision offers server verification only.
-tested_fields = [(r["group"], r["method"]) for r in rows if r.get("provider")]
-assert (
-    len(tested_fields) == len(set(tested_fields))
-    and set(tested_fields) == expected_fields
-), expected_fields.symmetric_difference(tested_fields)
-assert len({r["id"] for r in rows}) == len(rows)
-assert {r["group"] for r in rows} == set(groups) == set(inventory.CALLS)
-assert all(
-    r.get("provider") or r["delivery"] != "value" or r["result"] != "fresh"
-    for r in rows
-)
+findings = runtime_limits.findings(measurements, groups, reload_examples)
+if "--selection" in sys.argv:
+    print(json.dumps(rows))
+    sys.exit(0)
+
+coverage(rows, groups, findings, verbose="--coverage" in sys.argv, live=live.trials())
+if "--coverage" in sys.argv:
+    sys.exit(0)
+selected = [r for r in rows if r["placement"] in ("matrix", "initial", "support")]
 payload = {
-    "cases": rows,
+    "cases": selected,
+    "findings": findings,
+    "routes": runtime_limits.rotation_routes(measurements, findings, reload_examples),
     "reloadExamples": reload_examples,
     "springProperties": (spring.HERE / "application.properties")
     .read_text()
@@ -409,9 +481,12 @@ payload = {
     "calls": inventory.CALLS,
     "icons": sorted(p.stem for p in (base.parent / "docs/assets").glob("*.svg")),
 }
+subprocess.run([sys.executable, base / "test_publication.py"], check=True)
 subprocess.run(
     ["node", base.parent / "site/build.cjs"],
     input=json.dumps(payload, ensure_ascii=False),
     text=True,
     check=True,
 )
+
+check_pages(base.parent / "docs", selected)

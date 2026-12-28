@@ -27,9 +27,9 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../../style.css?v=32">
+<link rel="stylesheet" href="../../style.css?v=41">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../../app.js?v=23"></script>
+<script defer src="../../app.js?v=29"></script>
 </head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
@@ -62,6 +62,19 @@
     <a class="back" href="../../drivers/">All drivers</a>
   </div>
   <h1><img src="../../assets/typescript.svg" alt="TypeScript" aria-hidden="true"><em>TypeScript</em> · Node.js · pg</h1>
+  <figure class="capabilities">
+    <table aria-label="Credential rotation by connection mode">
+      <colgroup><col></colgroup><colgroup span="4"></colgroup><colgroup span="4"></colgroup>
+      <thead><tr><th rowspan="2" scope="col">Mode</th>
+        <th colspan="4" scope="colgroup">Settings only</th><th colspan="4" scope="colgroup">Application code</th>
+      </tr><tr><th scope="col"><span>Username</span></th><th scope="col"><span>Password</span></th><th scope="col"><span>Certificate</span></th><th scope="col"><span>Server CA</span></th><th scope="col"><span>Username</span></th><th scope="col"><span>Password</span></th><th scope="col"><span>Certificate</span></th><th scope="col"><span>Server CA</span></th></tr></thead>
+      <tbody><tr data-group="ts" data-connection="direct"><th scope="row" title="Direct">Direct</th><td title="Direct · Settings only · Username · No working example in the matrix"><span role="img" aria-label="Direct · Settings only · Username · No working example in the matrix">✕</span></td><td title="Direct · Settings only · Password · Working example"><a href="#direct-ts-pass" aria-label="Direct · Settings only · Password · Working example">✓</a></td><td title="Direct · Settings only · Certificate · Working example"><a href="#direct-ts-path" aria-label="Direct · Settings only · Certificate · Working example">✓</a></td><td title="Direct · Settings only · Server CA · Working example"><a href="#direct-ts-path-trust" aria-label="Direct · Settings only · Server CA · Working example">✓</a></td><td title="Direct · Application code · Username · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Username · Assumed support">✓</a></td><td title="Direct · Application code · Password · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Password · Assumed support">✓</a></td><td title="Direct · Application code · Certificate · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Certificate · Assumed support">✓</a></td><td title="Direct · Application code · Server CA · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Server CA · Assumed support">✓</a></td></tr><tr data-group="knexts" data-connection="pooled"><th scope="row" title="Knex / tarn">Knex / tarn</th><td title="Knex / tarn · Settings only · Username · No working example in the matrix"><span role="img" aria-label="Knex / tarn · Settings only · Username · No working example in the matrix">✕</span></td><td title="Knex / tarn · Settings only · Password · Working example"><a href="#native-knexts-password" aria-label="Knex / tarn · Settings only · Password · Working example">✓</a></td><td title="Knex / tarn · Settings only · Certificate · Working example"><a href="#native-knexts-cert" aria-label="Knex / tarn · Settings only · Certificate · Working example">✓</a></td><td title="Knex / tarn · Settings only · Server CA · Working example"><a href="#native-knexts-trust" aria-label="Knex / tarn · Settings only · Server CA · Working example">✓</a></td><td title="Knex / tarn · Application code · Username · Working example"><a href="#provider-knexts-username" aria-label="Knex / tarn · Application code · Username · Working example">✓</a></td><td title="Knex / tarn · Application code · Password · Working example"><a href="#provider-knexts-pg-password" aria-label="Knex / tarn · Application code · Password · Working example">✓</a></td><td title="Knex / tarn · Application code · Certificate · Working example"><a href="#provider-knexts-cert" aria-label="Knex / tarn · Application code · Certificate · Working example">✓</a></td><td title="Knex / tarn · Application code · Server CA · Working example"><a href="#provider-knexts-trust" aria-label="Knex / tarn · Application code · Server CA · Working example">✓</a></td></tr><tr data-group="ts" data-connection="pooled"><th scope="row" title="pg.Pool">pg.Pool</th><td title="pg.Pool · Settings only · Username · No working example in the matrix"><span role="img" aria-label="pg.Pool · Settings only · Username · No working example in the matrix">✕</span></td><td title="pg.Pool · Settings only · Password · Working example"><a href="#pooled-ts-pass" aria-label="pg.Pool · Settings only · Password · Working example">✓</a></td><td title="pg.Pool · Settings only · Certificate · Working example"><a href="#pooled-ts-path" aria-label="pg.Pool · Settings only · Certificate · Working example">✓</a></td><td title="pg.Pool · Settings only · Server CA · Working example"><a href="#pooled-ts-path-trust" aria-label="pg.Pool · Settings only · Server CA · Working example">✓</a></td><td title="pg.Pool · Application code · Username · Working example"><a href="#provider-ts-username" aria-label="pg.Pool · Application code · Username · Working example">✓</a></td><td title="pg.Pool · Application code · Password · Working example"><a href="#pooled-ts-password" aria-label="pg.Pool · Application code · Password · Working example">✓</a></td><td title="pg.Pool · Application code · Certificate · Working example"><a href="#provider-ts-cert" aria-label="pg.Pool · Application code · Certificate · Working example">✓</a></td><td title="pg.Pool · Application code · Server CA · Working example"><a href="#provider-ts-trust" aria-label="pg.Pool · Application code · Server CA · Working example">✓</a></td></tr></tbody>
+    </table>
+    <figcaption>Settings only assumes the app loads its settings once at startup. The driver must pick up the change through the original reference on a new connection.<br>
+      <span class="tested">✓</span> Working example in the matrix.
+      <span class="assumed">✓</span> Assumed for direct connections with application code.
+      <span class="unproven">✕</span> No working example in the matrix, including untested cases.</figcaption>
+  </figure>
   <p class="lead">pg 8.23.1 · TypeScript 5.9.3 · Knex 3.3.0 · tarn 3.1.2</p>
   <div class="contents">
     <nav aria-labelledby="contents-title">
@@ -69,6 +82,7 @@
       <ol><li><a href="#rotation">Rotation results</a></li><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#precedence">How the driver selects the role</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#live-reload">Live reload</a></li><li><a href="#app-credentials">App-supplied credentials</a></li></ol>
     </nav>
   </div>
+
   <h2 id="rotation">Rotation results</h2>
   <div id="observations">
     <div class="mode-picker" role="group" aria-label="Connection mode" hidden>
@@ -80,6 +94,7 @@
    <summary><span>Cert + key paths<small><span class="trial-mode">Direct</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. </p>
+
     <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
     <div class="proof-links"><a href="#direct-ts-path">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2636-L2650">Definition ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;direct-ts-path&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
@@ -88,6 +103,7 @@
    <summary><span>Cert + key paths<small><span class="trial-mode">pg.Pool</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. </p>
+
     <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
     <div class="proof-links"><a href="#pooled-ts-path">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2636-L2650">Definition ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;pooled-ts-path&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
@@ -95,7 +111,8 @@
   </details></div><div class="trial-group" data-label="Knex / tarn"><details id="native-knexts-cert" class="observation" data-mode="knex-tarn">
    <summary><span>Cert + key paths<small><span class="trial-mode">Knex / tarn</span>Knex connection settings</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
-    <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. The nested connectionString reaches pg.Client, which reads the PEM files when it creates a physical connection.</p>
+    <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. Set connection.connectionString so each new pg.Client reads the TLS files. Keep sslmode=verify-full and replace the files at the same paths.</p>
+
     <pre><code>knex({
   client: &quot;pg&quot;,
   connection: { connectionString: &quot;postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key&quot; },
@@ -104,18 +121,11 @@
     <div class="proof-links"><a href="#native-knexts-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/node-shared.js">Client ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;web&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
    </div>
-  </details></div><div class="trial-group" data-label="pg.Pool"><details id="pooled-ts-fixed" class="observation" data-mode="pg-pool">
-   <summary><span>TLS buffers<small><span class="trial-mode">pg.Pool</span>TLS object</small></span><span class="state warn">Restart/reload required</span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection presented serial 101 again. The replacement was 202. </p>
-    <pre><code>The app loads TLS material into a reusable object at startup.</code></pre>
-    <div class="proof-links"><a href="#pooled-ts-fixed">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2573-L2585">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-ts-fixed&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
   </details></div></section><section class="result-field"><h3 id="password">Password</h3><div class="trial-group" data-label="Direct · pg.Pool"><details id="direct-ts-pass" class="observation" data-mode="direct">
    <summary><span>PGPASSFILE<small><span class="trial-mode">Direct</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Omit the inline password. Match the host, port, database and role in the password file. This pg release warned that password file support is deprecated.</p>
+
     <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt
 PGPASSFILE=/run/postgres/pgpass
 
@@ -128,6 +138,7 @@ PGPASSFILE=/run/postgres/pgpass
    <summary><span>PGPASSFILE<small><span class="trial-mode">pg.Pool</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Omit the inline password. Match the host, port, database and role in the password file. This pg release warned that password file support is deprecated.</p>
+
     <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt
 PGPASSFILE=/run/postgres/pgpass
 
@@ -137,9 +148,10 @@ PGPASSFILE=/run/postgres/pgpass
     <div class="replay"><code>CASES=&quot;pooled-ts-pass&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div><div class="trial-group" data-label="Knex / tarn"><details id="native-knexts-password" class="observation" data-mode="knex-tarn">
-   <summary><span>Passfile path<small><span class="trial-mode">Knex / tarn</span>Knex connection settings</small></span><span class="state fresh">Automatic rotation</span></summary>
+   <summary><span>PGPASSFILE<small><span class="trial-mode">Knex / tarn</span>Knex connection settings</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new connection authenticated with the replacement password. pg 8.23.1 reads PGPASSFILE during authentication and warns that pgpass support is deprecated.</p>
+
     <pre><code>knex({
   client: &quot;pg&quot;,
   connection: { connectionString: &quot;postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&quot; },
@@ -149,22 +161,11 @@ PGPASSFILE=/run/postgres/pgpass
     <div class="proof-links"><a href="#native-knexts-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/node-shared.js">Client ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;web&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
    </div>
-  </details></div></section><section class="result-field"><h3 id="username">Username</h3><div class="trial-group" data-label="pg.Pool"><details id="pooled-ts-pass-user" class="observation" data-mode="pg-pool">
-   <summary><span>Inline user<small><span class="trial-mode">pg.Pool</span>URI</small></span><span class="state warn">Restart/reload required</span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
-    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt
-PGPASSFILE=/run/postgres/pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-ts-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2602-L2618">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-ts-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
   </details></div></section><section class="result-field"><h3 id="server-ca">Server CA</h3><div class="trial-group" data-label="Direct · pg.Pool"><details id="direct-ts-path-trust" class="observation" data-mode="direct">
    <summary><span>Root CA path<small><span class="trial-mode">Direct</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
+
     <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
     <div class="proof-links"><a href="#direct-ts-path-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2636-L2650">Definition ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;direct-ts-path-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
@@ -173,29 +174,54 @@ PGPASSFILE=/run/postgres/pgpass
    <summary><span>Root CA path<small><span class="trial-mode">pg.Pool</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
     <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
+
     <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
     <div class="proof-links"><a href="#pooled-ts-path-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2636-L2650">Definition ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;pooled-ts-path-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
-  </details></div><div class="trial-group" data-label="pg.Pool"><details id="pooled-ts-fixed-trust" class="observation" data-mode="pg-pool">
-   <summary><span>TLS buffers<small><span class="trial-mode">pg.Pool</span>TLS object</small></span><span class="state warn">Restart/reload required</span></summary>
+  </details></div><div class="trial-group" data-label="Knex / tarn"><details id="native-knexts-trust" class="observation" data-mode="knex-tarn">
+   <summary><span>Root CA path<small><span class="trial-mode">Knex / tarn</span>Knex connection settings</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
-    <p><strong>By value.</strong> TLS verification failed after the server changed signer and the client received the new root. </p>
-    <pre><code>The app loads TLS material into a reusable object at startup.</code></pre>
-    <div class="proof-links"><a href="#pooled-ts-fixed-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2573-L2585">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-ts-fixed-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+    <p><strong>By reference.</strong> The new session verified the server using the replacement root. Set connection.connectionString so each new pg.Client reads the TLS files. Keep sslmode=verify-full and replace the files at the same paths.</p>
+
+    <pre><code>knex({
+  client: &quot;pg&quot;,
+  connection: { connectionString: &quot;postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key&quot; },
+  pool: { min: 0, max: 2 }
+})</code></pre>
+    <div class="proof-links"><a href="#native-knexts-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/node-shared.js">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;web&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></section>
   </div>
   <h2 id="interfaces">Connection interfaces</h2>
   <p><code>Client / Pool</code> · <code>knex({ client: 'pg', connection })</code></p>
 
-  <dl class="choices"><dt>URI<small>String / String + env</small></dt><dd><div>By reference · <a href="#direct-ts-path">Cert + key paths</a>, <a href="#direct-ts-pass">PGPASSFILE</a>, <a href="#direct-ts-path-trust">Root CA path</a></div><div>By value · <a href="#direct-ts-pass-user">Inline user</a></div></dd><dt>TLS object<small>Fields</small></dt><dd><div>By value · <a href="#pooled-ts-fixed">TLS buffers</a></div></dd><dt>Knex connection settings<small>String / String + env</small></dt><dd><div>By reference · <a href="#native-knexts-cert">Cert + key paths</a>, <a href="#native-knexts-password">Passfile path</a></div></dd></dl>
-  <details class="input-checks length-replay"><summary>Fixed inputs used in supporting tests</summary>
-          <div class="record"><details id="direct-ts-pass-user" class="observation" data-mode="direct">
+  <dl class="choices"><dt>URI<small>String / String + env</small></dt><dd><div>By reference · <a href="#direct-ts-path">Cert + key paths</a>, <a href="#direct-ts-pass">PGPASSFILE</a>, <a href="#direct-ts-path-trust">Root CA path</a></div><div>By value · <a href="#direct-ts-pass-user">Inline user</a></div></dd><dt>TLS object<small>Fields</small></dt><dd><div>By value · <a href="#direct-ts-fixed">TLS buffers</a></div></dd><dt>Knex connection settings<small>String / String + env</small></dt><dd><div>By reference · <a href="#native-knexts-cert">Cert + key paths</a>, <a href="#native-knexts-password">PGPASSFILE</a>, <a href="#native-knexts-trust">Root CA path</a></div></dd></dl>
+  <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
+          <div class="record"><details id="direct-ts-fixed" class="observation" data-mode="direct">
+   <summary><span>TLS buffers<small><span class="trial-mode">Direct</span>TLS object</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection presented serial 101 again. The replacement was 202. </p>
+
+    <pre><code>The app loads TLS material into a reusable object at startup.</code></pre>
+    <div class="proof-links"><a href="#direct-ts-fixed">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2573-L2585">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-ts-fixed&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="direct-ts-fixed-trust" class="observation" data-mode="direct">
+   <summary><span>TLS buffers<small><span class="trial-mode">Direct</span>TLS object</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> TLS verification failed after the server changed signer. </p>
+
+    <pre><code>The app loads TLS material into a reusable object at startup.</code></pre>
+    <div class="proof-links"><a href="#direct-ts-fixed-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2573-L2585">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-ts-fixed-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="direct-ts-pass-user" class="observation" data-mode="direct">
    <summary><span>Inline user<small><span class="trial-mode">Direct</span>URI</small></span></summary>
    <div class="record">
     <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
+
     <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt
 PGPASSFILE=/run/postgres/pgpass
 
@@ -204,8 +230,46 @@ PGPASSFILE=/run/postgres/pgpass
     <div class="proof-links"><a href="#direct-ts-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2602-L2618">Definition ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;direct-ts-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
+  </details><details id="pooled-ts-fixed" class="observation" data-mode="pg-pool">
+   <summary><span>TLS buffers<small><span class="trial-mode">pg.Pool</span>TLS object</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection presented serial 101 again. The replacement was 202. </p>
+
+    <pre><code>The app loads TLS material into a reusable object at startup.</code></pre>
+    <div class="proof-links"><a href="#pooled-ts-fixed">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2573-L2585">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-ts-fixed&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="pooled-ts-fixed-trust" class="observation" data-mode="pg-pool">
+   <summary><span>TLS buffers<small><span class="trial-mode">pg.Pool</span>TLS object</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> TLS verification failed after the server changed signer. </p>
+
+    <pre><code>The app loads TLS material into a reusable object at startup.</code></pre>
+    <div class="proof-links"><a href="#pooled-ts-fixed-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2573-L2585">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-ts-fixed-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="pooled-ts-pass-user" class="observation" data-mode="pg-pool">
+   <summary><span>Inline user<small><span class="trial-mode">pg.Pool</span>URI</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
+
+    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt
+PGPASSFILE=/run/postgres/pgpass
+
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#pooled-ts-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2602-L2618">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-ts-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
   </details></div></details>
-  <section class="precedence"><h2 id="precedence">How the driver selects the role</h2><dl class="choices"><dt>Role selection</dt><dd>The username in the connection string selected the role. A new entry in the password file did not switch users.<div class="rule-links"><a href="#direct-ts-pass-user">Fixed user</a></div></dd></dl></section>
+  <details class="length-replay additional-tests"><summary>Additional application examples and replay commands</summary>
+      <div class="record"><div data-proof="direct-ts-login-user" data-field="username"
+        data-group="ts" data-connection="direct" data-kind="reload">
+      <p><strong>Direct · Username</strong> · Custom Client · Reload login
+        <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts">Tested code ↗</a></p>
+      <div class="replay"><code>CASES=&quot;direct-ts-login-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+    </div></div></details>
+  <section class="precedence"><h2 id="precedence">How the driver selects the role</h2><dl class="choices"><dt>Role selection</dt><dd>The password file matches the requested role. Adding a password for a second role left the original username in use. <div class="rule-links"><a href="#direct-ts-pass-user">Explicit user · Direct</a> · <a href="#pooled-ts-pass-user">Explicit user · pg.Pool</a> · <a href="#provider-ts-username">Application code · pg.Pool</a></div></dd></dl></section>
   <section class="escaping">
     <h2 id="escaping">Quoting and escaping</h2>
     <p>In the <a href="#direct-ts-pass">password file</a>, have the helper escape each
@@ -213,7 +277,7 @@ PGPASSFILE=/run/postgres/pgpass
       without quotes. This is the <a href="https://www.postgresql.org/docs/current/libpq-pgpass.html">libpq format</a>.</p>
   </section>
   <h2 id="lengths">Password length at first login</h2>
-  <div class="sizes"><div class="limit-group"><strong>≥ 1,048,576 bytes</strong><dl><dt>Custom Client · Reload login</dt><dd><a data-measurement="direct-ts-login" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts">Direct</a> · <a data-measurement="pooled-ts-login" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts">pg.Pool</a></dd><dt>PGPASSFILE with no inline password</dt><dd><a data-measurement="direct-ts-pass" href="#direct-ts-pass">Direct</a> · <a data-measurement="pooled-ts-pass" href="#pooled-ts-pass">pg.Pool</a></dd><dt>Password function reading a file</dt><dd><a data-measurement="direct-ts-password" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts">Direct</a> · <a data-measurement="pooled-ts-password" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts">pg.Pool</a></dd><dt>Passfile path</dt><dd><a data-measurement="native-knexts-password" href="#native-knexts-password">Knex / tarn</a></dd></dl></div>
+  <div class="sizes"><div class="limit-group"><strong>≥ 1,048,576 bytes</strong><dl><dt>Custom Client · Reload login</dt><dd><a data-measurement="direct-ts-login" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts">Direct</a> · <a data-measurement="pooled-ts-login" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts">pg.Pool</a></dd><dt>PGPASSFILE with no inline password</dt><dd><a data-measurement="direct-ts-pass" href="#direct-ts-pass">Direct</a> · <a data-measurement="pooled-ts-pass" href="#pooled-ts-pass">pg.Pool</a></dd><dt>Password function reading a file</dt><dd><a data-measurement="direct-ts-password" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts">Direct</a> · <a data-measurement="pooled-ts-password" href="#pooled-ts-password">pg.Pool</a></dd><dt>PGPASSFILE</dt><dd><a data-measurement="native-knexts-password" href="#native-knexts-password">Knex / tarn</a></dd></dl></div>
     <p class="size-note">≥ marks the largest size tested successfully. <a href="../../about/#lengths">How I measured length</a></p>
     <details class="length-replay"><summary>Measurements and test commands</summary>
       <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-28</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/results.json">Additional pools · web</a></div>
@@ -231,14 +295,56 @@ PGPASSFILE=/run/postgres/pgpass
           The constructor runs when the pool opens a physical connection.</p>
   </section>
   <section class="app-providers"><h2 id="app-credentials">App-supplied credentials</h2>
-    <p>These tests show whether your code can supply a fresh username, password or certificate
-      each time the pool opens a new connection.
+    <p>These tests show how your code can supply a new login, client identity or server CA
+      when a pool opens a new connection.
       <a href="../../matrix/?controls=application-code&amp;driver=typescript-node-postgres">Compare results</a></p>
-    <section class="app-pool"><h3>Knex / tarn</h3><div class="app-config">
+    <section class="app-pool"><h3>pg.Pool</h3><div class="app-config">
+        <code>Pool password function</code>
+        <div class="app-fields"><a id="pooled-ts-password" href="#pooled-ts-password" data-outcome="fresh" class="app-field fresh" aria-label="pg.Pool · Password · Refreshed">✓ Password<small>Refreshed</small></a></div>
+        <p>Supply the current password on demand. Keep the username in the connection settings.</p>
+        <details class="length-replay"><summary>Example and evidence</summary>
+        <pre><code>new Pool({ ...options, password: () =&gt; currentPassword() })</code></pre>
+        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/node/rotation.ts">Tested code ↗</a>
+          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/results.json">Results · 2026-12-28</a>
+        </div>
+        <div class="replay"><code>CASES=&quot;pooled-ts-password&quot; docker buildx bake test</code><button class="copy">Copy command</button></div></details>
+      </div><div class="app-config">
+        <code>pg.Pool Client constructor</code>
+        <div class="app-fields"><a id="provider-ts-username" href="#provider-ts-username" data-outcome="fresh" class="app-field fresh" aria-label="pg.Pool · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="provider-ts-password" href="#provider-ts-password" data-outcome="fresh" class="app-field fresh" aria-label="pg.Pool · Password · Refreshed">✓ Password<small>Refreshed</small></a><a id="provider-ts-cert" href="#provider-ts-cert" data-outcome="fresh" class="app-field fresh" aria-label="pg.Pool · Certificate · Refreshed">✓ Certificate<small>Refreshed</small></a><a id="provider-ts-trust" href="#provider-ts-trust" data-outcome="fresh" class="app-field fresh" aria-label="pg.Pool · Server CA · Refreshed">✓ Server CA<small>Refreshed</small></a></div>
+        <p>pg.Pool constructs the application’s Client subclass for each physical connection.</p>
+        <details class="length-replay"><summary>Example and evidence</summary>
+        <pre><code>class CredentialClient extends Client {
+  constructor() {
+    super(currentConnectionSettings())
+  }
+}
+const pool = new Pool({ Client: CredentialClient, max: 2 })</code></pre>
+        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/probe.ts">Tested code ↗</a>
+          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/results.json">Results · 2026-12-28</a>
+        </div>
+        <div class="replay"><code>CASES=&quot;web&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
+      </div></section><section class="app-pool"><h3>Knex / tarn</h3><div class="app-config">
+        <code>pg password function</code>
+        <div class="app-fields"><a id="provider-knexts-pg-password" href="#provider-knexts-pg-password" data-outcome="fresh" class="app-field fresh" aria-label="Knex / tarn · Password · Refreshed">✓ Password<small>Refreshed</small></a></div>
+        <p>For a stable role, pass a password function directly in the connection fields. pg calls it during authentication. The test uses no URL or inline password.</p>
+        <details class="length-replay"><summary>Example and evidence</summary>
+        <pre><code>knex({
+  client: &quot;pg&quot;,
+  connection: {
+    host, port, database, user, ssl,
+    password: () =&gt; currentPassword()
+  },
+  pool: { min: 0, max: 2 }
+})</code></pre>
+        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/node-shared.js">Tested code ↗</a>
+          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/results.json">Results · 2026-12-28</a>
+        </div>
+        <div class="replay"><code>CASES=&quot;web&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
+      </div><div class="app-config">
         <code>Knex connection provider</code>
-        <div class="app-fields"><a id="provider-knexts-username" href="#provider-knexts-username" data-outcome="fresh" class="app-field fresh" aria-label="Knex / tarn · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="provider-knexts-password" href="#provider-knexts-password" data-outcome="fresh" class="app-field fresh" aria-label="Knex / tarn · Password · Refreshed">✓ Password<small>Refreshed</small></a><a id="provider-knexts-cert" href="#provider-knexts-cert" data-outcome="fresh" class="app-field fresh" aria-label="Knex / tarn · Certificate · Refreshed">✓ Certificate<small>Refreshed</small></a></div>
+        <div class="app-fields"><a id="provider-knexts-username" href="#provider-knexts-username" data-outcome="fresh" class="app-field fresh" aria-label="Knex / tarn · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="provider-knexts-password" href="#provider-knexts-password" data-outcome="fresh" class="app-field fresh" aria-label="Knex / tarn · Password · Refreshed">✓ Password<small>Refreshed</small></a><a id="provider-knexts-cert" href="#provider-knexts-cert" data-outcome="fresh" class="app-field fresh" aria-label="Knex / tarn · Certificate · Refreshed">✓ Certificate<small>Refreshed</small></a><a id="provider-knexts-trust" href="#provider-knexts-trust" data-outcome="fresh" class="app-field fresh" aria-label="Knex / tarn · Server CA · Refreshed">✓ Server CA<small>Refreshed</small></a></div>
         <p>Knex refreshes its cached settings when expirationChecker detects the provider’s new generation.</p>
-        <details class="length-replay"><summary>Example</summary>
+        <details class="length-replay"><summary>Example and evidence</summary>
         <pre><code>knex({
   client: &quot;pg&quot;,
   connection: () =&gt; {
@@ -250,27 +356,17 @@ PGPASSFILE=/run/postgres/pgpass
   },
   pool: { min: 0, max: 2 }
 })</code></pre>
-        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/node-shared.js">Tested code ↗</a></div></details>
-      </div></section><section class="app-pool"><h3>pg.Pool</h3><div class="app-config">
-        <code>pg.Pool Client constructor</code>
-        <div class="app-fields"><a id="provider-ts-username" href="#provider-ts-username" data-outcome="fresh" class="app-field fresh" aria-label="pg.Pool · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="provider-ts-password" href="#provider-ts-password" data-outcome="fresh" class="app-field fresh" aria-label="pg.Pool · Password · Refreshed">✓ Password<small>Refreshed</small></a><a id="provider-ts-cert" href="#provider-ts-cert" data-outcome="fresh" class="app-field fresh" aria-label="pg.Pool · Certificate · Refreshed">✓ Certificate<small>Refreshed</small></a></div>
-        <p>pg.Pool constructs the application’s Client subclass for each physical connection.</p>
-        <details class="length-replay"><summary>Example</summary>
-        <pre><code>class CredentialClient extends Client {
-  constructor() {
-    super(currentConnectionSettings())
-  }
-}
-const pool = new Pool({ Client: CredentialClient, max: 2 })</code></pre>
-        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/probe.ts">Tested code ↗</a></div></details>
+        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/node-shared.js">Tested code ↗</a>
+          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/results.json">Results · 2026-12-28</a>
+        </div>
+        <div class="replay"><code>CASES=&quot;web&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
       </div></section>
-    <details class="length-replay"><summary>Tests and source code</summary>
-      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/check.py">Knex / tarn · pg.Pool tests ↗</a>
-        <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/results.json">Results · 2026-12-28</a>
-        <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/README.md">Setup ↗</a></div>
-        <div class="replay"><code>CASES=&quot;web&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></div>
-    </details>
   </section>
+  <p id="direct-inputs"><strong>Direct connections with application code.</strong>
+    The app opens a connection when it needs one and closes it when done.
+    Each time, it can supply the current username and password and build a fresh TLS context
+    with the current client certificate, private key and server CA.
+    Blue checks indicate assumed support. We don’t test each combination individually.</p>
   <div class="proof-links">
     <a href="../../guide/#live-reload">Restart or reload</a>
     <a href="../../helpers/#delivery">Helper design requirements</a>

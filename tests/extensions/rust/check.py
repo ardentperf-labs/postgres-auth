@@ -40,6 +40,14 @@ def main():
                 "The TLS connector keeps the parsed client identity after the files change.",
                 "stale",
             ),
+            (
+                "trust",
+                "Preloaded server CA",
+                "value",
+                "TlsConnector::builder().add_root_certificate(initial_root)",
+                "The original connector kept its startup root and rejected the new server signer after the root file changed.",
+                "untrusted",
+            ),
         ):
             suite.test(
                 group,
@@ -53,6 +61,25 @@ def main():
                 delivery=delivery,
                 sizes=method == "password",
                 expect=result,
+            )
+
+        for method, note in (
+            ("cert", "Read client.crt and client.key for each new TLS handshake."),
+            (
+                "trust",
+                "Read root.crt for each new TLS handshake. The old root failed verification after the signer changed.",
+            ),
+        ):
+            suite.test(
+                group,
+                method,
+                "MakeTlsConnect::make_tls_connect",
+                f"{manager}::new(config, ReloadTls)\n"
+                "// ReloadTls implements MakeTlsConnect<Socket>.",
+                f"{note} The stock manager keeps the login and calls the TLS factory.",
+                [binary, group, "tls", method],
+                case_id=f"tls-{group}-{method}",
+                delivery="value",
             )
 
     for group, interface, hook, note in (
@@ -87,6 +114,17 @@ def main():
             "The application updates the existing pool's options before the next physical connection. SQLx's after_connect runs after authentication.",
         ),
     ):
+        if group in managers:
+            suite.test(
+                group,
+                "trust",
+                interface,
+                hook
+                + "\n// In connect, rebuild TlsConnector with the current root.crt.",
+                "Read the new root into a fresh TLS connector in the manager. The pool still handles checkout, reuse and limits.",
+                [binary, group, "app", "trust"],
+                delivery="value",
+            )
         for method in ("username", "password", "cert"):
             suite.test(
                 group,
@@ -96,6 +134,7 @@ def main():
                 note,
                 [binary, group, "app", method],
                 delivery=None if group == "diesel" else "value",
+                mechanism="update" if group == "sqlx" else "callback",
                 source="Application update" if group == "sqlx" else None,
             )
     suite.finish()

@@ -1,9 +1,141 @@
 {
   "postgres": "19.0",
   "date": "2026-12-28",
-  "fingerprint": "593d1c3558a2973ccd6de7dc3a455efe57f815822c016cbe11995529941e545a",
+  "fingerprint": "2f8e222c79371c3aac763fecd7cc088082097b31b2b12b412ff6c9356b6cb253",
   "cases": [
     {
+      "mechanism": "reference",
+      "id": "fixed-pgd-cert",
+      "group": "pgd",
+      "method": "cert",
+      "interface": "ConnectionOptions.tls",
+      "setting": "options.user = \"reader\";\noptions.tls.certFile = \"client.crt\";\noptions.tls.keyFile = \"client.key\";\nauto pool = new ConnectionPool(options, PoolOptions(2));",
+      "note": "Both client files were replaced at the supplied paths. The new backend still saw serial 101.",
+      "source": "Client certificate and key files",
+      "connection": "pooled",
+      "controls": "Fields",
+      "delivery": "reference",
+      "provider": false,
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "stale"
+    },
+    {
+      "mechanism": "reference",
+      "id": "fixed-nav-cert",
+      "group": "nav",
+      "method": "cert",
+      "interface": "PGSSLCERT and PGSSLKEY",
+      "setting": "set ::env(PGSSLCERT) client.crt\nset ::env(PGSSLKEY) client.key\nns_section ns/db/pool/probe { ns_param user reader }",
+      "note": "Both client files were replaced at the supplied paths. The new backend saw serial 202.",
+      "source": "Client certificate and key files",
+      "connection": "pooled",
+      "controls": "Fields + env",
+      "delivery": "reference",
+      "provider": false,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
+      "id": "provider-nio-cert",
+      "group": "nio",
+      "method": "cert",
+      "interface": "TLSConfiguration.sslContextCallback",
+      "setting": "var tls = TLSConfiguration.makeClientConfiguration()\ntls.trustRoots = .file(\"root.crt\")\ntls.sslContextCallback = { _, promise in\n    DispatchQueue.global().async {\n        do { promise.succeed(try currentIdentity()) }\n        catch { promise.fail(error) }\n    }\n}",
+      "note": "Use one PostgresClient with tls: .require(tls). On each handshake, currentIdentity() loads the PEM chain and key into a NIOSSLContextConfigurationOverride. This callback cannot replace the trust roots.",
+      "source": "Direct Credential Provider",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "process-defaults",
+      "id": "environment-pgd-username",
+      "group": "pgd",
+      "method": "username",
+      "interface": "ConnectionPool.lockConnection",
+      "setting": "Omit user and password, set passFile, change USER.",
+      "note": "The probe serialized changes to a process-wide default. Concurrent users of the same process can see each other\u2019s settings.",
+      "source": "Application updates USER",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": false,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "process-defaults",
+      "id": "environment-pgd-cert",
+      "group": "pgd",
+      "method": "cert",
+      "interface": "ConnectionPool.lockConnection",
+      "setting": "Omit certFile and keyFile, change HOME with a new .postgresql pair.",
+      "note": "The probe serialized changes to a process-wide default. Concurrent users of the same process can see each other\u2019s settings.",
+      "source": "Application updates HOME",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": false,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "process-defaults",
+      "id": "environment-pgd-trust",
+      "group": "pgd",
+      "method": "trust",
+      "interface": "ConnectionPool.lockConnection",
+      "setting": "Omit caFile, change HOME with a new .postgresql/root.crt.",
+      "note": "The probe serialized changes to a process-wide default. Concurrent users of the same process can see each other\u2019s settings.",
+      "source": "Application updates HOME",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": false,
+      "generations": [
+        "a",
+        "b"
+      ],
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "callback",
       "id": "provider-zeos-username",
       "group": "zeos",
       "method": "username",
@@ -15,9 +147,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "startup",
       "id": "attempt-pgd-username",
       "group": "pgd",
       "method": "username",
@@ -30,9 +167,14 @@
       "delivery": "value",
       "provider": false,
       "attempt": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "oldUser"
     },
     {
+      "mechanism": "startup",
       "id": "attempt-nav-username",
       "group": "nav",
       "method": "username",
@@ -45,9 +187,14 @@
       "delivery": "value",
       "provider": false,
       "attempt": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "oldUser"
     },
     {
+      "mechanism": "callback",
       "id": "provider-zeos-password",
       "group": "zeos",
       "method": "password",
@@ -59,9 +206,14 @@
       "controls": "Application code",
       "delivery": "value",
       "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "startup",
       "id": "attempt-pgd-password",
       "group": "pgd",
       "method": "password",
@@ -74,9 +226,14 @@
       "delivery": "value",
       "provider": false,
       "attempt": true,
+      "observed": {
+        "first": "app",
+        "second": "rejected"
+      },
       "result": "rejected"
     },
     {
+      "mechanism": "startup",
       "id": "attempt-nav-password",
       "group": "nav",
       "method": "password",
@@ -89,9 +246,14 @@
       "delivery": "value",
       "provider": false,
       "attempt": true,
+      "observed": {
+        "first": "app",
+        "second": "rejected"
+      },
       "result": "rejected"
     },
     {
+      "mechanism": "callback",
       "id": "provider-zeos-cert",
       "group": "zeos",
       "method": "cert",
@@ -103,36 +265,50 @@
       "controls": "Application code",
       "delivery": "reference",
       "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
       "result": "fresh"
     },
     {
+      "mechanism": "unreplaced",
       "id": "attempt-pgd-cert",
       "group": "pgd",
       "method": "cert",
       "interface": "ConnectionOptions",
-      "setting": "auto options = settingsFromProvider();\nauto pool = new ConnectionPool(options, PoolOptions(2));",
-      "note": "The ConnectionPool constructor captures the ConnectionOptions for future physical opens.",
+      "setting": "options.tls.certFile = \"a.crt\";\noptions.tls.keyFile = \"a.key\";\nauto pool = new ConnectionPool(options, PoolOptions(2));",
+      "note": "The pool received a.crt and a.key at startup. The fixture replaced client.crt and client.key, leaving both supplied paths unchanged.",
       "source": "Startup settings",
       "connection": "pooled",
       "controls": "Application code",
       "delivery": "reference",
       "provider": false,
       "attempt": true,
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
       "result": "stale"
     },
     {
+      "mechanism": "unreplaced",
       "id": "attempt-nav-cert",
       "group": "nav",
       "method": "cert",
       "interface": "ns/db/pool settings",
       "setting": "set ::env(PGSSLCERT) \"${stage}.crt\"\nset ::env(PGSSLKEY) \"${stage}.key\"\nns_section ns/db/pool/probe { ns_param user reader }",
-      "note": "The Tcl startup configuration supplies fixed settings to the native database driver.",
+      "note": "The pool received a.crt and a.key at startup. The fixture replaced client.crt and client.key, leaving both supplied paths unchanged.",
       "source": "Startup settings",
       "connection": "pooled",
       "controls": "Application code",
       "delivery": "reference",
       "provider": false,
       "attempt": true,
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
       "result": "stale"
     },
     {
@@ -146,6 +322,7 @@
       "controls": "Application code",
       "delivery": "value",
       "attempt": true,
+      "mechanism": "startup",
       "provider": false,
       "result": "oldUser",
       "note": "The pool constructor captures the initial connection settings."
@@ -161,6 +338,7 @@
       "controls": "Application code",
       "delivery": "value",
       "attempt": true,
+      "mechanism": "startup",
       "provider": false,
       "result": "rejected",
       "note": "The pool constructor captures the initial connection settings."
@@ -176,6 +354,7 @@
       "controls": "Application code",
       "delivery": "value",
       "attempt": true,
+      "mechanism": "startup",
       "provider": false,
       "result": "stale",
       "note": "The pool constructor captures the initial connection settings."
@@ -191,6 +370,7 @@
       "controls": "Application code",
       "delivery": "value",
       "attempt": true,
+      "mechanism": "startup",
       "provider": false,
       "result": "oldUser",
       "note": "The pool constructor captures the initial connection settings."
@@ -206,9 +386,32 @@
       "controls": "Application code",
       "delivery": "value",
       "attempt": true,
+      "mechanism": "startup",
       "provider": false,
       "result": "rejected",
       "note": "The pool constructor captures the initial connection settings."
     }
-  ]
+  ],
+  "measurements": {
+    "fixed-pgd-cert": "639c3ea9b9d6eabc172964301470b26b328e98dad87bb55e44b5cb25b62700aa",
+    "fixed-nav-cert": "584fb5519a9c0021857d4d51d513b0f316c4f513672d748c0a1cbb8698412876",
+    "provider-nio-cert": "da5a31e787057c818d20e7d852ed1b361ef4875e33ac8a381e8ed0f2def00472",
+    "environment-pgd-username": "9b9ffdf06772819d3eaf3b1f926f531171a8ee7195b486490e570338fce11db0",
+    "environment-pgd-cert": "ac01147586f4e61bbab13c9aeba766b5d590df033bf42447377af10fd85727aa",
+    "environment-pgd-trust": "4d98fa574cf07410f6f3944f5de5bb572c9b9dad1113e2cacf449dff8305d613",
+    "provider-zeos-username": "d2c71041efe0f11b3ff4c5213c4fba010a467f484cd1014a5f97cd1e3c5a9dbe",
+    "attempt-pgd-username": "e004c47756d7425b4189658883c702e4a3b208e4e311bede1dc80290fd18164d",
+    "attempt-nav-username": "20a0da11ded7e76744e779d3ed7c24f3e12d0a3c3ac910e929755001a2a8a681",
+    "provider-zeos-password": "9c2b5db1f6af91dde437f7e637c9c7228433afc65bc8e793a1126adcc8b8c014",
+    "attempt-pgd-password": "a06997d77f74e735718b0c1c3a5a259d7257a17855068add4bcb4e5719e2c090",
+    "attempt-nav-password": "827fc993b6be567cfa85edcd411acdcafebaa3f38e4c41032d564795629cbcd9",
+    "provider-zeos-cert": "a6a128b1a5f303e60c067723a888718b38f7c971355b43ba8c02d9210b3832cd",
+    "attempt-pgd-cert": "e0ee8bbfad8aedd25264d347e15a5a6fc4787bc88d4f22c1ddb5d2e165c703b1",
+    "attempt-nav-cert": "7e5c11ed58fe7d271b43074e3335dbcfea49f5add1a9c5552990ecd0623927b8",
+    "attempt-nio-username": "a08e60d27ff77c69bee3079755d081530432084fa7d6d10b7d3f8668f9684363",
+    "attempt-nio-password": "d2a01427bc38cb3db54e8e78ad27477cd67e74c49bf8b2ed27b95843c36143e1",
+    "attempt-nio-cert": "5608f481051484c7d02b23128842a5568136b9a4f61a94f2917b85026cebf06b",
+    "attempt-pgzig-username": "2e5504c83b81f7cc61db3b95627ddc7a386539933ca278935a88d42de35d1a52",
+    "attempt-pgzig-password": "308189cfe13333d1c3e813b53bccf26903be6d2d45b0c8c499936faf42cbcef2"
+  }
 }
