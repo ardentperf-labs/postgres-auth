@@ -48,18 +48,17 @@
       <h3>Pass by reference</h3>
       <code>service=orders</code>
       <p>The app passes a service name once at startup.
-        A helper can replace the login in the <a href="#named-service">service file</a>.
-        Check whether the driver rereads the file when the pool opens a new connection.</p>
+        A helper can replace the login in the <a href="#named-service">service file</a>.</p>
+      <p>In most setups we tested, the driver reread the file
+        when the pool opened a new connection.</p>
     </section>
   </div>
   <p>If you control the app’s source code, you can often
-    fetch credentials directly from the provider.
-    For automatic rotation, the driver and pool must accept updated credentials.
-    Most pools we tested support a callback
-    that asks the app for the current password each time the pool opens a new connection.
-    This avoids reusing the password from startup.
-    On <a href="@/drivers/">your driver’s page</a>, check the <strong>Application code</strong>
-    columns for your pool.</p>
+    fetch credentials directly from the provider without external processes or local files.
+    To see how to pass updated credentials to your pool, check the
+    <strong>Application code</strong> columns on <a href="@/drivers/">your driver’s page</a>.</p>
+  <p>Most pools we tested support callbacks that let the app supply fresh credentials
+    or signal when cached credentials need to be refreshed.</p>
   <h2 id="decision">Automatic rotation, reload or restart?</h2>
   <p>Most rotations of secrets keep the same username. Among <a href="@/providers/">providers listed here</a>,
     only dynamic database roles and alternating users change it.</p>
