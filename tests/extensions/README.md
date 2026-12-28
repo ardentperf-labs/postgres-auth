@@ -6,7 +6,7 @@ To replay one suite without writing reports, set `CASES` to its name. For exampl
 
 | Name | Coverage |
 | --- | --- |
-| `web` | [Active Record, ConnectionPool, Knex and pg.Pool](web/README.md) |
+| `web` | [Rails, Active Record, ConnectionPool, Knex and pg.Pool](web/README.md) |
 | `java` | [Java, including Agroal](java/README.md) |
 | `bindings` | [JVM languages, F# and Visual Basic](bindings/README.md) |
 | `rust` | [Rust, including bb8 and mobc](rust/README.md) |

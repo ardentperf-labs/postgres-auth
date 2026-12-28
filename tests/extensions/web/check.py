@@ -1,16 +1,106 @@
-"""Active Record, ConnectionPool, Knex/tarn, and pg.Pool rotation probes."""
+"""Rails, Active Record, ConnectionPool, Knex/tarn, and pg.Pool rotation probes."""
 
 import sys
 from pathlib import Path
+from textwrap import indent
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from harness import Suite
 
 
+def rails_tests(suite, ruby_env):
+    base = """test:
+  adapter: postgresql
+  host: 127.0.0.1
+  port: <%= ENV.fetch("PORT") %>
+  database: postgres
+  pool: 2
+  sslmode: verify-full
+  sslrootcert: root.crt
+"""
+    password = "username: app\npassfile: pgpass"
+    service = "service: rotation\npassfile: pgpass"
+    tls = "username: reader\nsslcert: client.crt\nsslkey: client.key"
+
+    def check(mode, method, fields, source, note, expect="fresh"):
+        config = base + indent(fields, "  ") + "\n"
+        env = dict(ruby_env, RAILS_DATABASE_YAML=config)
+        setup = "# config/database.yml (PORT=5432 in this example)\n" + config.rstrip()
+        named = mode in ("service", "url")
+        if named:
+            env["PGSERVICE"] = "rotation"
+            setup += "\n# PGSERVICE=rotation\n# PGSERVICEFILE=pg_service.conf\n# [rotation]\n# user=app"
+        if mode == "url":
+            setup += "\n# DATABASE_URL=postgresql://app@127.0.0.1:5432/postgres"
+        suite.test(
+            "ar",
+            method,
+            "Rails database.yml",
+            setup,
+            note,
+            ["ruby", str(HERE / "probe.rb"), "rails", mode, method],
+            case_id=f"rails-{mode}",
+            native=True,
+            source=source,
+            controls="Fields + env" if named else "Fields",
+            delivery="value" if mode in ("url", "erb") else "reference",
+            env=env,
+            service=named,
+            expect=expect,
+            sizes=mode == "passfile",
+        )
+
+    check(
+        "passfile",
+        "password",
+        password,
+        "Passfile in database.yml",
+        "Set passfile in database.yml and omit the explicit password from both the YAML and DATABASE_URL.",
+    )
+    check(
+        "service",
+        "username",
+        service,
+        "Service in database.yml",
+        "Omit the username from database.yml and DATABASE_URL. Set PGSERVICE and PGSERVICEFILE and keep a matching password entry for the new role.",
+    )
+    check(
+        "cert",
+        "cert",
+        tls,
+        "Certificate and key paths",
+        "Replace the files at the sslcert and sslkey paths before the pool opens another connection.",
+    )
+    check(
+        "trust",
+        "trust",
+        tls,
+        "Root CA path",
+        "With the client certificate unchanged, the same setup failed verification when the old CA file stayed in place.",
+    )
+    check(
+        "url",
+        "username",
+        "username: next_app\n" + service,
+        "DATABASE_URL",
+        "The URL selected app over next_app in database.yml, even after the named service switched to next_app.",
+        "oldUser",
+    )
+    check(
+        "erb",
+        "password",
+        password + '\npassword: <%= File.read("secret").strip.to_json %>',
+        "ERB at boot",
+        "Rails kept the password string that ERB read at boot, even after the helper replaced both the secret and the password file.",
+        "rejected",
+    )
+
+
 def main():
     suite = Suite(__file__)
     ruby_env = {"BUNDLE_GEMFILE": str(HERE / "Gemfile")}
+    rails_tests(suite, ruby_env)
     pg_settings = 'sslmode: "verify-full", sslrootcert: "root.crt"'
     ar_base = (
         'adapter: "postgresql", host: "127.0.0.1", port: 5432,'

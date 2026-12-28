@@ -62,11 +62,11 @@
     <a class="back" href="../../drivers/">All drivers</a>
   </div>
   <h1><img src="../../assets/ruby.svg" alt="Ruby" aria-hidden="true"><em>Ruby</em> · ruby-pg</h1>
-  <p class="lead">Active Record reread the password file, service username and client certificate. For a changing role, omit the username and set <a href="#native-ar-username">PGSERVICE and PGSERVICEFILE</a>.</p>
+  <p class="lead">Rails 8.1.4.1 loaded <code>config/database.yml</code> at boot. On new connections, its Active Record pool picked up a replacement <a href="#rails-passfile">password file</a>, <a href="#rails-service">service username</a>, <a href="#rails-cert">client certificate</a> and <a href="#rails-trust">server CA</a>. See <a href="#precedence">how DATABASE_URL and ERB affect the login</a>.</p>
   <div class="contents">
     <nav aria-labelledby="contents-title">
       <strong id="contents-title">On this page</strong>
-      <ol><li><a href="#rotation">Rotation results</a></li><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#precedence">How the driver selects the role</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#app-credentials">App-supplied credentials</a></li></ol>
+      <ol><li><a href="#rotation">Rotation results</a></li><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#precedence">Credential precedence</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#app-credentials">App-supplied credentials</a></li></ol>
     </nav>
   </div>
   <h2 id="rotation">Rotation results</h2>
@@ -102,6 +102,25 @@
   username: &quot;reader&quot;, sslcert: &quot;client.crt&quot;, sslkey: &quot;client.key&quot;
 )</code></pre>
     <div class="proof-links"><a href="#native-ar-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/probe.rb">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;web&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div><div class="trial-group" data-label="Active Record"><details id="rails-cert" class="observation" data-mode="active-record">
+   <summary><span>Certificate and key paths<small><span class="trial-mode">Active Record</span>Rails database.yml</small></span><span class="state fresh">Automatic rotation</span></summary>
+   <div class="record">
+    <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. Replace the files at the sslcert and sslkey paths before the pool opens another connection.</p>
+    <pre><code># config/database.yml (PORT=5432 in this example)
+test:
+  adapter: postgresql
+  host: 127.0.0.1
+  port: &lt;%= ENV.fetch(&quot;PORT&quot;) %&gt;
+  database: postgres
+  pool: 2
+  sslmode: verify-full
+  sslrootcert: root.crt
+  username: reader
+  sslcert: client.crt
+  sslkey: client.key</code></pre>
+    <div class="proof-links"><a href="#rails-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/probe.rb">Client ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;web&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></section><section class="result-field"><h3 id="password">Password</h3><div class="trial-group" data-label="Direct · ConnectionPool (Ruby)"><details id="direct-ruby-password" class="observation" data-mode="direct">
@@ -162,6 +181,24 @@ user=app
     <div class="proof-links"><a href="#pooled-ruby-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.rb">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2278-L2293">Definition ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;pooled-ruby-service&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
+  </details></div><div class="trial-group" data-label="Active Record"><details id="rails-passfile" class="observation" data-mode="active-record">
+   <summary><span>Passfile in database.yml<small><span class="trial-mode">Active Record</span>Rails database.yml</small></span><span class="state fresh">Automatic rotation</span></summary>
+   <div class="record">
+    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Set passfile in database.yml and omit the explicit password from both the YAML and DATABASE_URL.</p>
+    <pre><code># config/database.yml (PORT=5432 in this example)
+test:
+  adapter: postgresql
+  host: 127.0.0.1
+  port: &lt;%= ENV.fetch(&quot;PORT&quot;) %&gt;
+  database: postgres
+  pool: 2
+  sslmode: verify-full
+  sslrootcert: root.crt
+  username: app
+  passfile: pgpass</code></pre>
+    <div class="proof-links"><a href="#rails-passfile">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/probe.rb">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;web&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
+   </div>
   </details></div><div class="trial-group" data-label="Active Record"><details id="native-ar-password" class="observation" data-mode="active-record">
    <summary><span>Passfile path<small><span class="trial-mode">Active Record</span>Active Record settings</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
@@ -210,6 +247,28 @@ user=app
     <div class="proof-links"><a href="#pooled-ruby-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.rb">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2278-L2293">Definition ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;pooled-ruby-service-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
+  </details></div><div class="trial-group" data-label="Active Record"><details id="rails-service" class="observation" data-mode="active-record">
+   <summary><span>Service in database.yml<small><span class="trial-mode">Active Record</span>Rails database.yml</small></span><span class="state fresh">Automatic rotation</span></summary>
+   <div class="record">
+    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Omit the username from database.yml and DATABASE_URL. Set PGSERVICE and PGSERVICEFILE and keep a matching password entry for the new role.</p>
+    <pre><code># config/database.yml (PORT=5432 in this example)
+test:
+  adapter: postgresql
+  host: 127.0.0.1
+  port: &lt;%= ENV.fetch(&quot;PORT&quot;) %&gt;
+  database: postgres
+  pool: 2
+  sslmode: verify-full
+  sslrootcert: root.crt
+  service: rotation
+  passfile: pgpass
+# PGSERVICE=rotation
+# PGSERVICEFILE=pg_service.conf
+# [rotation]
+# user=app</code></pre>
+    <div class="proof-links"><a href="#rails-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/probe.rb">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;web&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
+   </div>
   </details></div><div class="trial-group" data-label="Active Record"><details id="native-ar-username" class="observation" data-mode="active-record">
    <summary><span>Service user<small><span class="trial-mode">Active Record</span>Active Record settings</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
@@ -253,12 +312,31 @@ user=app
     <div class="proof-links"><a href="#pooled-ruby-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.rb">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2250-L2263">Definition ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;pooled-ruby-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
+  </details></div><div class="trial-group" data-label="Active Record"><details id="rails-trust" class="observation" data-mode="active-record">
+   <summary><span>Root CA path<small><span class="trial-mode">Active Record</span>Rails database.yml</small></span><span class="state fresh">Automatic rotation</span></summary>
+   <div class="record">
+    <p><strong>By reference.</strong> The new session verified the server using the replacement root. With the client certificate unchanged, the same setup failed verification when the old CA file stayed in place.</p>
+    <pre><code># config/database.yml (PORT=5432 in this example)
+test:
+  adapter: postgresql
+  host: 127.0.0.1
+  port: &lt;%= ENV.fetch(&quot;PORT&quot;) %&gt;
+  database: postgres
+  pool: 2
+  sslmode: verify-full
+  sslrootcert: root.crt
+  username: reader
+  sslcert: client.crt
+  sslkey: client.key</code></pre>
+    <div class="proof-links"><a href="#rails-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/probe.rb">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;web&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
+   </div>
   </details></div></section>
   </div>
   <h2 id="interfaces">Connection interfaces</h2>
   <p><code>PG.connect</code> · <code>ActiveRecord::Base.establish_connection</code></p>
   <p class="versions">pg 1.6.3 · connection_pool 2.5.4 · Active Record 8.1.4.1</p>
-  <dl class="choices"><dt>URI<small>String / String + env</small></dt><dd><div>By reference · <a href="#direct-ruby-cert">Cert + key paths</a>, <a href="#direct-ruby-password">Passfile path</a>, <a href="#direct-ruby-service">Service + pgpass</a>, <a href="#direct-ruby-trust">Root CA path</a>, <a href="#direct-ruby-service-user">Service user</a></div><div>By value · <a href="#direct-ruby-password-user">Inline user</a></div></dd><dt>Active Record settings<small>Fields / Fields + env</small></dt><dd><div>By reference · <a href="#native-ar-cert">Cert + key paths</a>, <a href="#native-ar-password">Passfile path</a>, <a href="#native-ar-username">Service user</a></div></dd></dl>
+  <dl class="choices"><dt>URI<small>String / String + env</small></dt><dd><div>By reference · <a href="#direct-ruby-cert">Cert + key paths</a>, <a href="#direct-ruby-password">Passfile path</a>, <a href="#direct-ruby-service">Service + pgpass</a>, <a href="#direct-ruby-trust">Root CA path</a>, <a href="#direct-ruby-service-user">Service user</a></div><div>By value · <a href="#direct-ruby-password-user">Inline user</a></div></dd><dt>Active Record settings<small>Fields / Fields + env</small></dt><dd><div>By reference · <a href="#native-ar-cert">Cert + key paths</a>, <a href="#native-ar-password">Passfile path</a>, <a href="#native-ar-username">Service user</a></div></dd><dt>Rails database.yml<small>Fields / Fields + env</small></dt><dd><div>By reference · <a href="#rails-cert">Certificate and key paths</a>, <a href="#rails-passfile">Passfile in database.yml</a>, <a href="#rails-trust">Root CA path</a>, <a href="#rails-service">Service in database.yml</a></div><div>By value · <a href="#rails-erb">ERB at boot</a>, <a href="#rails-url">DATABASE_URL</a></div></dd></dl>
   <details class="input-checks length-replay"><summary>Fixed inputs used in supporting tests</summary>
           <div class="record"><details id="direct-ruby-password-user" class="observation" data-mode="direct">
    <summary><span>Inline user<small><span class="trial-mode">Direct</span>URI</small></span></summary>
@@ -271,8 +349,51 @@ user=app
     <div class="proof-links"><a href="#direct-ruby-password-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.rb">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2264-L2277">Definition ↗</a><time>2026-12-28</time></div>
     <div class="replay"><code>CASES=&quot;direct-ruby-password-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
+  </details><details id="rails-erb" class="observation" data-mode="active-record">
+   <summary><span>ERB at boot<small><span class="trial-mode">Active Record</span>Rails database.yml</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The next login was rejected after password rotation. Rails kept the password string that ERB read at boot, even after the helper replaced both the secret and the password file.</p>
+    <pre><code># config/database.yml (PORT=5432 in this example)
+test:
+  adapter: postgresql
+  host: 127.0.0.1
+  port: &lt;%= ENV.fetch(&quot;PORT&quot;) %&gt;
+  database: postgres
+  pool: 2
+  sslmode: verify-full
+  sslrootcert: root.crt
+  username: app
+  passfile: pgpass
+  password: &lt;%= File.read(&quot;secret&quot;).strip.to_json %&gt;</code></pre>
+    <div class="proof-links"><a href="#rails-erb">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/probe.rb">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;web&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="rails-url" class="observation" data-mode="active-record">
+   <summary><span>DATABASE_URL<small><span class="trial-mode">Active Record</span>Rails database.yml</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. The URL selected app over next_app in database.yml, even after the named service switched to next_app.</p>
+    <pre><code># config/database.yml (PORT=5432 in this example)
+test:
+  adapter: postgresql
+  host: 127.0.0.1
+  port: &lt;%= ENV.fetch(&quot;PORT&quot;) %&gt;
+  database: postgres
+  pool: 2
+  sslmode: verify-full
+  sslrootcert: root.crt
+  username: next_app
+  service: rotation
+  passfile: pgpass
+# PGSERVICE=rotation
+# PGSERVICEFILE=pg_service.conf
+# [rotation]
+# user=app
+# DATABASE_URL=postgresql://app@127.0.0.1:5432/postgres</code></pre>
+    <div class="proof-links"><a href="#rails-url">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/probe.rb">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;web&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
+   </div>
   </details></div></details>
-  <section class="precedence"><h2 id="precedence">How the driver selects the role</h2><dl class="choices"><dt>Role selection</dt><dd>The username in the connection string selected the role. A new entry in the password file did not switch users. With that user omitted, the named service selected the replacement role.<div class="rule-links"><a href="#direct-ruby-password-user">Fixed user</a> · <a href="#direct-ruby-service-user">Service user · Direct</a></div></dd></dl></section>
+  <section class="precedence"><h2 id="precedence">Credential precedence</h2><dl class="choices"><dt>Rails username</dt><dd>The username in <code>DATABASE_URL</code> overrode <code>username</code> in <code>config/database.yml</code> and stayed fixed when the service user changed. For a rotating role, omit both usernames. Set <code>PGSERVICE</code> and <code>PGSERVICEFILE</code> and supply a matching password file entry for the new role.<div class="rule-links"><a href="#rails-url">URL over YAML</a> · <a href="#rails-service">Service user</a></div></dd><dt>Rails password</dt><dd>ERB read the secret at boot. The resulting <code>password</code> took priority over <code>passfile</code> even after both files changed. With the explicit password omitted, the same pool used the replacement password file on its next physical connection.<div class="rule-links"><a href="#rails-erb">ERB at boot</a> · <a href="#rails-passfile">Passfile only</a></div></dd><dt>Role selection</dt><dd>The username in the connection string selected the role. A new entry in the password file did not switch users. With that user omitted, the named service selected the replacement role.<div class="rule-links"><a href="#direct-ruby-password-user">Fixed user</a> · <a href="#direct-ruby-service-user">Service user · Direct</a></div></dd></dl></section>
   <section class="escaping">
     <h2 id="escaping">Quoting and escaping</h2>
     <p>In the <a href="#direct-ruby-password">password file</a>, have the helper escape each
@@ -285,7 +406,7 @@ user=app
       <code>orders@shop</code> becomes <code>orders%40shop</code> in the username.</p>
   </section>
   <h2 id="lengths">Password length at first login</h2>
-  <div class="sizes"><div class="limit-group"><strong>≥ 1,048,576 bytes</strong><dl><dt>Password file</dt><dd><a data-measurement="direct-ruby-password" href="#direct-ruby-password">Direct</a> · <a data-measurement="pooled-ruby-password" href="#pooled-ruby-password">ConnectionPool (Ruby)</a></dd><dt>Service file and PGPASSFILE</dt><dd><a data-measurement="direct-ruby-service" href="#direct-ruby-service">Direct</a> · <a data-measurement="pooled-ruby-service" href="#pooled-ruby-service">ConnectionPool (Ruby)</a></dd><dt>Passfile path</dt><dd><a data-measurement="native-ar-password" href="#native-ar-password">Active Record</a></dd></dl></div>
+  <div class="sizes"><div class="limit-group"><strong>≥ 1,048,576 bytes</strong><dl><dt>Password file</dt><dd><a data-measurement="direct-ruby-password" href="#direct-ruby-password">Direct</a> · <a data-measurement="pooled-ruby-password" href="#pooled-ruby-password">ConnectionPool (Ruby)</a></dd><dt>Service file and PGPASSFILE</dt><dd><a data-measurement="direct-ruby-service" href="#direct-ruby-service">Direct</a> · <a data-measurement="pooled-ruby-service" href="#pooled-ruby-service">ConnectionPool (Ruby)</a></dd><dt>Passfile in database.yml</dt><dd><a data-measurement="rails-passfile" href="#rails-passfile">Active Record</a></dd><dt>Passfile path</dt><dd><a data-measurement="native-ar-password" href="#native-ar-password">Active Record</a></dd></dl></div>
     <p class="size-note">≥ marks the largest size tested successfully. <a href="../../about/#lengths">How I measured length</a></p>
     <details class="length-replay"><summary>Measurements and test commands</summary>
       <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-28</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/results.json">Additional pools · web</a></div>

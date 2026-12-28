@@ -113,7 +113,7 @@ const unique = (values) => [...new Set(values)];
 // for a password-file test. A callback can also set new values after launch.
 const inheritedValue = { password: "PGPASSWORD", username: "PGUSER" };
 const fixedInput = (c) =>
-  (c.connection === "direct" && c.delivery === "value") ||
+  (c.delivery === "value" && (c.connection === "direct" || c.interface === "Rails database.yml")) ||
   (!c.provider && c.source === inheritedValue[c.method]);
 const successfulLogins = data.cases.filter((c) => c.result !== "initial");
 successfulLogins.sort(
@@ -144,7 +144,7 @@ function passwordSizes(c) {
 }
 const directory = [...drivers.values()]
   .map(([c]) => {
-    const name = esc(label(c));
+    const name = esc(label(c)) + (key(c) === "ruby-ruby-pg" ? " (Rails)" : "");
     const url = driverUrl(c);
     // Samples and timeouts only establish a lower bound.
     const limited = passwordSizes(c).some(belowMiB);
@@ -587,7 +587,7 @@ function driverPage(id, rows) {
     "crystal-crystal-pg":
       '<a href="#direct-crystal-pass">DB.connect</a> reread the password file. A pool created with <a href="#pooled-crystal-pass">DB.open</a> kept the first password. For passwords containing a colon, use the <a href="#live-reload">connection factory</a>.',
     "ruby-ruby-pg":
-      'Active Record reread the password file, service username and client certificate. For a changing role, omit the username and set <a href="#native-ar-username">PGSERVICE and PGSERVICEFILE</a>.',
+      'Rails 8.1.4.1 loaded <code>config/database.yml</code> at boot. On new connections, its Active Record pool picked up a replacement <a href="#rails-passfile">password file</a>, <a href="#rails-service">service username</a>, <a href="#rails-cert">client certificate</a> and <a href="#rails-trust">server CA</a>. See <a href="#precedence">how DATABASE_URL and ERB affect the login</a>.',
     "go-pgx":
       'With pgx 5.13.0, <code>sql.Open("pgx", dsn)</code> and <code>pgx.Connect</code> reread the password and service files. <code>stdlib.OpenDB</code> with parsed settings and <code>pgxpool</code> kept the original login. <a href="@/guide/#spiffe">SPIFFE example</a>',
     "go-lib-pq":

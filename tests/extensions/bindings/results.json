@@ -1,7 +1,7 @@
 {
   "postgres": "19.0",
   "date": "2026-12-28",
-  "fingerprint": "28a9ae83b24e01ade871dcc646ca7643c97e2521aa4c6d91dacae547aaa1c9be",
+  "fingerprint": "aae2a1b5e2be7deb1c4779cb02aa67a241822ebd17941a956e57a3b6d0af8a46",
   "cases": [
     {
       "id": "provider-kotlin-username",

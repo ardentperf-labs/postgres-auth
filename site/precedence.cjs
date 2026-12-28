@@ -150,6 +150,24 @@ module.exports = function precedence(driver, cases, mode, ruleTests) {
       ],
     );
   }
+  if (driver === "ruby-ruby-pg") {
+    add(
+      "Rails username",
+      "The username in <code>DATABASE_URL</code> overrode <code>username</code> in <code>config/database.yml</code> and stayed fixed when the service user changed. For a rotating role, omit both usernames. Set <code>PGSERVICE</code> and <code>PGSERVICEFILE</code> and supply a matching password file entry for the new role.",
+      [
+        ["rails-url", "URL over YAML", "oldUser"],
+        ["rails-service", "Service user", "fresh"],
+      ],
+    );
+    add(
+      "Rails password",
+      "ERB read the secret at boot. The resulting <code>password</code> took priority over <code>passfile</code> even after both files changed. With the explicit password omitted, the same pool used the replacement password file on its next physical connection.",
+      [
+        ["rails-erb", "ERB at boot", "rejected"],
+        ["rails-passfile", "Passfile only", "fresh"],
+      ],
+    );
+  }
   // A passfile matches a username. Changing its entries is not a conflict
   // between two username settings, so document this separately from precedence.
   const pinned = cases.find(

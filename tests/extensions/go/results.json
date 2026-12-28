@@ -1,7 +1,7 @@
 {
   "postgres": "19.0",
   "date": "2026-12-28",
-  "fingerprint": "6017d50ee67c58ea714c02350f2f89600dba6a55bd1ee5325bd6ecd1d62d46da",
+  "fingerprint": "ca23f5476f5eae55490e8057ed0f7f8baba59c1d3182c8a3d2fe2a05c0dabcf3",
   "cases": [
     {
       "id": "provider-pgx-password",

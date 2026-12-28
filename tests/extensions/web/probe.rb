@@ -24,8 +24,8 @@ def first_checkout(pid)
   STDIN.gets
 end
 
-def second_checkout(pid)
-  puts pid
+def second_checkout(result)
+  puts result
   STDOUT.flush
   STDIN.read
 end
@@ -40,7 +40,7 @@ def active_record_config
   end
 end
 
-def check_active_record
+def boot_active_record
   require "active_record"
   adapter = "postgresql"
   if MODE == "provider"
@@ -60,11 +60,64 @@ def check_active_record
     config.merge(adapter: adapter, database: "postgres", pool: 2, checkout_timeout: 5)
       .merge(active_record_config)
   )
+end
+
+def boot_rails
+  ENV["RAILS_ENV"] = "test"
+  ENV.delete("DATABASE_URL")
+  ENV.delete("PRIMARY_DATABASE_URL")
+  ENV["DATABASE_URL"] = "postgresql://app@127.0.0.1:#{OPTIONS[:port]}/postgres" if MODE == "url"
+  require "rails"
+  require "active_record/railtie"
+
+  # Let the railtie read ERB, merge DATABASE_URL and establish the pool.
+  # The temporary cluster directory is also the root of this test app.
+  FileUtils.mkdir_p("config")
+  File.write("config/database.yml", ENV.fetch("RAILS_DATABASE_YAML"))
+  app = Class.new(Rails::Application) do
+    config.root = Dir.pwd
+    config.load_defaults 8.1
+    config.eager_load = false
+    config.logger = Logger.new(File::NULL)
+  end
+  app.initialize!
+  config = ActiveRecord::Base.connection_db_config.configuration_hash
+  unless config[:pool] == 2 && config[:sslmode] == "verify-full"
+    raise "Unexpected Rails database configuration"
+  end
+  case MODE
+  when "service"
+    raise "Unexpected explicit username" if config[:username]
+  when "url"
+    raise "URL did not override YAML" unless config[:username] == "app"
+  when "erb"
+    raise "ERB did not load the initial password" unless config[:password] == File.read("secret").strip
+  when "passfile"
+    raise "Unexpected explicit password" if config[:password]
+  end
+end
+
+def check_active_record
+  GROUP == "rails" ? boot_rails : boot_active_record
   pool = ActiveRecord::Base.connection_pool
   first = pool.checkout
   if first_checkout(first.select_value("select pg_backend_pid()"))
-    second = pool.checkout
-    second_checkout(second.select_value("select pg_backend_pid()"))
+    if MODE == "erb"
+      current = File.read("secret").strip
+      raise "Expected a different replacement password" if pool.db_config.configuration_hash[:password] == current
+    end
+    begin
+      second = pool.checkout
+      second_checkout(second.select_value("select pg_backend_pid()"))
+    rescue ActiveRecord::ConnectionNotEstablished, PG::ConnectionBad => error
+      if METHOD == "trust" && error.message.match?(/certificate verify failed/i)
+        second_checkout("untrusted")
+      elsif METHOD == "password" && error.message.include?("password authentication failed")
+        second_checkout("rejected")
+      else
+        raise
+      end
+    end
   end
 ensure
   pool&.checkin(second) if second
@@ -90,7 +143,7 @@ ensure
 end
 
 case GROUP
-when "ar" then check_active_record
+when "ar", "rails" then check_active_record
 when "ruby" then check_connection_pool
 else raise "unknown Ruby pool"
 end

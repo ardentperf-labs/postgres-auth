@@ -79,8 +79,12 @@ def load(postgres):
                 ), file
         for row in report["cases"]:
             assert row["connection"] == "pooled"
-            assert row["method"] in ("password", "username", "cert")
-            assert row["result"] in ("fresh", "rejected", "oldUser", "stale")
+            if row["method"] == "trust":
+                assert row["oldRoot"] == "untrusted"
+                assert row["result"] in ("fresh", "untrusted")
+            else:
+                assert row["method"] in ("password", "username", "cert")
+                assert row["result"] in ("fresh", "rejected", "oldUser", "stale")
             assert row["interface"] and row["setting"] and row["note"]
             if "sizes" in row:
                 lengths.validate([row], {row["id"]: row["sizes"]})

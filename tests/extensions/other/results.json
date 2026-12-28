@@ -1,7 +1,7 @@
 {
   "postgres": "19.0",
   "date": "2026-12-28",
-  "fingerprint": "29a5dc337b78456c14fee73fe41b984a77e9bee62a119a0019dca0e79e230367",
+  "fingerprint": "0f917ecd1d9e0e4e73dc0f1183f0e1cf88aa5d2442f7f1c7109a9942a3fcca9e",
   "cases": [
     {
       "id": "provider-crystal-password",

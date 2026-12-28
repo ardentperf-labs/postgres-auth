@@ -59,6 +59,8 @@ def check_static_pages(browser):
         == "value"
     }
     fixed.update(inherited_users)
+    # Rails resolves the URL username and the ERB password before checkout.
+    fixed.update({"rails-url", "rails-erb"})
     fixed.update(
         c["id"]
         for c in additions
@@ -224,6 +226,7 @@ def check_static_pages(browser):
                 "go-lib-pq",
                 "java-pgjdbc",
                 "python-psycopg",
+                "ruby-ruby-pg",
             ):
                 assert (
                     page.locator("#precedence").inner_text() == "Credential precedence"
@@ -356,6 +359,10 @@ def check_static_pages(browser):
                 == 1
             )
         if url == directory:
+            assert (
+                "Rails"
+                in page.locator('.driver-list a[href$="/ruby-ruby-pg/"]').inner_text()
+            )
             listed = set(
                 page.locator(".driver-list li > a:first-child").evaluate_all(
                     "els=>els.map(a=>a.href)"
@@ -410,6 +417,9 @@ def check_static_pages(browser):
     assert rotations["direct-crystal-pass"] == "fresh"
     assert rotations["pooled-crystal-pass"] == "rejected"
     assert rotations["provider-tao-password"] == "fresh"
+    assert rotations["rails-url"] == "oldUser" and rotations["rails-erb"] == "rejected"
+    assert {"rails-url", "rails-erb"} <= fixed & cited
+    assert sizes["rails-passfile"]["1048576"] == "accepted"
     assert sizes["provider-tao-password"]["1048576"] == "accepted"
     assert set(evidence) == (expected.keys() - fixed) | (fixed & (cited | measured))
     assert len(rows) == len(matrix_ids) and {r[0] for r in rows} == matrix_ids
@@ -692,6 +702,17 @@ def check_pool_modes(page):
             assert r"a\:b\\c" in page.inner_text(f"#{key} pre")
             check_width(page)
 
+    page.goto(INDEX + "drivers/ruby-ruby-pg/#rails-trust")
+    page.wait_for_selector("#rails-trust[open] pre")
+    assert "sslrootcert: root.crt" in page.inner_text("#rails-trust pre")
+    assert (
+        page.inner_text("#rails-trust .replay code")
+        == 'CASES="web" docker buildx bake extensions'
+    )
+    page.click('.rule-links a[href="#rails-erb"]')
+    page.wait_for_selector(".input-checks[open] #rails-erb[open] pre")
+    check_width(page)
+
     page.goto(INDEX + "drivers/python-psycopg/")
     page.select_option(picker, "sqlalchemy-asyncadaptedqueuepool")
     assert visible.count() == 5
@@ -877,8 +898,16 @@ def check(browser):
     page.click("#clear")
     page.select_option("#mode", "pooled")
     assert rows.evaluate_all("rs=>rs.every(r=>r.dataset.connection==='pooled')")
+    page.fill("#search", "Rails")
+    assert set(
+        rows.locator(".result").evaluate_all("els => els.map(a => a.dataset.case)")
+    ) == {"rails-passfile", "rails-service", "rails-cert", "rails-trust"}
+    assert rows.evaluate_all(
+        "rs=>rs.every(r=>r.dataset.mode==='active-record' && r.dataset.delivery==='reference' && !r.classList.contains('unsupported'))"
+    )
+    page.fill("#search", "")
     page.select_option("#mode", "active-record")
-    assert rows.count() == 6
+    assert rows.count() == 10
     page.select_option("#controls", "application-code")
     page.reload()
     assert rows.count() == 3 and rows.evaluate_all(

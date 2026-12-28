@@ -53,7 +53,7 @@ def rotate(stage, method, literal):
     pg.publish("keypair", f"{stage}.crt\n{stage}.pk8\n")
 
 
-def probe(cmd, env, method, literal, size=None):
+def probe(cmd, env, method, literal, size=None, *, keep_root=False):
     if size:
         lengths.publish(size)
     else:
@@ -63,18 +63,26 @@ def probe(cmd, env, method, literal, size=None):
     ) as child:
         try:
             first = pg.read(child)
-            role = "reader" if method == "cert" else "app"
+            role = "reader" if method in ("cert", "trust") else "app"
+            initial_serial = 101 if role == "reader" else None
             assert pg.identity(first) == role
-            assert pg.observe(first) == (101 if method == "cert" else None)
+            assert pg.observe(first) == initial_serial
             if size:
                 return "accepted"
-            rotate("b", method, literal)
+            if method == "trust":
+                # Change only the server signer. Keep the client identity fixed.
+                pg.reload_server("alternate", "other", keep_root)
+            else:
+                rotate("b", method, literal)
             start = pg.admin.execute("select clock_timestamp()").fetchone()[0]
             offset = Path("pg.log").stat().st_size
             child.stdin.write("\n")
             child.stdin.flush()
             second = pg.read(child)
             assert pg.identity(first) == role
+            if second == "untrusted":
+                assert method == "trust"
+                return second
             if second == "rejected":
                 assert (
                     method == "password"
@@ -91,7 +99,7 @@ def probe(cmd, env, method, literal, size=None):
             if method == "cert":
                 assert user == role and serial in (101, 202)
                 return "fresh" if serial == 202 else "stale"
-            assert serial is None
+            assert serial == initial_serial
             if method == "username":
                 assert user in ("app", "next_app")
                 return "fresh" if user == "next_app" else "oldUser"
@@ -125,6 +133,7 @@ class Suite:
         note,
         cmd,
         *,
+        case_id=None,
         native=False,
         source=None,
         controls=None,
@@ -135,7 +144,7 @@ class Suite:
         literal=False,
         service=False,
     ):
-        assert method in ("username", "password", "cert")
+        assert method in ("username", "password", "cert", "trust")
         assert not native or source
         # A callback can supply a path just as a static setting can. Mark probes
         # that hand the driver a loaded certificate or TLS context as values.
@@ -143,7 +152,7 @@ class Suite:
             delivery = "reference" if native or method == "cert" else "value"
         assert delivery in ("reference", "value")
         row = {
-            "id": f"{'native' if native else 'provider'}-{group}-{method}",
+            "id": case_id or f"{'native' if native else 'provider'}-{group}-{method}",
             "group": group,
             "method": method,
             "interface": interface,
@@ -172,8 +181,15 @@ class Suite:
                     env["PGSERVICEFILE"] = str(Path("pg_service.conf").resolve())
                 env.update(options)
                 print(row["id"], flush=True)
+                if row["method"] == "trust":
+                    control = probe(cmd, env, "trust", literal, keep_root=True)
+                    assert control == "untrusted", (row["id"], control)
+                    pg.reload_server("server", "ca")
+                    row["oldRoot"] = control
                 result = probe(cmd, env, row["method"], literal)
                 assert result == expected, (row["id"], result, expected)
+                if row["method"] == "trust":
+                    pg.reload_server("server", "ca")
                 row["result"] = result
                 if sizes:
                     assert row["method"] == "password"
