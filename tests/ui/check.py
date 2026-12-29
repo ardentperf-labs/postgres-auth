@@ -55,7 +55,7 @@ def check_static_pages(browser):
     directory = INDEX + "drivers/"
     tabs = ("guide", "providers", "helpers", "drivers", "matrix", "about")
     navigation = [INDEX + path + "/" for path in tabs]
-    license_url = INDEX + "LICENSE.txt"
+    license_url = "https://creativecommons.org/licenses/by/4.0/"
     image = "assets/elephant-engraving.webp"
     assert (DOCS / image).is_file()
     manifest = "guide/spire-pgpass.yaml.txt"
@@ -89,6 +89,12 @@ def check_static_pages(browser):
             page.locator("link[rel=license]").evaluate("el => el.href") == license_url
         )
         assert page.locator("meta[name=description]").get_attribute("content")
+        badge = page.locator("a.site-license")
+        assert badge.is_visible() and badge.inner_text() == "CC BY 4.0"
+        assert badge.evaluate("a => a.href") == INDEX + "about/#license"
+        assert badge.locator("img").evaluate_all(
+            "imgs => imgs.length === 2 && imgs.every(i => i.naturalWidth > 0)"
+        )
         assert page.locator("h1").count() == 1
         assert page.title() not in titles
         titles.add(page.title())
@@ -130,7 +136,7 @@ def check_static_pages(browser):
                 labels = [tab.title() for tab in tabs]
                 targets = navigation.copy()
                 if region == "footer":
-                    labels.append("License")
+                    labels.append("CC BY 4.0")
                     targets.append(INDEX + "about/#license")
                 anchors = page.locator(f"{region} a")
                 assert anchors.all_text_contents() == labels
@@ -559,7 +565,11 @@ def check_static_pages(browser):
                         "els => els.map(a => a.href)"
                     )
                 )
-                == notices
+                == notices | {
+                    license_url,
+                    INDEX,
+                    "https://github.com/ardentperf-labs/postgres-auth/blob/main/LICENSE",
+                }
             )
             assert (
                 page.locator(
@@ -1270,6 +1280,8 @@ def check(browser):
         assert page.evaluate("""() => {
             const rect=s=>document.querySelector(s).getBoundingClientRect()
             const h=rect('#welcome img'),image=rect('.cover-art'),bill=rect('.billing')
+            const license=rect('.site-license')
+            if (license.top < bill.bottom && license.left < bill.right) return false
             const spots = [[1,1],[innerWidth-1,innerHeight-1],[1,innerHeight-1],
               [innerWidth-1,1],...[h,image,bill].map(r=>[r.x+r.width/2,r.y+r.height/2])]
             return document.documentElement.scrollHeight===innerHeight &&

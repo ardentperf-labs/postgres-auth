@@ -449,6 +449,30 @@ footer {
   background: #562e30;
   color: #ffc4ba;
 }
+.site-license {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.site-license img:last-of-type {
+  margin-right: 2px;
+}
+body[data-route="home"] .site-license {
+  position: absolute;
+  bottom: 1dvh;
+  right: 2vw;
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: #062c32;
+  color: #fff;
+  font-size: 12px;
+}
+.site-license:hover {
+  text-decoration: underline;
+}
 footer.wrap {
   justify-content: space-between;
   border-top: 1px solid var(--line);
@@ -898,6 +922,54 @@ header nav {
 }
 .provider-notes h3 {
   margin-top: 0;
+}
+.maintainer-bio {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 20px;
+}
+.maintainer-bio > img {
+  border-radius: 50%;
+}
+.maintainer-name,
+.maintainer-links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.maintainer-name {
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.maintainer-name h3 {
+  margin: 0;
+}
+.maintainer-links a {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+}
+.maintainer-links a:hover {
+  background: var(--green);
+}
+.maintainer-bio .maintainer-role {
+  color: var(--muted);
+  font-size: 15px;
+}
+.maintainer-bio p:last-child {
+  margin-bottom: 0;
+}
+@media (max-width: 540px) {
+  .maintainer-bio {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .maintainer-bio > img {
+    width: 80px;
+    height: 80px;
+  }
 }
 .provider-notes dl {
   display: grid;
@@ -1452,6 +1524,15 @@ footer a:hover {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 0 8px;
+}
+.rotation-filters small {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+  text-align: right;
+  text-wrap: pretty;
 }
 .rotation-filters label {
   gap: 8px;

@@ -1,3 +1,21 @@
+Website content
+
+The original website pages and content, including text and diagrams, are
+licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+
+To credit this site, link to https://pgauth.org/. Include the license link
+and indicate any changes.
+
+Third-party assets retain their respective licenses. See the notices in
+docs/assets/ and https://pgauth.org/about/#license.
+
+Code and examples
+
+The PostgreSQL License below applies to all project source code, including
+the website code, code samples, configuration examples, test suites and
+research tooling.
+
 The PostgreSQL License
 
 Copyright (c) 2026, Postgres Auth Field Guide contributors

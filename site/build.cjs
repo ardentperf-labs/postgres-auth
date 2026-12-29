@@ -536,11 +536,12 @@ function writePage(route, title, description, content) {
     `href="@/${name}/"`,
     `aria-current="page" href="@/${name}/"`,
   );
+  const license = `<a class="site-license" href="@/about/#license" aria-label="CC BY 4.0 — website content and code licenses"><img src="@/assets/cc-cc.svg" width="18" height="18" alt=""><img src="@/assets/cc-by.svg" width="18" height="18" alt="">CC BY 4.0</a>`;
   const body = route
     ? `<a href="#content" class="skip">Skip to content</a>
  ${header}${themeIcons}<main id="content">${content}</main>
- <footer class="wrap">${navigation}<a href="@/about/#license">License</a></footer>`
-    : read("ink") + `<main>${content}</main>`;
+ <footer class="wrap">${navigation}${license}</footer>`
+    : read("ink") + `<main>${content}${license}</main>`;
   const html = `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
@@ -548,7 +549,7 @@ function writePage(route, title, description, content) {
 <title>${esc(title)} | Postgres Auth</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${url}">
-<link rel="license" href="@/LICENSE.txt">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
 <link rel="sitemap" type="application/xml" href="@/sitemap.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Postgres Auth">
@@ -559,7 +560,7 @@ function writePage(route, title, description, content) {
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="@/assets/mark.svg">
 ${read("theme")}
-<link rel="stylesheet" href="@/style.css?v=41">
+<link rel="stylesheet" href="@/style.css?v=42">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
 <script defer src="@/app.js?v=29"></script>
 </head><body data-route="${name}">${body}</body></html>\n`

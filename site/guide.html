@@ -338,7 +338,7 @@ done</code></pre>
       to be several times the pool’s maximum connection lifetime. That generally means
       credentials that last for days. At that point, scheduled app restarts are likely
       to be more robust than managing pool replacement in code.</p>
-    <p><strong>Design for shorter credential lifetimes.</strong> Look for a provider that
+    <p><strong>Architect for shorter credential lifetimes.</strong> Look for a provider that
       rotates only the fields your driver can refresh. For example,
       <a href="@/drivers/csharp-npgsql/#runtime-limits-username">Npgsql for .NET</a> fixes
       the username when you build the data source, but it can

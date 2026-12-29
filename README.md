@@ -115,6 +115,8 @@ Add catalog packages to [the Ubuntu package list](tests/extra/ubuntu-packages.tx
 
 ## Website license
 
-The site’s original content and code are available under the [PostgreSQL License](docs/LICENSE.txt).
+The website’s original pages and content, including text and diagrams, are licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). To credit this site, link to [pgauth.org](https://pgauth.org/). Include the license link and indicate any changes.
+
+All project source code, including website code, code samples, configuration examples, test suites and research tooling, is covered by the [PostgreSQL License](LICENSE). Third-party assets retain their respective licenses.
 
 The hero illustration was generated for the project. The full-screen poster opens the setup guide. Its lettering and the fallback result glyphs come from [lettering.py](assets/lettering.py) and [results.py](assets/results.py) using `fonttools[woff]`. The site bundles DM Sans and Source Serif 4 via Fontsource and language icons from Devicon. License notices are in [docs/assets](docs/assets/).
