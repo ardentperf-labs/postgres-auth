@@ -132,8 +132,9 @@ document.addEventListener("click", async (event) => {
   }, 1400);
 });
 
+const floatingHeaderTable = $(".table table, #lifetimes");
 function positionHeader() {
-  const table = $(".table table");
+  const table = floatingHeaderTable;
   if (!table || !table.offsetHeight) return;
   const head = table.tHead;
   const y = Math.max(
@@ -142,8 +143,8 @@ function positionHeader() {
   );
   head.style.transform = `translateY(${y}px)`;
 }
-window.addEventListener("scroll", positionHeader, { passive: true });
-if ($(".table")) {
+if (floatingHeaderTable) {
+  window.addEventListener("scroll", positionHeader, { passive: true });
   window.addEventListener("resize", positionHeader);
   if (scrollY) positionHeader();
 }

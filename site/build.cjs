@@ -584,9 +584,9 @@ function writePage(route, title, description, content) {
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="@/assets/mark.svg">
 ${read("theme")}
-<link rel="stylesheet" href="@/style.css?v=60">
+<link rel="stylesheet" href="@/style.css?v=61">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="@/app.js?v=42"></script>
+<script defer src="@/app.js?v=43"></script>
 </head><body data-route="${name}">${body}</body></html>\n`
     .replaceAll("href='@/", "href='" + prefix)
     .replaceAll('href="@/', 'href="' + prefix)

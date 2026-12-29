@@ -1676,6 +1676,9 @@ footer a:hover {
 #lifetimes {
   min-width: 820px;
 }
+#lifetimes tbody :is(tr, a) {
+  scroll-margin-top: 5rem;
+}
 #lifetimes thead th:first-child {
   width: 24%;
 }

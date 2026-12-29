@@ -1190,9 +1190,17 @@ def check_mobile_scroll(browser):
     page.goto(INDEX + "providers/")
     page.evaluate("document.fonts.ready")
     providers = page.get_by_role("region", name="Scrollable credential providers")
-    providers.evaluate("el => el.scrollIntoView()")
+    providers.evaluate("el => { el.scrollIntoView(); window.scrollBy(0, 400) }")
+    page.wait_for_function(
+        "Math.abs(document.querySelector('#lifetimes thead').getBoundingClientRect().top) < 2"
+    )
     check_width(page)
     swipe(345, 360, -21, 0)
+    assert providers.evaluate("""el => {
+        const heading = el.querySelector('thead th:nth-child(3)').getBoundingClientRect();
+        const cell = el.querySelector('tbody td:nth-child(3)').getBoundingClientRect();
+        return Math.abs(heading.top) < 2 && Math.abs(heading.left - cell.left) < 2;
+    }""")
     offset = providers.evaluate("el => el.scrollLeft")
     assert offset > 150, offset
     swipe(45, 360, 21, 0)
