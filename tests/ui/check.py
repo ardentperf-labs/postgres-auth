@@ -1130,6 +1130,19 @@ def check_mobile_scroll(browser):
     page.touchscreen.tap(*link)
     page.wait_for_selector(".test-detail")
     assert page.locator(".test-detail .test-command").first.is_visible()
+
+    page.evaluate("matrixScroller.scrollLeft = 0")
+    detail = page.locator(".test-detail").first
+    detail.locator(".result").tap()
+    panel = detail.locator(".test-info")
+    assert panel.is_visible()
+    assert panel.bounding_box()["width"] > page.viewport_size["width"]
+    left = panel.bounding_box()["x"]
+    swipe(345, 360, -21, 0)
+    moved = page.evaluate("matrixScroller.scrollLeft")
+    assert moved > 150
+    assert abs(left - panel.bounding_box()["x"] - moved) < 1
+    page.evaluate("matrixScroller.scrollLeft = matrixScroller.scrollWidth")
     page.touchscreen.tap(*link)
     assert not page.locator(".test-detail").count()
     page.evaluate("document.fonts.ready")

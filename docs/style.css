@@ -2255,14 +2255,6 @@ footer a:hover {
 .test-info > :nth-child(n+3) { grid-column: 1 / -1; margin: 0; }
 .test-info p { margin: 5px 0 0; }
 .test-info pre { margin: 6px 0 0; white-space: pre-wrap; font-size: 13px; background: var(--bg); color: var(--ink); padding: 10px; }
-@media (max-width: 900px) {
-  .test-info:not([hidden]) {
-    position: sticky;
-    left: 8px;
-    width: min(100%, 100vw - 90px);
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 @media (max-width: 760px) {
   .table table { min-width: 875px; }
   .table th:nth-child(3) { width: 98px; }
