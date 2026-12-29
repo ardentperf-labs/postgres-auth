@@ -81,19 +81,14 @@
   </figure>
 
   <aside class="provider-notes pool-warning" id="idle-connections" role="note" aria-labelledby="idle-connections-title">
-    <strong id="idle-connections-title">Postmodern can accumulate idle sessions after rotation</strong>
-    <p>Supplying a new <a href="../../matrix/?driver=common-lisp-cl-postgres#provider-lisp-username">username</a> or
-      <a href="../../matrix/?driver=common-lisp-cl-postgres#provider-lisp-password">password</a> at checkout selects a separate internal pool.
-      <code>*max-pool-size*</code> applies to each pool separately. Idle sessions in earlier pools
-      still occupy Postgres connection slots.</p>
-    <p>In our <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/other/idle.py">cleanup test</a>, three login changes
-      left four idle sessions despite a limit of one per pool. We checked out one connection
-      before cleanup. <code>postmodern:clear-connection-pool</code> closes idle connections in all
-        Postmodern pools in the process. The checked-out connection returned to its old pool.
-        A second clear closed it.</p>
-    <p>Monitor idle sessions in <code>pg_stat_activity</code> and check again after
-      outstanding connections return.</p>
-    <a href="../../guide/#pool-replacement">How to limit the impact of multiple pools</a>
+    <strong id="idle-connections-title">Postmodern uses a separate pool for each login pair</strong>
+    <p>Frequently changing the <a href="../../matrix/?driver=common-lisp-cl-postgres#provider-lisp-username">username</a> or
+      <a href="../../matrix/?driver=common-lisp-cl-postgres#provider-lisp-password">password</a> at checkout can eliminate most of the benefits of connection pooling.
+      In our <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/other/idle.py">test</a>, three rotations left four idle
+      sessions despite setting <code>*max-pool-size*</code> to one per pool.</p>
+    <p><code>postmodern:clear-connection-pool</code> clears idle connections across all pools
+        in the process. Run it again after borrowed connections return.</p>
+    <a href="../../guide/#pool-replacement">Managing multiple pools</a>
   </aside>
   <div class="contents">
     <nav aria-labelledby="contents-title">

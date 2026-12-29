@@ -18,33 +18,28 @@ function idleWarning(id) {
       checkout: "checkout-c3p0",
       limit: "maxPoolSize",
       test: "java/check.py",
-      cleanup: `<code>resetPoolManager(false)</code> closed three idle sessions.
-        The checked-out connection stayed usable and closed on return.`,
+      cleanup: `<code>resetPoolManager(false)</code> closed idle connections
+        and the borrowed connection on return.`,
     },
     "common-lisp-cl-postgres": {
       name: "Postmodern",
       checkout: "provider-lisp",
       limit: "*max-pool-size*",
       test: "other/idle.py",
-      cleanup: `<code>postmodern:clear-connection-pool</code> closes idle connections in all
-        Postmodern pools in the process. The checked-out connection returned to its old pool.
-        A second clear closed it.`,
+      cleanup: `<code>postmodern:clear-connection-pool</code> clears idle connections across all pools
+        in the process. Run it again after borrowed connections return.`,
     },
   }[id];
   if (!pool) return "";
   return `
   <aside class="provider-notes pool-warning" id="idle-connections" role="note" aria-labelledby="idle-connections-title">
-    <strong id="idle-connections-title">${pool.name} can accumulate idle sessions after rotation</strong>
-    <p>Supplying a new <a href="#${pool.checkout}-username">username</a> or
-      <a href="#${pool.checkout}-password">password</a> at checkout selects a separate internal pool.
-      <code>${pool.limit}</code> applies to each pool separately. Idle sessions in earlier pools
-      still occupy Postgres connection slots.</p>
-    <p>In our <a href="${repo}extensions/${pool.test}">cleanup test</a>, three login changes
-      left four idle sessions despite a limit of one per pool. We checked out one connection
-      before cleanup. ${pool.cleanup}</p>
-    <p>Monitor idle sessions in <code>pg_stat_activity</code> and check again after
-      outstanding connections return.</p>
-    <a href="@/guide/#pool-replacement">How to limit the impact of multiple pools</a>
+    <strong id="idle-connections-title">${pool.name} uses a separate pool for each login pair</strong>
+    <p>Frequently changing the <a href="#${pool.checkout}-username">username</a> or
+      <a href="#${pool.checkout}-password">password</a> at checkout can eliminate most of the benefits of connection pooling.
+      In our <a href="${repo}extensions/${pool.test}">test</a>, three rotations left four idle
+      sessions despite setting <code>${pool.limit}</code> to one per pool.</p>
+    <p>${pool.cleanup}</p>
+    <a href="@/guide/#pool-replacement">Managing multiple pools</a>
   </aside>`;
 }
 
