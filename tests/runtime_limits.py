@@ -64,8 +64,7 @@ def findings(cases, groups, reloads):
             add(
                 f"pooled-{group}-{suffix}",
                 name,
-                "The pool captures the login at construction. Checkout takes no replacement login and there is no supported setter. Create a new pool to change it.",
-                "live-reload",
+                "The pool captures the login at construction. Checkout takes no replacement login and there is no supported setter.",
                 api=api,
             )
     add(
@@ -78,16 +77,14 @@ def findings(cases, groups, reloads):
     add(
         "pooled-nio-trust",
         "PostgresClient.Configuration",
-        "The client caches the TLS context. Its handshake override accepts a client identity only. Create a new client for a different trust root.",
-        "live-reload",
+        "The client caches the TLS context. Its handshake override accepts a client identity only.",
         api=("PostgresNIO 1.33.3", fixed + "swift-postgresnio-1333"),
     )
     for group in ("net", "fs", "vb"):
         add(
             "provider-" + group + "-username",
             "NpgsqlDataSourceBuilder.Build",
-            "A built data source exposes no role setter or per-open username argument. UsePasswordProvider returns only a password. Create another data source for a new username.",
-            "live-reload",
+            "A built data source exposes no role setter or per-open username argument. UsePasswordProvider returns only a password.",
             api=("Npgsql 10.0.4", "extensions/dotnet/README.md"),
         )
     for field, alternative in (
@@ -115,16 +112,14 @@ def findings(cases, groups, reloads):
     add(
         "pooled-pgd-service-user",
         "ConnectionPool with a service URL",
-        "The constructor resolves the service user once. The private factory retains those options and lockConnection takes no new ones. Open another pool to change the service role. With the role omitted, a separate test changed USER inside the process. This affects concurrent callers.",
-        "live-reload",
+        "The constructor resolves the service user once. The private factory retains those options and lockConnection takes no new ones. With the role omitted, a separate test changed USER inside the process. This affects concurrent callers.",
         api=d,
     )
     for field in ("cert", "trust"):
         add(
             "pooled-pgd-" + field,
             "ConnectionPool with explicit TLS paths",
-            "dbwire 0.9.13 caches a TLS context by file names and exposes no invalidation for these options. Use fresh paths on a new pool. With explicit paths omitted, a separate test changed HOME inside the process. This affects concurrent callers.",
-            "live-reload",
+            "dbwire 0.9.13 caches a TLS context by file names and exposes no invalidation for these options. With explicit paths omitted, a separate test changed HOME inside the process. This affects concurrent callers.",
             api=d,
         )
         add(

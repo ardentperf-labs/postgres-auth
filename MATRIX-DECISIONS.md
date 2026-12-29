@@ -34,6 +34,16 @@ The area and path labels are navigation aids. Paths are relative to the project 
 | [MD-022](#md-022) Leverage features of existing poolers | `testing` `matrix` `pooling` `callbacks` `live-reload` `driver-pages` | `RESEARCH.md` `MATRIX.md` `tests/pools/` `tests/extensions/` `tests/live/` `tests/reload/` `site/driver.html` `site/reload.cjs` |
 | [MD-023](#md-023) Demonstrate the working configuration | `testing` `matrix` `pooling` `driver-pages` | `RESEARCH.md` `MATRIX.md` `tests/` `tests/extensions/java/` `site/driver.html` `site/build.cjs` |
 | [MD-024](#md-024) Implement the local matrix review | `testing` `matrix` `validation` `pooling` `driver-pages` | `MATRIX.md` `tests/` `tests/extensions/` `tests/publication.py` `tests/runtime_limits.py` `site/` `site/build.cjs` |
+| [MD-025](#md-025) Exclude pool replacement strategies | `pooling` `testing` `driver-pages` | `RESEARCH.md` `MATRIX.md` `site/guide.html` `site/reload.cjs` `tests/runtime_limits.py` |
+| [MD-026](#md-026) Label five credential rotation mechanisms | `pooling` `driver-pages` | `site/build.cjs` `site/callbacks.cjs` `site/driver.html` `site/drivers.html` `site/guide.html` |
+| [MD-027](#md-027) Group rotation APIs with application examples and use simple SVG icons | `driver-pages` `callbacks` | `site/driver.html` `site/build.cjs` `site/callbacks.cjs` `docs/style.css` |
+| [MD-028](#md-028) Use the unoutlined factory and checkout icons | `driver-pages` `callbacks` | `site/callbacks.cjs` |
+| [MD-029](#md-029) Put the driver API key on one line | `driver-pages` `callbacks` | `site/drivers.html` `docs/style.css` |
+| [MD-030](#md-030) Rename the credential provider category to Credential Callback | `driver-pages` `callbacks` | `site/callbacks.cjs` `RESEARCH.md` `tests/ui/check.py` |
+| [MD-031](#md-031) Driver APIs for credential rotation | `driver-pages` `callbacks` | `site/drivers.html` |
+| [MD-032](#md-032) Explain the Reload label | `driver-pages` `live-reload` | `site/drivers.html` |
+| [MD-033](#md-033) Shorten the Below 1 MiB explanation | `driver-pages` `lengths` | `site/drivers.html` |
+| [MD-034](#md-034) Clarify three rotation API labels and allow wrapping | `driver-pages` `callbacks` | `site/callbacks.cjs` `site/drivers.html` `tests/ui/check.py` `RESEARCH.md` |
 
 ### MD-001
 
@@ -380,3 +390,121 @@ The quoted question came from the assistant’s proposal at 2026-12-28 02:49:09 
 > carefully read  /home/worker/.t3/projects/postgres-auth/MATRIX-REVIEW.md and use subagents to review and implement all recommendations
 
 This refers to the 2026-12-28 local review of the matrix at `a7a579d`. It covers the proposed moves to supporting evidence, repeated setups, new credential interfaces, runtime limits and the separation of experiment validation from publication. The individual investigations remain subject to [the testing requirement](#md-001), [what the test reveals](#md-018) and [the replacement question](#md-021).
+
+### MD-025
+
+**Exclude pool replacement strategies**
+
+**Maintainer** · 2026-12-28 19:57:01 UTC · position 135
+
+> If a credential is rotating every few minutes, such as with the case of JWTSVIDs, then a pool connection pool would never last more than a few minutes, which basically undermines the entire purpose of having a connection pool in the 1st place.
+
+**Maintainer** · 2026-12-28 19:57:59 UTC · position 138
+
+> I actually think connection pool replacement needs to be presented as a flat out anti-pattern, which may be suggested by AI agents.
+
+**Maintainer** · 2026-12-28 20:17:40 UTC · position 141
+
+> i'd slightly soften the warning in that pool replacement could be an acceptable workaround to avoid hard app restarts (albeit still an antipattern in general) as long as the credential lifetime was sufficiently large - i'd recommend at least 3x the max connection lifetime within the pool.
+
+> On the individual driver pages, I do not want to retain anything about explicitly coded pool replacement, since this is considered an anti-pattern. i do want to keep c3p0 and postmodern tests which demonstrate how they internally proliferate pools, and a link back to the guide warning that explains how to safely use this despite it being an antipattern.
+
+> do update the research guidance to explicitly not consider pool replacement strategies.
+
+### MD-026
+
+**Label five credential rotation mechanisms**
+
+**Maintainer** · 2026-12-28 20:17:40 UTC · position 141
+
+> For each individual driver, lets also include a link to the driver's API documentation and a list of the callback functions available.
+
+> on the main driver list page, add the emoji label next to every driver providing at least one API callback function in the category.
+
+**Maintainer** · 2026-12-28 20:24:41 UTC · position 194
+
+> 2 more badges, for a total of 5:
+>
+> Credential provider — supplies current credentials through a callback (incl npgsql periodic provider), Cache refresh — invalidates or refreshes cached credentials, Connection factory — creates physical connections using current credentials, Runtime update — updates credentials in an existing pool, Checkout arguments — supplies credentials when borrowing a connection.
+
+### MD-027
+
+**Group rotation APIs with application examples and use simple SVG icons**
+
+**Maintainer** · 2026-12-28 21:02:45 UTC · position 228
+
+> First of all, the breadcrumb in the top left corner should go back to the driver list and move the filtered matrix search to the top right corner, swapping those two links. Second, I'd like you to merge the Credential Rotation API section in with the App Credential section at the end. Come up with a better heading name for this section and leave it at the end. Move the connection interface list above the rotation results, And add a succinct, terse, one-sentence explanation under the heading ELI5 what connection interfaces are/mean.
+
+> In the driver directory page, let's move the emojis to be after the other labels. and switch it to a consistent set of SVG icons. make sure the icons are visually very simple. the factory emoji in particular is too busy and doesn't look great at small size.
+
+### MD-028
+
+**Use the unoutlined factory and checkout icons**
+
+**Maintainer** · 2026-12-28 21:56:17 UTC · position 277
+
+> I'm interested in the F6 and P3 combination. Would the squares represent individual connections inside of a single connection pool?
+
+**Maintainer** · 2026-12-28 21:58:05 UTC · position 286
+
+> What if you made the arrow slightly larger so that it extends outside the space of the three squares a little bit just to make it a little more visually distinctive And I agree, let's not use the outlined versions.
+
+This refers to the comparison requested at position 280, with three squares and a plus sign for connection factory (F6) or an outward arrow for checkout arguments (P3).
+
+### MD-029
+
+**Put the driver API key on one line**
+
+**Maintainer** · 2026-12-28 22:05:33 UTC · position 305
+
+> On the main driver page, I'd like to change credential rotation APIs to say driver APIs for connection rotation. Remove the explanatory paragraph that says to select a symbol to see its rotation APIs, and then compress the whole thing to a single line using a dash similarly to the three lines above, and then having the key to the right of the dash.
+
+### MD-030
+
+**Rename the credential provider category to Credential Callback**
+
+**Maintainer** · 2026-12-28 22:08:41 UTC · position 323
+
+> Yes, rename it to Credential Callback.
+
+The proposal at position 321 (2026-12-28 22:08:10 UTC) covered the [API category](#md-026), including periodic callbacks. External credential providers keep their existing name.
+
+### MD-031
+
+**Correct the [driver API key](#md-029) label**
+
+**Maintainer** · 2026-12-28 22:09:09 UTC · position 330
+
+> Also, it should have been driver APIs for credential rotation.
+
+### MD-032
+
+**Explain the Reload label**
+
+**Maintainer** · 2026-12-28 22:11:33 UTC · position 339
+
+> "Rotating credentials may require application code to call driver APIs."
+
+### MD-033
+
+**Shorten the Below 1 MiB explanation**
+
+**Maintainer** · 2026-12-28 22:13:12 UTC · position 348
+
+> delete "Select the label to see which input hit the limit and why. How I measured length"
+
+### MD-034
+
+**Clarify three rotation API labels and allow wrapping**
+
+**Maintainer** · 2026-12-28 22:34:58 UTC · position 414
+
+> in the categories i think "Cache refresh" might be more clear as "Credential cache refresh"
+>
+> also "Checkout arguments" might be more clear as "Connection pool checkout arguments"
+
+**Maintainer** · 2026-12-28 22:35:50 UTC · position 417
+
+> Make all three changes. I'm okay if the line wrap
+
+The approved proposal (2026-12-28 22:35:02 UTC, position 415) added “Runtime credential update” to the two suggested labels. The legend may wrap, updating [MD-029](#md-029).

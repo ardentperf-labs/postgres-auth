@@ -2,9 +2,10 @@
   <svg role="img" aria-labelledby="rotation-title" aria-describedby="rotation-description">
     <title id="rotation-title">Can the app use new credentials without a restart?</title>
     <desc id="rotation-description">If the app can give its driver a file path or service name,
-      pass the credential by reference. If a new connection uses the updated login, rotation is
-      automatic. Otherwise, or if the app cannot pass a reference, check whether it can reload
-      the database login while running. If it can, use live reload. If it cannot, restart the app.</desc>
+      pass the credential by reference. If a new connection uses the updated credentials,
+      the driver handles rotation automatically. Otherwise, or if the app cannot pass a reference,
+      check whether the app can reload its credentials while running. If it supports live reload,
+      use it. Otherwise, restart the app.</desc>
     <style>
       .rotation-flow {
         max-width: 760px;
@@ -41,6 +42,7 @@
         .rotation-flow .wide { display: none }
         .rotation-flow .compact { display: block }
         .rotation-flow .branch { font-size: 12px }
+        .rotation-flow .compact > .answer:last-child { font-size: 12.5px }
       }
     </style>
     <defs>
@@ -57,10 +59,10 @@
 
       <rect x="17" y="177" width="264" height="64"/>
       <text x="149" y="204">Does a new connection</text>
-      <text x="149" y="225">use the updated login?</text>
+      <text x="149" y="225">use the updated credentials?</text>
       <rect x="390" y="177" width="294" height="64"/>
-      <text x="537" y="204">Can the app reload its database</text>
-      <text x="537" y="225">login while running?</text>
+      <text x="537" y="204">Can the app reload its</text>
+      <text x="537" y="225">credentials while running?</text>
 
       <g class="arrows">
         <path d="M258 67V75Q258 82 251 82H156Q149 82 149 89V101"/>
@@ -80,12 +82,12 @@
         <text x="649" y="274">No</text>
       </g>
       <g class="answer">
-        <rect class="automatic" x="54" y="297" width="190" height="48"/>
-        <text x="149" y="326">Automatic rotation</text>
+        <rect class="automatic" x="17" y="297" width="264" height="48"/>
+        <text x="149" y="326">Driver automatic rotation</text>
         <rect class="reload" x="362" y="297" width="164" height="48"/>
-        <text x="444" y="326">Live reload</text>
+        <text x="444" y="326">App live reload</text>
         <rect class="restart" x="548" y="297" width="164" height="48"/>
-        <text x="630" y="326">Restart the app</text>
+        <text x="630" y="326">App restart</text>
       </g>
     </svg>
     <svg class="compact" viewBox="0 0 312 390">
@@ -102,11 +104,11 @@
       <text x="68" y="208">Does a new</text>
       <text x="68" y="227">connection use</text>
       <text x="68" y="246">the updated</text>
-      <text x="68" y="265">login?</text>
+      <text x="68" y="265">credentials?</text>
       <rect x="178" y="186" width="132" height="92"/>
       <text x="244" y="208">Can the app</text>
       <text x="244" y="227">reload its</text>
-      <text x="244" y="246">database login</text>
+      <text x="244" y="246">credentials</text>
       <text x="244" y="265">while running?</text>
 
       <g class="arrows">
@@ -128,14 +130,14 @@
       </g>
       <g class="answer">
         <rect class="automatic" x="9" y="333" width="118" height="55"/>
-        <text x="68" y="356">Automatic</text>
+        <text x="68" y="356">Driver automatic</text>
         <text x="68" y="375">rotation</text>
         <rect class="reload" x="134" y="333" width="76" height="55"/>
-        <text x="172" y="356">Live</text>
+        <text x="172" y="356">App live</text>
         <text x="172" y="375">reload</text>
         <rect class="restart" x="217" y="333" width="93" height="55"/>
-        <text x="264" y="356">Restart</text>
-        <text x="264" y="375">the app</text>
+        <text x="264" y="356">App</text>
+        <text x="264" y="375">restart</text>
       </g>
     </svg>
   </svg>

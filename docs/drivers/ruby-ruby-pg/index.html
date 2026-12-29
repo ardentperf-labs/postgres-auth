@@ -55,11 +55,13 @@
       >
     </div>
   </div>
+  <p class="site-feedback">Spot a mistake or omission? Please
+    <a href="https://github.com/ardentperf-labs/postgres-auth/issues/new">open a GitHub issue</a>.</p>
 </header>
 <template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><article class="wrap article client-guide driver-page">
   <div class="row">
-    <a class="back" href="../../matrix/?driver=ruby-ruby-pg">← Filter the matrix</a>
-    <a class="back" href="../../drivers/">All drivers</a>
+    <a class="back" href="../../drivers/">← All drivers</a>
+    <a class="back" href="../../matrix/?driver=ruby-ruby-pg">Filter the matrix →</a>
   </div>
   <h1><img src="../../assets/ruby.svg" alt="Ruby" aria-hidden="true"><em>Ruby</em> · ruby-pg</h1>
   <figure class="capabilities">
@@ -79,10 +81,86 @@
   <div class="contents">
     <nav aria-labelledby="contents-title">
       <strong id="contents-title">On this page</strong>
-      <ol><li><a href="#rotation">Rotation results</a></li><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#precedence">Credential precedence</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#app-credentials">App-supplied credentials</a></li></ol>
+      <ol><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#rotation">Rotation results</a></li><li><a href="#precedence">Credential precedence</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#app-credentials">Rotating credentials in application code</a></li></ol>
     </nav>
   </div>
 
+  <h2 id="interfaces">Connection interfaces</h2>
+  <p>A connection interface is how an app asks a driver or pool for a connection to Postgres.</p>
+  <p><code>PG.connect</code> · <code>ActiveRecord::Base.establish_connection</code></p>
+  <p class="versions">pg 1.6.3 · connection_pool 2.5.4 · Active Record 8.1.4.1</p>
+  <dl class="choices"><dt>URI<small>String / String + env</small></dt><dd><div>By reference · <a href="#direct-ruby-cert">Cert + key paths</a>, <a href="#direct-ruby-password">Passfile path</a>, <a href="#direct-ruby-service">Service + pgpass</a>, <a href="#direct-ruby-trust">Root CA path</a>, <a href="#direct-ruby-service-user">Service user</a></div><div>By value · <a href="#direct-ruby-password-user">Inline user</a></div></dd><dt>Active Record settings<small>Fields / Fields + env</small></dt><dd><div>By reference · <a href="#native-ar-cert">Cert + key paths</a>, <a href="#native-ar-password">Passfile path</a>, <a href="#native-ar-trust">Root CA path</a>, <a href="#native-ar-username">Service user</a></div></dd><dt>Rails database.yml<small>Fields / Fields + env</small></dt><dd><div>By reference · <a href="#rails-cert">Certificate and key paths</a>, <a href="#rails-passfile">Passfile in database.yml</a>, <a href="#rails-trust">Root CA path</a>, <a href="#rails-service">Service in database.yml</a></div><div>By value · <a href="#rails-erb">ERB at boot</a>, <a href="#rails-url">DATABASE_URL</a></div></dd></dl>
+  <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
+          <div class="record"><details id="direct-ruby-password-user" class="observation" data-mode="direct">
+   <summary><span>Inline user<small><span class="trial-mode">Direct</span>URI</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
+
+    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
+
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#direct-ruby-password-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.rb">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2264-L2277">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-ruby-password-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="rails-erb" class="observation" data-mode="active-record">
+   <summary><span>ERB at boot<small><span class="trial-mode">Active Record</span>Rails database.yml</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> App kept the startup value. Rails evaluated the password at boot and the resulting value overrode the updated password file. Omit the explicit password.  <a href="#rails-passfile">Working example</a></p>
+
+    <pre><code># config/database.yml (PORT=5432 in this example)
+test:
+  adapter: postgresql
+  host: 127.0.0.1
+  port: &lt;%= ENV.fetch(&quot;PORT&quot;) %&gt;
+  database: postgres
+  pool: 2
+  sslmode: verify-full
+  sslrootcert: root.crt
+  username: app
+  passfile: pgpass
+  password: &lt;%= File.read(&quot;secret&quot;).strip.to_json %&gt;</code></pre>
+    <div class="proof-links"><a href="#rails-erb">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/probe.rb">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;web&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="rails-url" class="observation" data-mode="active-record">
+   <summary><span>DATABASE_URL<small><span class="trial-mode">Active Record</span>Rails database.yml</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. The URL selected app over next_app in database.yml, even after the named service switched to next_app.</p>
+
+    <pre><code># config/database.yml (PORT=5432 in this example)
+test:
+  adapter: postgresql
+  host: 127.0.0.1
+  port: &lt;%= ENV.fetch(&quot;PORT&quot;) %&gt;
+  database: postgres
+  pool: 2
+  sslmode: verify-full
+  sslrootcert: root.crt
+  username: next_app
+  service: rotation
+  passfile: pgpass
+# PGSERVICE=rotation
+# PGSERVICEFILE=pg_service.conf
+# [rotation]
+# user=app
+# DATABASE_URL=postgresql://app@127.0.0.1:5432/postgres</code></pre>
+    <div class="proof-links"><a href="#rails-url">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/probe.rb">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;web&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="pooled-ruby-password-user" class="observation" data-mode="connectionpool-ruby">
+   <summary><span>Inline user<small><span class="trial-mode">ConnectionPool (Ruby)</span>URI</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
+
+    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
+
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#pooled-ruby-password-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.rb">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2264-L2277">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-ruby-password-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div></details>
   <h2 id="rotation">Rotation results</h2>
   <div id="observations">
     <div class="mode-picker" role="group" aria-label="Connection mode" hidden>
@@ -238,7 +316,7 @@ test:
   </details></div></section><section class="result-field"><h3 id="username">Username</h3><div class="trial-group" data-label="Direct · ConnectionPool (Ruby)"><details id="direct-ruby-service-user" class="observation" data-mode="direct">
    <summary><span>Service user<small><span class="trial-mode">Direct</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate Vault and OpenBao trials with two new login pairs used the replacement role.</p>
+    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate OpenBao and Vault trials with two new login pairs used the replacement role.</p>
 
     <pre><code>postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt
 PGSERVICEFILE=/run/postgres/pg_service.conf
@@ -257,7 +335,7 @@ user=app
   </details><details id="pooled-ruby-service-user" class="observation" data-mode="connectionpool-ruby">
    <summary><span>Service user<small><span class="trial-mode">ConnectionPool (Ruby)</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate Vault and OpenBao trials with two new login pairs used the replacement role.</p>
+    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate OpenBao and Vault trials with two new login pairs used the replacement role.</p>
 
     <pre><code>postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt
 PGSERVICEFILE=/run/postgres/pg_service.conf
@@ -366,81 +444,6 @@ test:
    </div>
   </details></div></section>
   </div>
-  <h2 id="interfaces">Connection interfaces</h2>
-  <p><code>PG.connect</code> · <code>ActiveRecord::Base.establish_connection</code></p>
-  <p class="versions">pg 1.6.3 · connection_pool 2.5.4 · Active Record 8.1.4.1</p>
-  <dl class="choices"><dt>URI<small>String / String + env</small></dt><dd><div>By reference · <a href="#direct-ruby-cert">Cert + key paths</a>, <a href="#direct-ruby-password">Passfile path</a>, <a href="#direct-ruby-service">Service + pgpass</a>, <a href="#direct-ruby-trust">Root CA path</a>, <a href="#direct-ruby-service-user">Service user</a></div><div>By value · <a href="#direct-ruby-password-user">Inline user</a></div></dd><dt>Active Record settings<small>Fields / Fields + env</small></dt><dd><div>By reference · <a href="#native-ar-cert">Cert + key paths</a>, <a href="#native-ar-password">Passfile path</a>, <a href="#native-ar-trust">Root CA path</a>, <a href="#native-ar-username">Service user</a></div></dd><dt>Rails database.yml<small>Fields / Fields + env</small></dt><dd><div>By reference · <a href="#rails-cert">Certificate and key paths</a>, <a href="#rails-passfile">Passfile in database.yml</a>, <a href="#rails-trust">Root CA path</a>, <a href="#rails-service">Service in database.yml</a></div><div>By value · <a href="#rails-erb">ERB at boot</a>, <a href="#rails-url">DATABASE_URL</a></div></dd></dl>
-  <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
-          <div class="record"><details id="direct-ruby-password-user" class="observation" data-mode="direct">
-   <summary><span>Inline user<small><span class="trial-mode">Direct</span>URI</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
-
-    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-ruby-password-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.rb">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2264-L2277">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-ruby-password-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="rails-erb" class="observation" data-mode="active-record">
-   <summary><span>ERB at boot<small><span class="trial-mode">Active Record</span>Rails database.yml</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> App kept the startup value. Rails evaluated the password at boot and the resulting value overrode the updated password file. Omit the explicit password.  <a href="#rails-passfile">Working example</a></p>
-
-    <pre><code># config/database.yml (PORT=5432 in this example)
-test:
-  adapter: postgresql
-  host: 127.0.0.1
-  port: &lt;%= ENV.fetch(&quot;PORT&quot;) %&gt;
-  database: postgres
-  pool: 2
-  sslmode: verify-full
-  sslrootcert: root.crt
-  username: app
-  passfile: pgpass
-  password: &lt;%= File.read(&quot;secret&quot;).strip.to_json %&gt;</code></pre>
-    <div class="proof-links"><a href="#rails-erb">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/probe.rb">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;web&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="rails-url" class="observation" data-mode="active-record">
-   <summary><span>DATABASE_URL<small><span class="trial-mode">Active Record</span>Rails database.yml</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. The URL selected app over next_app in database.yml, even after the named service switched to next_app.</p>
-
-    <pre><code># config/database.yml (PORT=5432 in this example)
-test:
-  adapter: postgresql
-  host: 127.0.0.1
-  port: &lt;%= ENV.fetch(&quot;PORT&quot;) %&gt;
-  database: postgres
-  pool: 2
-  sslmode: verify-full
-  sslrootcert: root.crt
-  username: next_app
-  service: rotation
-  passfile: pgpass
-# PGSERVICE=rotation
-# PGSERVICEFILE=pg_service.conf
-# [rotation]
-# user=app
-# DATABASE_URL=postgresql://app@127.0.0.1:5432/postgres</code></pre>
-    <div class="proof-links"><a href="#rails-url">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/web/probe.rb">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;web&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-ruby-password-user" class="observation" data-mode="connectionpool-ruby">
-   <summary><span>Inline user<small><span class="trial-mode">ConnectionPool (Ruby)</span>URI</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
-
-    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-ruby-password-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.rb">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2264-L2277">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-ruby-password-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></details>
 
   <section class="precedence"><h2 id="precedence">Credential precedence</h2><dl class="choices"><dt>Rails username</dt><dd>The username in <code>DATABASE_URL</code> overrode <code>username</code> in <code>config/database.yml</code> and stayed fixed when the service user changed. For a rotating role, omit both usernames. Set <code>PGSERVICE</code> and <code>PGSERVICEFILE</code> and supply a matching password file entry for the new role.<div class="rule-links"><a href="#rails-url">URL over YAML</a> · <a href="#rails-service">Service user</a></div></dd><dt>Rails password</dt><dd>ERB read the secret at boot. The resulting <code>password</code> took priority over <code>passfile</code> even after both files changed. With the explicit password omitted, the same pool used the replacement password file on its next physical connection.<div class="rule-links"><a href="#rails-erb">ERB at boot</a> · <a href="#rails-passfile">Passfile only</a></div></dd><dt>Role selection</dt><dd>The password file matches the requested role. Adding a password for a second role left the original username in use. Omit the explicit username and PGUSER to let a named service choose the role.<div class="rule-links"><a href="#direct-ruby-password-user">Explicit user · Direct</a> · <a href="#pooled-ruby-password-user">Explicit user · ConnectionPool (Ruby)</a> · <a href="#direct-ruby-service-user">Service user · Direct</a> · <a href="#pooled-ruby-service-user">Service user · ConnectionPool (Ruby)</a></div></dd></dl></section>
   <section class="escaping">
@@ -463,7 +466,13 @@ test:
       </div>
     </details></div>
 
-  <section class="app-providers"><h2 id="app-credentials">App-supplied credentials</h2>
+  <section class="app-providers">
+    <h2 id="app-credentials">Rotating credentials in application code</h2>
+    <div class="callback-list">
+    <p><a class="api-docs" href="https://deveiate.org/code/pg/PG/Connection.html">Driver API documentation ↗</a> ·
+    <a href="../../guide/#callbacks">How these APIs work</a></p>
+    <p>Select a function or setting to see the tested configuration or source code.</p><strong>Connection factory</strong><ul data-kind="factory"><li><svg class="api-symbol" role="img" aria-label="Connection factory" viewBox="0 0 24 24" width="18" height="18"><title>Connection factory</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 6.5h7M17.5 3v7"/></svg> <a href="#provider-ar-username"><code>PostgreSQLAdapter.new_client</code></a> · Active Record</li><li><svg class="api-symbol" role="img" aria-label="Connection factory" viewBox="0 0 24 24" width="18" height="18"><title>Connection factory</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 6.5h7M17.5 3v7"/></svg> <a href="#provider-ruby-username"><code>ConnectionPool.new block</code></a> · ConnectionPool (Ruby)</li></ul>
+  </div>
     <p>These tests show how your code can supply a new login, client identity or server CA
       when a pool opens a new connection.
       <a href="../../matrix/?controls=application-code&amp;driver=ruby-ruby-pg">Compare results</a></p>
@@ -498,12 +507,12 @@ end</code></pre>
         </div>
         <div class="replay"><code>CASES=&quot;web&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
       </div></section>
+    <p id="direct-inputs"><strong>Direct connections with application code.</strong>
+      The app opens a connection when it needs one and closes it when done.
+      Each time, it can supply the current username and password and build a fresh TLS context
+      with the current client certificate, private key and server CA.
+      Blue checks indicate assumed support. We don’t test each combination individually.</p>
   </section>
-  <p id="direct-inputs"><strong>Direct connections with application code.</strong>
-    The app opens a connection when it needs one and closes it when done.
-    Each time, it can supply the current username and password and build a fresh TLS context
-    with the current client certificate, private key and server CA.
-    Blue checks indicate assumed support. We don’t test each combination individually.</p>
   <div class="proof-links">
     <a href="../../guide/#live-reload">Restart or reload</a>
     <a href="../../helpers/#delivery">Helper design requirements</a>

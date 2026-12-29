@@ -55,11 +55,13 @@
       >
     </div>
   </div>
+  <p class="site-feedback">Spot a mistake or omission? Please
+    <a href="https://github.com/ardentperf-labs/postgres-auth/issues/new">open a GitHub issue</a>.</p>
 </header>
 <template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><article class="wrap article client-guide driver-page">
   <div class="row">
-    <a class="back" href="../../matrix/?driver=d-postgresql-native">← Filter the matrix</a>
-    <a class="back" href="../../drivers/">All drivers</a>
+    <a class="back" href="../../drivers/">← All drivers</a>
+    <a class="back" href="../../matrix/?driver=d-postgresql-native">Filter the matrix →</a>
   </div>
   <h1><span class="monogram" aria-hidden="true">D</span><em>D</em> · postgresql-native</h1>
   <figure class="capabilities">
@@ -79,14 +81,76 @@
   <div class="contents">
     <nav aria-labelledby="contents-title">
       <strong id="contents-title">On this page</strong>
-      <ol><li><a href="#runtime-limits">API limitations</a></li><li><a href="#rotation">Rotation results</a></li><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#precedence">How the driver selects the role</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#live-reload">Live reload</a></li><li><a href="#app-credentials">App-supplied credentials</a></li></ol>
+      <ol><li><a href="#runtime-limits">API limitations</a></li><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#rotation">Rotation results</a></li><li><a href="#precedence">How the driver selects the role</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#live-reload">Live reload</a></li><li><a href="#app-credentials">Rotating credentials in application code</a></li></ol>
     </nav>
   </div>
   <section class="runtime"><h2 id="runtime-limits">API limitations</h2>
       <p>These configurations have no API to refresh the listed field by value or by reference.</p><div id="runtime-limits-username"><h3>Username</h3><ul><li><strong>ConnectionPool with a service URL</strong> <small>postgresql-native 0.8.1</small>
-          <p>The constructor resolves the service user once. The private factory retains those options and lockConnection takes no new ones. Open another pool to change the service role. With the role omitted, a separate test changed USER inside the process. This affects concurrent callers. <a href="#pooled-pgd-service-user">Test</a> · <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/fixed/README.md#d-postgresql-native-081">API review ↗</a> <a href="#live-reload">Live reload</a></p></li></ul></div><div id="runtime-limits-cert"><h3>Client cert</h3><ul><li><strong>ConnectionPool with explicit TLS paths</strong> <small>postgresql-native 0.8.1</small>
-          <p>dbwire 0.9.13 caches a TLS context by file names and exposes no invalidation for these options. Use fresh paths on a new pool. With explicit paths omitted, a separate test changed HOME inside the process. This affects concurrent callers. <a href="#pooled-pgd-cert">Test</a> · <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/fixed/README.md#d-postgresql-native-081">API review ↗</a> <a href="#live-reload">Live reload</a></p></li></ul></div><div id="runtime-limits-trust"><h3>Server CA</h3><ul><li><strong>ConnectionPool with explicit TLS paths</strong> <small>postgresql-native 0.8.1</small>
-          <p>dbwire 0.9.13 caches a TLS context by file names and exposes no invalidation for these options. Use fresh paths on a new pool. With explicit paths omitted, a separate test changed HOME inside the process. This affects concurrent callers. <a href="#pooled-pgd-trust">Test</a> · <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/fixed/README.md#d-postgresql-native-081">API review ↗</a> <a href="#live-reload">Live reload</a></p></li></ul></div></section>
+          <p>The constructor resolves the service user once. The private factory retains those options and lockConnection takes no new ones. With the role omitted, a separate test changed USER inside the process. This affects concurrent callers. <a href="#pooled-pgd-service-user">Test</a> · <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/fixed/README.md#d-postgresql-native-081">API review ↗</a></p></li></ul></div><div id="runtime-limits-cert"><h3>Client cert</h3><ul><li><strong>ConnectionPool with explicit TLS paths</strong> <small>postgresql-native 0.8.1</small>
+          <p>dbwire 0.9.13 caches a TLS context by file names and exposes no invalidation for these options. With explicit paths omitted, a separate test changed HOME inside the process. This affects concurrent callers. <a href="#pooled-pgd-cert">Test</a> · <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/fixed/README.md#d-postgresql-native-081">API review ↗</a></p></li></ul></div><div id="runtime-limits-trust"><h3>Server CA</h3><ul><li><strong>ConnectionPool with explicit TLS paths</strong> <small>postgresql-native 0.8.1</small>
+          <p>dbwire 0.9.13 caches a TLS context by file names and exposes no invalidation for these options. With explicit paths omitted, a separate test changed HOME inside the process. This affects concurrent callers. <a href="#pooled-pgd-trust">Test</a> · <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/fixed/README.md#d-postgresql-native-081">API review ↗</a></p></li></ul></div></section>
+  <h2 id="interfaces">Connection interfaces</h2>
+  <p>A connection interface is how an app asks a driver or pool for a connection to Postgres.</p>
+  <p><code>Connection / ConnectionPool</code></p>
+
+  <dl class="choices"><dt>URI<small>String / String + env</small></dt><dd><div>By reference · <a href="#direct-pgd-cert">Cert + key paths</a>, <a href="#direct-pgd-pass">Passfile path</a>, <a href="#direct-pgd-service">Service + pgpass</a>, <a href="#direct-pgd-trust">Root CA path</a>, <a href="#direct-pgd-service-user">Service user</a></div><div>By value · <a href="#direct-pgd-pass-user">Inline user</a></div></dd><dt>ConnectionOptions<small>Application code</small></dt><dd><div>By reference · <a href="#attempt-pgd-cert">Startup settings</a></div><div>By value · <a href="#attempt-pgd-password">Startup settings</a></div></dd></dl>
+  <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
+          <div class="record"><details id="direct-pgd-pass-user" class="observation" data-mode="direct">
+   <summary><span>Inline user<small><span class="trial-mode">Direct</span>URI</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
+
+    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
+
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#direct-pgd-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/native.d">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1825-L1838">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-pgd-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="attempt-pgd-cert" class="observation" data-mode="connectionpool-d">
+   <summary><span>Startup settings<small><span class="trial-mode">ConnectionPool (D)</span>ConnectionOptions</small></span></summary>
+   <div class="record">
+    <p><strong>By reference.</strong> The new connection presented serial 101. The paths the driver received never changed. The pool received a.crt and a.key at startup. The fixture replaced client.crt and client.key, leaving both supplied paths unchanged.</p>
+
+    <pre><code>options.tls.certFile = &quot;a.crt&quot;;
+options.tls.keyFile = &quot;a.key&quot;;
+auto pool = new ConnectionPool(options, PoolOptions(2));</code></pre>
+    <div class="proof-links"><a href="#attempt-pgd-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/fixed/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/fixed/postgresql_native.d">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;fixed&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="attempt-pgd-password" class="observation" data-mode="connectionpool-d">
+   <summary><span>Startup settings<small><span class="trial-mode">ConnectionPool (D)</span>ConnectionOptions</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The next login was rejected after password rotation. The ConnectionPool constructor captures the ConnectionOptions for future physical opens.</p>
+
+    <pre><code>auto options = settingsFromProvider();
+auto pool = new ConnectionPool(options, PoolOptions(2));</code></pre>
+    <div class="proof-links"><a href="#attempt-pgd-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/fixed/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/fixed/postgresql_native.d">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;fixed&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="pooled-pgd-pass-user" class="observation" data-mode="connectionpool-d">
+   <summary><span>Inline user<small><span class="trial-mode">ConnectionPool (D)</span>URI</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
+
+    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
+
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#pooled-pgd-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/native.d">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1825-L1838">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-pgd-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="attempt-pgd-username" class="observation" data-mode="connectionpool-d">
+   <summary><span>Startup settings<small><span class="trial-mode">ConnectionPool (D)</span>ConnectionOptions</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. The ConnectionPool constructor captures the ConnectionOptions for future physical opens.</p>
+
+    <pre><code>auto options = settingsFromProvider();
+auto pool = new ConnectionPool(options, PoolOptions(2));</code></pre>
+    <div class="proof-links"><a href="#attempt-pgd-username">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/fixed/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/fixed/postgresql_native.d">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;fixed&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div></details>
   <h2 id="rotation">Rotation results</h2>
   <div id="observations">
     <div class="mode-picker" role="group" aria-label="Connection mode" hidden>
@@ -175,7 +239,7 @@ user=app
   </details></div></section><section class="result-field"><h3 id="username">Username</h3><div class="trial-group" data-label="Direct"><details id="direct-pgd-service-user" class="observation" data-mode="direct">
    <summary><span>Service user<small><span class="trial-mode">Direct</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate Vault and OpenBao trials with two new login pairs used the replacement role.</p>
+    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate OpenBao and Vault trials with two new login pairs used the replacement role.</p>
 
     <pre><code>postgresql://127.0.0.1:5432/postgres?service=rotation&amp;servicefile=pg_service.conf&amp;passfile=pgpass&amp;sslmode=verify-full&amp;sslrootcert=root.crt
 PGSERVICEFILE=/run/postgres/pg_service.conf
@@ -193,7 +257,7 @@ user=app
   </details></div><div class="trial-group" data-label="ConnectionPool (D)"><details id="pooled-pgd-service-user" class="observation" data-mode="connectionpool-d">
    <summary><span>Service user<small><span class="trial-mode">ConnectionPool (D)</span>URI</small></span><span class="state warn">Restart/reload required</span></summary>
    <div class="record">
-    <p><strong>By reference.</strong> The new connection still used the original role. The old role was deliberately kept valid. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate Vault and OpenBao trials with two new login pairs kept the original role.</p>
+    <p><strong>By reference.</strong> The new connection still used the original role. The old role was deliberately kept valid. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate OpenBao and Vault trials with two new login pairs kept the original role.</p>
 
     <pre><code>postgresql://127.0.0.1:5432/postgres?service=rotation&amp;servicefile=pg_service.conf&amp;passfile=pgpass&amp;sslmode=verify-full&amp;sslrootcert=root.crt
 PGSERVICEFILE=/run/postgres/pg_service.conf
@@ -228,67 +292,6 @@ user=app
    </div>
   </details></div></section>
   </div>
-  <h2 id="interfaces">Connection interfaces</h2>
-  <p><code>Connection / ConnectionPool</code></p>
-
-  <dl class="choices"><dt>URI<small>String / String + env</small></dt><dd><div>By reference · <a href="#direct-pgd-cert">Cert + key paths</a>, <a href="#direct-pgd-pass">Passfile path</a>, <a href="#direct-pgd-service">Service + pgpass</a>, <a href="#direct-pgd-trust">Root CA path</a>, <a href="#direct-pgd-service-user">Service user</a></div><div>By value · <a href="#direct-pgd-pass-user">Inline user</a></div></dd><dt>ConnectionOptions<small>Application code</small></dt><dd><div>By reference · <a href="#attempt-pgd-cert">Startup settings</a></div><div>By value · <a href="#attempt-pgd-password">Startup settings</a></div></dd></dl>
-  <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
-          <div class="record"><details id="direct-pgd-pass-user" class="observation" data-mode="direct">
-   <summary><span>Inline user<small><span class="trial-mode">Direct</span>URI</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
-
-    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-pgd-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/native.d">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1825-L1838">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-pgd-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="attempt-pgd-cert" class="observation" data-mode="connectionpool-d">
-   <summary><span>Startup settings<small><span class="trial-mode">ConnectionPool (D)</span>ConnectionOptions</small></span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection presented serial 101. The paths the driver received never changed. The pool received a.crt and a.key at startup. The fixture replaced client.crt and client.key, leaving both supplied paths unchanged.</p>
-
-    <pre><code>options.tls.certFile = &quot;a.crt&quot;;
-options.tls.keyFile = &quot;a.key&quot;;
-auto pool = new ConnectionPool(options, PoolOptions(2));</code></pre>
-    <div class="proof-links"><a href="#attempt-pgd-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/fixed/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/fixed/postgresql_native.d">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;fixed&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="attempt-pgd-password" class="observation" data-mode="connectionpool-d">
-   <summary><span>Startup settings<small><span class="trial-mode">ConnectionPool (D)</span>ConnectionOptions</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The next login was rejected after password rotation. The ConnectionPool constructor captures the ConnectionOptions for future physical opens.</p>
-
-    <pre><code>auto options = settingsFromProvider();
-auto pool = new ConnectionPool(options, PoolOptions(2));</code></pre>
-    <div class="proof-links"><a href="#attempt-pgd-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/fixed/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/fixed/postgresql_native.d">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;fixed&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-pgd-pass-user" class="observation" data-mode="connectionpool-d">
-   <summary><span>Inline user<small><span class="trial-mode">ConnectionPool (D)</span>URI</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
-
-    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-pgd-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/native.d">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1825-L1838">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-pgd-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="attempt-pgd-username" class="observation" data-mode="connectionpool-d">
-   <summary><span>Startup settings<small><span class="trial-mode">ConnectionPool (D)</span>ConnectionOptions</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. The ConnectionPool constructor captures the ConnectionOptions for future physical opens.</p>
-
-    <pre><code>auto options = settingsFromProvider();
-auto pool = new ConnectionPool(options, PoolOptions(2));</code></pre>
-    <div class="proof-links"><a href="#attempt-pgd-username">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/fixed/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/fixed/postgresql_native.d">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;fixed&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></details>
   <details class="length-replay additional-tests"><summary>Additional application examples and replay commands</summary>
       <div class="record"><div data-proof="live-pgd-direct-cert" data-field="cert"
         data-group="pgd" data-connection="direct" data-kind="live">
@@ -320,23 +323,26 @@ auto pool = new ConnectionPool(options, PoolOptions(2));</code></pre>
     <h2 id="live-reload">Live reload</h2>
     <p>For <a href="#direct-pgd-service-user">direct connections</a>, the service file
           changed roles automatically. The <a href="#pooled-pgd-service-user">running pool</a>
-          kept the original user. After updating the service and passfile, create
-          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/live/reload.d"><code>new ConnectionPool(url)</code></a> with the same URL.</p>
-        <p>For the <a href="#direct-pgd-cert">client key pair</a> or
-          <a href="#direct-pgd-trust">server CA</a>, publish the new files at fresh paths.
-          Change <code>sslcert</code> and <code>sslkey</code> together, or change
-          <code>sslrootcert</code> for the CA. The <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/live/reload.d">TLS test</a>
-          opened a new connection or pool with that URL and kept <code>sslmode=verify-full</code>.</p>
+          kept the original user. See the <a href="#runtime-limits-username">pool limitation</a>.</p>
+        <p>For a direct connection, publish the updated certificate and key or CA at new paths.
+          The <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/live/reload.d">direct test</a>
+          changed <code>sslcert</code> and <code>sslkey</code> together or changed
+          <code>sslrootcert</code> while keeping <code>sslmode=verify-full</code>.</p>
   </section>
-  <section class="app-providers"><h2 id="app-credentials">App-supplied credentials</h2>
-      <p>App-supplied credentials come from your code when a pool opens a new connection.
-        No application example is published for this pool.</p>
-    </section>
-  <p id="direct-inputs"><strong>Direct connections with application code.</strong>
-    The app opens a connection when it needs one and closes it when done.
-    Each time, it can supply the current username and password and build a fresh TLS context
-    with the current client certificate, private key and server CA.
-    Blue checks indicate assumed support. We don’t test each combination individually.</p>
+  <section class="app-providers">
+    <h2 id="app-credentials">Rotating credentials in application code</h2>
+    <div class="callback-list">
+    <p><a class="api-docs" href="https://github.com/buggins/postgresql-native#readme">Driver API documentation ↗</a> ·
+    <a href="../../guide/#callbacks">How these APIs work</a></p>
+    <p>We haven’t verified a credential rotation API for this driver. See the <a href='#interfaces'>tested connection interfaces</a>.</p>
+  </div>
+
+    <p id="direct-inputs"><strong>Direct connections with application code.</strong>
+      The app opens a connection when it needs one and closes it when done.
+      Each time, it can supply the current username and password and build a fresh TLS context
+      with the current client certificate, private key and server CA.
+      Blue checks indicate assumed support. We don’t test each combination individually.</p>
+  </section>
   <div class="proof-links">
     <a href="../../guide/#live-reload">Restart or reload</a>
     <a href="../../helpers/#delivery">Helper design requirements</a>

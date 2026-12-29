@@ -1,0 +1,62 @@
+# Kubernetes 1.33+ with the SPIFFE CSI driver. Register the sidecar with SPIRE.
+# Adjust the SPIFFE ID and database settings. Grafana must trust the server CA.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-config
+data:
+  grafana.ini: |
+    [database]
+    type = postgres
+    host = db.example.com:5432
+    name = appdb
+    user = app
+    ssl_mode = verify-full
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: grafana
+spec:
+  securityContext: {runAsUser: 472, fsGroup: 472}
+  initContainers:
+    - name: pgpass
+      image: registry.access.redhat.com/hi/spire-agent:1.16.1-builder
+      restartPolicy: Always
+      command: ["/bin/bash", "-c"]
+      args:
+        - |
+          set -eo pipefail
+          umask 077
+          while true; do
+            jwt=$(spire-agent api fetch jwt -audience postgres \
+              -socketPath /spiffe/spire-agent.sock -spiffeID spiffe://example.org/app |
+              sed -n '/^token(/{n;s/^[[:space:]]*//p;}')
+            [[ -n $jwt ]]
+            printf 'db.example.com:5432:appdb:app:%s\n' "$jwt" > /run/db/pgpass.tmp
+            mv /run/db/pgpass.tmp /run/db/pgpass
+            sleep 60
+          done
+      startupProbe:
+        exec:
+          command: ["/bin/bash", "-c", "test -s /run/db/pgpass"]
+        periodSeconds: 2
+      volumeMounts:
+        - {name: spiffe, mountPath: /spiffe, readOnly: true}
+        - {name: credentials, mountPath: /run/db}
+  containers:
+    - name: grafana
+      image: grafana/grafana:13.4.1
+      env:
+        - name: PGPASSFILE
+          value: /run/db/pgpass
+      volumeMounts:
+        - {name: config, mountPath: /etc/grafana/grafana.ini, subPath: grafana.ini, readOnly: true}
+        - {name: credentials, mountPath: /run/db, readOnly: true}
+  volumes:
+    - name: config
+      configMap: {name: grafana-config}
+    - name: credentials
+      emptyDir: {medium: Memory}
+    - name: spiffe
+      csi: {driver: csi.spiffe.io, readOnly: true}

@@ -55,11 +55,13 @@
       >
     </div>
   </div>
+  <p class="site-feedback">Spot a mistake or omission? Please
+    <a href="https://github.com/ardentperf-labs/postgres-auth/issues/new">open a GitHub issue</a>.</p>
 </header>
 <template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><article class="wrap article client-guide driver-page">
   <div class="row">
-    <a class="back" href="../../matrix/?driver=elixir-postgrex">← Filter the matrix</a>
-    <a class="back" href="../../drivers/">All drivers</a>
+    <a class="back" href="../../drivers/">← All drivers</a>
+    <a class="back" href="../../matrix/?driver=elixir-postgrex">Filter the matrix →</a>
   </div>
   <h1><img src="../../assets/elixir.svg" alt="Elixir" aria-hidden="true"><em>Elixir</em> · Postgrex</h1>
   <figure class="capabilities">
@@ -79,9 +81,15 @@
   <div class="contents">
     <nav aria-labelledby="contents-title">
       <strong id="contents-title">On this page</strong>
-      <ol><li><a href="#rotation">Rotation results</a></li><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#live-reload">Live reload</a></li><li><a href="#app-credentials">App-supplied credentials</a></li></ol>
+      <ol><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#rotation">Rotation results</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#live-reload">Live reload</a></li><li><a href="#app-credentials">Rotating credentials in application code</a></li></ol>
     </nav>
   </div>
+
+  <h2 id="interfaces">Connection interfaces</h2>
+  <p>A connection interface is how an app asks a driver or pool for a connection to Postgres.</p>
+  <p><code>Postgrex.start_link</code></p>
+
+  <dl class="choices"><dt>TLS options<small>Fields</small></dt><dd><div>By reference · <a href="#direct-ex-cert">Cert + key paths</a>, <a href="#direct-ex-trust">Root CA path</a></div></dd></dl>
 
   <h2 id="rotation">Rotation results</h2>
   <div id="observations">
@@ -128,11 +136,6 @@
    </div>
   </details></div></section>
   </div>
-  <h2 id="interfaces">Connection interfaces</h2>
-  <p><code>Postgrex.start_link</code></p>
-
-  <dl class="choices"><dt>TLS options<small>Fields</small></dt><dd><div>By reference · <a href="#direct-ex-cert">Cert + key paths</a>, <a href="#direct-ex-trust">Root CA path</a></div></dd></dl>
-
   <details class="length-replay additional-tests"><summary>Additional application examples and replay commands</summary>
       <div class="record"><div data-proof="direct-ex-password-user" data-field="username"
         data-group="ex" data-connection="direct" data-kind="reload">
@@ -185,7 +188,13 @@
           does this before <code>Postgrex.start_link</code>
           for direct and Poolboy connections.</p>
   </section>
-  <section class="app-providers"><h2 id="app-credentials">App-supplied credentials</h2>
+  <section class="app-providers">
+    <h2 id="app-credentials">Rotating credentials in application code</h2>
+    <div class="callback-list">
+    <p><a class="api-docs" href="https://hexdocs.pm/postgrex/Postgrex.html">Driver API documentation ↗</a> ·
+    <a href="../../guide/#callbacks">How these APIs work</a></p>
+    <p>Select a function or setting to see the tested configuration or source code.</p><strong>Credential cache refresh</strong><ul data-kind="refresh"><li><svg class="api-symbol" role="img" aria-label="Credential cache refresh" viewBox="0 0 24 24" width="18" height="18"><title>Credential cache refresh</title><path d="M20 9a8.5 8.5 0 0 0-14-3L3 9m0-6v6h6m-5 6a8.5 8.5 0 0 0 14 3l3-3m0 6v-6h-6"/></svg> <a href="#provider-ex-cert"><code>Worker.start_link → clear_pem_cache()</code></a> · Poolboy</li></ul><strong>Connection factory</strong><ul data-kind="factory"><li><svg class="api-symbol" role="img" aria-label="Connection factory" viewBox="0 0 24 24" width="18" height="18"><title>Connection factory</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 6.5h7M17.5 3v7"/></svg> <a href="#provider-ex-password"><code>Worker.start_link</code></a> · Poolboy</li></ul>
+  </div>
     <p>These tests show how your code can supply a new login, client identity or server CA
       when a pool opens a new connection.
       <a href="../../matrix/?controls=application-code&amp;driver=elixir-postgrex">Compare results</a></p>
@@ -200,12 +209,12 @@
         </div>
         <div class="replay"><code>CASES=&quot;other&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
       </div></section>
+    <p id="direct-inputs"><strong>Direct connections with application code.</strong>
+      The app opens a connection when it needs one and closes it when done.
+      Each time, it can supply the current username and password and build a fresh TLS context
+      with the current client certificate, private key and server CA.
+      Blue checks indicate assumed support. We don’t test each combination individually.</p>
   </section>
-  <p id="direct-inputs"><strong>Direct connections with application code.</strong>
-    The app opens a connection when it needs one and closes it when done.
-    Each time, it can supply the current username and password and build a fresh TLS context
-    with the current client certificate, private key and server CA.
-    Blue checks indicate assumed support. We don’t test each combination individually.</p>
   <div class="proof-links">
     <a href="../../guide/#live-reload">Restart or reload</a>
     <a href="../../helpers/#delivery">Helper design requirements</a>

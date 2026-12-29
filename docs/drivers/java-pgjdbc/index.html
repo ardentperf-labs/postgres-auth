@@ -55,11 +55,13 @@
       >
     </div>
   </div>
+  <p class="site-feedback">Spot a mistake or omission? Please
+    <a href="https://github.com/ardentperf-labs/postgres-auth/issues/new">open a GitHub issue</a>.</p>
 </header>
 <template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><article class="wrap article client-guide driver-page">
   <div class="row">
-    <a class="back" href="../../matrix/?driver=java-pgjdbc">← Filter the matrix</a>
-    <a class="back" href="../../drivers/">All drivers</a>
+    <a class="back" href="../../drivers/">← All drivers</a>
+    <a class="back" href="../../matrix/?driver=java-pgjdbc">Filter the matrix →</a>
   </div>
   <h1><img src="../../assets/java.svg" alt="Java" aria-hidden="true"><em>Java</em> · pgJDBC</h1>
   <figure class="capabilities">
@@ -76,20 +78,222 @@
       <span class="unproven">✕</span> No working example in the matrix, including untested cases.</figcaption>
   </figure>
   <p class="lead">A named service rotated the login with <a href="../../guide/#roles">HikariCP</a>. The legacy <a href="#jdbc-native-pgpool-service-user">PGPoolingDataSource</a> kept the original login with <code>setURL</code>.</p>
-  <aside class="provider-notes" id="idle-connections" role="note" aria-labelledby="idle-connections-title">
-    <strong id="idle-connections-title">c3p0 can accumulate idle sessions</strong>
-    <p>Passing a new login at checkout selects a separate internal pool. With <code>maxPoolSize=1</code>,
-      three changes left four idle backends. In the <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/check.py">cleanup test</a>,
-      <code>resetPoolManager(false)</code> closed three idle sessions. The outstanding connection
-      stayed usable and closed on return.</p>
+  <aside class="provider-notes pool-warning" id="idle-connections" role="note" aria-labelledby="idle-connections-title">
+    <strong id="idle-connections-title">c3p0 can accumulate idle sessions after rotation</strong>
+    <p>Supplying a new <a href="#checkout-c3p0-username">username</a> or
+      <a href="#checkout-c3p0-password">password</a> at checkout selects a separate internal pool.
+      <code>maxPoolSize</code> applies to each pool separately. Idle sessions in earlier pools
+      still occupy Postgres connection slots.</p>
+    <p>In our <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/check.py">cleanup test</a>, three login changes
+      left four idle sessions despite a limit of one per pool. We checked out one connection
+      before cleanup. <code>resetPoolManager(false)</code> closed three idle sessions.
+        The checked-out connection stayed usable and closed on return.</p>
+    <p>Monitor idle sessions in <code>pg_stat_activity</code> and check again after
+      outstanding connections return.</p>
+    <a href="../../guide/#pool-replacement">How to limit the impact of multiple pools</a>
   </aside>
   <div class="contents">
     <nav aria-labelledby="contents-title">
       <strong id="contents-title">On this page</strong>
-      <ol><li><a href="#rotation">Rotation results</a></li><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#precedence">Credential precedence</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#live-reload">Live reload</a></li><li><a href="#app-credentials">App-supplied credentials</a></li></ol>
+      <ol><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#rotation">Rotation results</a></li><li><a href="#precedence">Credential precedence</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#live-reload">Live reload</a></li><li><a href="#app-credentials">Rotating credentials in application code</a></li></ol>
     </nav>
   </div>
 
+  <h2 id="interfaces">Connection interfaces</h2>
+  <p>A connection interface is how an app asks a driver or pool for a connection to Postgres.</p>
+  <p><code>DriverManager.getConnection / DataSource.getConnection</code> · <code>AgroalDataSource.getConnection</code> · <code>PGPoolingDataSource.getConnection</code></p>
+  <p class="versions">pgJDBC 42.7.15 · Agroal 3.3 · c3p0 0.15.1 · Commons DBCP 2.14.0 · HikariCP 7.0.2 · Tomcat JDBC Pool 11.0.30</p>
+  <dl class="choices"><dt>JDBC URL<small>String / String + env / String + home</small></dt><dd><div>By reference · <a href="#direct-jdbc-cert">Cert + key paths</a>, <a href="#direct-jdbc-pass">PGPASSFILE</a>, <a href="#direct-jdbc-service">Service + pgpass</a>, <a href="#jdbc-native-service-password">Service file only</a>, <a href="#direct-jdbc-trust">Root CA path</a>, <a href="#direct-jdbc-service-user">Service user</a>, <a href="#native-agroal-cert">Certificate + PKCS#8 key</a>, <a href="#native-agroal-trust">sslrootcert</a>, <a href="#native-agroal-username">Named service + PGPASSFILE</a></div><div>By value · <a href="#direct-jdbc-static">Inline password</a>, <a href="#direct-jdbc-static-user">Inline user + inline password</a>, <a href="#direct-jdbc-pass-user">Inline user + PGPASSFILE</a></div></dd><dt>DriverManager<small>String + home / String + env / Fields + home</small></dt><dd><div>By reference · <a href="#jdbc-native-omit">Default .pgpass</a>, <a href="#jdbc-native-path">PGPASSFILE over home</a></div><div>By value · <a href="#jdbc-native-value">Password property</a></div></dd><dt>HikariConfig<small>String + home / String + env / Fields + home</small></dt><dd><div>By reference · <a href="#jdbc-native-hikari-omit">Default .pgpass</a>, <a href="#jdbc-native-hikari-path">PGPASSFILE over home</a></div><div>By value · <a href="#jdbc-native-hikari-value">Pool password</a></div></dd><dt>pgJDBC AuthenticationPlugin<small>Application code</small></dt><dd><div>By value · <a href="#pooled-hikari-plugin-user">Password-only callback</a></div></dd><dt>setURL<small>String + home / String + env</small></dt><dd><div>By reference · <a href="#jdbc-native-pgpool-omit">Default .pgpass</a>, <a href="#jdbc-native-pgpool-path">PGPASSFILE over home</a>, <a href="#jdbc-native-pgpool-service-password">Service file only</a></div></dd><dt>Setters<small>Fields + env</small></dt><dd><div>By reference · <a href="#jdbc-native-pgpool-fields-path">PGPASSFILE over home</a></div></dd></dl>
+  <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
+          <div class="record"><details id="direct-jdbc-static" class="observation" data-mode="direct">
+   <summary><span>Inline password<small><span class="trial-mode">Direct</span>JDBC URL</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The next login was rejected after password rotation. </p>
+
+    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE</code></pre>
+    <div class="proof-links"><a href="#direct-jdbc-static">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1129-L1140">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-jdbc-static&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="jdbc-native-value" class="observation" data-mode="direct">
+   <summary><span>Password property<small><span class="trial-mode">Direct</span>DriverManager</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The next login was rejected after password rotation. The startup password property stayed in use after the default file changed.</p>
+
+    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
+Properties.password=VALUE
+# ~/.pgpass, no PGPASSFILE
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#jdbc-native-value">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="direct-jdbc-static-user" class="observation" data-mode="direct">
+   <summary><span>Inline user + inline password<small><span class="trial-mode">Direct</span>JDBC URL</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. </p>
+
+    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE</code></pre>
+    <div class="proof-links"><a href="#direct-jdbc-static-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1129-L1140">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-jdbc-static-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="direct-jdbc-pass-user" class="observation" data-mode="direct">
+   <summary><span>Inline user + PGPASSFILE<small><span class="trial-mode">Direct</span>JDBC URL</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
+
+    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
+PGPASSFILE=/run/postgres/pgpass
+
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#direct-jdbc-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1091-L1102">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-jdbc-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="pooled-c3p0-static" class="observation" data-mode="c3p0">
+   <summary><span>Inline password<small><span class="trial-mode">c3p0</span>JDBC URL</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The next login was rejected after password rotation. </p>
+
+    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE</code></pre>
+    <div class="proof-links"><a href="#pooled-c3p0-static">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L304-L315">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-c3p0-static&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="pooled-c3p0-static-user" class="observation" data-mode="c3p0">
+   <summary><span>Inline user + inline password<small><span class="trial-mode">c3p0</span>JDBC URL</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. </p>
+
+    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE</code></pre>
+    <div class="proof-links"><a href="#pooled-c3p0-static-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L304-L315">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-c3p0-static-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="pooled-c3p0-pass-user" class="observation" data-mode="c3p0">
+   <summary><span>Inline user + PGPASSFILE<small><span class="trial-mode">c3p0</span>JDBC URL</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
+
+    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
+PGPASSFILE=/run/postgres/pgpass
+
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#pooled-c3p0-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L266-L277">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-c3p0-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="pooled-dbcp-static" class="observation" data-mode="commons-dbcp-2">
+   <summary><span>Inline password<small><span class="trial-mode">Commons DBCP 2</span>JDBC URL</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The next login was rejected after password rotation. </p>
+
+    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE</code></pre>
+    <div class="proof-links"><a href="#pooled-dbcp-static">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L602-L613">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-dbcp-static&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="pooled-dbcp-static-user" class="observation" data-mode="commons-dbcp-2">
+   <summary><span>Inline user + inline password<small><span class="trial-mode">Commons DBCP 2</span>JDBC URL</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. </p>
+
+    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE</code></pre>
+    <div class="proof-links"><a href="#pooled-dbcp-static-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L602-L613">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-dbcp-static-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="pooled-dbcp-pass-user" class="observation" data-mode="commons-dbcp-2">
+   <summary><span>Inline user + PGPASSFILE<small><span class="trial-mode">Commons DBCP 2</span>JDBC URL</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
+
+    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
+PGPASSFILE=/run/postgres/pgpass
+
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#pooled-dbcp-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L564-L575">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-dbcp-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="pooled-hikari-static" class="observation" data-mode="hikaricp">
+   <summary><span>Inline password<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The next login was rejected after password rotation. </p>
+
+    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE</code></pre>
+    <div class="proof-links"><a href="#pooled-hikari-static">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1042-L1053">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-hikari-static&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="jdbc-native-hikari-value" class="observation" data-mode="hikaricp">
+   <summary><span>Pool password<small><span class="trial-mode">HikariCP</span>HikariConfig</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The next login was rejected after password rotation. The pool kept the original password even with a valid replacement in the default file.</p>
+
+    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
+HikariConfig.setPassword at startup
+# ~/.pgpass, no PGPASSFILE
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#jdbc-native-hikari-value">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="pooled-hikari-static-user" class="observation" data-mode="hikaricp">
+   <summary><span>Inline user + inline password<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. </p>
+
+    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE</code></pre>
+    <div class="proof-links"><a href="#pooled-hikari-static-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1042-L1053">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-hikari-static-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="pooled-hikari-pass-user" class="observation" data-mode="hikaricp">
+   <summary><span>Inline user + PGPASSFILE<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
+
+    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
+PGPASSFILE=/run/postgres/pgpass
+
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#pooled-hikari-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L991-L1002">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-hikari-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="pooled-hikari-plugin-user" class="observation" data-mode="hikaricp">
+   <summary><span>Password-only callback<small><span class="trial-mode">HikariCP</span>pgJDBC AuthenticationPlugin</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Set the plugin class in the JDBC URL and omit the password. getPassword returns the current password for the configured role. The separate OpenBao and Vault trials with two new login pairs kept the original role.</p>
+
+    <pre><code>user=app&amp;authenticationPluginClassName=Rotation$FilePassword</code></pre>
+    <div class="proof-links"><a href="#pooled-hikari-plugin-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1003-L1015">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-hikari-plugin-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="pooled-tomcat-static" class="observation" data-mode="tomcat-jdbc-pool">
+   <summary><span>Inline password<small><span class="trial-mode">Tomcat JDBC Pool</span>JDBC URL</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The next login was rejected after password rotation. </p>
+
+    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE</code></pre>
+    <div class="proof-links"><a href="#pooled-tomcat-static">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2561-L2572">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-tomcat-static&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="pooled-tomcat-static-user" class="observation" data-mode="tomcat-jdbc-pool">
+   <summary><span>Inline user + inline password<small><span class="trial-mode">Tomcat JDBC Pool</span>JDBC URL</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. </p>
+
+    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE</code></pre>
+    <div class="proof-links"><a href="#pooled-tomcat-static-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2561-L2572">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-tomcat-static-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="pooled-tomcat-pass-user" class="observation" data-mode="tomcat-jdbc-pool">
+   <summary><span>Inline user + PGPASSFILE<small><span class="trial-mode">Tomcat JDBC Pool</span>JDBC URL</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
+
+    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
+PGPASSFILE=/run/postgres/pgpass
+
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#pooled-tomcat-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2523-L2534">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-tomcat-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div></details>
   <h2 id="rotation">Rotation results</h2>
   <div id="observations">
     <div class="mode-picker" role="group" aria-label="Connection mode" hidden>
@@ -497,7 +701,7 @@ password=VALUE
   </details></div><div class="trial-group" data-label="Direct + 4 pools"><details id="direct-jdbc-service-user" class="observation" data-mode="direct">
    <summary><span>Service user<small><span class="trial-mode">Direct</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate Vault and OpenBao trials with two new login pairs used the replacement role.</p>
+    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate OpenBao and Vault trials with two new login pairs used the replacement role.</p>
 
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt
 PGSERVICEFILE=/run/postgres/pg_service.conf
@@ -515,7 +719,7 @@ user=app
   </details><details id="pooled-c3p0-service-user" class="observation" data-mode="c3p0">
    <summary><span>Service user<small><span class="trial-mode">c3p0</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate Vault and OpenBao trials with two new login pairs used the replacement role.</p>
+    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate OpenBao and Vault trials with two new login pairs used the replacement role.</p>
 
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt
 PGSERVICEFILE=/run/postgres/pg_service.conf
@@ -533,7 +737,7 @@ user=app
   </details><details id="pooled-dbcp-service-user" class="observation" data-mode="commons-dbcp-2">
    <summary><span>Service user<small><span class="trial-mode">Commons DBCP 2</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate Vault and OpenBao trials with two new login pairs used the replacement role.</p>
+    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate OpenBao and Vault trials with two new login pairs used the replacement role.</p>
 
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt
 PGSERVICEFILE=/run/postgres/pg_service.conf
@@ -551,7 +755,7 @@ user=app
   </details><details id="pooled-hikari-service-user" class="observation" data-mode="hikaricp">
    <summary><span>Service user<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate Vault and OpenBao trials with two new login pairs used the replacement role.</p>
+    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate OpenBao and Vault trials with two new login pairs used the replacement role.</p>
 
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt
 PGSERVICEFILE=/run/postgres/pg_service.conf
@@ -569,7 +773,7 @@ user=app
   </details><details id="pooled-tomcat-service-user" class="observation" data-mode="tomcat-jdbc-pool">
    <summary><span>Service user<small><span class="trial-mode">Tomcat JDBC Pool</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate Vault and OpenBao trials with two new login pairs used the replacement role.</p>
+    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate OpenBao and Vault trials with two new login pairs used the replacement role.</p>
 
     <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt
 PGSERVICEFILE=/run/postgres/pg_service.conf
@@ -684,200 +888,6 @@ password=VALUE
    </div>
   </details></div></section>
   </div>
-  <h2 id="interfaces">Connection interfaces</h2>
-  <p><code>DriverManager.getConnection / DataSource.getConnection</code> · <code>AgroalDataSource.getConnection</code> · <code>PGPoolingDataSource.getConnection</code></p>
-  <p class="versions">pgJDBC 42.7.15 · Agroal 3.3 · c3p0 0.15.1 · Commons DBCP 2.14.0 · HikariCP 7.0.2 · Tomcat JDBC Pool 11.0.30</p>
-  <dl class="choices"><dt>JDBC URL<small>String / String + env / String + home</small></dt><dd><div>By reference · <a href="#direct-jdbc-cert">Cert + key paths</a>, <a href="#direct-jdbc-pass">PGPASSFILE</a>, <a href="#direct-jdbc-service">Service + pgpass</a>, <a href="#jdbc-native-service-password">Service file only</a>, <a href="#direct-jdbc-trust">Root CA path</a>, <a href="#direct-jdbc-service-user">Service user</a>, <a href="#native-agroal-cert">Certificate + PKCS#8 key</a>, <a href="#native-agroal-trust">sslrootcert</a>, <a href="#native-agroal-username">Named service + PGPASSFILE</a></div><div>By value · <a href="#direct-jdbc-static">Inline password</a>, <a href="#direct-jdbc-static-user">Inline user + inline password</a>, <a href="#direct-jdbc-pass-user">Inline user + PGPASSFILE</a></div></dd><dt>DriverManager<small>String + home / String + env / Fields + home</small></dt><dd><div>By reference · <a href="#jdbc-native-omit">Default .pgpass</a>, <a href="#jdbc-native-path">PGPASSFILE over home</a></div><div>By value · <a href="#jdbc-native-value">Password property</a></div></dd><dt>HikariConfig<small>String + home / String + env / Fields + home</small></dt><dd><div>By reference · <a href="#jdbc-native-hikari-omit">Default .pgpass</a>, <a href="#jdbc-native-hikari-path">PGPASSFILE over home</a></div><div>By value · <a href="#jdbc-native-hikari-value">Pool password</a></div></dd><dt>pgJDBC AuthenticationPlugin<small>Application code</small></dt><dd><div>By value · <a href="#pooled-hikari-plugin-user">Password-only callback</a></div></dd><dt>setURL<small>String + home / String + env</small></dt><dd><div>By reference · <a href="#jdbc-native-pgpool-omit">Default .pgpass</a>, <a href="#jdbc-native-pgpool-path">PGPASSFILE over home</a>, <a href="#jdbc-native-pgpool-service-password">Service file only</a></div></dd><dt>Setters<small>Fields + env</small></dt><dd><div>By reference · <a href="#jdbc-native-pgpool-fields-path">PGPASSFILE over home</a></div></dd></dl>
-  <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
-          <div class="record"><details id="direct-jdbc-static" class="observation" data-mode="direct">
-   <summary><span>Inline password<small><span class="trial-mode">Direct</span>JDBC URL</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The next login was rejected after password rotation. </p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-jdbc-static">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1129-L1140">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-jdbc-static&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="jdbc-native-value" class="observation" data-mode="direct">
-   <summary><span>Password property<small><span class="trial-mode">Direct</span>DriverManager</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The next login was rejected after password rotation. The startup password property stayed in use after the default file changed.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-Properties.password=VALUE
-# ~/.pgpass, no PGPASSFILE
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-value">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="direct-jdbc-static-user" class="observation" data-mode="direct">
-   <summary><span>Inline user + inline password<small><span class="trial-mode">Direct</span>JDBC URL</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. </p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-jdbc-static-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1129-L1140">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-jdbc-static-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="direct-jdbc-pass-user" class="observation" data-mode="direct">
-   <summary><span>Inline user + PGPASSFILE<small><span class="trial-mode">Direct</span>JDBC URL</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-PGPASSFILE=/run/postgres/pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-jdbc-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1091-L1102">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-jdbc-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-c3p0-static" class="observation" data-mode="c3p0">
-   <summary><span>Inline password<small><span class="trial-mode">c3p0</span>JDBC URL</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The next login was rejected after password rotation. </p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-c3p0-static">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L304-L315">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-c3p0-static&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-c3p0-static-user" class="observation" data-mode="c3p0">
-   <summary><span>Inline user + inline password<small><span class="trial-mode">c3p0</span>JDBC URL</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. </p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-c3p0-static-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L304-L315">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-c3p0-static-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-c3p0-pass-user" class="observation" data-mode="c3p0">
-   <summary><span>Inline user + PGPASSFILE<small><span class="trial-mode">c3p0</span>JDBC URL</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-PGPASSFILE=/run/postgres/pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-c3p0-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L266-L277">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-c3p0-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-dbcp-static" class="observation" data-mode="commons-dbcp-2">
-   <summary><span>Inline password<small><span class="trial-mode">Commons DBCP 2</span>JDBC URL</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The next login was rejected after password rotation. </p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-dbcp-static">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L602-L613">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-dbcp-static&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-dbcp-static-user" class="observation" data-mode="commons-dbcp-2">
-   <summary><span>Inline user + inline password<small><span class="trial-mode">Commons DBCP 2</span>JDBC URL</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. </p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-dbcp-static-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L602-L613">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-dbcp-static-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-dbcp-pass-user" class="observation" data-mode="commons-dbcp-2">
-   <summary><span>Inline user + PGPASSFILE<small><span class="trial-mode">Commons DBCP 2</span>JDBC URL</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-PGPASSFILE=/run/postgres/pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-dbcp-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L564-L575">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-dbcp-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-hikari-static" class="observation" data-mode="hikaricp">
-   <summary><span>Inline password<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The next login was rejected after password rotation. </p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-hikari-static">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1042-L1053">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-hikari-static&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="jdbc-native-hikari-value" class="observation" data-mode="hikaricp">
-   <summary><span>Pool password<small><span class="trial-mode">HikariCP</span>HikariConfig</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The next login was rejected after password rotation. The pool kept the original password even with a valid replacement in the default file.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-HikariConfig.setPassword at startup
-# ~/.pgpass, no PGPASSFILE
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-hikari-value">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-hikari-static-user" class="observation" data-mode="hikaricp">
-   <summary><span>Inline user + inline password<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. </p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-hikari-static-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1042-L1053">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-hikari-static-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-hikari-pass-user" class="observation" data-mode="hikaricp">
-   <summary><span>Inline user + PGPASSFILE<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-PGPASSFILE=/run/postgres/pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-hikari-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L991-L1002">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-hikari-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-hikari-plugin-user" class="observation" data-mode="hikaricp">
-   <summary><span>Password-only callback<small><span class="trial-mode">HikariCP</span>pgJDBC AuthenticationPlugin</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Set the plugin class in the JDBC URL and omit the password. getPassword returns the current password for the configured role. The separate Vault and OpenBao trials with two new login pairs kept the original role.</p>
-
-    <pre><code>user=app&amp;authenticationPluginClassName=Rotation$FilePassword</code></pre>
-    <div class="proof-links"><a href="#pooled-hikari-plugin-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1003-L1015">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-hikari-plugin-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-tomcat-static" class="observation" data-mode="tomcat-jdbc-pool">
-   <summary><span>Inline password<small><span class="trial-mode">Tomcat JDBC Pool</span>JDBC URL</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The next login was rejected after password rotation. </p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-tomcat-static">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2561-L2572">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-tomcat-static&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-tomcat-static-user" class="observation" data-mode="tomcat-jdbc-pool">
-   <summary><span>Inline user + inline password<small><span class="trial-mode">Tomcat JDBC Pool</span>JDBC URL</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. </p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;password=VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-tomcat-static-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2561-L2572">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-tomcat-static-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-tomcat-pass-user" class="observation" data-mode="tomcat-jdbc-pool">
-   <summary><span>Inline user + PGPASSFILE<small><span class="trial-mode">Tomcat JDBC Pool</span>JDBC URL</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-PGPASSFILE=/run/postgres/pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-tomcat-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2523-L2534">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-tomcat-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></details>
 
   <section class="precedence"><h2 id="precedence">Credential precedence</h2><dl class="choices"><dt>JDBC password</dt><dd>A wrong password in the JDBC URL overrode the working DriverManager property and Postgres rejected the login (<code>28P01</code>). A password in Properties or HikariConfig also took priority over the default password file. Omit both explicit passwords to use the file.<div class="rule-links"><a href="#jdbc-native-override">URL over Properties</a> · <a href="#jdbc-native-value">Properties over file</a> · <a href="#jdbc-native-hikari-value">HikariCP over file</a></div><div class="rule-tests"><details id="jdbc-native-override" class="observation" data-mode="direct">
    <summary><span>URL over properties<small><span class="trial-mode">Direct</span>DriverManager</small></span></summary>
@@ -930,39 +940,19 @@ Properties: password=&quot;&quot;
     <p>First try a <a href="#jdbc-native-hikari-service-user">named service</a> in the JDBC URL.
           If the app must supply <a href="#pooled-hikari-static-user">the username</a>
           or <a href="#pooled-hikari-static">password</a> itself, use one of these options.</p>
-        <h3>Spring Boot with configuration only</h3>
-        <p>For Boot’s default HikariCP pool, with Actuator and Spring Cloud Context
-          already installed, add these settings to <code>application.properties</code>.
-          Adjust the path and keep any other management endpoints you need.</p>
-        <pre><code>spring.config.import=file:./login.properties
-spring.cloud.refresh.extra-refreshable=dataSource
-management.endpoints.web.exposure.include=health,refresh</code></pre>
-        <p>Publish <code>spring.datasource.username</code> and
-          <code>spring.datasource.password</code> together in <code>login.properties</code>.
-          After each update, send <code>POST /actuator/refresh</code>.
-          The test exposed this endpoint only on loopback.</p>
-        <p><code>dataSource</code> is the bean name. Spring Cloud puts it in
-          <a href="https://docs.spring.io/spring-cloud-commons/reference/spring-cloud-commons/application-context-services.html#refresh-scope">refresh scope</a>.
-          Refresh closes the old pool. The next call through the same proxy creates a new pool.</p>
-        <p>With <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/spring/pom.xml">Boot 3.5.13 and Spring Cloud Context 4.3.0</a>,
-          the <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/spring/check.py">HTTP test</a> switched roles with Vault and OpenBao.
-          Without <code>extra-refreshable</code>, the POST still succeeded but a new connection
-          used the original role. The <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/spring/src/main/java/demo/Probe.java">application</a>
-          has no reload code.</p>
-        <p>A separate <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/Handoff.java">two-process test</a>
-          checked the application-managed alternative. A failed candidate left the original pool in use.
-          After a successful switch, only a worker resolving the updated reference got the new role.
-          A saved pool reference, an open transaction and the other JVM kept the original role.
-          The test returned outstanding connections before closing the pools. It did not exercise
-          concurrent draining.</p>
-        <h3>Plain JDBC or HikariCP</h3>
         <p>For <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">direct JDBC</a>, pass the current pair to
           <code>DriverManager.getConnection(url, user, password)</code>. With
           <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">HikariCP 7.0.2</a>,
           apply the pair to the running pool after publication. Keep both fields out of the URL.</p>
         <pre><code>pool.getHikariConfigMXBean().setCredentials(Credentials.of(user, password));</code></pre>
   </section>
-  <section class="app-providers"><h2 id="app-credentials">App-supplied credentials</h2>
+  <section class="app-providers">
+    <h2 id="app-credentials">Rotating credentials in application code</h2>
+    <div class="callback-list">
+    <p><a class="api-docs" href="https://jdbc.postgresql.org/documentation/publicapi/index.html">Driver API documentation ↗</a> ·
+    <a href="../../guide/#callbacks">How these APIs work</a></p>
+    <p>Select a function or setting to see the tested configuration or source code.</p><strong>Credential callback</strong><ul data-kind="supply"><li><svg class="api-symbol" role="img" aria-label="Credential callback" viewBox="0 0 24 24" width="18" height="18"><title>Credential callback</title><path d="M11 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0h10v4m-4-4v3"/></svg> <a href="#pooled-hikari-plugin"><code>AuthenticationPlugin.getPassword</code></a> · HikariCP</li><li><svg class="api-symbol" role="img" aria-label="Credential callback" viewBox="0 0 24 24" width="18" height="18"><title>Credential callback</title><path d="M11 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0h10v4m-4-4v3"/></svg> <a href="#pooled-hikari-provider"><code>setCredentialsProvider</code></a> · HikariCP</li><li><svg class="api-symbol" role="img" aria-label="Credential callback" viewBox="0 0 24 24" width="18" height="18"><title>Credential callback</title><path d="M11 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0h10v4m-4-4v3"/></svg> <a href="#provider-agroal-username"><code>AgroalSecurityProvider</code></a> · Agroal</li><li><svg class="api-symbol" role="img" aria-label="Credential callback" viewBox="0 0 24 24" width="18" height="18"><title>Credential callback</title><path d="M11 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0h10v4m-4-4v3"/></svg> <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java"><code>AuthenticationPlugin.getPassword</code></a> · c3p0</li><li><svg class="api-symbol" role="img" aria-label="Credential callback" viewBox="0 0 24 24" width="18" height="18"><title>Credential callback</title><path d="M11 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0h10v4m-4-4v3"/></svg> <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java"><code>AuthenticationPlugin.getPassword</code></a> · Commons DBCP 2</li><li><svg class="api-symbol" role="img" aria-label="Credential callback" viewBox="0 0 24 24" width="18" height="18"><title>Credential callback</title><path d="M11 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0h10v4m-4-4v3"/></svg> <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java"><code>AuthenticationPlugin.getPassword</code></a> · Tomcat JDBC Pool</li></ul><strong>Connection factory</strong><ul data-kind="factory"><li><svg class="api-symbol" role="img" aria-label="Connection factory" viewBox="0 0 24 24" width="18" height="18"><title>Connection factory</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 6.5h7M17.5 3v7"/></svg> <a href="#provider-hikari-username"><code>setDataSource → getConnection()</code></a> · HikariCP</li><li><svg class="api-symbol" role="img" aria-label="Connection factory" viewBox="0 0 24 24" width="18" height="18"><title>Connection factory</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 6.5h7M17.5 3v7"/></svg> <a href="#provider-c3p0-username"><code>pooledDataSource → getConnection()</code></a> · c3p0</li><li><svg class="api-symbol" role="img" aria-label="Connection factory" viewBox="0 0 24 24" width="18" height="18"><title>Connection factory</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 6.5h7M17.5 3v7"/></svg> <a href="#provider-tomcat-username"><code>setDataSource → getConnection()</code></a> · Tomcat JDBC Pool</li><li><svg class="api-symbol" role="img" aria-label="Connection factory" viewBox="0 0 24 24" width="18" height="18"><title>Connection factory</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 6.5h7M17.5 3v7"/></svg> <a href="#provider-dbcp-username"><code>BasicDataSource.createConnectionFactory</code></a> · Commons DBCP 2</li><li><svg class="api-symbol" role="img" aria-label="Connection factory" viewBox="0 0 24 24" width="18" height="18"><title>Connection factory</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 6.5h7M17.5 3v7"/></svg> <a href="#provider-pgpool-username"><code>PGPoolingDataSource.createConnectionPool</code></a> · PGPoolingDataSource</li></ul><strong>Runtime credential update</strong><ul data-kind="update"><li><svg class="api-symbol" role="img" aria-label="Runtime credential update" viewBox="0 0 24 24" width="18" height="18"><title>Runtime credential update</title><path d="M4 15 16 3l5 5-12 12-6 1zM13 6l5 5"/></svg> <a href="#pooled-hikari-update"><code>HikariConfigMXBean.setCredentials</code></a> · HikariCP</li></ul><strong>Connection pool checkout arguments</strong><ul data-kind="checkout"><li><svg class="api-symbol" role="img" aria-label="Connection pool checkout arguments" viewBox="0 0 24 24" width="18" height="18"><title>Connection pool checkout arguments</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 10l8.5-8.5H15M22.5 1.5V9"/></svg> <a href="#checkout-tomcat-username"><code>getConnection(user, password)</code></a> · Tomcat JDBC Pool</li><li><svg class="api-symbol" role="img" aria-label="Connection pool checkout arguments" viewBox="0 0 24 24" width="18" height="18"><title>Connection pool checkout arguments</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 10l8.5-8.5H15M22.5 1.5V9"/></svg> <a href="#checkout-c3p0-username"><code>getConnection(user, password)</code></a> · c3p0</li></ul>
+  </div>
     <p>These tests show how your code can supply a new login, client identity or server CA
       when a pool opens a new connection.
       <a href="../../matrix/?controls=application-code&amp;driver=java-pgjdbc">Compare results</a></p>
@@ -991,7 +981,7 @@ pool.getHikariConfigMXBean().setCredentials(login());</code></pre>
       </div><div class="app-config">
         <code>Hikari<wbr>Config.set<wbr>Credentials<wbr>Provider</code>
         <div class="app-fields"><a id="pooled-hikari-provider-user" href="#pooled-hikari-provider-user" data-outcome="fresh" class="app-field fresh" aria-label="HikariCP · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="pooled-hikari-provider" href="#pooled-hikari-provider" data-outcome="fresh" class="app-field fresh" aria-label="HikariCP · Password · Refreshed">✓ Password<small>Refreshed</small></a></div>
-        <p>Return the current Credentials pair at each physical open. Omit both fields from the URL. The username trial also used new pairs from Vault and OpenBao.</p>
+        <p>Return the current Credentials pair at each physical open. Omit both fields from the URL. The username trial also used new pairs from OpenBao and Vault.</p>
         <details class="length-replay"><summary>Example and evidence</summary>
         <pre><code>config.setCredentialsProvider(Rotation::login);</code></pre>
         <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Tested code ↗</a>
@@ -1096,12 +1086,12 @@ try (var connection = pool.getConnection(login.user(), login.password())) {
         </div>
         <div class="replay"><code>CASES=&quot;java&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
       </div></section>
+    <p id="direct-inputs"><strong>Direct connections with application code.</strong>
+      The app opens a connection when it needs one and closes it when done.
+      Each time, it can supply the current username and password and build a fresh TLS context
+      with the current client certificate, private key and server CA.
+      Blue checks indicate assumed support. We don’t test each combination individually.</p>
   </section>
-  <p id="direct-inputs"><strong>Direct connections with application code.</strong>
-    The app opens a connection when it needs one and closes it when done.
-    Each time, it can supply the current username and password and build a fresh TLS context
-    with the current client certificate, private key and server CA.
-    Blue checks indicate assumed support. We don’t test each combination individually.</p>
   <div class="proof-links">
     <a href="../../guide/#live-reload">Restart or reload</a>
     <a href="../../helpers/#delivery">Helper design requirements</a>

@@ -55,6 +55,8 @@
       >
     </div>
   </div>
+  <p class="site-feedback">Spot a mistake or omission? Please
+    <a href="https://github.com/ardentperf-labs/postgres-auth/issues/new">open a GitHub issue</a>.</p>
 </header>
 <template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><article class="wrap article client-guide" id="about">
   <h1>About</h1>
@@ -115,11 +117,11 @@
   <div class="replay"><code>CASES="pooled-pgx-pass" docker buildx bake lengths</code><button class="copy">Copy command</button></div>
   <h3>Live reload and pool replacement</h3>
   <p>The first command tests login and TLS changes. The second tests pool replacement
-    with Vault and OpenBao.</p>
+    with OpenBao and Vault.</p>
   <div class="replay"><code>docker buildx bake live</code><button class="copy">Copy command</button></div>
   <div class="replay"><code>docker buildx bake replace</code><button class="copy">Copy command</button></div>
   <h3>Spring Boot</h3>
-  <p>Docker prepares JDK 21, Maven, Vault and OpenBao for the Actuator refresh test.</p>
+  <p>Docker prepares JDK 21, Maven, OpenBao and Vault for the Actuator refresh test.</p>
   <div class="replay"><code>docker buildx bake spring</code><button class="copy">Copy command</button></div>
 
   <h2 id="methodology">Testing automatic credential rotation</h2>
@@ -158,7 +160,7 @@
     <dt>Password or token</dt><dd>I change the password Postgres accepts. If the driver
       reuses the old password, Postgres rejects the login.</dd>
     <dt>Username</dt><dd>I leave both identities valid and check the authenticated role.
-      In some tests I also use two complete login pairs issued by local Vault or OpenBao instances.</dd>
+      In some tests I also use two complete login pairs issued by local OpenBao or Vault instances.</dd>
     <dt>Client certificate</dt><dd>I keep both key pairs valid and compare certificate serials
       101 and 202 in <code>pg_stat_ssl</code>. A successful login can still use the old certificate.</dd>
     <dt>Server CA</dt><dd>I switch to a server certificate signed by a different CA.
@@ -166,7 +168,7 @@
       verification enabled.</dd>
   </dl>
   <h3>SPIFFE Helper</h3>
-  <p>For <a href="../guide/#spiffe">Go and SPIFFE Helper</a>, I run the actual helper twice in
+  <p>For <a href="../drivers/go-lib-pq/#go-pq-jwt">Go and SPIFFE Helper</a>, I run the actual helper twice in
     one-shot mode against a local Workload API. The fixture supplies a new certificate and a signed
     JWT-SVID on each run. The Go app reads the helper’s PEM files directly. For a password login,
     the fixture formats the helper’s token as a password file entry. SCRAM checks that the token
@@ -193,20 +195,21 @@
 
   <h2 id="live-reload">Testing live reload</h2>
   <p>I keep the app running while the test harness publishes replacement files. After the app
-    reloads its settings, I verify the new login on a different backend. The driver pages link
-    to the application code for each example.</p>
+    reloads its settings, I verify the new login on a different backend. The driver pages show how to refresh settings on a direct connection or an existing pool.</p>
   <h3>Login and TLS changes</h3>
   <p>The <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/live/results.json">application tests</a>
-    include a <a href="../drivers/csharp-npgsql/#live-reload">.NET file change notification</a>,
+    include a <a href="../drivers/go-pgx/#live-reload">pgx passfile refresh</a>,
     <a href="../drivers/rust-sqlx/#live-reload">updated pool options</a> and
     <a href="../drivers/swift-postgresnio/#live-reload">recreated TLS settings</a>.
     For each CA reload I also leave the wrong root in place and require a verification failure.</p>
-  <h3>Pool replacement</h3>
+  <h3>Historical pool replacement tests</h3>
+  <p>Replacing the pool on each rotation is an <a href="../guide/#pool-replacement">anti-pattern</a>.
+    These checks remain available for reproduction. They do not establish that the existing pool can rotate credentials.</p>
   <p>In the <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/handoff-results.json">pool replacement tests</a>,
-    I signal the client after publishing the second of two valid login pairs from Vault or OpenBao.
+    I signal the client after publishing the second of two valid login pairs from OpenBao or Vault.
     I verify a different backend PID and the new role.</p>
-  <h3>Spring Boot configuration</h3>
-  <p>The <a href="../drivers/java-pgjdbc/#live-reload">Spring Boot test</a> calls the Actuator
+  <h3 id="spring-refresh">Spring Boot configuration</h3>
+  <p>The <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/spring/check.py">Spring Boot test</a> calls the Actuator
     refresh endpoint with and without refresh scope and
     <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/spring/results.json">records the role</a>
     on a new connection.</p>

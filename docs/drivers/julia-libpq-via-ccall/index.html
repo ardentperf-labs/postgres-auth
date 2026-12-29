@@ -55,11 +55,13 @@
       >
     </div>
   </div>
+  <p class="site-feedback">Spot a mistake or omission? Please
+    <a href="https://github.com/ardentperf-labs/postgres-auth/issues/new">open a GitHub issue</a>.</p>
 </header>
 <template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><article class="wrap article client-guide driver-page">
   <div class="row">
-    <a class="back" href="../../matrix/?driver=julia-libpq-via-ccall">← Filter the matrix</a>
-    <a class="back" href="../../drivers/">All drivers</a>
+    <a class="back" href="../../drivers/">← All drivers</a>
+    <a class="back" href="../../matrix/?driver=julia-libpq-via-ccall">Filter the matrix →</a>
   </div>
   <h1><img src="../../assets/julia.svg" alt="Julia" aria-hidden="true"><em>Julia</em> · libpq via ccall</h1>
   <figure class="capabilities">
@@ -79,10 +81,29 @@
   <div class="contents">
     <nav aria-labelledby="contents-title">
       <strong id="contents-title">On this page</strong>
-      <ol><li><a href="#rotation">Rotation results</a></li><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#precedence">How the driver selects the role</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#app-credentials">App-supplied credentials</a></li></ol>
+      <ol><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#rotation">Rotation results</a></li><li><a href="#precedence">How the driver selects the role</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#app-credentials">Rotating credentials in application code</a></li></ol>
     </nav>
   </div>
 
+  <h2 id="interfaces">Connection interfaces</h2>
+  <p>A connection interface is how an app asks a driver or pool for a connection to Postgres.</p>
+  <p><code>PQconnectdb</code></p>
+
+  <dl class="choices"><dt>URI<small>String / String + env</small></dt><dd><div>By reference · <a href="#direct-julia-cert">Cert + key paths</a>, <a href="#direct-julia-password">Passfile path</a>, <a href="#direct-julia-service">Service + pgpass</a>, <a href="#direct-julia-trust">Root CA path</a>, <a href="#direct-julia-service-user">Service user</a></div><div>By value · <a href="#direct-julia-password-user">Inline user</a></div></dd></dl>
+  <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
+          <div class="record"><details id="direct-julia-password-user" class="observation" data-mode="direct">
+   <summary><span>Inline user<small><span class="trial-mode">Direct</span>URI</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
+
+    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
+
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#direct-julia-password-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.jl">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1152-L1162">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-julia-password-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div></details>
   <h2 id="rotation">Rotation results</h2>
   <div id="observations">
 
@@ -128,7 +149,7 @@ user=app
   </details></div></section><section class="result-field"><h3 id="username">Username</h3><div class="trial-group" data-label="Direct"><details id="direct-julia-service-user" class="observation" data-mode="direct">
    <summary><span>Service user<small><span class="trial-mode">Direct</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate Vault and OpenBao trials with two new login pairs used the replacement role.</p>
+    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate OpenBao and Vault trials with two new login pairs used the replacement role.</p>
 
     <pre><code>postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt
 PGSERVICEFILE=/run/postgres/pg_service.conf
@@ -154,24 +175,6 @@ user=app
    </div>
   </details></div></section>
   </div>
-  <h2 id="interfaces">Connection interfaces</h2>
-  <p><code>PQconnectdb</code></p>
-
-  <dl class="choices"><dt>URI<small>String / String + env</small></dt><dd><div>By reference · <a href="#direct-julia-cert">Cert + key paths</a>, <a href="#direct-julia-password">Passfile path</a>, <a href="#direct-julia-service">Service + pgpass</a>, <a href="#direct-julia-trust">Root CA path</a>, <a href="#direct-julia-service-user">Service user</a></div><div>By value · <a href="#direct-julia-password-user">Inline user</a></div></dd></dl>
-  <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
-          <div class="record"><details id="direct-julia-password-user" class="observation" data-mode="direct">
-   <summary><span>Inline user<small><span class="trial-mode">Direct</span>URI</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
-
-    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-julia-password-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.jl">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1152-L1162">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-julia-password-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></details>
 
   <section class="precedence"><h2 id="precedence">How the driver selects the role</h2><dl class="choices"><dt>Role selection</dt><dd>The password file matches the requested role. Adding a password for a second role left the original username in use. Omit the explicit username and PGUSER to let a named service choose the role.<div class="rule-links"><a href="#direct-julia-password-user">Explicit user · Direct</a> · <a href="#direct-julia-service-user">Service user · Direct</a></div></dd></dl></section>
   <section class="escaping">
@@ -194,15 +197,20 @@ user=app
       </div>
     </details></div>
 
-  <section class="app-providers"><h2 id="app-credentials">App-supplied credentials</h2>
-      <p>App-supplied credentials come from your code when a pool opens a new connection.
-        Only direct connections were tested for this driver.</p>
-    </section>
-  <p id="direct-inputs"><strong>Direct connections with application code.</strong>
-    The app opens a connection when it needs one and closes it when done.
-    Each time, it can supply the current username and password and build a fresh TLS context
-    with the current client certificate, private key and server CA.
-    Blue checks indicate assumed support. We don’t test each combination individually.</p>
+  <section class="app-providers">
+    <h2 id="app-credentials">Rotating credentials in application code</h2>
+    <div class="callback-list">
+    <p><a class="api-docs" href="https://www.postgresql.org/docs/current/libpq-connect.html">Driver API documentation ↗</a> ·
+    <a href="../../guide/#callbacks">How these APIs work</a></p>
+    <p>We haven’t verified a credential rotation API for this driver. See the <a href='#interfaces'>tested connection interfaces</a>.</p>
+  </div>
+    <p>Only direct connections were tested for this driver.</p>
+    <p id="direct-inputs"><strong>Direct connections with application code.</strong>
+      The app opens a connection when it needs one and closes it when done.
+      Each time, it can supply the current username and password and build a fresh TLS context
+      with the current client certificate, private key and server CA.
+      Blue checks indicate assumed support. We don’t test each combination individually.</p>
+  </section>
   <div class="proof-links">
     <a href="../../guide/#live-reload">Restart or reload</a>
     <a href="../../helpers/#delivery">Helper design requirements</a>

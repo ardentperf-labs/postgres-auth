@@ -47,7 +47,7 @@ Read the public API, examples and implementation for the pinned version. Trace e
 | Next direct call | Can the caller pass fresh arguments, rebuild options or load a new TLS context? Compare with the objects the application normally reuses. |
 | Before authentication | Check credential providers, periodic refresh, plugins, factories, custom connectors and TLS callbacks. Which fields can each set? A hook that runs after login is too late for that login. |
 | Existing pool | Check supported setters, reload methods, options retained by reference and checkout arguments. Does the call update the pool, select another pool or open a separate connection? |
-| Framework or application | Can it refresh a data source or replace a pool? Identify which callers will see the change. [Test that handoff separately](#6-check-what-happens-in-a-running-application). |
+| Framework or application | Can it update settings on the existing pool? Check whether a refresh actually recreates the pool behind a proxy. Exclude that strategy. |
 
 Track **what each layer receives** separately from **when it reads it**. A fixture might read `DATABASE_URL_FILE` once and pass `user=orders passfile=/run/db/pgpass`. The driver receives a username by value and a password by reference. A password file matches a role already selected. Adding a line for another role cannot select it. A service file can supply the role itself.
 
@@ -61,7 +61,7 @@ Keep one short note per field and route. For a field with no known route, record
 | --- | --- | --- | --- |
 | pgx v5.13.0, `pgxpool.New`, username | Service file changed under the same pool | `go-pool-service-username` returned `app` | Measured for this path. Check other ways to supply a role before claiming a pool-wide limitation. |
 
-For a direct interface, can the running application supply the field on its next call? For a pool, can the **existing pool** use it on a new physical connection? Check even approaches too involved to recommend. A working route rules out “no runtime update” for that field and configuration.
+For a direct interface, can the running application supply the field on its next call? For a pool, can the **existing pool** use it on a new physical connection? Check even approaches too involved to recommend within that pool. A working route rules out “no runtime update” for that field and configuration.
 
 Before reporting a missing API, cite the version and source locations, list the alternatives checked and explain what prevents each from supplying the field. Exercise plausible routes locally. If the field is absent altogether, run the closest supported call and distinguish “cannot supply at first login” from “can only supply at startup.” Document verified limits on the driver page with the exact configuration, probe and any tested fallback. Leave incomplete searches open. Recheck when the API, wrapper or settings change.
 
@@ -84,7 +84,7 @@ Ask [that question](MATRIX-DECISIONS.md#md-021) before running the test. Write d
 1. **Connect with generation A.** Use the same mechanism you plan to exercise for B, including the provider or factory on the first login. Record the application process, backend PID, backend start time, TLS state and identity. Hold the session open and account for any pre-opened pool connections.
 2. **Make B available.** Change only the field under test. For files, write a complete temporary file and rename it in the same directory. Verify the contents at the path the client uses. Replacing `client.crt` leaves a client pointed at `a.crt` reading A. Finish all writes before requesting another connection. A series of renames needs a separate test for races.
 3. **Verify delivery.** Check B with an independent client. For an update or checkout, record the object, call and generation offered, even if the pool ignores it. For a provider, trace when it ran and which generation it returned. Use non-secret generation labels. A helper writing B proves only the first step.
-4. **Force a physical login in the same process.** With a pool, keep using the same pool unless testing a handoff. On success check a different backend PID, `pg_stat_activity.backend_start` after publication using the server clock, verified TLS and the field-specific observation below. A spare connection can have a different PID and still predate B.
+4. **Force a physical login in the same process.** With a pool, keep using the same pool. On success check a different backend PID, `pg_stat_activity.backend_start` after publication using the server clock, verified TLS and the field-specific observation below. A spare connection can have a different PID and still predate B.
 5. **If login fails, verify the attempt.** Match the client error to the attempted connection and check the server log or TLS diagnostic. An authentication failure leaves no second session to query. A checkout timeout alone is inconclusive.
 
 | Field | Independent control | What distinguishes A from B? |
@@ -117,19 +117,17 @@ Keep **rotation failed** and **no runtime update** separate. A failed rotation d
 
 ## 6. Check what happens in a running application
 
+**Do not consider pool replacement as a credential rotation strategy.** Replacing the pool on every rotation is an [anti-pattern](docs/guide/index.html#pool-replacement). Exclude application-managed swaps and framework refreshes that recreate a pooled data source, even if callers retain the same proxy. Keep historical probes for reproducibility. Do not present them as solutions on driver pages or count them toward coverage of an existing pool.
+
+Classify each tested API by mechanism, regardless of the credential field. A **Credential callback** supplies current credentials on demand or on a timer. A **credential cache refresh** invalidates or refreshes cached credentials. A **connection factory** opens physical connections with current credentials. A **runtime credential update** changes credentials in the existing pool. **Connection pool checkout arguments** supply credentials when borrowing a connection. Record when each mechanism runs and which settings it requires. One configuration can exercise several mechanisms.
+
 [Prefer the pool’s own features](MATRIX-DECISIONS.md#md-022). Try settings, a supported update, checkout arguments or a small pre-login callback. Show the code the application must own separately from test code that publishes credentials, holds sessions and inspects Postgres. If a workaround amounts to implementing connection pooling, describe its limits on the driver page and keep it out of the matrix.
 
 ### Does the pool reuse connections after rotation?
 
 Borrow and return a connection twice per generation. Check backend reuse, repeat several rotations and count active and idle sessions across all pools. Exercise cleanup with an outstanding checkout, then return it and count again.
 
-The [Postmodern probe](tests/extensions/other/lisp.lisp) passes the current login to `postmodern:connect` with `:pooled-p t`. Both [username](docs/drivers/common-lisp-cl-postgres/index.html#provider-lisp-username) and [password](docs/drivers/common-lisp-cl-postgres/index.html#provider-lisp-password) rotation work. Changing either selects another internal pool. **Idle sessions in previous pools can keep consuming Postgres connection slots.** Report that risk prominently on the driver page. Keep the two successful login results and the idle-session measurements separate.
-
-### Will existing workers pick up a replacement pool?
-
-Use the smallest available [framework refresh](tests/spring/check.py) or [live reload](tests/live/check.py). Begin with a worker already running and a transaction open. Verify the new pool, switch the shared reference or refresh the proxy, then have the same worker borrow through it. Compare with a saved reference to the old pool. Repeat in another process to see whether the change reaches it.
-
-Record the role and backend PID at each step. The next checkout can reuse the connection opened to verify the new pool. Test a failed replacement, concurrent checkouts, late returns and draining the old pool before claiming uninterrupted service. A successful handoff establishes what the application can do by replacing the pool. The original pool’s result stands on its own.
+The [Postmodern probe](tests/extensions/other/lisp.lisp) passes the current login to `postmodern:connect` with `:pooled-p t`. Both [username](docs/drivers/common-lisp-cl-postgres/index.html#provider-lisp-username) and [password](docs/drivers/common-lisp-cl-postgres/index.html#provider-lisp-password) rotation work. Changing either selects another internal pool. **Idle sessions in previous pools can keep consuming Postgres connection slots.** Report that risk prominently on both the Postmodern and [c3p0](docs/drivers/java-pgjdbc/index.html#idle-connections) pages and link to the guide warning. Keep these tests of internal pool selection. Keep the two successful login results and the idle-session measurements separate.
 
 ### Does the result carry over to the credential provider?
 

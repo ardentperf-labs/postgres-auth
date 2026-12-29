@@ -55,11 +55,13 @@
       >
     </div>
   </div>
+  <p class="site-feedback">Spot a mistake or omission? Please
+    <a href="https://github.com/ardentperf-labs/postgres-auth/issues/new">open a GitHub issue</a>.</p>
 </header>
 <template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><article class="wrap article client-guide driver-page">
   <div class="row">
-    <a class="back" href="../../matrix/?driver=python-psycopg">← Filter the matrix</a>
-    <a class="back" href="../../drivers/">All drivers</a>
+    <a class="back" href="../../drivers/">← All drivers</a>
+    <a class="back" href="../../matrix/?driver=python-psycopg">Filter the matrix →</a>
   </div>
   <h1><img src="../../assets/python.svg" alt="Python" aria-hidden="true"><em>Python</em> · psycopg · libpq</h1>
   <figure class="capabilities">
@@ -79,10 +81,204 @@
   <div class="contents">
     <nav aria-labelledby="contents-title">
       <strong id="contents-title">On this page</strong>
-      <ol><li><a href="#rotation">Rotation results</a></li><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#precedence">Credential precedence</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#app-credentials">App-supplied credentials</a></li></ol>
+      <ol><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#rotation">Rotation results</a></li><li><a href="#precedence">Credential precedence</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#app-credentials">Rotating credentials in application code</a></li></ol>
     </nav>
   </div>
 
+  <h2 id="interfaces">Connection interfaces</h2>
+  <p>A connection interface is how an app asks a driver or pool for a connection to Postgres.</p>
+  <p><code>psycopg.connect / ConnectionPool</code> · <code>AsyncConnectionPool</code> · <code>create_async_engine</code> · <code>create_engine</code></p>
+  <p class="versions">psycopg 3.3.10 · psycopg_pool 3.3.4 · libpq 18.7 · SQLAlchemy 2.1.10</p>
+  <dl class="choices"><dt>URI<small>String / String + env</small></dt><dd><div>By reference · <a href="#direct-psy-cert">Cert + key paths</a>, <a href="#direct-psy-password">Passfile path</a>, <a href="#direct-psy-service">Service + pgpass</a>, <a href="#direct-psy-trust">Root CA path</a>, <a href="#direct-psy-service-user">Service user</a></div><div>By value · <a href="#direct-psy-password-user">Inline user</a></div></dd><dt>Arguments<small>Fields + env</small></dt><dd><div>By reference · <a href="#psy-native-blank-direct">Empty string → pgpass</a>, <a href="#psy-native-path-direct">Explicit passfile</a>, <a href="#psy-native-none-direct">None → pgpass</a>, <a href="#psy-native-omit-direct">Omitted → pgpass</a></div><div>By value · <a href="#psy-native-service-kwargs-direct">Explicit user</a></div></dd><dt>Keyword DSN<small>String + env</small></dt><dd><div>By reference · <a href="#psy-native-service-password-direct">Service password</a>, <a href="#psy-native-service-direct">Service user</a></div><div>By value · <a href="#psy-native-service-dsn-direct">Explicit user</a></div></dd><dt>connection_class.connect<small>Application code</small></dt><dd><div>By reference · <a href="#provider-psyasync-cert">Direct Credential Provider</a></div><div>By value · <a href="#provider-psyasync-password">Direct Credential Provider</a></div></dd><dt>SQLAlchemy URL<small>String / String + env</small></dt><dd><div>By reference · <a href="#python-psyasyncsa-cert">Cert + key paths</a>, <a href="#python-psyasyncsa-password">Passfile path</a>, <a href="#python-psyasyncsa-trust">Root CA path</a>, <a href="#python-psyasyncsa-service">Service user</a></div><div>By value · <a href="#python-psyasyncsa-fixed">Inline user</a></div></dd></dl>
+  <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
+          <div class="record"><details id="psy-native-service-dsn-direct" class="observation" data-mode="direct">
+   <summary><span>Explicit user<small><span class="trial-mode">Direct</span>Keyword DSN</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. The explicit username won over the new service user. The original login was still valid. Service settings took priority over conflicting environment defaults.</p>
+
+    <pre><code>service=rotation user=app
+PGUSER=wrong
+PGPASSWORD=wrong
+PGSERVICEFILE=/run/postgres/pg_service.conf
+PGPASSFILE=/run/postgres/pgpass
+# pgpass
+127.0.0.1:5432:postgres:*:wrong
+# pg_service.conf
+[rotation]
+user=app
+password=VALUE</code></pre>
+    <div class="proof-links"><a href="#psy-native-service-dsn-direct">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/psy/check.py">Test source ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;psy&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="psy-native-service-kwargs-direct" class="observation" data-mode="direct">
+   <summary><span>Explicit user<small><span class="trial-mode">Direct</span>Arguments</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. The explicit username won over the new service user. The original login was still valid. Service settings took priority over conflicting environment defaults.</p>
+
+    <pre><code>service='rotation', user='app'
+PGUSER=wrong
+PGPASSWORD=wrong
+PGSERVICEFILE=/run/postgres/pg_service.conf
+PGPASSFILE=/run/postgres/pgpass
+# pgpass
+127.0.0.1:5432:postgres:*:wrong
+# pg_service.conf
+[rotation]
+user=app
+password=VALUE</code></pre>
+    <div class="proof-links"><a href="#psy-native-service-kwargs-direct">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/psy/check.py">Test source ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;psy&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="direct-psy-password-user" class="observation" data-mode="direct">
+   <summary><span>Inline user<small><span class="trial-mode">Direct</span>URI</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
+
+    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
+
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#direct-psy-password-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/python_pool.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2103-L2116">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-psy-password-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="provider-psyasync-cert" class="observation" data-mode="asyncconnectionpool">
+   <summary><span>Direct Credential Provider<small><span class="trial-mode">AsyncConnectionPool</span>connection_class.connect</small></span></summary>
+   <div class="record">
+    <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. Subclass AsyncConnection and supply fresh settings in its connect class method. The pool’s configure hook runs after login.</p>
+
+    <pre><code>AsyncConnectionPool(connection_class=CurrentConnection)</code></pre>
+    <div class="proof-links"><a href="#provider-psyasync-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/python/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/python/check.py">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;python&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="provider-psyasync-password" class="observation" data-mode="asyncconnectionpool">
+   <summary><span>Direct Credential Provider<small><span class="trial-mode">AsyncConnectionPool</span>connection_class.connect</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection authenticated with the replacement password. Subclass AsyncConnection and supply fresh settings in its connect class method. The pool’s configure hook runs after login.</p>
+
+    <pre><code>AsyncConnectionPool(connection_class=CurrentConnection)</code></pre>
+    <div class="proof-links"><a href="#provider-psyasync-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/python/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/python/check.py">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;python&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="provider-psyasync-username" class="observation" data-mode="asyncconnectionpool">
+   <summary><span>Direct Credential Provider<small><span class="trial-mode">AsyncConnectionPool</span>connection_class.connect</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection authenticated as the replacement role. Subclass AsyncConnection and supply fresh settings in its connect class method. The pool’s configure hook runs after login.</p>
+
+    <pre><code>AsyncConnectionPool(connection_class=CurrentConnection)</code></pre>
+    <div class="proof-links"><a href="#provider-psyasync-username">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/python/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/python/check.py">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;python&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="python-psyasync-fixed" class="observation" data-mode="asyncconnectionpool">
+   <summary><span>Inline user<small><span class="trial-mode">AsyncConnectionPool</span>URI</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. The password file contained both roles.</p>
+
+    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#python-psyasync-fixed">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/pools/check.py">Test source ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pools&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="provider-psy-cert" class="observation" data-mode="psycopg-pool">
+   <summary><span>Direct Credential Provider<small><span class="trial-mode">psycopg_pool</span>connection_class.connect</small></span></summary>
+   <div class="record">
+    <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. Subclass Connection and supply fresh settings in its connect class method. The pool’s configure hook runs after login.</p>
+
+    <pre><code>ConnectionPool(connection_class=CurrentConnection)</code></pre>
+    <div class="proof-links"><a href="#provider-psy-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/python/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/python/check.py">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;python&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="provider-psy-password" class="observation" data-mode="psycopg-pool">
+   <summary><span>Direct Credential Provider<small><span class="trial-mode">psycopg_pool</span>connection_class.connect</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection authenticated with the replacement password. Subclass Connection and supply fresh settings in its connect class method. The pool’s configure hook runs after login.</p>
+
+    <pre><code>ConnectionPool(connection_class=CurrentConnection)</code></pre>
+    <div class="proof-links"><a href="#provider-psy-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/python/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/python/check.py">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;python&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="provider-psy-username" class="observation" data-mode="psycopg-pool">
+   <summary><span>Direct Credential Provider<small><span class="trial-mode">psycopg_pool</span>connection_class.connect</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection authenticated as the replacement role. Subclass Connection and supply fresh settings in its connect class method. The pool’s configure hook runs after login.</p>
+
+    <pre><code>ConnectionPool(connection_class=CurrentConnection)</code></pre>
+    <div class="proof-links"><a href="#provider-psy-username">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/python/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/python/check.py">Client ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;python&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="psy-native-service-dsn-pooled" class="observation" data-mode="psycopg-pool">
+   <summary><span>Explicit user<small><span class="trial-mode">psycopg_pool</span>Keyword DSN</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. The explicit username won over the new service user. The original login was still valid. Service settings took priority over conflicting environment defaults.</p>
+
+    <pre><code>service=rotation user=app
+PGUSER=wrong
+PGPASSWORD=wrong
+PGSERVICEFILE=/run/postgres/pg_service.conf
+PGPASSFILE=/run/postgres/pgpass
+# pgpass
+127.0.0.1:5432:postgres:*:wrong
+# pg_service.conf
+[rotation]
+user=app
+password=VALUE</code></pre>
+    <div class="proof-links"><a href="#psy-native-service-dsn-pooled">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/psy/check.py">Test source ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;psy&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="psy-native-service-kwargs-pooled" class="observation" data-mode="psycopg-pool">
+   <summary><span>Explicit user<small><span class="trial-mode">psycopg_pool</span>Arguments</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. The explicit username won over the new service user. The original login was still valid. Service settings took priority over conflicting environment defaults.</p>
+
+    <pre><code>service='rotation', user='app'
+PGUSER=wrong
+PGPASSWORD=wrong
+PGSERVICEFILE=/run/postgres/pg_service.conf
+PGPASSFILE=/run/postgres/pgpass
+# pgpass
+127.0.0.1:5432:postgres:*:wrong
+# pg_service.conf
+[rotation]
+user=app
+password=VALUE</code></pre>
+    <div class="proof-links"><a href="#psy-native-service-kwargs-pooled">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/psy/check.py">Test source ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;psy&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="pooled-psy-password-user" class="observation" data-mode="psycopg-pool">
+   <summary><span>Inline user<small><span class="trial-mode">psycopg_pool</span>URI</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
+
+    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
+
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#pooled-psy-password-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/python_pool.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2103-L2116">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-psy-password-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="python-psyasyncsa-fixed" class="observation" data-mode="sqlalchemy-asyncadaptedqueuepool">
+   <summary><span>Inline user<small><span class="trial-mode">SQLAlchemy AsyncAdaptedQueuePool</span>SQLAlchemy URL</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. The password file contained both roles.</p>
+
+    <pre><code>postgresql+psycopg://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#python-psyasyncsa-fixed">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/pools/check.py">Test source ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pools&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="python-psysa-fixed" class="observation" data-mode="sqlalchemy-queuepool">
+   <summary><span>Inline user<small><span class="trial-mode">SQLAlchemy QueuePool</span>SQLAlchemy URL</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. The password file contained both roles.</p>
+
+    <pre><code>postgresql+psycopg://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#python-psysa-fixed">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/pools/check.py">Test source ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pools&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div></details>
   <h2 id="rotation">Rotation results</h2>
   <div id="observations">
     <div class="mode-picker" role="group" aria-label="Connection mode" hidden>
@@ -365,7 +561,7 @@ password=VALUE</code></pre>
   </details></div></section><section class="result-field"><h3 id="username">Username</h3><div class="trial-group" data-label="Direct · psycopg_pool"><details id="direct-psy-service-user" class="observation" data-mode="direct">
    <summary><span>Service user<small><span class="trial-mode">Direct</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate Vault and OpenBao trials with two new login pairs used the replacement role.</p>
+    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate OpenBao and Vault trials with two new login pairs used the replacement role.</p>
 
     <pre><code>postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt
 PGSERVICEFILE=/run/postgres/pg_service.conf
@@ -383,7 +579,7 @@ user=app
   </details><details id="pooled-psy-service-user" class="observation" data-mode="psycopg-pool">
    <summary><span>Service user<small><span class="trial-mode">psycopg_pool</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
    <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate Vault and OpenBao trials with two new login pairs used the replacement role.</p>
+    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate OpenBao and Vault trials with two new login pairs used the replacement role.</p>
 
     <pre><code>postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt
 PGSERVICEFILE=/run/postgres/pg_service.conf
@@ -528,199 +724,6 @@ user=app
    </div>
   </details></div></section>
   </div>
-  <h2 id="interfaces">Connection interfaces</h2>
-  <p><code>psycopg.connect / ConnectionPool</code> · <code>AsyncConnectionPool</code> · <code>create_async_engine</code> · <code>create_engine</code></p>
-  <p class="versions">psycopg 3.3.10 · psycopg_pool 3.3.4 · libpq 18.7 · SQLAlchemy 2.1.10</p>
-  <dl class="choices"><dt>URI<small>String / String + env</small></dt><dd><div>By reference · <a href="#direct-psy-cert">Cert + key paths</a>, <a href="#direct-psy-password">Passfile path</a>, <a href="#direct-psy-service">Service + pgpass</a>, <a href="#direct-psy-trust">Root CA path</a>, <a href="#direct-psy-service-user">Service user</a></div><div>By value · <a href="#direct-psy-password-user">Inline user</a></div></dd><dt>Arguments<small>Fields + env</small></dt><dd><div>By reference · <a href="#psy-native-blank-direct">Empty string → pgpass</a>, <a href="#psy-native-path-direct">Explicit passfile</a>, <a href="#psy-native-none-direct">None → pgpass</a>, <a href="#psy-native-omit-direct">Omitted → pgpass</a></div><div>By value · <a href="#psy-native-service-kwargs-direct">Explicit user</a></div></dd><dt>Keyword DSN<small>String + env</small></dt><dd><div>By reference · <a href="#psy-native-service-password-direct">Service password</a>, <a href="#psy-native-service-direct">Service user</a></div><div>By value · <a href="#psy-native-service-dsn-direct">Explicit user</a></div></dd><dt>connection_class.connect<small>Application code</small></dt><dd><div>By reference · <a href="#provider-psyasync-cert">Direct Credential Provider</a></div><div>By value · <a href="#provider-psyasync-password">Direct Credential Provider</a></div></dd><dt>SQLAlchemy URL<small>String / String + env</small></dt><dd><div>By reference · <a href="#python-psyasyncsa-cert">Cert + key paths</a>, <a href="#python-psyasyncsa-password">Passfile path</a>, <a href="#python-psyasyncsa-trust">Root CA path</a>, <a href="#python-psyasyncsa-service">Service user</a></div><div>By value · <a href="#python-psyasyncsa-fixed">Inline user</a></div></dd></dl>
-  <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
-          <div class="record"><details id="psy-native-service-dsn-direct" class="observation" data-mode="direct">
-   <summary><span>Explicit user<small><span class="trial-mode">Direct</span>Keyword DSN</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. The explicit username won over the new service user. The original login was still valid. Service settings took priority over conflicting environment defaults.</p>
-
-    <pre><code>service=rotation user=app
-PGUSER=wrong
-PGPASSWORD=wrong
-PGSERVICEFILE=/run/postgres/pg_service.conf
-PGPASSFILE=/run/postgres/pgpass
-# pgpass
-127.0.0.1:5432:postgres:*:wrong
-# pg_service.conf
-[rotation]
-user=app
-password=VALUE</code></pre>
-    <div class="proof-links"><a href="#psy-native-service-dsn-direct">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/psy/check.py">Test source ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;psy&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="psy-native-service-kwargs-direct" class="observation" data-mode="direct">
-   <summary><span>Explicit user<small><span class="trial-mode">Direct</span>Arguments</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. The explicit username won over the new service user. The original login was still valid. Service settings took priority over conflicting environment defaults.</p>
-
-    <pre><code>service='rotation', user='app'
-PGUSER=wrong
-PGPASSWORD=wrong
-PGSERVICEFILE=/run/postgres/pg_service.conf
-PGPASSFILE=/run/postgres/pgpass
-# pgpass
-127.0.0.1:5432:postgres:*:wrong
-# pg_service.conf
-[rotation]
-user=app
-password=VALUE</code></pre>
-    <div class="proof-links"><a href="#psy-native-service-kwargs-direct">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/psy/check.py">Test source ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;psy&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="direct-psy-password-user" class="observation" data-mode="direct">
-   <summary><span>Inline user<small><span class="trial-mode">Direct</span>URI</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
-
-    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-psy-password-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/python_pool.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2103-L2116">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-psy-password-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="provider-psyasync-cert" class="observation" data-mode="asyncconnectionpool">
-   <summary><span>Direct Credential Provider<small><span class="trial-mode">AsyncConnectionPool</span>connection_class.connect</small></span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. Subclass AsyncConnection and supply fresh settings in its connect class method. The pool’s configure hook runs after login.</p>
-
-    <pre><code>AsyncConnectionPool(connection_class=CurrentConnection)</code></pre>
-    <div class="proof-links"><a href="#provider-psyasync-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/python/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/python/check.py">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;python&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="provider-psyasync-password" class="observation" data-mode="asyncconnectionpool">
-   <summary><span>Direct Credential Provider<small><span class="trial-mode">AsyncConnectionPool</span>connection_class.connect</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection authenticated with the replacement password. Subclass AsyncConnection and supply fresh settings in its connect class method. The pool’s configure hook runs after login.</p>
-
-    <pre><code>AsyncConnectionPool(connection_class=CurrentConnection)</code></pre>
-    <div class="proof-links"><a href="#provider-psyasync-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/python/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/python/check.py">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;python&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="provider-psyasync-username" class="observation" data-mode="asyncconnectionpool">
-   <summary><span>Direct Credential Provider<small><span class="trial-mode">AsyncConnectionPool</span>connection_class.connect</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection authenticated as the replacement role. Subclass AsyncConnection and supply fresh settings in its connect class method. The pool’s configure hook runs after login.</p>
-
-    <pre><code>AsyncConnectionPool(connection_class=CurrentConnection)</code></pre>
-    <div class="proof-links"><a href="#provider-psyasync-username">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/python/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/python/check.py">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;python&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="python-psyasync-fixed" class="observation" data-mode="asyncconnectionpool">
-   <summary><span>Inline user<small><span class="trial-mode">AsyncConnectionPool</span>URI</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. The password file contained both roles.</p>
-
-    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#python-psyasync-fixed">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/pools/check.py">Test source ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pools&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="provider-psy-cert" class="observation" data-mode="psycopg-pool">
-   <summary><span>Direct Credential Provider<small><span class="trial-mode">psycopg_pool</span>connection_class.connect</small></span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. Subclass Connection and supply fresh settings in its connect class method. The pool’s configure hook runs after login.</p>
-
-    <pre><code>ConnectionPool(connection_class=CurrentConnection)</code></pre>
-    <div class="proof-links"><a href="#provider-psy-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/python/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/python/check.py">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;python&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="provider-psy-password" class="observation" data-mode="psycopg-pool">
-   <summary><span>Direct Credential Provider<small><span class="trial-mode">psycopg_pool</span>connection_class.connect</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection authenticated with the replacement password. Subclass Connection and supply fresh settings in its connect class method. The pool’s configure hook runs after login.</p>
-
-    <pre><code>ConnectionPool(connection_class=CurrentConnection)</code></pre>
-    <div class="proof-links"><a href="#provider-psy-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/python/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/python/check.py">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;python&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="provider-psy-username" class="observation" data-mode="psycopg-pool">
-   <summary><span>Direct Credential Provider<small><span class="trial-mode">psycopg_pool</span>connection_class.connect</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection authenticated as the replacement role. Subclass Connection and supply fresh settings in its connect class method. The pool’s configure hook runs after login.</p>
-
-    <pre><code>ConnectionPool(connection_class=CurrentConnection)</code></pre>
-    <div class="proof-links"><a href="#provider-psy-username">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/python/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/python/check.py">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;python&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="psy-native-service-dsn-pooled" class="observation" data-mode="psycopg-pool">
-   <summary><span>Explicit user<small><span class="trial-mode">psycopg_pool</span>Keyword DSN</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. The explicit username won over the new service user. The original login was still valid. Service settings took priority over conflicting environment defaults.</p>
-
-    <pre><code>service=rotation user=app
-PGUSER=wrong
-PGPASSWORD=wrong
-PGSERVICEFILE=/run/postgres/pg_service.conf
-PGPASSFILE=/run/postgres/pgpass
-# pgpass
-127.0.0.1:5432:postgres:*:wrong
-# pg_service.conf
-[rotation]
-user=app
-password=VALUE</code></pre>
-    <div class="proof-links"><a href="#psy-native-service-dsn-pooled">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/psy/check.py">Test source ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;psy&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="psy-native-service-kwargs-pooled" class="observation" data-mode="psycopg-pool">
-   <summary><span>Explicit user<small><span class="trial-mode">psycopg_pool</span>Arguments</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. The explicit username won over the new service user. The original login was still valid. Service settings took priority over conflicting environment defaults.</p>
-
-    <pre><code>service='rotation', user='app'
-PGUSER=wrong
-PGPASSWORD=wrong
-PGSERVICEFILE=/run/postgres/pg_service.conf
-PGPASSFILE=/run/postgres/pgpass
-# pgpass
-127.0.0.1:5432:postgres:*:wrong
-# pg_service.conf
-[rotation]
-user=app
-password=VALUE</code></pre>
-    <div class="proof-links"><a href="#psy-native-service-kwargs-pooled">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/psy/check.py">Test source ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;psy&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-psy-password-user" class="observation" data-mode="psycopg-pool">
-   <summary><span>Inline user<small><span class="trial-mode">psycopg_pool</span>URI</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
-
-    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-psy-password-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/python_pool.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2103-L2116">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-psy-password-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="python-psyasyncsa-fixed" class="observation" data-mode="sqlalchemy-asyncadaptedqueuepool">
-   <summary><span>Inline user<small><span class="trial-mode">SQLAlchemy AsyncAdaptedQueuePool</span>SQLAlchemy URL</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. The password file contained both roles.</p>
-
-    <pre><code>postgresql+psycopg://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#python-psyasyncsa-fixed">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/pools/check.py">Test source ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pools&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="python-psysa-fixed" class="observation" data-mode="sqlalchemy-queuepool">
-   <summary><span>Inline user<small><span class="trial-mode">SQLAlchemy QueuePool</span>SQLAlchemy URL</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. The password file contained both roles.</p>
-
-    <pre><code>postgresql+psycopg://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#python-psysa-fixed">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/pools/check.py">Test source ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pools&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></details>
 
   <section class="precedence"><h2 id="precedence">Credential precedence</h2><dl class="choices"><dt>Username</dt><dd>An explicit user in the connection string or keyword arguments took priority over the service user. With the user omitted, the service definition took priority over <code>PGUSER</code>.<div class="rule-links"><a href="#psy-native-service-dsn-direct">Explicit in DSN</a> · <a href="#psy-native-service-kwargs-direct">Explicit argument · Direct</a> · <a href="#psy-native-service-dsn-pooled">Explicit in DSN · psycopg_pool</a> · <a href="#psy-native-service-pooled">Pool with user omitted</a> · <a href="#psy-native-service-kwargs-pooled">Explicit argument · psycopg_pool</a> · <a href="#psy-native-service-direct">Service over PGUSER</a></div></dd><dt>Service password</dt><dd>The password in the named service took priority over <code>PGPASSWORD</code> and the password file. Both fallback values were deliberately wrong.<div class="rule-links"><a href="#psy-native-service-password-direct">Direct</a> · <a href="#psy-native-service-password-pooled">psycopg_pool</a></div></dd><dt>Password file</dt><dd>The explicit <code>passfile</code> argument took priority over <code>PGPASSFILE</code>. The two paths held different passwords.<div class="rule-links"><a href="#psy-native-path-direct">Direct</a> · <a href="#psy-native-path-pooled">psycopg_pool</a></div></dd><dt>Omitted or blank</dt><dd>With no service or environment password, both psycopg.connect and psycopg_pool used the file when the password was omitted, <code>None</code> or empty.<div class="rule-links"><a href="#psy-native-omit-direct">Omitted</a> · <a href="#psy-native-none-direct">None</a> · <a href="#psy-native-blank-pooled">Empty string</a></div></dd><dt>Role selection</dt><dd>The password file matches the requested role. Adding a password for a second role left the original username in use. Omit the explicit username and PGUSER to let a named service choose the role.<div class="rule-links"><a href="#direct-psy-password-user">Explicit user · Direct</a> · <a href="#pooled-psy-password-user">Explicit user · psycopg_pool</a> · <a href="#python-psyasync-fixed">Explicit user · AsyncConnectionPool</a> · <a href="#python-psyasyncsa-fixed">Explicit user · SQLAlchemy AsyncAdaptedQueuePool</a> · <a href="#python-psysa-fixed">Explicit user · SQLAlchemy QueuePool</a> · <a href="#direct-psy-service-user">Service user · Direct</a> · <a href="#pooled-psy-service-user">Service user · psycopg_pool</a> · <a href="#python-psyasync-service">Service user · AsyncConnectionPool</a> · <a href="#python-psyasyncsa-service">Service user · SQLAlchemy AsyncAdaptedQueuePool</a> · <a href="#python-psysa-service">Service user · SQLAlchemy QueuePool</a></div></dd></dl></section>
   <section class="escaping">
@@ -746,7 +749,13 @@ password=VALUE</code></pre>
       </div>
     </details></div>
 
-  <section class="app-providers"><h2 id="app-credentials">App-supplied credentials</h2>
+  <section class="app-providers">
+    <h2 id="app-credentials">Rotating credentials in application code</h2>
+    <div class="callback-list">
+    <p><a class="api-docs" href="https://www.psycopg.org/psycopg3/docs/api/pool.html">Driver API documentation ↗</a> ·
+    <a href="../../guide/#callbacks">How these APIs work</a></p>
+    <p>Select a function or setting to see the tested configuration or source code.</p><strong>Credential callback</strong><ul data-kind="supply"><li><svg class="api-symbol" role="img" aria-label="Credential callback" viewBox="0 0 24 24" width="18" height="18"><title>Credential callback</title><path d="M11 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0h10v4m-4-4v3"/></svg> <a href="#provider-psy-kwargs-password"><code>kwargs()</code></a> · psycopg_pool</li><li><svg class="api-symbol" role="img" aria-label="Credential callback" viewBox="0 0 24 24" width="18" height="18"><title>Credential callback</title><path d="M11 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0h10v4m-4-4v3"/></svg> <a href="#provider-psy-conninfo-password"><code>conninfo()</code></a> · psycopg_pool</li><li><svg class="api-symbol" role="img" aria-label="Credential callback" viewBox="0 0 24 24" width="18" height="18"><title>Credential callback</title><path d="M11 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0h10v4m-4-4v3"/></svg> <a href="#provider-psyasync-kwargs-password"><code>kwargs()</code></a> · AsyncConnectionPool</li><li><svg class="api-symbol" role="img" aria-label="Credential callback" viewBox="0 0 24 24" width="18" height="18"><title>Credential callback</title><path d="M11 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0h10v4m-4-4v3"/></svg> <a href="#provider-psyasync-conninfo-password"><code>conninfo()</code></a> · AsyncConnectionPool</li></ul><strong>Connection factory</strong><ul data-kind="factory"><li><svg class="api-symbol" role="img" aria-label="Connection factory" viewBox="0 0 24 24" width="18" height="18"><title>Connection factory</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 6.5h7M17.5 3v7"/></svg> <a href="#provider-psy-password"><code>connection_class.connect</code></a> · psycopg_pool</li><li><svg class="api-symbol" role="img" aria-label="Connection factory" viewBox="0 0 24 24" width="18" height="18"><title>Connection factory</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 6.5h7M17.5 3v7"/></svg> <a href="#provider-psyasync-password"><code>connection_class.connect</code></a> · AsyncConnectionPool</li><li><svg class="api-symbol" role="img" aria-label="Connection factory" viewBox="0 0 24 24" width="18" height="18"><title>Connection factory</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 6.5h7M17.5 3v7"/></svg> <a href="#provider-psysa-password"><code>creator</code></a> · SQLAlchemy QueuePool</li><li><svg class="api-symbol" role="img" aria-label="Connection factory" viewBox="0 0 24 24" width="18" height="18"><title>Connection factory</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 6.5h7M17.5 3v7"/></svg> <a href="#provider-psyasyncsa-password"><code>async_creator</code></a> · SQLAlchemy AsyncAdaptedQueuePool</li></ul>
+  </div>
     <p>These tests show how your code can supply a new login, client identity or server CA
       when a pool opens a new connection.
       <a href="../../matrix/?controls=application-code&amp;driver=python-psycopg">Compare results</a></p>
@@ -811,12 +820,12 @@ password=VALUE</code></pre>
         </div>
         <div class="replay"><code>CASES=&quot;python&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
       </div></section>
+    <p id="direct-inputs"><strong>Direct connections with application code.</strong>
+      The app opens a connection when it needs one and closes it when done.
+      Each time, it can supply the current username and password and build a fresh TLS context
+      with the current client certificate, private key and server CA.
+      Blue checks indicate assumed support. We don’t test each combination individually.</p>
   </section>
-  <p id="direct-inputs"><strong>Direct connections with application code.</strong>
-    The app opens a connection when it needs one and closes it when done.
-    Each time, it can supply the current username and password and build a fresh TLS context
-    with the current client certificate, private key and server CA.
-    Blue checks indicate assumed support. We don’t test each combination individually.</p>
   <div class="proof-links">
     <a href="../../guide/#live-reload">Restart or reload</a>
     <a href="../../helpers/#delivery">Helper design requirements</a>

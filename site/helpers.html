@@ -2,13 +2,60 @@
   <h1>Credential helpers</h1>
   <p class="lead">
     A credential helper gets fresh credentials from a <a href="@/providers/">provider</a>
-    and writes them to local files for the app or driver to read.
+    and makes them available as local files the app or driver can read directly.
+    Helpers use configurable templates, built-in file formats or mounted Kubernetes Secrets.
   </p>
-  <p>It’s common to write your own helper. A <a href="#aws">simple script</a> can fetch
+  <p>It’s common to write your own helper. A <a href="@/guide/#spiffe">simple script</a> can fetch
     a token, format it for the driver and replace the file before the old token expires.</p>
   <!-- contents -->
 
-  <h2 id="projects">Open-source helpers</h2>
+  <h2 id="delivery">Helper design requirements</h2>
+  <h3>Match the file format to the driver</h3>
+  <p>Handle escaping for the target driver. For example, a token beginning with
+    <code>db.example:5432/</code> starts with <code>db.example\:5432/</code> in the last field of a
+    <a href="https://www.postgresql.org/docs/current/libpq-pgpass.html">libpq password file</a>.
+    Escape backslashes too.</p>
+  <p>Check the exact driver and version. In our tests,
+    <a href="@/drivers/python-asyncpg/#escaping">asyncpg</a> and
+    <a href="@/drivers/rust-sqlx/#escaping">SQLx</a> needed literal characters in that field.
+    Test the full token length on the first login.</p>
+
+  <h3>Replace files atomically</h3>
+  <p>Write to a temporary file in the destination directory, set ownership and permissions,
+    then use <code>mv</code> to replace the old file. Never modify a credential file in place.</p>
+  <p>For a sidecar, share the directory so the application sees replacement files.
+    When rotating multiple files, a connection might read a new certificate with an old key.
+    Test connections during rotation.</p>
+
+  <h3>Refresh early</h3>
+  <p>Have the first credential ready before the application starts. Refresh early enough
+    to allow several retries and any required application reload or restart.</p>
+  <p>For providers with complex lease management, use an existing helper such as
+    <a href="#vault">Vault Agent</a> or <a href="#openbao">OpenBao Agent</a>.</p>
+
+  <h3>Other best practices</h3>
+  <ul>
+    <li>Restrict access to credential files, including temporary files.</li>
+    <li>Keep credentials out of logs, command-line arguments and error messages.</li>
+    <li>Check for empty or incomplete credentials before replacing files.</li>
+    <li>Keep the last good file if a refresh fails.</li>
+    <li>Retry failed requests with backoff.</li>
+    <li>Monitor refresh failures and alert after repeated failures.</li>
+  </ul>
+
+  <aside class="provider-notes pool-warning" aria-labelledby="chaining-helpers">
+    <h3 id="chaining-helpers">Anti-pattern: Chaining credential helpers</h3>
+    <p>An AI coding assistant may suggest writing a helper that watches another helper’s
+      output file, reformats the credentials and writes a second file.</p>
+    <p>Avoid this pattern.</p>
+    <p>For example, instead of watching a JWT-SVID file written by SPIFFE Helper,
+      <a href="@/guide/#spiffe">fetch the token directly from the SPIRE Agent</a>
+      and write it to <code>.pgpass</code>.</p>
+    <p>If chaining is unavoidable, try to use a post-refresh hook to run the second helper
+      as soon as the first finishes writing.</p>
+  </aside>
+
+  <h2 id="projects">Credential helper projects</h2>
   <table class="resource-list" aria-labelledby="projects">
     <thead>
       <tr><th scope="col">Helper</th><th scope="col">What it writes</th></tr>
@@ -17,7 +64,7 @@
       <tr id="cert-manager">
         <th scope="row"><a href="https://cert-manager.io/docs/usage/certificate/">cert-manager</a>
           <small>Kubernetes</small></th>
-        <td>Renews the certificate in a Secret. Request <code>client auth</code> and set
+        <td>Updates <code>tls.crt</code> and <code>tls.key</code> in a Kubernetes Secret. Request <code>client auth</code> and set
           <code>rotationPolicy: Always</code> to replace the key too.</td>
       </tr>
       <tr id="csi">
@@ -33,8 +80,8 @@
       <tr id="cnpg">
         <th scope="row"><a href="https://cloudnative-pg.io/docs/1.31/declarative_role_management/">CloudNativePG</a>
           <small>Kubernetes</small></th>
-        <td>Renews a <code>DatabaseRole</code> certificate in a Secret containing
-          <code>tls.crt</code> and <code>tls.key</code>. Copies outside the cluster need separate updates.</td>
+        <td>Updates a Kubernetes Secret with a role’s certificate and key or generated password.
+          Set <code>duration</code> to rotate generated passwords. Copies outside the cluster need separate updates.</td>
       </tr>
       <tr id="gce">
         <th scope="row"><a href="https://docs.cloud.google.com/compute/docs/access/authenticate-workloads-over-mtls">Compute Engine guest agent</a>
@@ -53,6 +100,10 @@
           escapes fields and updates the file in place.
         </td>
       </tr>
+      <tr id="infisical">
+        <th scope="row"><a href="https://infisical.com/docs/cli/reference/agent">Infisical Agent</a></th>
+        <td>Uses <code>dynamicSecret</code> in a Go template to write leased database credentials to a file.</td>
+      </tr>
       <tr id="pod-certificate">
         <th scope="row"><a href="https://kubernetes.io/docs/concepts/storage/projected-volumes/#podcertificate">Kubernetes pod certificates</a>
           <small>Stable in 1.37</small></th>
@@ -64,7 +115,7 @@
           <a href="https://openbao.org/docs/agent-and-proxy/agent/template/">OpenBao Agent</a>
         </th>
         <td>
-          Writes leased secrets and refreshes certificates with <code>pkiCert</code>. For libpq on Unix, use
+          Uses templates to write static or dynamic database credentials and <code>pkiCert</code> to refresh certificates. For libpq on Unix, use
           <code>perms = "0600"</code> for the password file.
         </td>
       </tr>
@@ -84,6 +135,11 @@
           <a href="https://github.com/spiffe/spiffe-helper/releases/tag/v0.12.4">Version 0.12.4</a>
           added atomic replacement.
         </td>
+      </tr>
+      <tr id="vault">
+        <th scope="row"><a href="https://developer.hashicorp.com/vault/docs/agent-and-proxy/agent/template">Vault Agent</a></th>
+        <td>Renders static or dynamic database credentials from templates.
+          Use <code>pkiCert</code> and <code>writeToFile</code> for separate certificate and key files.</td>
       </tr>
     </tbody>
   </table>
@@ -173,7 +229,7 @@
         </th>
         <td>
           Vault Agent writes a properties file and asks Spring Cloud to
-          <a href="@/drivers/java-pgjdbc/#live-reload">refresh the data source</a> without restarting the app.
+          <a href="@/about/#spring-refresh">refresh the data source</a>. Check the <a href="@/guide/#pool-replacement">pool replacement warning</a>.
         </td>
       </tr>
       <tr>
@@ -187,38 +243,4 @@
       </tr>
     </tbody>
   </table>
-
-  <h2 id="delivery">Helper design requirements</h2>
-  <h3>Match the file format to the client</h3>
-  <p>
-    The helper handles escaping. For example, a token beginning with <code>db.example:5432/</code>
-    starts with <code>db.example\:5432/</code> in the last field of a
-    <a href="https://www.postgresql.org/docs/current/libpq-pgpass.html">libpq password file</a>.
-    Escape backslashes too. Check the exact driver and version before sharing one file across
-    clients. In our tests, <a href="@/drivers/python-asyncpg/#escaping">asyncpg</a> and
-    <a href="@/drivers/rust-sqlx/#escaping">SQLx</a> needed literal characters in that field.
-    Test the full token length on the first login.
-  </p>
-  <p>For a JWT-SVID login through a password file, the helper must format the token for the
-    file and the server must validate it.</p>
-  <h3>Publish a complete file at a stable path</h3>
-  <p>
-    Write a temporary regular file in the destination directory, set its ownership and permissions,
-    close it and rename it over the destination. Keep the last good file if refresh fails.
-    The app must be able to read the replacement. On Unix, libpq ignores password files that allow
-    group or public access. For a sidecar, share the directory so the app sees new files at the same path.
-  </p>
-  <p>
-    A rename covers one file at a time. A connection might read a new certificate with an old key.
-    Test connections during the change. If you use separate service and password files,
-    publish password entries for both valid users before switching the service file.
-    Remove the old entry after the transition.
-    My tests open the next connection after all files have been replaced.
-  </p>
-  <h3>Renew before expiry</h3>
-  <p>
-    Publish the first credential before the app starts. Allow time for retries and any required
-    reload or restart before the current credential expires. Monitor renewal failures because existing
-    sessions can stay healthy while new logins fail.
-  </p>
 </section>

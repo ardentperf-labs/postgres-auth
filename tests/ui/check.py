@@ -4,6 +4,7 @@ import json
 import re
 import subprocess
 import sys
+from textwrap import indent
 import xml.etree.ElementTree as ET
 
 from local_site import DOCS, HERE, INDEX, local_site
@@ -57,11 +58,13 @@ def check_static_pages(browser):
     license_url = INDEX + "LICENSE.txt"
     image = "assets/elephant-engraving.webp"
     assert (DOCS / image).is_file()
+    manifest = "guide/spire-pgpass.yaml.txt"
     notices = {
         INDEX + path.relative_to(DOCS).as_posix() for path in DOCS.rglob("*LICENSE.txt")
     }
     flagged, short_limits = set(), set()
     rotation_labels = {}
+    callback_labels, directory_labels = {}, {}
     live = json.loads((HERE.parent / "live/results.json").read_text())["results"]
     trials = {r["id"]: r for r in selected}
     additional = set()
@@ -95,7 +98,7 @@ def check_static_pages(browser):
         for link in page.locator("a").evaluate_all(
             "els => els.map(a => new URL(a.getAttribute('href'), document.baseURI).href)"
         ):
-            if link in notices:
+            if link in notices or link == INDEX + manifest:
                 assert (DOCS / link.removeprefix(INDEX)).read_text().strip()
             elif link.startswith(INDEX):
                 links.append((url, link))
@@ -112,9 +115,15 @@ def check_static_pages(browser):
         if url != INDEX:
             article = page.locator("main > .article.client-guide")
             if url == INDEX + "guide/":
+                assert article.locator('#spiffe a[href$=".yaml.txt"]').evaluate("a => a.href") == INDEX + manifest
+                config, env, script = article.locator("#spiffe pre code").all_text_contents()
+                example = (DOCS / manifest).read_text()
+                assert indent(config, " " * 4) in example
+                assert indent(env, " " * 6) in example
+                assert indent(script, " " * 10) in example
                 assert article.locator("h1 + .contents").count() == 1
             elif url == INDEX + "providers/":
-                assert article.locator("h1 + p:not(.lead) + #lifetimes").count() == 1
+                assert article.locator("h1 + p:not(.lead) + p + p + #local-retrieval + #lifetimes").count() == 1
             else:
                 assert article.locator("h1 ~ p.lead").count() == 1
             for region in ("header nav", "footer"):
@@ -129,7 +138,9 @@ def check_static_pages(browser):
             assert page.locator('header nav a[aria-current="page"]').evaluate(
                 "a => location.href.startsWith(a.href)"
             )
-        headings = page.locator("main h2").evaluate_all(
+        headings = page.locator(
+            "main h2, main h3[id]" if url == INDEX + "guide/" else "main h2"
+        ).evaluate_all(
             "titles => titles.map(h => ['#' + h.id, h.textContent])"
         )
         if headings:
@@ -140,6 +151,31 @@ def check_static_pages(browser):
             )
             assert entries == headings, url
         if url.startswith(directory) and url != directory:
+            headings = page.locator(".driver-page h2").evaluate_all("els => els.map(e => e.id)")
+            assert headings.index("interfaces") < headings.index("rotation")
+            assert headings[-1] == "app-credentials"
+            driver_id = url.rstrip("/").split("/")[-1]
+            assert page.locator(".driver-page .row a").evaluate_all(
+                "links => links.map(a => a.href)"
+            ) == [directory, INDEX + "matrix/?driver=" + driver_id]
+            assert page.locator(".app-providers .callback-list").count() == 1
+            assert page.locator(".api-docs").get_attribute("href").startswith("https://")
+            symbols = page.locator(".callback-list li svg[role=img]").evaluate_all(
+                "els => els.map(el => el.getAttribute('aria-label'))"
+            )
+            assert len(symbols) == page.locator(".callback-list li a").count()
+            callback_labels[url] = set(symbols)
+            assert not page.locator('a[href*="/tests/reload/Replace"], a[href*="/Handoff.java"]').count()
+            assert not page.locator('[data-kind="live"][data-connection="pooled"]:not([data-group="lisp"])').count()
+            if url.endswith(("/java-pgjdbc/", "/common-lisp-cl-postgres/")):
+                warning = page.locator("#idle-connections.pool-warning")
+                assert warning.evaluate(
+                    "e=>!!(e.compareDocumentPosition(document.querySelector('#rotation')) & 4)"
+                )
+                checkout = "checkout-c3p0" if url.endswith("/java-pgjdbc/") else "provider-lisp"
+                for field in ("username", "password"):
+                    assert warning.locator(f'a[href="#{checkout}-{field}"]').count() == 1
+                assert page.locator('#idle-connections a[href$="/guide/#pool-replacement"]').count()
             table = page.locator("h1 + .capabilities table")
             assert table.locator("th[scope=colgroup]").all_text_contents() == [
                 "Settings only",
@@ -272,10 +308,6 @@ def check_static_pages(browser):
                 ), key
                 assert source.endswith("/tests/" + reviewed[key]["clientFile"]), key
                 evidence[key] = url + "#" + key
-            context = page.locator("#app-credentials + p").inner_text()
-            assert (
-                "your code" in context and "pool opens a new connection" in context
-            ), url
             assert page.locator(".app-pool").evaluate_all(
                 "els=>els.every(e=>e.querySelector('.app-field'))"
             )
@@ -315,16 +347,6 @@ def check_static_pages(browser):
                 }""")
                 assert page.locator("#runtime-limits-trust").count()
                 assert not page.locator("#rotation-failed-trust").count()
-            if url.endswith("/common-lisp-cl-postgres/"):
-                assert page.locator("#idle-connections").evaluate(
-                    "e=>e.nextElementSibling !== null && !!(e.compareDocumentPosition(document.querySelector('#rotation')) & 4)"
-                )
-                assert all(
-                    page.locator(
-                        f'#idle-connections a[href="#provider-lisp-{field}"]'
-                    ).count()
-                    for field in ("username", "password")
-                )
             if url.endswith("/java-pgjdbc/"):
                 assert (
                     "setAlternateUsernameAllowed(true)"
@@ -457,24 +479,55 @@ def check_static_pages(browser):
             assert page.locator("h1").inner_text() == "Rotate Postgres credentials"
             assert page.locator("article > h2").all_text_contents() == [
                 "How credentials reach your app",
-                "Credential values vs. file references",
-                "Automatic rotation, reload or restart?",
-                "App settings for credential files",
-                "Java and Go examples",
+                "Configuring an existing application",
+                "Writing Applications that Support Credential Rotation",
+            ]
+            assert page.locator("article h3[id]").all_text_contents() == [
+                "Passing credentials by value versus reference",
+                "Credential rotation and application restarts",
+                "Step 1 · Identify the driver",
+                "Step 2 · Identify the available connection settings",
+                "Step 3 · Test for automatic rotation",
+                "Step 4 · Plan for scheduled restarts",
+                "Configuration examples for existing applications",
+                "Building for one credential provider",
+                "Building for multiple credential providers",
+                "Periodically refreshing credentials",
+                "Driver APIs for credential rotation",
+                "Testing credential rotation",
+                "Anti-pattern: Replacing the pool on every rotation",
             ]
             assert page.locator(
-                "#decision ~ .rotation-flow ~ #live-reload ~ #controls"
+                "#overview ~ .architecture + .guide-paths + h3#setup ~ h3#decision"
+                " ~ #live-reload ~ .rotation-flow + #existing-apps"
             ).count()
+            assert page.locator("#existing-apps ~ p + dl#controls ~ #compatibility").count() == 1
+            paths = page.get_by_role("navigation", name="Which situation applies to you?")
+            assert paths.locator("a").evaluate_all("links => links.map(a => a.hash)") == [
+                "#existing-apps", "#one-provider", "#multiple-providers"
+            ]
             assert not page.locator(".driver-list").count()
             assert page.locator(
                 "#examples ~ details:not([open]) > summary"
             ).all_text_contents() == [
-                "Java with OpenBao or Vault",
-                "Go with SPIFFE Helper",
+                "Java application with OpenBao or Vault",
+                "Go application with a SPIRE sidecar",
             ]
             viewport = page.viewport_size
             for width in (390, 1024):
                 page.set_viewport_size({"width": width, "height": 800})
+                outcomes = page.locator(".rotation-flow svg:visible > g.answer:last-child")
+                assert outcomes.evaluate("""group => [...group.querySelectorAll('rect')].map(box => {
+                    const labels = []
+                    for (let line = box.nextElementSibling; line?.tagName === 'text'; line = line.nextElementSibling) {
+                        if (line.getComputedTextLength() > box.width.baseVal.value - 8) throw Error(line.textContent)
+                        labels.push(line.textContent)
+                    }
+                    return labels.join(' ')
+                })""") == ["Driver automatic rotation", "App live reload", "App restart"]
+                for link, level in zip(paths.get_by_role("link").all(), ("h2", "h3", "h3"), strict=True):
+                    link.click()
+                    assert page.locator(f"article > {level}:target").count() == 1
                 targets = page.locator(".architecture a:visible")
                 assert targets.evaluate_all(
                     "els => els.map(a => new URL(a.getAttribute('href'), document.baseURI).href)"
@@ -530,6 +583,8 @@ def check_static_pages(browser):
                 "certmonger",
                 "cnpg",
                 "gce",
+                "infisical",
+                "vault",
                 "pod-certificate",
                 "smallstep",
                 "pam",
@@ -537,6 +592,20 @@ def check_static_pages(browser):
         if url == INDEX + "providers/":
             assert page.locator("h1").inner_text() == "Credential providers"
             providers = page.locator('table[aria-labelledby="providers"]')
+            assert providers.locator("thead th").last.inner_text() == "Local credential retrieval"
+            assert providers.locator("tbody tr").evaluate_all(
+                """rows => rows.every(row => row.cells.length === 4 &&
+                    (row.cells[3].textContent === '—' || row.cells[3].querySelector(
+                        'a[href^="https://"], a[href^="../helpers/#"]')))"""
+            )
+            viewport = page.viewport_size
+            for width in (320, 1280):
+                page.set_viewport_size({"width": width, "height": 800})
+                check_width(page)
+                assert providers.locator("tbody td:last-child").evaluate_all(
+                    "cells => cells.every(cell => cell.scrollWidth <= cell.clientWidth + 1)"
+                )
+            page.set_viewport_size(viewport)
             names = providers.locator("tbody th > a:first-child").all_inner_texts()
             assert len(names) == providers.locator("tbody tr").count()
             assert names == sorted(names, key=str.casefold)
@@ -563,18 +632,41 @@ def check_static_pages(browser):
             )
         if url == directory:
             assert page.locator(".rotation-filters").is_hidden()
+            directory_labels = {
+                driver: set(symbols)
+                for driver, symbols in page.locator(".driver-list li").evaluate_all(
+                    """items=>items.map(li=>[li.firstElementChild.href,
+                    [...li.querySelectorAll('.callback-badges:last-child svg')].map(el=>el.getAttribute('aria-label'))])"""
+                )
+            }
             initial_labels = visible_labels(page)
             assert page.locator(".driver-list [data-rotations]").evaluate_all(
                 """links => links.every(a => a.href === a.closest("li").firstElementChild.href &&
                     a.tabIndex === 0 && !a.parentElement.querySelector("[data-rotations] ~ .length-flag") &&
-                    (a.textContent !== "Restart" || a === a.parentElement.lastElementChild))"""
+                    (a.textContent !== "Restart" || !a.nextElementSibling?.matches("[data-rotations]")))"""
             )
-            assert page.locator(".client-guide > p > span").evaluate_all(
+            assert page.locator(".driver-directory > p > span[class$='-flag']").evaluate_all(
                 "els => new Set(els.map(e => getComputedStyle(e).backgroundColor)).size === 3"
             )
             for width in (320, 1280):
                 page.set_viewport_size({"width": width, "height": 800})
                 check_width(page)
+                assert page.locator(".callback-key svg").count() == 5
+                assert page.locator(".callback-key span").evaluate_all(
+                    """items => items.every(item => {
+                        const box = item.getBoundingClientRect()
+                        const key = item.parentElement.getBoundingClientRect()
+                        return box.left >= key.left && box.right <= key.right
+                    })"""
+                )
+                assert page.locator(".callback-badges svg").evaluate_all(
+                    """icons => icons.length && icons.every(icon => {
+                        const box = icon.getBoundingClientRect()
+                        const path = icon.querySelector("path")
+                        return box.width === 18 && box.height === 18 &&
+                            path.getTotalLength() > 0 && getComputedStyle(path).stroke !== "none"
+                    })"""
+                )
             assert (
                 "Rails"
                 in page.locator(
@@ -646,6 +738,13 @@ def check_static_pages(browser):
     assert {"rails-url", "rails-erb"} <= fixed & cited
     assert sizes["rails-passfile"]["1048576"] == "accepted"
     assert sizes["provider-tao-password"]["1048576"] == "accepted"
+    assert directory_labels == callback_labels
+    assert callback_labels[directory + "javascript-node-postgres/"] == {"Credential callback", "Credential cache refresh", "Connection factory"}
+    assert callback_labels[directory + "go-pgx/"] == {"Credential callback", "Credential cache refresh"}
+    assert callback_labels[directory + "go-lib-pq/"] == {"Connection factory"}
+    assert callback_labels[directory + "csharp-npgsql/"] == {"Credential callback", "Runtime credential update"}
+    assert callback_labels[directory + "rust-sqlx/"] == {"Runtime credential update"}
+    assert callback_labels[directory + "java-pgjdbc/"] == {"Credential callback", "Connection factory", "Runtime credential update", "Connection pool checkout arguments"}
     assert set(evidence) == reviewed.keys(), set(evidence) ^ reviewed.keys()
     assert len(rows) == len(matrix_ids) and {r[0] for r in rows} == matrix_ids
     assert {
@@ -1185,7 +1284,7 @@ def check(browser):
         page.click("a.brand")
         page.wait_for_selector("#home")
     page.click(".poster")
-    page.get_by_role("main").get_by_role("link", name="Compatibility matrix").click()
+    page.get_by_role("navigation", name="Primary").get_by_role("link", name="Matrix").click()
     page.wait_for_selector(".table table")
     rows = page.locator(".table tbody tr:visible")
     assert rows.count() == count
@@ -1321,7 +1420,7 @@ def check(browser):
     assert page.url == filtered and rows.all_text_contents() == expected
     rows.first.locator("td:nth-child(4)").click()
     page.wait_for_url(target)
-    page.click(".back")
+    page.click(".driver-page .row a:last-child")
     assert page.url == INDEX + "matrix/?driver=go-pgx"
     assert rows.count() > len(expected)
     rows.first.locator(".language").click()
@@ -1338,7 +1437,7 @@ def check(browser):
     page.set_viewport_size({"width": 320, "height": 800})
     page.goto(INDEX + "guide/")
     page.get_by_role("navigation", name="On this page").get_by_role(
-        "link", name="Java and Go examples"
+        "link", name="Configuration examples for existing applications"
     ).click()
     page.wait_for_selector("#examples:target")
     examples = page.locator(".guide-example")

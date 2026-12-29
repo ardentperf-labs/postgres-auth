@@ -1,6 +1,8 @@
 // Render all public pages from the validated integration report. No browser or database required.
 const renderPrecedence = require("./precedence.cjs");
 const renderEscaping = require("./escaping.cjs");
+const callbacks = require("./callbacks.cjs");
+const driverDocs = require("./driver-docs.cjs");
 const renderReload = require("./reload.cjs");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -9,6 +11,44 @@ const root = path.join(__dirname, "../docs");
 const domain = fs.readFileSync(path.join(root, "CNAME"), "utf8").trim();
 const origin = `https://${domain}/`;
 const repo = "https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/";
+
+function idleWarning(id) {
+  const pool = {
+    "java-pgjdbc": {
+      name: "c3p0",
+      checkout: "checkout-c3p0",
+      limit: "maxPoolSize",
+      test: "java/check.py",
+      cleanup: `<code>resetPoolManager(false)</code> closed three idle sessions.
+        The checked-out connection stayed usable and closed on return.`,
+    },
+    "common-lisp-cl-postgres": {
+      name: "Postmodern",
+      checkout: "provider-lisp",
+      limit: "*max-pool-size*",
+      test: "other/idle.py",
+      cleanup: `<code>postmodern:clear-connection-pool</code> closes idle connections in all
+        Postmodern pools in the process. The checked-out connection returned to its old pool.
+        A second clear closed it.`,
+    },
+  }[id];
+  if (!pool) return "";
+  return `
+  <aside class="provider-notes pool-warning" id="idle-connections" role="note" aria-labelledby="idle-connections-title">
+    <strong id="idle-connections-title">${pool.name} can accumulate idle sessions after rotation</strong>
+    <p>Supplying a new <a href="#${pool.checkout}-username">username</a> or
+      <a href="#${pool.checkout}-password">password</a> at checkout selects a separate internal pool.
+      <code>${pool.limit}</code> applies to each pool separately. Idle sessions in earlier pools
+      still occupy Postgres connection slots.</p>
+    <p>In our <a href="${repo}extensions/${pool.test}">cleanup test</a>, three login changes
+      left four idle sessions despite a limit of one per pool. We checked out one connection
+      before cleanup. ${pool.cleanup}</p>
+    <p>Monitor idle sessions in <code>pg_stat_activity</code> and check again after
+      outstanding connections return.</p>
+    <a href="@/guide/#pool-replacement">How to limit the impact of multiple pools</a>
+  </aside>`;
+}
+
 const symbols = {
   connection: "M9 15l6-6m-3-3 2-2a4 4 0 0 1 6 6l-3 3M7 11l-3 3a4 4 0 0 0 6 6l2-2",
   system: "M3 4h18v13H3zM12 17v3m-4 0h8",
@@ -186,6 +226,10 @@ function rotationFlags(id, url, name) {
   return badge("Reload", reload) + badge("Restart", restart);
 }
 
+const hooks = new Map([...drivers.keys()].map(id => {
+  if (!driverDocs[id]?.startsWith("https://")) throw Error("Missing API documentation for " + id);
+  return [id, callbacks.inventory([...data.cases, ...data.extraHooks].filter(row => key(row) === id), mode, repo)];
+}));
 const directory = [...drivers.values()]
   .map(([c]) => {
     const name = esc(label(c)) + (key(c) === "ruby-ruby-pg" ? " (Rails)" : "");
@@ -195,7 +239,9 @@ const directory = [...drivers.values()]
     const flag = limited
       ? `<a class="length-flag" href="${url}#lengths" aria-label="Below 1 MiB · ${name} password limits">Below 1 MiB</a>`
       : "";
-    return `<li><a href="${url}">${languageIcon(language(c))}<span>${name}</span></a>${flag}${rotationFlags(key(c), url, name)}</li>`;
+    const badges = callbacks.badges(hooks.get(key(c)));
+    const link = badges ? `<a class="callback-badges" href="${url}#app-credentials">${badges}</a>` : "";
+    return `<li><a href="${url}">${languageIcon(language(c))}<span>${name}</span></a>${flag}${rotationFlags(key(c), url, name)}${link}</li>`;
   })
   .join("");
 const manualOutcome = "Restart/reload required";
@@ -269,7 +315,7 @@ function matrixRow(c, i) {
     types[kind],
     kind === "libpq" ? "" : "without-libpq",
     c.method === "password" ? "token iam" : "",
-    c.dynamic ? "dynamic vault openbao" : "",
+    c.dynamic ? "dynamic openbao vault" : "",
     language(c) === "Go" ? "golang" : "",
     c.suite === "go" && /-(cert|jwt|environment|override)$/.test(c.id) ? "spiffe" : "",
     c.method === "cert" ? "mtls key" : "",
@@ -336,7 +382,7 @@ function observation(c) {
     : "";
   const command = c.replay;
   const note = c.dynamic
-    ? ` The separate Vault and OpenBao trials with two new login pairs ${c.dynamic === "fresh" ? "used the replacement role" : "kept the original role"}.`
+    ? ` The separate OpenBao and Vault trials with two new login pairs ${c.dynamic === "fresh" ? "used the replacement role" : "kept the original role"}.`
     : "";
   const clientFile =
     c.clientFile || { go: "native/go/probe.go", jdbc: "native/jdbc/NativeJdbcCheck.java" }[c.suite];
@@ -459,10 +505,10 @@ const navigation = ["guide", "providers", "helpers", "drivers", "matrix", "about
   .map((route) => `<a href="@/${route}/">${route[0].toUpperCase() + route.slice(1)}</a>`)
   .join("");
 // Build the local navigation after optional driver sections have been rendered.
-function contents(html) {
+function contents(html, guide) {
   const links = Array.from(
-    html.matchAll(/<h2 id="([\w-]+)">([^<]+)<\/h2>/g),
-    ([, id, title]) => `<li><a href="#${id}">${title}</a></li>`,
+    html.matchAll(guide ? /<h[23] id="([\w-]+)">([^<]+)<\/h[23]>/g : /<h2 id="([\w-]+)">([^<]+)<\/h2>/g),
+    ([tag, id, title]) => `<li${tag.startsWith("<h3") ? ' class="subheading"' : ""}><a href="#${id}">${title}</a></li>`,
   );
   return `<div class="contents">
     <nav aria-labelledby="contents-title">
@@ -477,7 +523,7 @@ function writeHtml(route, html) {
 }
 const pages = new Set();
 function writePage(route, title, description, content) {
-  content = content.replace("<!-- contents -->", () => contents(content));
+  content = content.replace("<!-- contents -->", () => contents(content, route === "guide/"));
   const name = route.split("/")[0] || "home";
   const prefix = "../".repeat(route.split("/").length - 1) || "./";
   const url = origin + route;
@@ -537,13 +583,9 @@ function providerSection(id) {
   const providers = data.cases.filter((c) => appExample(c) && key(c) === id)
     .sort((a, b) => priority(a) - priority(b));
   const pools = Map.groupBy(providers, mode);
-  const heading = '<h2 id="app-credentials">App-supplied credentials</h2>';
   if (!providers.length)
-    return `<section class="app-providers">${heading}
-      <p>App-supplied credentials come from your code when a pool opens a new connection.
-        ${data.cases.some((r) => key(r) === id && r.connection === "pooled")
-          ? "No application example is published for this pool." : "Only direct connections were tested for this driver."}</p>
-    </section>`;
+    return data.cases.some((r) => key(r) === id && r.connection === "pooled")
+      ? "" : "<p>Only direct connections were tested for this driver.</p>";
   const blocks = Array.from(pools, ([name, tests]) => {
     const configs = Map.groupBy(tests, (c) => JSON.stringify([c.action, c.interface, c.setting, c.clientFile]));
     const settings = Array.from(configs.values(), (trials) => {
@@ -586,12 +628,10 @@ function providerSection(id) {
     }[tests[0].group] || "";
     return `<section class="app-pool"><h3>${esc(name)}</h3>${settings}${caveat}</section>`;
   }).join("");
-  return `<section class="app-providers">${heading}
-    <p>These tests show how your code can supply a new login, client identity or server CA
+  return `<p>These tests show how your code can supply a new login, client identity or server CA
       when a pool opens a new connection.
       <a href="@/matrix/?controls=application-code&amp;driver=${id}">Compare results</a></p>
-    ${blocks}
-  </section>`;
+    ${blocks}`;
 }
 
 // Direct application inputs are assumptions, never matrix observations.
@@ -648,7 +688,7 @@ function driverPage(id, rows) {
   const precedence = renderPrecedence(id, data.cases.filter((r) => key(r) === id), mode, ruleTests);
   const escaping = renderEscaping(rows, initial, data.clients[c.group], repo, ruleTests);
   if (pending.size) throw Error("Uncited first-login evidence " + [...pending][0].id);
-  const reload = renderReload(id, rows, data.reloadExamples, repo, esc(data.springProperties));
+  const reload = renderReload(id, rows, data.reloadExamples, repo);
   const trials = rows.filter(published);
   const checks = rows.filter((r) => r.placement === "support");
   const methods = Object.keys(rotations).filter((m) => trials.some((r) => r.method === m));
@@ -722,31 +762,9 @@ function driverPage(id, rows) {
       driver: esc(display(c.group)),
       logo: languageIcon(language(c)),
       capabilities: capabilityTable(id),
+      callbacks: callbacks.section(hooks.get(id), driverDocs[id], esc),
       summary: summary || versions,
-      warning: id === "common-lisp-cl-postgres" ? `
-  <aside class="provider-notes" id="idle-connections" role="note" aria-labelledby="idle-connections-title"
-    style="background: var(--gold); border-inline-start: 4px solid var(--amber)">
-    <strong id="idle-connections-title" style="display: block; margin-bottom: 6px; font-size: 18px; color: var(--amber)">
-      Idle connections can accumulate after rotation
-    </strong>
-    When your app supplies a new <a href="#provider-lisp-username">username</a> or
-    <a href="#provider-lisp-password">password</a> at checkout, Postmodern selects a different pool.
-    Idle sessions in earlier pools can still occupy Postgres connection slots.
-    <code>*max-pool-size*</code> applies to each pool separately.
-    <p style="margin: 10px 0 0; color: inherit">Monitor idle sessions in <code>pg_stat_activity</code>.
-      <code>postmodern:clear-connection-pool</code> closes idle connections in all Postmodern pools
-      in the process. Connections still in use can return to their old pools afterward.</p>
-    <p>With a limit of one per pool, three login changes left four idle backends. Clearing with
-      one checkout held left one session after its return. A second clear closed it.
-      <a href="${repo}extensions/other/idle.py">Idle-session test ↗</a></p>
-  </aside>` : id === "java-pgjdbc" ? `
-  <aside class="provider-notes" id="idle-connections" role="note" aria-labelledby="idle-connections-title">
-    <strong id="idle-connections-title">c3p0 can accumulate idle sessions</strong>
-    <p>Passing a new login at checkout selects a separate internal pool. With <code>maxPoolSize=1</code>,
-      three changes left four idle backends. In the <a href="${repo}extensions/java/check.py">cleanup test</a>,
-      <code>resetPoolManager(false)</code> closed three idle sessions. The outstanding connection
-      stayed usable and closed on return.</p>
-  </aside>` : "",
+      warning: idleWarning(id),
       versions: summary ? `<p class="versions">${versions}</p>` : "",
       modes: selector,
       examples: runtime.examples(id, mode, replay),
@@ -756,7 +774,7 @@ function driverPage(id, rows) {
         ? `<details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
           <div class="record">${checks.map(observation).join("")}</div></details>`
         : "",
-      results: results || '<p>See <a href="#app-credentials">app-supplied credentials</a> for the tested rotation interfaces. The startup checks below keep the original inputs.</p>',
+      results: results || '<p>See <a href="#app-credentials">how to rotate credentials in application code</a>. The startup checks above keep the original inputs.</p>',
       runtime: runtime.section(id),
       reload,
       providers: providerSection(id),
@@ -776,9 +794,9 @@ writePage(
 writePage(
   "guide/",
   "Rotate Postgres credentials",
-  "Configure an existing Postgres app to use rotating credentials. Choose between automatic rotation, live reload and restarts.",
+  "Configure credential rotation for an existing Postgres app or build an app that works with one or multiple credential providers.",
   template("guide", {
-    manualOutcome,
+    ...callbacks.labels,
     "rotation-flow": read("rotation-flow"),
     architecture: read("architecture"),
   }),
@@ -799,7 +817,7 @@ writePage(
   "drivers/",
   "Drivers",
   "Find Postgres driver settings, credential sources, rotation results and measured password limits by language and driver.",
-  template("drivers", { directory, rotationFilters }),
+  template("drivers", { directory, rotationFilters, ...callbacks.labels }),
 );
 writePage(
   "matrix/",

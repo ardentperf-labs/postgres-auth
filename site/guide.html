@@ -30,14 +30,30 @@
     renewal so your app always has a valid credential, even when credentials expire
     in minutes.</p>
   {{architecture}}
-  <h2 id="setup">Credential values vs. file references</h2>
-  <p>Most apps read their settings once at startup. For each credential, check who reads
-    the file and when they read it again.</p>
-  <p>Both apps and drivers can receive a credential or a reference to it.
-    Here are some examples of how an app might pass credentials to the driver.</p>
+  <nav class="provider-notes guide-paths" aria-labelledby="situation">
+    <strong id="situation">Which situation applies to you?</strong>
+    <a href="#existing-apps">I’m configuring an existing application</a>
+    <a href="#one-provider">I’m building an app for one credential provider</a>
+    <a href="#multiple-providers">I’m building an app for multiple credential providers</a>
+  </nav>
+
+  <h3 id="setup">Passing credentials by value versus reference</h3>
+  <p>Many existing applications were never designed or tested for credential rotation.
+    Without access to the source code, discovering how to rotate credentials may take some investigation.</p>
+  <p>If a helper can update saved credentials and the app starts at boot, an
+    <strong>automated unattended weekly reboot</strong>
+    is almost always workable for legacy applications.</p>
+  <p>But the driver may support automatic runtime rotation, even if the legacy app reads its settings
+    only at startup. Understanding pass by reference helps you spot configuration options
+    that let the driver pick up new credentials without restarts.</p>
+  <p><strong>This concept is also useful if you’re building an application for multiple
+    credential providers.</strong> It helps you spot designs that can let your customers
+    rotate credentials automatically without requiring you to integrate with every credential
+    provider.</p>
+  <p>Here are some examples of how an app might pass credentials to the driver:</p>
   <div class="compare-inputs">
     <section>
-      <h3>Pass by value</h3>
+      <h4>Pass by value</h4>
       <code>user=orders_api password=VALUE</code>
       <p>The app passes the username and password once at startup.
         If a connection pool later needs to grow by adding new connections,
@@ -45,7 +61,7 @@
       <p>This can fail if the credential has rotated.</p>
     </section>
     <section>
-      <h3>Pass by reference</h3>
+      <h4>Pass by reference</h4>
       <code>service=orders</code>
       <p>The app passes a service name once at startup.
         A helper can replace the login in the <a href="#named-service">service file</a>.</p>
@@ -53,39 +69,52 @@
         when the pool opened a new connection.</p>
     </section>
   </div>
-  <p>If you control the app’s source code, you can often
-    fetch credentials directly from the provider without external processes or local files.
-    To see how to pass updated credentials to your pool, check the
-    <strong>Application code</strong> columns on <a href="@/drivers/">your driver’s page</a>.</p>
-  <p>Most pools we tested support callbacks that let the app supply fresh credentials
-    or signal when cached credentials need to be refreshed.</p>
-  <h2 id="decision">Automatic rotation, reload or restart?</h2>
-  <p>Most rotations of secrets keep the same username. Among <a href="@/providers/">providers listed here</a>,
-    only dynamic database roles and alternating users change it.</p>
-  {{rotation-flow}}
-  <p id="verify"><strong>Automatic rotation</strong> means the driver uses the new credentials
-    on its next connection. With a pool, make sure the app
-    <a href="@/about/#reconnect">opens a new connection</a> instead of reusing an old one.</p>
-  <p id="live-reload"><strong>{{manualOutcome}}</strong> in the matrix means the driver or pool
-    didn’t pick up the change on its own. If your app supports <a href="@/about/#live-reload">live reload</a>
-    for database logins, it can apply the new settings while running. Otherwise, restart the app.</p>
-  <p>Restarting constantly is impractical.
-    <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html">RDS IAM tokens</a>
-    last <strong>15 minutes</strong>.
-    <a href="https://spiffe.io/docs/latest/deploying/spire_server/">SPIFFE JWT-SVIDs issued by SPIRE</a>
-    last <strong>5 minutes</strong> by default. Tokens this short-lived work best with
-    automatic rotation or live reload.</p>
-  <p>If your app needs a restart to pick up new credentials, choose a
-    <a href="@/providers/">provider</a> such as OpenBao or Vault that lets you match credential
-    lifetimes to your maintenance schedule. With a weekly maintenance window, consider rotating
-    <strong>every three to four weeks</strong>.
-    Leave time to retry before the old credentials expire.</p>
-  <p>Restarts are most often required with vendor-packaged commercial off-the-shelf (COTS)
-    software that reads credentials only at startup.</p>
 
-  <h2 id="controls">App settings for credential files</h2>
-  <p>Start with the database settings your application lets you change.</p>
-  <dl class="choices">
+  <h3 id="decision">Credential rotation and application restarts</h3>
+  <p>Avoiding app restarts depends on which credentials need to be rotated, what
+    capabilities the driver has, and whether the application has extra code to support
+    live rotation.</p>
+  <ul id="live-reload">
+    <li id="verify"><strong>Driver automatic rotation</strong> — The driver picks up new
+      credentials using configuration settings alone. No application code is required for rotation.</li>
+    <li><strong>App live reload</strong> — The application contains code that calls driver
+      or pool APIs to supply updated credentials.</li>
+    <li><strong>App restart</strong> — The application must restart to pick up updated credentials.</li>
+  </ul>
+  <p>The available strategies can differ by credential. For example, a password might
+    rotate automatically while a username change requires application code or a restart.</p>
+  {{rotation-flow}}
+
+  <h2 id="existing-apps">Configuring an existing application</h2>
+  <p>For vendor-packaged commercial off-the-shelf (COTS) software, avoiding app restarts
+    depends on which credentials you need to rotate, which database driver your app uses
+    and how the app uses it.</p>
+  <p>Your choice of <a href="@/providers/">credential provider</a> also matters.
+    <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html">RDS IAM tokens</a>
+    last 15 minutes and
+    <a href="https://spiffe.io/docs/latest/deploying/spire_server/">SPIFFE JWT-SVIDs issued by SPIRE</a>
+    last 5 minutes by default. Tokens like these work best with automatic rotation or live
+    reload - but what if your app and driver don't support it? Restarting constantly is
+    impractical. You can still improve on annual manual updates. Plan for automated
+    unattended weekly reboots at a defined time and choose a provider that lets you
+    <a href="#restarts">rotate credentials on every reboot</a> and set a maximum
+    credential lifetime of three or four weeks.</p>
+  <p><strong>This even applies to open source software.</strong> Maintaining a custom build means owning
+    the build toolchain and CI pipeline, troubleshooting build failures and merging
+    upstream fixes with local changes. Many organizations prefer trusted upstream binaries
+    and treat them like vendor-packaged software.</p>
+
+  <h3 id="identify-driver">Step 1 · Identify the driver</h3>
+  <p>Check the application’s documentation or settings.
+    In some cases, you supply and update the driver yourself so it will be obvious.</p>
+  <p>An important factor is whether the app uses connection pooling.
+    <a href="@/drivers/">Driver pages on this site</a> list known configurations. This should inform how to test
+    your app behavior with rotation.</p>
+
+  <h3 id="connection-settings">Step 2 · Identify the available connection settings</h3>
+  <p>Can you only configure a username, password and hostname? Do you have the option of
+    supplying a custom connection string? A list of things to look for:</p>
+  <dl id="controls" class="choices">
     <dt id="named-service">Connection string</dt>
     <dd>A complete connection string can give you access to extra driver settings.
       <ul>
@@ -97,8 +126,7 @@
     <dt>Username and password fields</dt>
     <dd>If the password is optional, omit it. The driver may automatically look for a password file.
       An empty password and an omitted password can behave differently.
-      If both fields are required, you’ll generally need to
-      <a href="#live-reload">reload or restart the app</a>.</dd>
+      If both fields are required, plan for a <a href="#restarts">restart</a>.</dd>
     <dt>Environment variables</dt>
     <dd>A helper can replace a file, but it can’t update a variable the app inherited at startup.
       If only the password changes, keep <code>PGUSER</code> fixed and set
@@ -109,99 +137,223 @@
     <dd>If the app accepts paths to a client certificate and private key, have the helper
       replace those files. Check rotation of the server’s certificate authority (CA) separately.</dd>
   </dl>
-  <h3>Check compatibility</h3>
-  <p><a href="@/drivers/">Find your driver</a>. In the table at the top of its page,
-    find the row for your pool or use <strong>Direct</strong> if you don’t use a pool.
-    Under <strong>Settings only</strong>, look for a check mark for each credential that changes.</p>
-  <p><strong>A driver that accepts a file may still cache its contents.</strong>
-    See the rotation results on the same page for the exact settings we tested.</p>
-  <p id="lengths">Driver pages also explain which settings take precedence,
-    how to quote and escape special characters, and how long passwords can be.</p>
 
-  <p>To compare drivers and pools, use the <a href="@/matrix/">compatibility matrix</a>.</p>
+  <h3 id="compatibility">Step 3 · Test for automatic rotation</h3>
+  <p>Your goal is to find a configuration that reliably picks up new credentials without
+    restarting the app.</p>
+  <p><a href="@/drivers/">Open your driver’s page</a>. Under <strong>Settings only</strong>, look for check marks
+    for each credential you rotate. Follow the check marks to see configurations we tested.
+    Compare them with your app’s settings to brainstorm what to try.</p>
+  <p>In a test environment, disconnect the app’s existing sessions from the Postgres side,
+    then use the app normally. Do this a couple of times without rotating credentials
+    so you know how the app normally responds to this.</p>
+  <p>Now rotate the credentials, invalidate the old ones and repeat the test. Does the app
+    reconnect without restarting? Does it behave any differently?</p>
+  <p>If the app doesn’t handle unexpected disconnections well, you may need to wait for
+    connections to expire naturally.</p>
+  <p id="lengths">Driver pages also cover which settings take precedence, how to escape
+    special characters and password length limits.</p>
 
-  <h2 id="examples">Java and Go examples</h2>
+  <h3 id="restarts">Step 4 · Plan for scheduled restarts</h3>
+  <p>Only follow this step if you can’t find a configuration that rotates credentials automatically.</p>
+  <p>With <strong>automated unattended weekly reboots</strong>, rotate credentials on
+    every reboot. Have the helper publish fresh credentials before the app starts.</p>
+  <p>Set the maximum credential lifetime to three or four weeks. This leaves time to
+    retry if you miss a weekly maintenance window.</p>
+
+  <h3 id="examples">Configuration examples for existing applications</h3>
   <details class="guide-example">
-    <summary><h3>Java with OpenBao or Vault</h3></summary>
+    <summary><h4>Java application with OpenBao or Vault</h4></summary>
     <div id="roles">
-      <p>Set the JDBC URL once. Leave the username and password out of the app’s settings.</p>
+      <p>Suppose your application uses pgJDBC with HikariCP and lets you set a JDBC URL
+        without supplying a username or password. OpenBao or Vault issues a new username and password
+        on each rotation.</p>
+      <p>Set the JDBC URL once and leave the application’s username and password fields unset.</p>
       <pre><code>jdbc:postgresql://db.example.com:5432/orders?service=orders&amp;sslmode=verify-full&amp;sslrootcert=/run/db/root.crt</code></pre>
-      <p>Have the <a href="@/helpers/#delivery">helper</a> write the exact
-        <a href="https://developer.hashicorp.com/vault/api-docs/secret/databases/postgresql#username_template">generated username</a>
-        and password to one file in the Java user’s home directory. Replace <code>VALUE</code>
-        with the issued password. To use a different path, set <code>PGSERVICEFILE</code>.</p>
-      <pre><code># ~/.pg_service.conf
+      <p>Use this <a href="https://openbao.org/docs/agent-and-proxy/agent/template/">OpenBao Agent template</a>
+        to update <code>~/.pg_service.conf</code> each time the agent fetches a new pair.
+        Here, the Java app’s home directory is <code>/home/app</code>.</p>
+      <pre><code>template {
+  destination = "/home/app/.pg_service.conf"
+  perms = "0600"
+  contents = &lt;&lt;EOF
+{{ with secret "database/creds/app" -}}
 [orders]
-user=orders_api_42
-password=VALUE</code></pre>
-      <p>Replace the whole file when the login changes. In local tests,
-        <a href="{{test-jdbc-native-service-user}}">pgJDBC</a> and
-        <a href="{{test-jdbc-native-hikari-service-user}}">HikariCP</a> both picked up the new pair.
-        A <a href="{{test-pooled-hikari-pass-user}}">username set in the URL</a> stayed fixed.</p>
-      <p>Already using a password file? Keep only <code>user</code> in the service and put the
-        <a href="@/drivers/java-pgjdbc/#escaping">escaped password</a> in the matching entry.
-        This <a href="{{test-pooled-hikari-service-user}}">two-file setup</a> worked with Vault and OpenBao.
-        <a href="@/helpers/#delivery">Publish the password entry first</a>.</p>
+user={{ .Data.username }}
+password={{ .Data.password }}
+{{ end }}
+EOF
+}</code></pre>
+      <p>In our <a href="{{test-jdbc-native-hikari-service-user}}">HikariCP test</a>,
+        the next physical connection used the new username and password.</p>
     </div>
   </details>
   <details class="guide-example">
-    <summary><h3>Go with SPIFFE Helper</h3></summary>
+    <summary><h4>Go application with a SPIRE sidecar</h4></summary>
     <div id="spiffe">
-      <p>Here the workload <code>spiffe://example.org/ns/prod/sa/orders-api</code>
-        can log in as <code>orders_api</code>. That Postgres role stays the same
-        when the certificate or token changes.</p>
-      <p>Give <a href="@/helpers/#spiffe">SPIFFE Helper</a> access to the Workload API socket
-        and a directory the app can read. Adjust the paths and token audience for your setup.</p>
-      <pre><code># helper.conf
-agent_address = "/tmp/spire-agent/public/api.sock"
-cert_dir = "/run/db"
-daemon_mode = true
-svid_file_name = "svid.pem"
-svid_key_file_name = "svid_key.pem"
-svid_bundle_file_name = "svid_bundle.pem"
-jwt_svids = [{jwt_audience="postgres", jwt_svid_file_name="jwt_svid.token"}]</code></pre>
-      <h4>Client certificate (X.509-SVID)</h4>
-      <p>Point the app at the helper’s certificate and key. Put the CA that verifies
-        the database server in <code>server-ca.pem</code>.</p>
-      <pre><code>host=db.example.com port=5432 dbname=orders user=orders_api
-sslmode=verify-full sslrootcert=/run/db/server-ca.pem
-sslcert=/run/db/svid.pem sslkey=/run/db/svid_key.pem</code></pre>
-      <p>Postgres must trust the issuer and match the certificate’s
-        <a href="https://www.postgresql.org/docs/current/auth-pg-hba-conf.html">common name or distinguished name</a>
-        to <code>orders_api</code>. Check the certificate because
-        <a href="https://spiffe.io/docs/latest/spiffe-specs/x509-svid/">the subject can be empty</a>.
-        Matching the SPIFFE URI directly is <a href="@/providers/#spiffe-note">a proposal for a future Postgres release</a>.</p>
-      <p>With pgx 5.13.0, both <a href="{{test-go-pool-cert}}">pgxpool</a> and
-        <a href="{{test-go-sql-cert}}">database/sql</a> used the new client certificate.
-        For a new server CA, <a href="{{test-go-sql-trust}}">sql.Open</a> reread the file
-        while <a href="{{test-pooled-pgx-trust}}">pgxpool</a> kept the old CA.</p>
-
-      <h4 id="jwt-svid">Signed token (JWT-SVID)</h4>
-      <p>Postgres 19 can accept a JWT-SVID in the password field through
-        <a href="https://www.postgresql.org/docs/19/auth-pam.html">PAM</a>.
-        A <a href="@/helpers/#pam">PAM validator</a> must verify the
-        <a href="https://spiffe.io/docs/latest/spiffe-specs/jwt-svid/">signature, audience and expiry</a>
-        and check that the SPIFFE ID may use the requested role.</p>
-      <p><a href="https://github.com/spiffe/spiffe-helper/blob/v0.12.4/README.md">SPIFFE Helper</a>
-        writes a raw token. Each time it changes, a separate formatting step must
-        replace <code>JWT_SVID</code> in the password file with the new token.</p>
-      <pre><code># Go lib/pq with database/sql
-host=db.example.com port=5432 dbname=orders user=orders_api
-sslmode=verify-full sslrootcert=/run/db/server-ca.pem
-
-PGPASSFILE=/run/db/pgpass
-
-# pgpass
-db.example.com:5432:orders:orders_api:JWT_SVID</code></pre>
-      <p>With <code>database/sql</code>, <a href="{{test-go-pq-jwt}}">lib/pq</a> and
-        <a href="{{test-go-sql-jwt}}">sql.Open("pgx", dsn)</a> read the new token.
-        For pgx, set <code>passfile=/run/db/pgpass</code> in the DSN.
-        <a href="{{test-go-direct-jwt}}">pgx.Connect</a> also reread it.
-        <a href="{{test-go-opendb-jwt}}">stdlib.OpenDB</a> with parsed settings
-        and <a href="{{test-go-pool-jwt}}">pgxpool</a> kept the old token.</p>
-      <p>The <a href="@/about/#reconnect">local tests</a> used SPIFFE Helper 0.12.4 and checked
-        token delivery with SCRAM. They didn’t test server-side JWT validation, SPIRE issuance
-        or automatic renewal.</p>
+      <p>Grafana and Gitea both use Go’s lib/pq driver for Postgres. Leave the password
+        out of the app’s settings and let the driver read it from a shared file.</p>
+      <p>Here’s the database section of <code>grafana.ini</code>.<sup><a href="#grafana-file" aria-label="Grafana password file note">*</a></sup></p>
+      <pre><code>[database]
+type = postgres
+host = db.example.com:5432
+name = appdb
+user = app
+ssl_mode = verify-full</code></pre>
+      <p>In Gitea’s <code>app.ini</code>, use the same values with <code>DB_TYPE</code>,
+        <code>HOST</code>, <code>NAME</code>, <code>USER</code> and <code>SSL_MODE</code>.</p>
+      <p>For either app, set <code>PGPASSFILE</code> in the application container.</p>
+      <pre><code>env:
+  - name: PGPASSFILE
+    value: /run/db/pgpass</code></pre>
+      <p id="jwt-svid">SPIRE issues short-lived JWT-SVIDs for the <code>postgres</code> audience.
+        Postgres uses a <a href="https://github.com/ardentperf/database-spiffe-auth-examples/blob/main/postgres/postgres-custom/verify-jwt.sh">PAM validator</a>
+        to verify each token and authorize the <code>app</code> role.</p>
+      <p>Run Red Hat’s SPIRE image as a sidecar. Every minute, fetch a token
+        and replace the shared password file
+        in one step so the app never reads a partial entry.</p>
+      <pre><code>set -eo pipefail
+umask 077
+while true; do
+  jwt=$(spire-agent api fetch jwt -audience postgres \
+    -socketPath /spiffe/spire-agent.sock -spiffeID spiffe://example.org/app |
+    sed -n '/^token(/{n;s/^[[:space:]]*//p;}')
+  [[ -n $jwt ]]
+  printf 'db.example.com:5432:appdb:app:%s\n' "$jwt" &gt; /run/db/pgpass.tmp
+  mv /run/db/pgpass.tmp /run/db/pgpass
+  sleep 60
+done</code></pre>
+      <p>The sidecar’s startup probe waits for the first token before the app starts.</p>
+      <p><a href="@/guide/spire-pgpass.yaml.txt">View the full Grafana example for Kubernetes (YAML) →</a></p>
+      <p>In our tests, Grafana 13.4.1 and Gitea 29.0.0 both reconnected without restarting
+        after we replaced the file. As in our <a href="{{test-go-pq-jwt}}">lib/pq test</a>,
+        we used SCRAM to check token delivery.</p>
+      <p id="grafana-file"><small>* Grafana’s <code>$__file{}</code> works at startup but passes
+        the password <strong>by value</strong>. Restarting Grafana for every short-lived SPIFFE
+        token is impractical. Use <code>PGPASSFILE</code> to pass it <strong>by reference</strong>
+        so lib/pq rereads the file on each new connection.</small></p>
     </div>
   </details>
+
+  <h2 id="developers">Writing Applications that Support Credential Rotation</h2>
+  <p>If you are coding an application, the way you obtain credentials is independent
+    of how you supply them to the database driver.</p>
+
+  <h3 id="one-provider">Building for one credential provider</h3>
+  <p>If you control the deployment, your app can often fetch credentials directly through
+    the <a href="@/providers/">provider’s</a> API or SDK. This can simplify the overall architecture.
+    You have one less process to deploy and monitor, and you don’t need to coordinate
+    updates through local files.</p>
+  <p>To avoid a remote API call on every new database connection, see
+    <a href="#refresh">Periodically refreshing credentials</a>.</p>
+
+  <h3 id="multiple-providers">Building for multiple credential providers</h3>
+  <p>If you build software for other organizations, give customers a common way to supply
+    credentials through local files. Each customer can choose a provider and an
+    <a href="@/helpers/#delivery">external helper</a> that writes the files. You can test
+    the file format and rotation behavior without integrating with every provider.</p>
+  <dl id="customer-settings" class="choices">
+    <dt>Driver-managed files</dt>
+    <dd>Expose the driver’s connection string and <a href="#controls">file settings</a>.
+      Let customers omit fields the driver reads from a file. For example, a default
+      username supplied by your app could override one in a service file.</dd>
+    <dt>App-managed files</dt>
+    <dd>Define your own configuration file format and have your app watch for changes.
+      When a helper replaces the file, read the new credentials and pass them to the
+      driver or pool through a <a href="#callbacks">rotation API</a>.</dd>
+  </dl>
+
+  <h3 id="refresh">Periodically refreshing credentials</h3>
+  <p>As a best practice, avoid making a remote API call every time you open a database connection.</p>
+  <p>Even applications using connection pooling can experience surprising and unexpectedly high
+    connection churn. (I have seen this in the wild, on large production systems.)</p>
+  <p>Your provider’s SDK or database driver may already support a periodic refresh pattern.
+    Some providers also offer <a href="@/providers/#local-retrieval">local APIs</a> that can
+    return cached credentials or generate new credentials without contacting a remote service.</p>
+  <p>If your provider requires calling a remote API to fetch credentials, a simple approach
+    is to periodically retrieve them in a background thread and store them in memory.
+    Refresh early enough to allow several retries before expiration.</p>
+  <p>The <a href="@/helpers/">credential helper</a> pattern accomplishes much the same
+    thing using local files.</p>
+
+  <h3 id="callbacks">Driver APIs for credential rotation</h3>
+  <p><strong>If a helper writes credentials to local files</strong>, let the driver do as much
+    of the heavy lifting as possible. Review your driver’s documentation and the
+    <strong>Settings only</strong> test results on <a href="@/drivers/">your driver’s page</a>
+    to see what it can handle automatically.</p>
+  <p><strong>If your application retrieves credentials directly from a provider</strong>,
+    you’ll typically need a driver or connection pool API to supply updated credentials.</p>
+  <p>On your driver’s page, review the <strong>credential rotation APIs</strong> listed for
+    your driver and connection pool. Check the <strong>Application code</strong> results
+    to see which configurations we tested. Most APIs fall into one of five categories.</p>
+  <dl class="choices">
+    <dt>{{supply}}</dt>
+    <dd>Supply a current value or file path through a callback. The driver can call it
+      before login or on a timer, as with Npgsql’s <code>UsePeriodicPasswordProvider</code>.
+      For example, <a href="{{test-pooled-hikari-provider}}">HikariCP</a> can ask for the
+      username and password together.</dd>
+    <dt>{{refresh}}</dt>
+    <dd>Tell the pool when its settings expire or make it read the files again.
+      Our <a href="{{test-provider-knex-username}}">Knex test</a> detected a file replacement
+      and refreshed the cached settings.</dd>
+    <dt>{{factory}}</dt>
+    <dd>Give the pool a function that opens a connection with current credentials.
+      <a href="{{test-provider-psysa-password}}">SQLAlchemy</a> calls it when it needs a new
+      physical connection. The pool still manages reuse and connection limits.</dd>
+    <dt>{{update}}</dt>
+    <dd>Update credentials in the running pool. For example, call
+      <a href="{{test-pooled-async-login}}"><code>set_connect_args</code></a> on an asyncpg
+      pool after a helper publishes a new login.</dd>
+    <dt>{{checkout}}</dt>
+    <dd>Pass credentials when borrowing a connection. With
+      <a href="{{test-checkout-tomcat-username}}">Tomcat JDBC Pool</a>, enable
+      <code>alternateUsernameAllowed=true</code> and call <code>getConnection(user, password)</code>.</dd>
+  </dl>
+
+  <h3 id="customer-rotation">Testing credential rotation</h3>
+  <p>Your goal is to support live credential rotation without restarting the application.
+    Every application built today should support this.</p>
+  <p>Your application should also recover automatically from lost database connections.
+    This makes it straightforward to test credential rotation by terminating connections
+    from the Postgres side.</p>
+  <p>Test every component that establishes its own database connections, including
+    separately deployed services, background workers and scheduled jobs. Rotate the
+    credentials, invalidate the old ones and terminate existing connections from the
+    Postgres side. Verify that each component reconnects automatically using the new
+    credentials.</p>
+  <p>Test combinations of credentials that change together. For example, if your provider
+    issues a new username and password on every rotation, test changing both at the same time.</p>
+  <p>Finally, if you read credentials from files, document your configuration file formats,
+    precedence rules and when the application or driver rereads each file.</p>
+
+  <aside class="provider-notes pool-warning" aria-labelledby="pool-replacement">
+    <h3 id="pool-replacement">Anti-pattern: Replacing the pool on every rotation</h3>
+    <p>An AI coding assistant may suggest rebuilding the pool whenever credentials change.</p>
+    <p>Avoid this pattern.</p>
+    <p>Rebuilding the pool discards reusable connections and forces new logins.
+      This is completely impractical for credentials that last only minutes, such as JWT-SVIDs.
+      Tying credential rotation to pool replacement
+      can prevent you from adopting shorter-lived credentials later.</p>
+    <p>For pool replacement to be practical, the interval between replacements would need
+      to be several times the pool’s maximum connection lifetime. That generally means
+      credentials that last for days. At that point, scheduled app restarts are likely
+      to be more robust than managing pool replacement in code.</p>
+    <p><strong>Design for shorter credential lifetimes.</strong> Look for a provider that
+      rotates only the fields your driver can refresh. For example,
+      <a href="@/drivers/csharp-npgsql/#runtime-limits-username">Npgsql for .NET</a> fixes
+      the username when you build the data source, but it can
+      <a href="@/drivers/csharp-npgsql/#provider-net-password">refresh the password</a>.
+      With a fixed username, you can rotate short-lived passwords without replacing the pool.</p>
+    <p>The built-in pools in <a href="@/drivers/swift-postgresnio/#runtime-limits">Swift’s PostgresNIO</a>
+      and <a href="@/drivers/zig-pg-zig/#runtime-limits">Zig’s pg.zig</a> can’t change either
+      the username or the password. If you’re in this situation, schedule restarts while
+      you work toward live rotation. Consider contributing support to an open-source driver
+      or asking your vendor to put credential rotation on its roadmap.</p>
+    <p>Some libraries create additional pools as credentials change.
+      <a href="@/drivers/java-pgjdbc/#idle-connections">c3p0</a> and
+      <a href="@/drivers/common-lisp-cl-postgres/#idle-connections">Postmodern</a> can keep
+      a separate pool for each login pair. Limits apply per pool. Monitor idle sessions in
+      <code>pg_stat_activity</code> after outstanding connections return and follow the
+      cleanup steps on the driver page.</p>
+  </aside>
 </article>

@@ -55,11 +55,13 @@
       >
     </div>
   </div>
+  <p class="site-feedback">Spot a mistake or omission? Please
+    <a href="https://github.com/ardentperf-labs/postgres-auth/issues/new">open a GitHub issue</a>.</p>
 </header>
 <template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><article class="wrap article client-guide driver-page">
   <div class="row">
-    <a class="back" href="../../matrix/?driver=rust-sqlx">← Filter the matrix</a>
-    <a class="back" href="../../drivers/">All drivers</a>
+    <a class="back" href="../../drivers/">← All drivers</a>
+    <a class="back" href="../../matrix/?driver=rust-sqlx">Filter the matrix →</a>
   </div>
   <h1><img src="../../assets/rust.svg" alt="Rust" aria-hidden="true"><em>Rust</em> · SQLx · rustls</h1>
   <figure class="capabilities">
@@ -79,10 +81,61 @@
   <div class="contents">
     <nav aria-labelledby="contents-title">
       <strong id="contents-title">On this page</strong>
-      <ol><li><a href="#rotation">Rotation results</a></li><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#precedence">How the driver selects the role</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#live-reload">Live reload</a></li><li><a href="#app-credentials">App-supplied credentials</a></li></ol>
+      <ol><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#rotation">Rotation results</a></li><li><a href="#precedence">How the driver selects the role</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#live-reload">Live reload</a></li><li><a href="#app-credentials">Rotating credentials in application code</a></li></ol>
     </nav>
   </div>
 
+  <h2 id="interfaces">Connection interfaces</h2>
+  <p>A connection interface is how an app asks a driver or pool for a connection to Postgres.</p>
+  <p><code>PgConnection::connect / connect_with / PgPoolOptions</code></p>
+
+  <dl class="choices"><dt>URI<small>String / String + env</small></dt><dd><div>By reference · <a href="#direct-sqlx-path">Cert + key paths</a>, <a href="#direct-sqlx-pass">PGPASSFILE</a>, <a href="#direct-sqlx-path-trust">Root CA path</a></div><div>By value · <a href="#direct-sqlx-pass-user">Inline user</a></div></dd><dt>TLS object<small>Fields</small></dt><dd><div>By value · <a href="#direct-sqlx-fixed">PEM bytes</a></div></dd><dt>Options<small>Fields</small></dt><dd><div>By reference · <a href="#direct-sqlx-fixed-trust">Root CA path</a></div></dd></dl>
+  <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
+          <div class="record"><details id="direct-sqlx-fixed" class="observation" data-mode="direct">
+   <summary><span>PEM bytes<small><span class="trial-mode">Direct</span>TLS object</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection presented serial 101 again. The replacement was 202. </p>
+
+    <pre><code>The app loads TLS material into a reusable object at startup.</code></pre>
+    <div class="proof-links"><a href="#direct-sqlx-fixed">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/rust/src/main.rs">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2340-L2353">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-sqlx-fixed&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="direct-sqlx-pass-user" class="observation" data-mode="direct">
+   <summary><span>Inline user<small><span class="trial-mode">Direct</span>URI</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
+
+    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt
+PGPASSFILE=/run/postgres/pgpass
+
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#direct-sqlx-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/rust/src/main.rs">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2367-L2383">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;direct-sqlx-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="pooled-sqlx-fixed" class="observation" data-mode="sqlx-pgpool">
+   <summary><span>PEM bytes<small><span class="trial-mode">SQLx PgPool</span>TLS object</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection presented serial 101 again. The replacement was 202. </p>
+
+    <pre><code>The app loads TLS material into a reusable object at startup.</code></pre>
+    <div class="proof-links"><a href="#pooled-sqlx-fixed">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/rust/src/main.rs">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2340-L2353">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-sqlx-fixed&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details><details id="pooled-sqlx-pass-user" class="observation" data-mode="sqlx-pgpool">
+   <summary><span>Inline user<small><span class="trial-mode">SQLx PgPool</span>URI</small></span></summary>
+   <div class="record">
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
+
+    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt
+PGPASSFILE=/run/postgres/pgpass
+
+# pgpass
+127.0.0.1:5432:postgres:app:VALUE</code></pre>
+    <div class="proof-links"><a href="#pooled-sqlx-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/rust/src/main.rs">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2367-L2383">Definition ↗</a><time>2026-12-28</time></div>
+    <div class="replay"><code>CASES=&quot;pooled-sqlx-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
+   </div>
+  </details></div></details>
   <h2 id="rotation">Rotation results</h2>
   <div id="observations">
     <div class="mode-picker" role="group" aria-label="Connection mode" hidden>
@@ -172,56 +225,6 @@ PGPASSFILE=/run/postgres/pgpass
    </div>
   </details></div></section>
   </div>
-  <h2 id="interfaces">Connection interfaces</h2>
-  <p><code>PgConnection::connect / connect_with / PgPoolOptions</code></p>
-
-  <dl class="choices"><dt>URI<small>String / String + env</small></dt><dd><div>By reference · <a href="#direct-sqlx-path">Cert + key paths</a>, <a href="#direct-sqlx-pass">PGPASSFILE</a>, <a href="#direct-sqlx-path-trust">Root CA path</a></div><div>By value · <a href="#direct-sqlx-pass-user">Inline user</a></div></dd><dt>TLS object<small>Fields</small></dt><dd><div>By value · <a href="#direct-sqlx-fixed">PEM bytes</a></div></dd><dt>Options<small>Fields</small></dt><dd><div>By reference · <a href="#direct-sqlx-fixed-trust">Root CA path</a></div></dd></dl>
-  <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
-          <div class="record"><details id="direct-sqlx-fixed" class="observation" data-mode="direct">
-   <summary><span>PEM bytes<small><span class="trial-mode">Direct</span>TLS object</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection presented serial 101 again. The replacement was 202. </p>
-
-    <pre><code>The app loads TLS material into a reusable object at startup.</code></pre>
-    <div class="proof-links"><a href="#direct-sqlx-fixed">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/rust/src/main.rs">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2340-L2353">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-sqlx-fixed&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="direct-sqlx-pass-user" class="observation" data-mode="direct">
-   <summary><span>Inline user<small><span class="trial-mode">Direct</span>URI</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
-
-    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt
-PGPASSFILE=/run/postgres/pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-sqlx-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/rust/src/main.rs">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2367-L2383">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-sqlx-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-sqlx-fixed" class="observation" data-mode="sqlx-pgpool">
-   <summary><span>PEM bytes<small><span class="trial-mode">SQLx PgPool</span>TLS object</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection presented serial 101 again. The replacement was 202. </p>
-
-    <pre><code>The app loads TLS material into a reusable object at startup.</code></pre>
-    <div class="proof-links"><a href="#pooled-sqlx-fixed">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/rust/src/main.rs">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2340-L2353">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-sqlx-fixed&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-sqlx-pass-user" class="observation" data-mode="sqlx-pgpool">
-   <summary><span>Inline user<small><span class="trial-mode">SQLx PgPool</span>URI</small></span></summary>
-   <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Change the username supplied at startup too. A replacement password file cannot select a different user.</p>
-
-    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt
-PGPASSFILE=/run/postgres/pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-sqlx-pass-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/rust/src/main.rs">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2367-L2383">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-sqlx-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></details>
   <details class="length-replay additional-tests"><summary>Additional application examples and replay commands</summary>
       <div class="record"><div data-proof="live-sqlx-direct-username" data-field="username"
         data-group="sqlx" data-connection="direct" data-kind="live">
@@ -282,7 +285,13 @@ PGPASSFILE=/run/postgres/pgpass
         <p>In the <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/live/sqlx.rs">SQLx test</a>, <code>url()</code> reads the file.
           The next physical connection used the new login while the first kept its original role.</p>
   </section>
-  <section class="app-providers"><h2 id="app-credentials">App-supplied credentials</h2>
+  <section class="app-providers">
+    <h2 id="app-credentials">Rotating credentials in application code</h2>
+    <div class="callback-list">
+    <p><a class="api-docs" href="https://docs.rs/sqlx/latest/sqlx/struct.Pool.html">Driver API documentation ↗</a> ·
+    <a href="../../guide/#callbacks">How these APIs work</a></p>
+    <p>Select a function or setting to see the tested configuration or source code.</p><strong>Runtime credential update</strong><ul data-kind="update"><li><svg class="api-symbol" role="img" aria-label="Runtime credential update" viewBox="0 0 24 24" width="18" height="18"><title>Runtime credential update</title><path d="M4 15 16 3l5 5-12 12-6 1zM13 6l5 5"/></svg> <a href="#provider-sqlx-username"><code>Pool::set_connect_options</code></a> · SQLx PgPool</li></ul>
+  </div>
     <p>These tests show how your code can supply a new login, client identity or server CA
       when a pool opens a new connection.
       <a href="../../matrix/?controls=application-code&amp;driver=rust-sqlx">Compare results</a></p>
@@ -297,12 +306,12 @@ PGPASSFILE=/run/postgres/pgpass
         </div>
         <div class="replay"><code>CASES=&quot;rust&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
       </div></section>
+    <p id="direct-inputs"><strong>Direct connections with application code.</strong>
+      The app opens a connection when it needs one and closes it when done.
+      Each time, it can supply the current username and password and build a fresh TLS context
+      with the current client certificate, private key and server CA.
+      Blue checks indicate assumed support. We don’t test each combination individually.</p>
   </section>
-  <p id="direct-inputs"><strong>Direct connections with application code.</strong>
-    The app opens a connection when it needs one and closes it when done.
-    Each time, it can supply the current username and password and build a fresh TLS context
-    with the current client certificate, private key and server CA.
-    Blue checks indicate assumed support. We don’t test each combination individually.</p>
   <div class="proof-links">
     <a href="../../guide/#live-reload">Restart or reload</a>
     <a href="../../helpers/#delivery">Helper design requirements</a>

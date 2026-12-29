@@ -261,7 +261,7 @@ def application(case):
     elif key in ("pooled-hikari-provider", "pooled-hikari-provider-user"):
         interface = "HikariConfig.setCredentialsProvider"
         setting = "config.setCredentialsProvider(Rotation::login);"
-        note = "Return the current Credentials pair at each physical open. Omit both fields from the URL. The username trial also used new pairs from Vault and OpenBao."
+        note = "Return the current Credentials pair at each physical open. Omit both fields from the URL. The username trial also used new pairs from OpenBao and Vault."
     elif key in ("pooled-hikari-plugin", "pooled-hikari-plugin-user"):
         interface = "pgJDBC AuthenticationPlugin"
         setting = "user=app&authenticationPluginClassName=Rotation$FilePassword"

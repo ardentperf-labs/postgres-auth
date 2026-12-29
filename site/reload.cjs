@@ -1,5 +1,5 @@
 // Keep application changes separate from the native configuration results.
-module.exports = function renderReload(id, rows, examples, repo, springProperties) {
+module.exports = function renderReload(id, rows, examples, repo) {
   const group = rows[0].group;
   const result = (key, label, fresh = false) => {
     const row = rows.find((r) => r.id === key);
@@ -36,30 +36,6 @@ module.exports = function renderReload(id, rows, examples, repo, springPropertie
         return `<p>First try a ${automatic("jdbc-native-hikari-service-user", "named service")} in the JDBC URL.
           If the app must supply ${result("pooled-hikari-static-user", "the username")}
           or ${result("pooled-hikari-static", "password")} itself, use one of these options.</p>
-        <h3>Spring Boot with configuration only</h3>
-        <p>For Boot’s default HikariCP pool, with Actuator and Spring Cloud Context
-          already installed, add these settings to <code>application.properties</code>.
-          Adjust the path and keep any other management endpoints you need.</p>
-        <pre><code>${springProperties}</code></pre>
-        <p>Publish <code>spring.datasource.username</code> and
-          <code>spring.datasource.password</code> together in <code>login.properties</code>.
-          After each update, send <code>POST /actuator/refresh</code>.
-          The test exposed this endpoint only on loopback.</p>
-        <p><code>dataSource</code> is the bean name. Spring Cloud puts it in
-          <a href="https://docs.spring.io/spring-cloud-commons/reference/spring-cloud-commons/application-context-services.html#refresh-scope">refresh scope</a>.
-          Refresh closes the old pool. The next call through the same proxy creates a new pool.</p>
-        <p>With <a href="${repo}spring/pom.xml">Boot 3.5.13 and Spring Cloud Context 4.3.0</a>,
-          the <a href="${repo}spring/check.py">HTTP test</a> switched roles with Vault and OpenBao.
-          Without <code>extra-refreshable</code>, the POST still succeeded but a new connection
-          used the original role. The <a href="${repo}spring/src/main/java/demo/Probe.java">application</a>
-          has no reload code.</p>
-        <p>A separate <a href="${repo}extensions/java/Handoff.java">two-process test</a>
-          checked the application-managed alternative. A failed candidate left the original pool in use.
-          After a successful switch, only a worker resolving the updated reference got the new role.
-          A saved pool reference, an open transaction and the other JVM kept the original role.
-          The test returned outstanding connections before closing the pools. It did not exercise
-          concurrent draining.</p>
-        <h3>Plain JDBC or HikariCP</h3>
         <p>For ${example("direct JDBC", "direct-jdbc-login-user")}, pass the current pair to
           <code>DriverManager.getConnection(url, user, password)</code>. With
           ${example("HikariCP 7.0.2", "pooled-hikari-update", "pooled-hikari-update-user")},
@@ -70,37 +46,24 @@ module.exports = function renderReload(id, rows, examples, repo, springPropertie
       case "fsharp-npgsql":
       case "visual-basic-npgsql": {
         const pass = group === "net" ? "net-pass" : group + "-password";
-        const change =
-          group === "net"
-            ? `<p>Put the whole connection string in <code>db.json</code> under
-            <code>ConnectionString</code>. Enable file reload and bind the setting to
-            <code>IOptionsMonitor&lt;Database&gt;</code>.</p>
-          <pre><code>.AddJsonFile("db.json", optional: false, reloadOnChange: true)</code></pre>
-          <p>Use the connection string from <code>OnChange</code> to call
-            <code>NpgsqlDataSource.Create(updated)</code> and open the next connection.
-            In the ${live("C# test", "username")}, replacing the JSON file was the only trigger.
-            The old connection stayed open. The watcher created a separate data source for the
-            second open. Other workers would have to use the updated reference.</p>`
-            : `<p>After the helper publishes the login pair, signal the app to read both fields.
-            Set <code>Username</code> and <code>Password</code> on
-            <code>NpgsqlConnectionStringBuilder</code>. The ${live("tested example", "username")}
-            disposes the previous data source and opens the next connection through
-            <code>NpgsqlDataSource.Create(settings.ConnectionString)</code>.</p>`;
         return `<p>Keep ${automatic("pooled-" + pass, "<code>Passfile</code>")} for password-only changes.
           A new username needs an updated connection string with
           ${result("direct-" + pass + "-user", "pooling off")} or
           ${result("pooled-" + pass + "-user", "pooling on")}.</p>
-        ${change}
-        <p>With both Vault and OpenBao, the new connection used the replacement role in both modes.</p>`;
+        <p>For a direct connection, load the current login with pooling disabled.
+          The ${example("direct test", "live-" + group + "-direct-username")} verified
+          the new role with both OpenBao and Vault. For pooled connections, see the
+          <a href="#runtime-limits-username">username limitation</a>.</p>`;
       }
 
       case "go-lib-pq":
         return `<p>${automatic("pooled-pq-pass", "A passfile")} handled password changes.
           For a new ${result("pooled-pq-pass-user", "username")}, publish a complete
           PostgreSQL URL. Read it for each direct <code>pq.Driver.Open</code> call.</p>
-        <p>With <code>database/sql</code>, call <code>sql.Open("postgres", dsn)</code> once
-          per update. The ${live("Go test", "username")} checked the new pool with
-          <code>PingContext</code> and verified the new role while the old pool remained open.</p>`;
+        <p>For <code>database/sql</code>, implement
+          <a href="#provider-pq-username"><code>driver.Connector.Connect</code></a>
+          to load the current pair for each new physical connection.
+          See the ${example("direct example", "live-pq-direct-username")} for the unpooled call.</p>`;
 
       case "go-pgx":
         return `<p>For direct connections, use ${automatic("go-direct-jwt", "<code>pgx.Connect(ctx, dsn)</code>")}
@@ -213,13 +176,11 @@ return pg8000.dbapi.connect(ssl_context=ctx, **options)</code></pre>
       case "d-postgresql-native":
         return `<p>For ${automatic("direct-pgd-service-user", "direct connections")}, the service file
           changed roles automatically. The ${result("pooled-pgd-service-user", "running pool")}
-          kept the original user. After updating the service and passfile, create
-          ${example("<code>new ConnectionPool(url)</code>", "live-pgd-pooled-username")} with the same URL.</p>
-        <p>For the ${result("direct-pgd-cert", "client key pair")} or
-          ${result("direct-pgd-trust", "server CA")}, publish the new files at fresh paths.
-          Change <code>sslcert</code> and <code>sslkey</code> together, or change
-          <code>sslrootcert</code> for the CA. The ${live("TLS test", "cert", "trust")}
-          opened a new connection or pool with that URL and kept <code>sslmode=verify-full</code>.</p>`;
+          kept the original user. See the <a href="#runtime-limits-username">pool limitation</a>.</p>
+        <p>For a direct connection, publish the updated certificate and key or CA at new paths.
+          The ${example("direct test", "live-pgd-direct-cert", "live-pgd-direct-trust")}
+          changed <code>sslcert</code> and <code>sslkey</code> together or changed
+          <code>sslrootcert</code> while keeping <code>sslmode=verify-full</code>.</p>`;
 
       case "common-lisp-cl-postgres":
         return `<p>The ${automatic("pooled-lisp-cert", "client key pair")} rotated automatically.
@@ -235,34 +196,27 @@ return pg8000.dbapi.connect(ssl_context=ctx, **options)</code></pre>
         return `<p>To change the client identity on an existing client, install the
           <a href="#provider-nio-cert">Swift TLS callback</a> at startup.
           It reloads the certificate and key for each handshake.</p>
-        <p>Alternatively, rebuild the configuration from the new
-          ${result("pooled-nio-startup-user", "login pair")},
-          ${result("pooled-nio-cert", "client key pair")} or
-          ${result("pooled-nio-trust", "CA file")} when the helper publishes an update.</p>
-        <p>For direct connections, create a fresh <code>NIOSSLContext</code> in
-          <code>PostgresConnection.Configuration</code> and call <code>PostgresConnection.connect</code>.
-          For pooling, start a new <code>PostgresClient</code> with the updated configuration
-          and its own <code>run()</code> task. The ${live("Swift test", "password", "username", "cert", "trust")}
-          kept the first connection open while verifying the second.</p>`;
+        <p>The pooled client retained its <a href="#runtime-limits-username">startup login</a>
+          and ${result("pooled-nio-trust", "trust root")}. For direct connections,
+          the ${example("direct test", "live-nio-direct-password", "live-nio-direct-username",
+            "live-nio-direct-cert", "live-nio-direct-trust")} supplied current login fields and a fresh
+          <code>NIOSSLContext</code> to <code>PostgresConnection.connect</code>.</p>`;
 
       case "lua-pgmoon":
         return `<p>Move the ${result("pooled-moon-startup-user", "username")} and
           ${result("pooled-moon-startup", "password")} read into <code>options()</code>.
           Use <code>require("pgmoon").Postgres(options())</code> for each direct open.</p>
-        <p>If you can’t update the pool’s settings in place, create a replacement.</p>
-        <pre><code>local pool = require("pgmoon.pool").PostgresPool(options())
-assert(pool:connect())</code></pre>
-        <p>The ${live("Lua test", "password", "username")} reserved a connection from the
-          new pool before releasing the old connection and disconnecting the old pool.</p>`;
+        <p>For pooled connections, update the <a href="#provider-moon-username">configuration table</a>
+          before the next reservation. See the ${example("direct test", "live-moon-direct-username",
+          "live-moon-direct-password")} for the unpooled call.</p>`;
 
       case "zig-pg-zig":
         return `<p>Build fresh <code>pg.Conn.AuthOpts</code> from the new
           ${result("pooled-pgzig-startup-user", "username")} and
           ${result("pooled-pgzig-startup", "password")}. Pass them to the next
-          <code>pg.Conn.openAndAuth</code> or create a new pool with
-          <code>pg.Pool.init</code> and the updated <code>.auth</code>.
-          The ${live("Zig test", "password", "username")} releases each login buffer
-          after closing its connection or pool.</p>
+          <code>pg.Conn.openAndAuth</code> as in the ${example("direct test",
+          "live-pgzig-direct-password", "live-pgzig-direct-username")}.
+          The stock pool retains its initial login.</p>
         <p>For a direct TLS connection, <code>Conn.openWithContext</code>
           accepts an application-built context with the current identity and trust roots.
           The stock pool has <a href="#runtime-limits-cert">different TLS options</a>.</p>`;

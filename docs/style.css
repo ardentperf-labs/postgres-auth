@@ -88,8 +88,11 @@ button {
   outline: 3px solid var(--teal);
   outline-offset: 4px;
 }
+:root {
+  --wrap-width: min(1160px, 89%);
+}
 .wrap {
-  width: min(1160px, 89%);
+  width: var(--wrap-width);
   margin: auto;
 }
 .skip {
@@ -104,8 +107,22 @@ button {
   top: 8px;
 }
 header {
-  border-bottom: 1px solid var(--line);
   background: var(--surface);
+}
+.site-feedback {
+  margin: 0;
+  padding: 12px calc((100% - var(--wrap-width)) / 2) 0;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 13px;
+  text-align: right;
+  text-wrap: balance;
+}
+.site-feedback a {
+  color: var(--teal);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .bar,
 header nav,
@@ -502,7 +519,7 @@ pre {
 }
 .article {
   max-width: 800px;
-  padding: 55px 0 90px;
+  padding: 23px 0 90px;
 }
 .article h1 {
   font-size: 54px;
@@ -579,8 +596,8 @@ tbody tr:last-child td {
   border-bottom: 0;
 }
 @media (max-width: 1150px) {
-  .wrap {
-    width: 93%;
+  :root {
+    --wrap-width: 93%;
   }
   .bar {
     gap: 32px;
@@ -631,8 +648,8 @@ tbody tr:last-child td {
   }
 }
 @media (max-width: 700px) {
-  .wrap {
-    width: 92%;
+  :root {
+    --wrap-width: 92%;
   }
   .brand {
     font-size: 19px;
@@ -973,7 +990,7 @@ header nav {
     gap: 5px;
   }
   .article {
-    padding: 24px 0 50px;
+    padding: 12px 0 50px;
   }
   .article h1 {
     font-size: clamp(28px, 7.7vw, 42px);
@@ -1377,7 +1394,9 @@ footer a:hover {
   background: var(--green);
   border-color: var(--teal);
 }
-.compare-inputs h3 {
+.compare-inputs h4 {
+  font-size: 18px;
+  letter-spacing: -0.02em;
   margin: 0 0 10px;
 }
 .compare-inputs p {
@@ -1390,7 +1409,7 @@ footer a:hover {
   background: transparent;
   font-weight: 600;
 }
-.guide-example h3,
+.guide-example h4,
 .guide-example p:first-child {
   margin: 0;
 }
@@ -1831,6 +1850,38 @@ footer a:hover {
   .resource-list thead th:first-child {
     width: 37%;
   }
+  #lifetimes thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #lifetimes tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border-bottom: 1px solid var(--line);
+    padding-block: 8px;
+  }
+  #lifetimes :is(th, td) {
+    padding: 4px 0;
+    border: 0;
+  }
+  #lifetimes td {
+    position: relative;
+    padding-left: 46%;
+    min-height: 3.6em;
+  }
+  #lifetimes td::before {
+    position: absolute;
+    left: 0;
+    width: 43%;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  #lifetimes td:nth-child(2)::before { content: "Credential lifetime"; }
+  #lifetimes td:nth-child(3)::before { content: "Username after rotation"; }
+  #lifetimes td:nth-child(4)::before { content: "Local credential retrieval"; }
   .compare-inputs,
   .driver-list,
   .choices {
@@ -2072,4 +2123,92 @@ footer a:hover {
   .capabilities thead tr:last-child th {
     vertical-align: bottom;
   }
+}
+
+.article .contents .subheading a {
+  padding: 4px 0 4px 32px;
+  font-size: 14px;
+  font-weight: 400;
+}
+.client-guide > h3[id] {
+  font-size: clamp(20px, 2.4vw, 24px);
+  scroll-margin-top: 24px;
+}
+.guide-paths {
+  display: grid;
+  gap: 6px;
+  padding: 16px 20px;
+}
+.guide-paths a {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-block: 3px;
+}
+.guide-paths a::before {
+  content: "↓";
+  color: var(--teal);
+}
+.guide-example h4, .guide-example h5 {
+  font-size: 17px;
+}
+.guide-example h5 {
+  margin: 20px 0 6px;
+}
+.pool-warning {
+  border-inline-start: 4px solid var(--amber);
+  background: var(--gold);
+}
+#idle-connections-title {
+  display: block;
+  font-size: 18px;
+  color: var(--amber);
+}
+.pool-warning h3 {
+  color: var(--amber);
+  scroll-margin-top: 48px;
+}
+.pool-warning p:last-child {
+  margin-bottom: 0;
+}
+.api-symbol {
+  flex: none;
+  vertical-align: -0.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--teal);
+}
+.callback-list li {
+  overflow-wrap: anywhere;
+  margin-block: 6px;
+}
+.callback-list ul {
+  margin-top: 6px;
+  padding: 0;
+  list-style: none;
+}
+.article.driver-directory {
+  max-width: 1024px;
+}
+.callback-key, .callback-badges {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.callback-key {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 14px;
+}
+.callback-key span {
+  white-space: nowrap;
+}
+.callback-badges {
+  min-height: 32px;
+}
+.callback-badges:is(:hover, :focus-visible) .api-symbol {
+  color: var(--ink);
 }

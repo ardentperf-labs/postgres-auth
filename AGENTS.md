@@ -34,7 +34,7 @@ Go one by one through the entries under review and evaluate each against [MATRIX
 
 [Search for and catalog](RESEARCH.md#ways-to-supply-a-replacement) all possible ways to supply a replacement username, password, client certificate or server CA at runtime. Check every direct interface and every pool configuration separately. If there’s no way to supply a particular field, [document that fact for that configuration on the driver page](MATRIX-DECISIONS.md#md-021). A missing test or an unchanged startup value alone cannot establish that.
 
-[Bias toward tests that leverage features of existing poolers](MATRIX-DECISIONS.md#md-022). Keep approaches that amount to writing our own pooling implementation out of the matrix.
+[Bias toward tests that leverage features of existing poolers](MATRIX-DECISIONS.md#md-022). Keep approaches that amount to writing our own pooling implementation out of the matrix. Do not consider [pool replacement strategies](RESEARCH.md#6-check-what-happens-in-a-running-application). Keep the c3p0 and Postmodern tests that demonstrate how they internally proliferate pools.
 
 [Document and test the working configuration](MATRIX-DECISIONS.md#md-023). Include required settings on the driver page. There’s no need to prove that an incorrectly configured version fails.
 

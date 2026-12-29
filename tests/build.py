@@ -17,7 +17,7 @@ import runtime_limits
 from catalog import certificates
 from catalog import definitions as load_cases
 from clients import clients
-from coverage_report import coverage
+from coverage_report import coverage, reload_boundary
 from evidence import fingerprint
 from extensions import reports
 from live import check as live
@@ -327,6 +327,7 @@ reload_examples = {
     )
     for group, mode, method in live.trials()
     if method != "wrong-root"
+    and reload_boundary(group, mode) not in ("new pool", "new data source")
 }
 for case in cases:
     key = case["id"]
@@ -464,14 +465,19 @@ coverage(rows, groups, findings, verbose="--coverage" in sys.argv, live=live.tri
 if "--coverage" in sys.argv:
     sys.exit(0)
 selected = [r for r in rows if r["placement"] in ("matrix", "initial", "support")]
+# These catalog callbacks have separate first-login/role controls and no matrix row.
+extra_hooks = [
+    measurements[key]
+    for key in ("pooled-async-password", "pooled-c3p0-plugin", "pooled-dbcp-plugin", "pooled-tomcat-plugin")
+]
+assert all(r["connection"] == "pooled" and r["method"] == "password"
+           and r["result"] == "fresh" and r["placement"] == "research" for r in extra_hooks)
 payload = {
+    "extraHooks": extra_hooks,
     "cases": selected,
     "findings": findings,
     "routes": runtime_limits.rotation_routes(measurements, findings, reload_examples),
     "reloadExamples": reload_examples,
-    "springProperties": (spring.HERE / "application.properties")
-    .read_text()
-    .split("\n\n")[0],
     "sizes": limits,
     "postgres": report["postgres"],
     "dates": sorted({r["date"] for r in rows}),
