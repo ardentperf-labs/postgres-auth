@@ -168,7 +168,9 @@ def check_static_pages(browser):
                 assert indent(script, " " * 10) in example
                 assert article.locator("h1 + .contents").count() == 1
             elif url == INDEX + "providers/":
-                assert article.locator("h1 + p:not(.lead) + p + p + #local-retrieval + #lifetimes").count() == 1
+                assert article.locator(
+                    "h1 + p:not(.lead) + p + p + #local-retrieval ~ [role=region] > #lifetimes"
+                ).count() == 1
             else:
                 assert article.locator("h1 ~ p.lead").count() == 1
             assert page.locator("header .site-feedback > a.site-license:last-child").is_visible()
@@ -1135,6 +1137,17 @@ def check_mobile_scroll(browser):
         "pos => document.querySelector('.table').scrollLeft===pos[0] && Math.abs(scrollY-pos[1])<3",
         arg=[offset, top],
     )
+
+    page.goto(INDEX + "providers/")
+    page.evaluate("document.fonts.ready")
+    providers = page.get_by_role("region", name="Scrollable credential providers")
+    providers.evaluate("el => el.scrollIntoView()")
+    check_width(page)
+    swipe(345, 360, -21, 0)
+    offset = providers.evaluate("el => el.scrollLeft")
+    assert offset > 150, offset
+    swipe(45, 360, 21, 0)
+    assert providers.evaluate("el => el.scrollLeft") < offset - 150
     page.close()
 
 
