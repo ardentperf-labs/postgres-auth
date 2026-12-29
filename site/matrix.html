@@ -1,14 +1,68 @@
 <div class="wrap article client-guide matrix-intro">
   <h1 id="heading">Compatibility matrix</h1>
   <p class="lead">Compare <a href="@/about/#methodology">{{count}} rotation tests</a> across
-    {{drivers}} driver pages on Postgres {{postgres}}.</p>
-  <p><strong>Interface</strong> shows how the app supplies credentials, for example through a
-    connection string or a <a href="@/about/#app-credentials">callback</a> the pool runs before login.</p>
+    {{combinations}} driver and pool combinations</p>
+  <details class="guide-example">
+    <summary><strong>How to read this matrix</strong></summary>
+    <div>
+      <p>Every test starts with a successful connection. We then rotate a credential and
+        check whether the next physical connection uses it.</p>
+      <p><strong>Connection configuration</strong> tests require no application code
+        specifically supporting credential rotation. We simply rotate the credential
+        and request another connection.</p>
+      <p><strong>All other API categories</strong> test application code that explicitly
+        supports credential rotation. This code may run before requesting a connection,
+        while establishing one, or periodically in the background.</p>
+      <dl class="choices">
+        <dt>Auto</dt>
+        <dd>Whether the next connection used the replacement credential.</dd>
+        <dt>Rotating</dt>
+        <dd>Which credential changed during the test.</dd>
+        <dt>Driver</dt>
+        <dd>The database driver and programming language.</dd>
+        <dt>Pool config</dt>
+        <dd>The connection pool in use, or <strong>Direct</strong> for connections without a pool. Frameworks and wrappers appear in parentheses, as in HikariCP (Slick).</dd>
+        <dt>Input channel</dt>
+        <dd>Where the credential enters the driver or what triggers its refresh.</dd>
+        <dt>Input source</dt>
+        <dd>What the driver receives.</dd>
+        <dt>Input type</dt>
+        <dd>How the application supplies the input.</dd>
+        <dt>API category</dt>
+        <dd>Which <a href="@/guide/#callbacks">driver API for credential rotation</a> the test uses.</dd>
+      </dl>
+      <p><strong>Input channel</strong></p>
+      <ul>
+        <li><code>func:</code> A function or method, such as <code>PQconnectdb()</code>.</li>
+        <li><code>prop:</code> A property, such as <code>NpgsqlDataSource.Password</code>.</li>
+        <li><code>env:</code> An environment variable, such as <code>$PGPASSFILE</code>.</li>
+        <li><code>file:</code> A file the driver checks, such as <code>$HOME/.pgpass</code>.</li>
+      </ul>
+      <p>Expand a row to see additional settings in parentheses that distinguish tests
+        using the same channel.</p>
+      <p><strong>Input source</strong></p>
+      <ul>
+        <li><strong>By value</strong> — The credential itself, such as a username, password or preloaded TLS context.</li>
+        <li><strong>By reference</strong> — A reference to a password file, service file, certificate, keystore or other external credential source.</li>
+      </ul>
+      <p>Parentheses identify the specific source or file format. An arrow means one file
+        references another, as in <code>service file → password file</code>.</p>
+      <p><strong>Input type</strong></p>
+      <ul>
+        <li><strong>Connection string (URL)</strong> — A PostgreSQL URI, JDBC URL or similar.</li>
+        <li><strong>Connection string (key-value)</strong> — A connection string containing named settings.</li>
+        <li><strong>Individual value</strong> — A single argument or property value.</li>
+        <li><strong>Options object</strong> — A dictionary, configuration object or similar collection of settings.</li>
+        <li><strong>Implicit input</strong> — An environment variable or default file the driver checks without an explicit application argument.</li>
+      </ul>
+    </div>
+  </details>
 </div>
 <section class="wrap library" aria-labelledby="heading">
+  <p id="matrix-status" role="status" hidden>Loading individual tests…</p>
+  <noscript>Enable JavaScript to filter groups and view individual tests.</noscript>
   <div class="tools" hidden>
-    <label class="search"
-      ><span>{{search}}</span>
+    <label class="search">
       <input
         id="search"
         type="search"
@@ -24,31 +78,41 @@
       >Sort by
       <select id="sort">
         <option value="driver">Driver</option>
-        <option value="mode">Mode</option>
-        <option value="rotation">Rotation</option>
-        <option value="interface">Interface</option>
-        <option value="delivery">Delivery</option>
-        <option value="source">Source</option>
+        <option value="rotation">Rotating</option>
+        <option value="mode">Pool config</option>
+        <option value="channel">Input channel</option>
+        <option value="source">Input source</option>
+        <option value="input">Input type</option>
+        <option value="category">API category</option>
       </select>
     </label>
     <div id="outcomes" role="group" aria-label="Rotation result">
-      <button data-outcome="all" aria-pressed="true">All <span></span></button>
-      <button data-outcome="works" aria-pressed="false">Automatic rotation <span></span></button>
-      <button data-outcome="fails" aria-pressed="false">{{manualOutcome}} <span></span></button>
+      <button data-outcome="all" aria-pressed="true">All <span>{{all}}</span></button>
+      <button data-outcome="works" aria-pressed="false">Automatic rotation <span>{{works}}</span></button>
+      <button data-outcome="mixed" aria-pressed="false">Mixed results <span>{{mixed}}</span></button>
+      <button data-outcome="fails" aria-pressed="false">{{manualOutcome}} <span>{{fails}}</span></button>
     </div>
     <span id="count" role="status" class="sr-only"></span>
+    <button id="channel-filter" type="button" hidden></button>
     <button id="clear" class="reset">Clear filters</button>
     <a id="packing" href="@/about/#methodology">Test method</a>
     <button class="share" data-share aria-live="polite">Copy link</button>
   </div>
   <p class="matrix-key">
-    <strong>✓ Automatic rotation</strong> means the next physical connection used the replacement.
-    <strong>✕ {{manualOutcome}}</strong> means the app must
+    Every test connected successfully before rotation.
+    <strong class="works">✓ Automatic rotation</strong> means the next physical connection used the replacement.
+    <strong class="fails">✕ {{manualOutcome}}</strong> means the app must
     <a href="@/guide/#live-reload">reload its database settings or restart</a>.
+    <span id="group-hint" hidden><strong class="mixed">● Mixed results</strong> means some setups picked up the replacement and others didn’t. Expand a row to compare tests. Select <strong>Test details</strong> for the configuration and observed behavior.</span>
     Files passed <a href="@/guide/#setup">by reference</a> can still be cached.
   </p>
   <p id="scope" hidden></p>
   <div id="offset-note">Scroll sideways to compare all columns →</div>
+  <template id="permalink-icon">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.8 1.8M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.8-1.8"/>
+    </svg>
+  </template>
   <div id="list">{{table}}</div>
   <div id="empty" hidden>
     No matching configurations. <button class="reset">Clear search and filters</button>

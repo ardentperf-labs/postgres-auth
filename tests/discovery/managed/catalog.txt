@@ -1,0 +1,281 @@
+Npgsql.NpgsqlConnectionStringBuilder
+  Void .ctor()
+  Void .ctor(Boolean)
+  Void .ctor(System.String)
+  System.String Database
+  System.String Host
+  System.String Passfile
+  System.String Password
+  Boolean Pooling
+  Int32 Port
+  System.String RequireAuth
+  System.String RootCertificate
+  System.String SslCertificate
+  System.String SslKey
+  Npgsql.SslMode SslMode
+  Npgsql.SslNegotiation SslNegotiation
+  System.String SslPassword
+  Boolean TrustServerCertificate
+  System.String Username
+Npgsql.NpgsqlConnection
+  Void .ctor()
+  Void .ctor(System.String)
+  System.String ConnectionString
+  System.String Database
+  System.String Host
+  Int32 Port
+  Npgsql.ProvideClientCertificatesCallback ProvideClientCertificatesCallback
+  Npgsql.ProvidePasswordCallback ProvidePasswordCallback
+  System.Action`1[System.Net.Security.SslClientAuthenticationOptions] SslClientAuthenticationOptionsCallback
+  System.Net.Security.RemoteCertificateValidationCallback UserCertificateValidationCallback
+  System.String UserName
+  Void ClearPool(Npgsql.NpgsqlConnection)
+  Npgsql.NpgsqlBatch CreateBatch()
+  Npgsql.NpgsqlCommand CreateCommand()
+  Void Open()
+  System.Threading.Tasks.Task OpenAsync(System.Threading.CancellationToken)
+Npgsql.NpgsqlFactory
+  System.Data.Common.DbBatch CreateBatch()
+  System.Data.Common.DbBatchCommand CreateBatchCommand()
+  System.Data.Common.DbCommand CreateCommand()
+  System.Data.Common.DbCommandBuilder CreateCommandBuilder()
+  System.Data.Common.DbConnection CreateConnection()
+  System.Data.Common.DbConnectionStringBuilder CreateConnectionStringBuilder()
+  System.Data.Common.DbDataAdapter CreateDataAdapter()
+  System.Data.Common.DbDataSource CreateDataSource(System.String)
+  System.Data.Common.DbParameter CreateParameter()
+Npgsql.NpgsqlDataSource
+  System.String ConnectionString
+  System.String Password
+  Npgsql.NpgsqlDataSource Create(System.String)
+  Npgsql.NpgsqlDataSource Create(Npgsql.NpgsqlConnectionStringBuilder)
+  Npgsql.NpgsqlBatch CreateBatch()
+  Npgsql.NpgsqlCommand CreateCommand(System.String)
+  Npgsql.NpgsqlConnection CreateConnection()
+  Npgsql.NpgsqlConnection OpenConnection()
+  System.Threading.Tasks.ValueTask`1[Npgsql.NpgsqlConnection] OpenConnectionAsync(System.Threading.CancellationToken)
+Npgsql.NpgsqlDataSourceBuilder
+  Void .ctor(System.String)
+  System.String ConnectionString
+  Npgsql.NpgsqlConnectionStringBuilder ConnectionStringBuilder
+  Npgsql.NpgsqlDataSource Build()
+  Npgsql.NpgsqlMultiHostDataSource BuildMultiHost()
+  Npgsql.NpgsqlDataSourceBuilder UseClientCertificate(System.Security.Cryptography.X509Certificates.X509Certificate)
+  Npgsql.NpgsqlDataSourceBuilder UseClientCertificates(System.Security.Cryptography.X509Certificates.X509CertificateCollection)
+  Npgsql.NpgsqlDataSourceBuilder UseClientCertificatesCallback(System.Action`1[System.Security.Cryptography.X509Certificates.X509CertificateCollection])
+  Npgsql.NpgsqlDataSourceBuilder UsePasswordProvider(System.Func`2[Npgsql.NpgsqlConnectionStringBuilder,System.String], System.Func`3[Npgsql.NpgsqlConnectionStringBuilder,System.Threading.CancellationToken,System.Threading.Tasks.ValueTask`1[System.String]])
+  Npgsql.NpgsqlDataSourceBuilder UsePeriodicPasswordProvider(System.Func`3[Npgsql.NpgsqlConnectionStringBuilder,System.Threading.CancellationToken,System.Threading.Tasks.ValueTask`1[System.String]], System.TimeSpan, System.TimeSpan)
+  Npgsql.NpgsqlDataSourceBuilder UseRootCertificate(System.Security.Cryptography.X509Certificates.X509Certificate2)
+  Npgsql.NpgsqlDataSourceBuilder UseRootCertificateCallback(System.Func`1[System.Security.Cryptography.X509Certificates.X509Certificate2])
+  Npgsql.NpgsqlDataSourceBuilder UseRootCertificates(System.Security.Cryptography.X509Certificates.X509Certificate2Collection)
+  Npgsql.NpgsqlDataSourceBuilder UseRootCertificatesCallback(System.Func`1[System.Security.Cryptography.X509Certificates.X509Certificate2Collection])
+  Npgsql.NpgsqlDataSourceBuilder UseSslClientAuthenticationOptionsCallback(System.Action`1[System.Net.Security.SslClientAuthenticationOptions])
+  Npgsql.NpgsqlDataSourceBuilder UseUserCertificateValidationCallback(System.Net.Security.RemoteCertificateValidationCallback)
+Npgsql.NpgsqlSlimDataSourceBuilder
+  Void .ctor(System.String)
+  System.String ConnectionString
+  Npgsql.NpgsqlConnectionStringBuilder ConnectionStringBuilder
+  Npgsql.NpgsqlDataSource Build()
+  Npgsql.NpgsqlMultiHostDataSource BuildMultiHost()
+  Npgsql.NpgsqlSlimDataSourceBuilder EnableTransportSecurity()
+  Npgsql.NpgsqlSlimDataSourceBuilder UseClientCertificate(System.Security.Cryptography.X509Certificates.X509Certificate)
+  Npgsql.NpgsqlSlimDataSourceBuilder UseClientCertificates(System.Security.Cryptography.X509Certificates.X509CertificateCollection)
+  Npgsql.NpgsqlSlimDataSourceBuilder UseClientCertificatesCallback(System.Action`1[System.Security.Cryptography.X509Certificates.X509CertificateCollection])
+  Npgsql.NpgsqlSlimDataSourceBuilder UsePasswordProvider(System.Func`2[Npgsql.NpgsqlConnectionStringBuilder,System.String], System.Func`3[Npgsql.NpgsqlConnectionStringBuilder,System.Threading.CancellationToken,System.Threading.Tasks.ValueTask`1[System.String]])
+  Npgsql.NpgsqlSlimDataSourceBuilder UsePeriodicPasswordProvider(System.Func`3[Npgsql.NpgsqlConnectionStringBuilder,System.Threading.CancellationToken,System.Threading.Tasks.ValueTask`1[System.String]], System.TimeSpan, System.TimeSpan)
+  Npgsql.NpgsqlSlimDataSourceBuilder UseRootCertificate(System.Security.Cryptography.X509Certificates.X509Certificate2)
+  Npgsql.NpgsqlSlimDataSourceBuilder UseRootCertificateCallback(System.Func`1[System.Security.Cryptography.X509Certificates.X509Certificate2])
+  Npgsql.NpgsqlSlimDataSourceBuilder UseRootCertificates(System.Security.Cryptography.X509Certificates.X509Certificate2Collection)
+  Npgsql.NpgsqlSlimDataSourceBuilder UseRootCertificatesCallback(System.Func`1[System.Security.Cryptography.X509Certificates.X509Certificate2Collection])
+  Npgsql.NpgsqlSlimDataSourceBuilder UseSslClientAuthenticationOptionsCallback(System.Action`1[System.Net.Security.SslClientAuthenticationOptions])
+  Npgsql.NpgsqlSlimDataSourceBuilder UseUserCertificateValidationCallback(System.Net.Security.RemoteCertificateValidationCallback)
+Npgsql.NpgsqlMultiHostDataSource
+  Npgsql.NpgsqlConnection CreateConnection(Npgsql.TargetSessionAttributes)
+  Npgsql.NpgsqlConnection OpenConnection(Npgsql.TargetSessionAttributes)
+  System.Threading.Tasks.ValueTask`1[Npgsql.NpgsqlConnection] OpenConnectionAsync(Npgsql.TargetSessionAttributes, System.Threading.CancellationToken)
+public class java.sql.DriverManager {
+  public static java.sql.Connection getConnection(java.lang.String, java.util.Properties) throws java.sql.SQLException;
+  public static java.sql.Connection getConnection(java.lang.String, java.lang.String, java.lang.String) throws java.sql.SQLException;
+  public static java.sql.Connection getConnection(java.lang.String) throws java.sql.SQLException;
+public class org.postgresql.Driver implements java.sql.Driver {
+  public java.sql.Connection connect(java.lang.String, java.util.Properties) throws java.sql.SQLException;
+  public boolean acceptsURL(java.lang.String);
+  public static java.util.Properties parseURL(java.lang.String, java.util.Properties);
+public final class org.postgresql.PGEnvironment extends java.lang.Enum<org.postgresql.PGEnvironment> {
+  public static final org.postgresql.PGEnvironment ORG_POSTGRESQL_PGPASSFILE;
+  public static final org.postgresql.PGEnvironment PGPASSFILE;
+  public static final org.postgresql.PGEnvironment ORG_POSTGRESQL_PGSERVICEFILE;
+  public static final org.postgresql.PGEnvironment PGSERVICEFILE;
+  public static final org.postgresql.PGEnvironment PGSYSCONFDIR;
+  public static org.postgresql.PGEnvironment valueOf(java.lang.String);
+public final class org.postgresql.PGProperty extends java.lang.Enum<org.postgresql.PGProperty> {
+  public static final org.postgresql.PGProperty ADAPTIVE_FETCH;
+  public static final org.postgresql.PGProperty ADAPTIVE_FETCH_MAXIMUM;
+  public static final org.postgresql.PGProperty ADAPTIVE_FETCH_MINIMUM;
+  public static final org.postgresql.PGProperty ALLOW_ENCODING_CHANGES;
+  public static final org.postgresql.PGProperty APPLICATION_NAME;
+  public static final org.postgresql.PGProperty ASSUME_MIN_SERVER_VERSION;
+  public static final org.postgresql.PGProperty AUTHENTICATION_PLUGIN_CLASS_NAME;
+  public static final org.postgresql.PGProperty AUTOSAVE;
+  public static final org.postgresql.PGProperty BINARY_TRANSFER;
+  public static final org.postgresql.PGProperty BINARY_TRANSFER_DISABLE;
+  public static final org.postgresql.PGProperty BINARY_TRANSFER_ENABLE;
+  public static final org.postgresql.PGProperty CANCEL_SIGNAL_TIMEOUT;
+  public static final org.postgresql.PGProperty CHANNEL_BINDING;
+  public static final org.postgresql.PGProperty CLASS_LOADER_STRATEGY;
+  public static final org.postgresql.PGProperty CLEANUP_SAVEPOINTS;
+  public static final org.postgresql.PGProperty CONNECT_EXECUTOR;
+  public static final org.postgresql.PGProperty CONNECT_EXECUTOR_ARG;
+  public static final org.postgresql.PGProperty CONNECT_TIMEOUT;
+  public static final org.postgresql.PGProperty CONVERT_BOOLEAN_TO_NUMERIC;
+  public static final org.postgresql.PGProperty CURRENT_SCHEMA;
+  public static final org.postgresql.PGProperty DATABASE_METADATA_CACHE_FIELDS;
+  public static final org.postgresql.PGProperty DATABASE_METADATA_CACHE_FIELDS_MIB;
+  public static final org.postgresql.PGProperty DEFAULT_ROW_FETCH_SIZE;
+  public static final org.postgresql.PGProperty DISABLE_COLUMN_SANITISER;
+  public static final org.postgresql.PGProperty ESCAPE_SYNTAX_CALL_MODE;
+  public static final org.postgresql.PGProperty FLUSH_CACHE_ON_DDL;
+  public static final org.postgresql.PGProperty GROUP_STARTUP_PARAMETERS;
+  public static final org.postgresql.PGProperty GSS_ENC_MODE;
+  public static final org.postgresql.PGProperty GSS_LIB;
+  public static final org.postgresql.PGProperty GSS_RESPONSE_TIMEOUT;
+  public static final org.postgresql.PGProperty GSS_USE_DEFAULT_CREDS;
+  public static final org.postgresql.PGProperty HIDE_UNPRIVILEGED_OBJECTS;
+  public static final org.postgresql.PGProperty HOST_RECHECK_SECONDS;
+  public static final org.postgresql.PGProperty JAAS_APPLICATION_NAME;
+  public static final org.postgresql.PGProperty JAAS_LOGIN;
+  public static final org.postgresql.PGProperty KERBEROS_SERVER_NAME;
+  public static final org.postgresql.PGProperty LOAD_BALANCE_HOSTS;
+  public static final org.postgresql.PGProperty LOCAL_SOCKET_ADDRESS;
+  public static final org.postgresql.PGProperty LOGGER_FILE;
+  public static final org.postgresql.PGProperty LOGGER_LEVEL;
+  public static final org.postgresql.PGProperty LOGIN_TIMEOUT;
+  public static final org.postgresql.PGProperty LOG_SERVER_ERROR_DETAIL;
+  public static final org.postgresql.PGProperty LOG_UNCLOSED_CONNECTIONS;
+  public static final org.postgresql.PGProperty MAX_RESULT_BUFFER;
+  public static final org.postgresql.PGProperty MAX_SEND_BUFFER_SIZE;
+  public static final org.postgresql.PGProperty OPTIONS;
+  public static final org.postgresql.PGProperty PASSWORD;
+  public static final org.postgresql.PGProperty PEM_KEY_ALGORITHM;
+  public static final org.postgresql.PGProperty PG_DBNAME;
+  public static final org.postgresql.PGProperty PG_HOST;
+  public static final org.postgresql.PGProperty PG_PORT;
+  public static final org.postgresql.PGProperty PREFER_QUERY_MODE;
+  public static final org.postgresql.PGProperty PREPARED_STATEMENT_CACHE_QUERIES;
+  public static final org.postgresql.PGProperty PREPARED_STATEMENT_CACHE_SIZE_MIB;
+  public static final org.postgresql.PGProperty PREPARE_THRESHOLD;
+  public static final org.postgresql.PGProperty PROTOCOL_VERSION;
+  public static final org.postgresql.PGProperty QUERY_TIMEOUT;
+  public static final org.postgresql.PGProperty QUOTE_RETURNING_IDENTIFIERS;
+  public static final org.postgresql.PGProperty READ_ONLY;
+  public static final org.postgresql.PGProperty READ_ONLY_MODE;
+  public static final org.postgresql.PGProperty RECEIVE_BUFFER_SIZE;
+  public static final org.postgresql.PGProperty REPLICATION;
+  public static final org.postgresql.PGProperty REQUIRE_AUTH;
+  public static final org.postgresql.PGProperty REWRITE_BATCHED_INSERTS;
+  public static final org.postgresql.PGProperty REWRITE_BATCHED_INSERTS_SIZE;
+  public static final org.postgresql.PGProperty SCRAM_MAX_ITERATIONS;
+  public static final org.postgresql.PGProperty SEND_BUFFER_SIZE;
+  public static final org.postgresql.PGProperty SERVICE;
+  public static final org.postgresql.PGProperty SOCKET_FACTORY;
+  public static final org.postgresql.PGProperty SOCKET_FACTORY_ARG;
+  public static final org.postgresql.PGProperty SOCKET_TIMEOUT;
+  public static final org.postgresql.PGProperty SSL;
+  public static final org.postgresql.PGProperty SSL_CERT;
+  public static final org.postgresql.PGProperty SSL_FACTORY;
+  public static final org.postgresql.PGProperty SSL_FACTORY_ARG;
+  public static final org.postgresql.PGProperty SSL_HOSTNAME_VERIFIER;
+  public static final org.postgresql.PGProperty SSL_KEY;
+  public static final org.postgresql.PGProperty SSL_MODE;
+  public static final org.postgresql.PGProperty SSL_NEGOTIATION;
+  public static final org.postgresql.PGProperty SSL_PASSWORD;
+  public static final org.postgresql.PGProperty SSL_PASSWORD_CALLBACK;
+  public static final org.postgresql.PGProperty SSL_RESPONSE_TIMEOUT;
+  public static final org.postgresql.PGProperty SSL_ROOT_CERT;
+  public static final org.postgresql.PGProperty SSPI_SERVICE_CLASS;
+  public static final org.postgresql.PGProperty STRING_TYPE;
+  public static final org.postgresql.PGProperty TARGET_SERVER_TYPE;
+  public static final org.postgresql.PGProperty TCP_KEEP_ALIVE;
+  public static final org.postgresql.PGProperty TCP_NO_DELAY;
+  public static final org.postgresql.PGProperty UNKNOWN_LENGTH;
+  public static final org.postgresql.PGProperty USER;
+  public static final org.postgresql.PGProperty USE_SPNEGO;
+  public static final org.postgresql.PGProperty XML_FACTORY_FACTORY;
+  public static org.postgresql.PGProperty valueOf(java.lang.String);
+  public static org.postgresql.PGProperty forName(java.lang.String);
+public abstract class org.postgresql.ds.common.BaseDataSource implements javax.sql.CommonDataSource,javax.naming.Referenceable {
+  public java.sql.Connection getConnection() throws java.sql.SQLException;
+  public java.sql.Connection getConnection(java.lang.String, java.lang.String) throws java.sql.SQLException;
+  public java.lang.String getUser();
+  public void setUser(java.lang.String);
+  public java.lang.String getPassword();
+  public void setPassword(java.lang.String);
+  public int getSslResponseTimeout();
+  public void setSslResponseTimeout(int);
+  public void setSsl(boolean);
+  public boolean getSsl();
+  public void setSslfactory(java.lang.String);
+  public java.lang.String getSslfactory();
+  public java.lang.String getSslMode();
+  public void setSslMode(java.lang.String);
+  public java.lang.String getSslFactoryArg();
+  public void setSslFactoryArg(java.lang.String);
+  public java.lang.String getSslHostnameVerifier();
+  public void setSslHostnameVerifier(java.lang.String);
+  public java.lang.String getSslCert();
+  public void setSslCert(java.lang.String);
+  public java.lang.String getSslKey();
+  public void setSslKey(java.lang.String);
+  public java.lang.String getSslRootCert();
+  public void setSslRootCert(java.lang.String);
+  public void setSslNegotiation(java.lang.String);
+  public java.lang.String getSslNegotiation();
+  public java.lang.String getSslPassword();
+  public void setSslPassword(java.lang.String);
+  public java.lang.String getSslPasswordCallback();
+  public void setSslPasswordCallback(java.lang.String);
+  public java.lang.String getGssLib();
+  public void setGssLib(java.lang.String);
+  public java.lang.String getSspiServiceClass();
+  public void setSspiServiceClass(java.lang.String);
+  public java.lang.String getClassLoaderStrategy();
+  public void setClassLoaderStrategy(java.lang.String);
+  public java.lang.String getUrl();
+  public java.lang.String getURL();
+  public void setUrl(java.lang.String);
+  public void setURL(java.lang.String);
+  public java.lang.String getAuthenticationPluginClassName();
+  public void setAuthenticationPluginClassName(java.lang.String);
+  public java.lang.String getProperty(java.lang.String) throws java.sql.SQLException;
+  public void setProperty(java.lang.String, java.lang.String) throws java.sql.SQLException;
+  public java.lang.String getProperty(org.postgresql.PGProperty);
+  public void setProperty(org.postgresql.PGProperty, java.lang.String);
+  public boolean isSsl();
+  public java.lang.String getSslfactoryarg();
+  public void setSslfactoryarg(java.lang.String);
+  public java.lang.String getSslcert();
+  public void setSslcert(java.lang.String);
+  public java.lang.String getSslmode();
+  public void setSslmode(java.lang.String);
+  public java.lang.String getSslhostnameverifier();
+  public void setSslhostnameverifier(java.lang.String);
+  public java.lang.String getSslkey();
+  public void setSslkey(java.lang.String);
+  public java.lang.String getSslrootcert();
+  public void setSslrootcert(java.lang.String);
+  public java.lang.String getSslpasswordcallback();
+  public void setSslpasswordcallback(java.lang.String);
+  public java.lang.String getSslpassword();
+  public void setSslpassword(java.lang.String);
+public class org.postgresql.ds.PGSimpleDataSource extends org.postgresql.ds.common.BaseDataSource implements javax.sql.DataSource,java.io.Serializable {
+public class org.postgresql.ds.PGConnectionPoolDataSource extends org.postgresql.ds.common.BaseDataSource implements javax.sql.ConnectionPoolDataSource,java.io.Serializable {
+  public javax.sql.PooledConnection getPooledConnection() throws java.sql.SQLException;
+  public javax.sql.PooledConnection getPooledConnection(java.lang.String, java.lang.String) throws java.sql.SQLException;
+public class org.postgresql.ds.PGPoolingDataSource extends org.postgresql.ds.common.BaseDataSource implements javax.sql.DataSource {
+  public void setUser(java.lang.String);
+  public void setPassword(java.lang.String);
+  public java.sql.Connection getConnection(java.lang.String, java.lang.String) throws java.sql.SQLException;
+  public java.sql.Connection getConnection() throws java.sql.SQLException;
+public class org.postgresql.xa.PGXADataSource extends org.postgresql.ds.common.BaseDataSource implements javax.sql.XADataSource {
+  public javax.sql.XAConnection getXAConnection() throws java.sql.SQLException;
+  public javax.sql.XAConnection getXAConnection(java.lang.String, java.lang.String) throws java.sql.SQLException;

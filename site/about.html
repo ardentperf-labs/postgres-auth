@@ -49,9 +49,9 @@
   </section>
 
   <h2 id="limitations">Scope and limitations</h2>
-  <p>The matrix covers over 50 drivers and around 700 rotation tests.
+  <p>The matrix covers {{combinations}} driver and pool combinations and {{count}} distinct credential rotation tests.
     I test direct connections and in-process pools against a local Postgres {{postgres}} server on Linux.
-    The <a href="@/drivers/">driver pages</a> link each result to its test date and source.</p>
+    Expand a row in the <a href="@/matrix/">matrix</a> to see the test date, source, results and replay command.</p>
   <p>Each rotation test starts with a successful login. I check what happens on the next
     physical connection while the app keeps running. The findings apply to the specific
     driver version, connection method and settings I tested.</p>
@@ -95,7 +95,7 @@
 
   <h2 id="methodology">Testing automatic credential rotation</h2>
   <p>A pool can keep serving queries on an existing connection even if a new login would fail.
-    In the <a href="@/matrix/?controls=settings">settings-only tests</a>, I leave the app’s
+    In the <a href="@/matrix/?category=connection-configuration">settings-only tests</a>, I leave the app’s
     startup settings unchanged and check which credentials the driver uses on a new connection.</p>
   <h3>What the driver receives</h3>
   <p>I record the connection call, the settings it accepts and the source of each field.
@@ -145,19 +145,19 @@
     SPIRE issuance or continuous renewal.</p>
 
   <h2 id="app-credentials">Testing app-supplied credentials</h2>
-  <p>In the <a href="@/matrix/?controls=application-code">application code tests</a>,
+  <p>In the <a href="@/matrix/?q=application-code">application code tests</a>,
     a local fixture stands in for a credential service. I keep the first connection checked out,
     change one field and check the next physical login through the same application-facing pool. <a href="@/drivers/common-lisp-cl-postgres/#idle-connections">Postmodern</a>
     and <a href="@/drivers/java-pgjdbc/#idle-connections">c3p0</a> can select a different internal
     pool when the login changes.</p>
   <p>These tests cover pools. For direct connections, we assume the app can pass fresh
-    credentials each time it connects. Driver pages show this assumption with blue checks.
+    credentials each time it connects. Driver pages use a dash for these untested cases.
     The matrix still includes direct tests of settings such as file paths.</p>
   <p>I test whether a callback or factory can supply fresh credentials before authentication.
     For example, a callback can pass a certificate path by reference or a loaded certificate by value.
-    The callbacks filter includes only hooks run before a physical login. Explicit updates, checkout
-    arguments and timers have their own entries. A password callback alone cannot supply a new role.</p>
-  <p>Two <a href="@/matrix/?interface=callbacks">callbacks</a> set environment variables inside the
+    The credential callback filter includes periodic providers. Explicit updates, checkout
+    arguments and connection factories have their own entries. A password callback alone cannot supply a new role.</p>
+  <p>Two <a href="@/matrix/?q=application-code">application code tests</a> set environment variables inside the
     running app. For example, the <a href="@/drivers/cpp-taopq/#provider-tao-password">taoPQ factory</a>
     set <code>PGPASSWORD</code> for the first connection and every new connection after that.
     These tests open connections one at a time because the environment is shared across the process.</p>
@@ -167,9 +167,9 @@
     reloads its settings, I verify the new login on a different backend. The driver pages show how to refresh settings on a direct connection or an existing pool.</p>
   <h3>Login and TLS changes</h3>
   <p>The <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/live/results.json">application tests</a>
-    include a <a href="@/drivers/go-pgx/#live-reload">pgx passfile refresh</a>,
-    <a href="@/drivers/rust-sqlx/#live-reload">updated pool options</a> and
-    <a href="@/drivers/swift-postgresnio/#live-reload">recreated TLS settings</a>.
+    include a <a href="@/drivers/go-pgx/#live-pgx-pooled-password">pgx passfile refresh</a>,
+    <a href="@/matrix/?driver=rust-sqlx#provider-sqlx-username">updated pool options</a> and
+    <a href="@/drivers/swift-postgresnio/#live-nio-direct-trust">recreated TLS settings</a>.
     For each CA reload I also leave the wrong root in place and require a verification failure.</p>
   <h3>Historical pool replacement tests</h3>
   <p>Replacing the pool on each rotation is an <a href="@/guide/#pool-replacement">anti-pattern</a>.

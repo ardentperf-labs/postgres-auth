@@ -1,0 +1,10 @@
+Swift: scan public configuration and parse methods
+Swift positive control: explicit configuration compiled
+Checking PostgresConnection.Configuration...
+error: emit-module command failed with exit code 1 (use -v to see invocation)
+/home/ubuntu/postgres-auth/tests/pools/swift/Sources/Probe/main.swift:2:47: error: extra argument 'url' in call
+  |                                               `- error: extra argument 'url' in call
+Checking PostgresClient.Configuration...
+error: emit-module command failed with exit code 1 (use -v to see invocation)
+/home/ubuntu/postgres-auth/tests/pools/swift/Sources/Probe/main.swift:2:43: error: extra argument 'url' in call
+  |                                           `- error: extra argument 'url' in call

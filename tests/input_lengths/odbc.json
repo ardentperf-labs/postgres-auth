@@ -1,0 +1,183 @@
+{
+  "date": "2026-12-29",
+  "postgres": "19.0",
+  "fingerprint": "7d4255c5428f08618a60a67fe81ab842da231c4285d0f62b22fb1275baa9a2e1",
+  "results": {
+    "size-node-odbc-direct-dsn": {
+      "8192": "authentication",
+      "4096": "authentication",
+      "2048": "authentication",
+      "1024": "authentication",
+      "512": "accepted",
+      "768": "accepted",
+      "896": "accepted",
+      "960": "accepted",
+      "992": "authentication",
+      "976": "accepted",
+      "984": "accepted",
+      "988": "accepted",
+      "990": "accepted",
+      "991": "authentication"
+    },
+    "size-node-odbc-direct-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-node-odbc-direct-string": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-node-odbc-pooled-dsn": {
+      "8192": "authentication",
+      "4096": "authentication",
+      "2048": "authentication",
+      "1024": "authentication",
+      "512": "accepted",
+      "768": "accepted",
+      "896": "accepted",
+      "960": "accepted",
+      "992": "authentication",
+      "976": "accepted",
+      "984": "accepted",
+      "988": "accepted",
+      "990": "accepted",
+      "991": "authentication"
+    },
+    "size-node-odbc-pooled-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-node-odbc-pooled-string": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-odbc-direct-argument": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-odbc-direct-dsn": {
+      "8192": "authentication",
+      "4096": "authentication",
+      "2048": "authentication",
+      "1024": "authentication",
+      "512": "accepted",
+      "768": "accepted",
+      "896": "accepted",
+      "960": "accepted",
+      "992": "authentication",
+      "976": "accepted",
+      "984": "accepted",
+      "988": "accepted",
+      "990": "accepted",
+      "991": "authentication"
+    },
+    "size-odbc-direct-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-odbc-direct-string": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-odbc-pooled-argument": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-odbc-pooled-dsn": {
+      "8192": "authentication",
+      "4096": "authentication",
+      "2048": "authentication",
+      "1024": "authentication",
+      "512": "accepted",
+      "768": "accepted",
+      "896": "accepted",
+      "960": "accepted",
+      "992": "authentication",
+      "976": "accepted",
+      "984": "accepted",
+      "988": "accepted",
+      "990": "accepted",
+      "991": "authentication"
+    },
+    "size-odbc-pooled-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-odbc-pooled-string": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-r-odbc-direct-argument": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-r-odbc-direct-dsn": {
+      "8192": "authentication",
+      "4096": "authentication",
+      "2048": "authentication",
+      "1024": "authentication",
+      "512": "accepted",
+      "768": "accepted",
+      "896": "accepted",
+      "960": "accepted",
+      "992": "authentication",
+      "976": "accepted",
+      "984": "accepted",
+      "988": "accepted",
+      "990": "accepted",
+      "991": "authentication"
+    },
+    "size-r-odbc-direct-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-r-odbc-direct-string": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-r-odbc-pooled-argument": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-r-odbc-pooled-dsn": {
+      "8192": "authentication",
+      "4096": "authentication",
+      "2048": "authentication",
+      "1024": "authentication",
+      "512": "accepted",
+      "768": "accepted",
+      "896": "accepted",
+      "960": "accepted",
+      "992": "authentication",
+      "976": "accepted",
+      "984": "accepted",
+      "988": "accepted",
+      "990": "accepted",
+      "991": "authentication"
+    },
+    "size-r-odbc-pooled-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-r-odbc-pooled-string": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    }
+  }
+}

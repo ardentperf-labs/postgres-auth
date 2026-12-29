@@ -1,0 +1,40 @@
+libpq 180007 service user password passfile tcp_user_timeout sslcert sslkey sslcertmode sslpassword sslrootcert scram_client_key scram_server_key oauth_issuer oauth_client_id oauth_client_secret oauth_scope sslkeylogfile
+libpq 190000 service user password passfile tcp_user_timeout sslcert sslkey sslcertmode sslpassword sslrootcert scram_client_key scram_server_key oauth_issuer oauth_client_id oauth_client_secret oauth_scope oauth_ca_file sslkeylogfile
+PostgreSQL 19.0
+postgresql-42.7.15.jar adaptiveFetch adaptiveFetchMaximum adaptiveFetchMinimum allowEncodingChanges ApplicationName assumeMinServerVersion authenticationPluginClassName autosave binaryTransfer binaryTransferDisable binaryTransferEnable cancelSignalTimeout channelBinding classLoaderStrategy cleanupSavepoints connectExecutor connectExecutorArg connectTimeout convertBooleanToNumeric currentSchema databaseMetadataCacheFields databaseMetadataCacheFieldsMiB defaultRowFetchSize disableColumnSanitiser escapeSyntaxCallMode flushCacheOnDdl groupStartupParameters gssEncMode gsslib gssResponseTimeout gssUseDefaultCreds hideUnprivilegedObjects hostRecheckSeconds jaasApplicationName jaasLogin kerberosServerName loadBalanceHosts localSocketAddress loggerFile loggerLevel loginTimeout logServerErrorDetail logUnclosedConnections maxResultBuffer maxSendBufferSize options password pemKeyAlgorithm PGDBNAME PGHOST PGPORT preferQueryMode preparedStatementCacheQueries preparedStatementCacheSizeMiB prepareThreshold protocolVersion queryTimeout quoteReturningIdentifiers readOnly readOnlyMode receiveBufferSize replication requireAuth reWriteBatchedInserts reWriteBatchedInsertsSize scramMaxIterations sendBufferSize service socketFactory socketFactoryArg socketTimeout ssl sslcert sslfactory sslfactoryarg sslhostnameverifier sslkey sslmode sslNegotiation sslpassword sslpasswordcallback sslResponseTimeout sslrootcert sspiServiceClass stringtype targetServerType tcpKeepAlive tcpNoDelay unknownLength user useSpnego xmlFactoryFactory
+pem sslpassword=phrase (filename) failed to unlock key
+pem direct-c client serial 101 -> 202, new backend, same worker
+pem pooled-c client serial 101 -> 202, new backend, same worker
+p12 sslpassword=phrase (filename) failed to unlock key
+p12 direct-jdbc client serial 101 -> 202, new backend, same worker
+p12 pooled-hikari client serial 101 -> 202, new backend, same worker
+p12 pooled-c3p0 client serial 101 -> 202, new backend, same worker
+p12 pooled-dbcp client serial 101 -> 202, new backend, same worker
+p12 pooled-tomcat client serial 101 -> 202, new backend, same worker
+pfx sslpassword=phrase (filename) failed to unlock key
+pfx direct-jdbc client serial 101 -> 202, new backend, same worker
+pfx pooled-hikari client serial 101 -> 202, new backend, same worker
+pfx pooled-c3p0 client serial 101 -> 202, new backend, same worker
+pfx pooled-dbcp client serial 101 -> 202, new backend, same worker
+pfx pooled-tomcat client serial 101 -> 202, new backend, same worker
+pk8 sslpassword=phrase (filename) failed to unlock key
+pk8 direct-jdbc client serial 101 -> 202, new backend, same worker
+pk8 pooled-hikari client serial 101 -> 202, new backend, same worker
+pk8 pooled-c3p0 client serial 101 -> 202, new backend, same worker
+pk8 pooled-dbcp client serial 101 -> 202, new backend, same worker
+pk8 pooled-tomcat client serial 101 -> 202, new backend, same worker
+p12 empty passphrase direct-jdbc client serial 101 -> 202, new backend, same worker
+p12 empty passphrase pooled-hikari client serial 101 -> 202, new backend, same worker
+p12 empty passphrase pooled-c3p0 client serial 101 -> 202, new backend, same worker
+p12 empty passphrase pooled-dbcp client serial 101 -> 202, new backend, same worker
+p12 empty passphrase pooled-tomcat client serial 101 -> 202, new backend, same worker
+SingleCertValidatingFactory direct-jdbc old trust untrusted
+SingleCertValidatingFactory direct-jdbc updated trust fresh
+SingleCertValidatingFactory pooled-hikari old trust untrusted
+SingleCertValidatingFactory pooled-hikari updated trust fresh
+SingleCertValidatingFactory pooled-c3p0 old trust untrusted
+SingleCertValidatingFactory pooled-c3p0 updated trust fresh
+SingleCertValidatingFactory pooled-dbcp old trust untrusted
+SingleCertValidatingFactory pooled-dbcp updated trust fresh
+SingleCertValidatingFactory pooled-tomcat old trust untrusted
+SingleCertValidatingFactory pooled-tomcat updated trust fresh

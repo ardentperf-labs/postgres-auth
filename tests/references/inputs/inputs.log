@@ -1,0 +1,29 @@
+Common Lisp CONNECT CANDIDATE: invalid number of arguments: 1
+Common Lisp CONNECT KEYWORDS: invalid number of arguments: 1
+Common Lisp CONNECT-TOPLEVEL CANDIDATE: invalid number of arguments: 1
+Common Lisp CONNECT-TOPLEVEL KEYWORDS: invalid number of arguments: 1
+Common Lisp OPEN-DATABASE CANDIDATE: invalid number of arguments: 1
+Common Lisp OPEN-DATABASE KEYWORDS: invalid number of arguments: 1
+Elixir Postgrex CANDIDATE: no function clause matching in Keyword.has_key?/2
+Elixir Postgrex KEYWORDS: no function clause matching in Keyword.has_key?/2
+Erlang epgsql "CANDIDATE" string=true: badarg (maps:from_list)
+Erlang epgsql "CANDIDATE" string=false: function_clause (epgsql:to_map)
+Erlang epgsql "KEYWORDS" string=true: badarg (maps:from_list)
+Erlang epgsql "KEYWORDS" string=false: function_clause (epgsql:to_map)
+Lua pgmoon	CANDIDATE	Postgres	host	127.0.0.1	port	5432	dbname	nil	passfile	nil
+Lua pgmoon	CANDIDATE	PostgresPool	host	nil	port	nil	dbname	nil	passfile	nil
+Lua pgmoon	KEYWORDS	Postgres	host	127.0.0.1	port	5432	dbname	nil	passfile	nil
+Lua pgmoon	KEYWORDS	PostgresPool	host	nil	port	nil	dbname	nil	passfile	nil
+pg8000 pg8000.connect CANDIDATE: unchanged address ('localhost', 5432), first argument is user
+pg8000 pg8000.connect KEYWORDS: unchanged address ('localhost', 5432), first argument is user
+pg8000 pg8000.dbapi.connect CANDIDATE: unchanged address ('localhost', 5432), first argument is user
+pg8000 pg8000.dbapi.connect KEYWORDS: unchanged address ('localhost', 5432), first argument is user
+pg8000 pg8000.native.Connection CANDIDATE: unchanged address ('localhost', 5432), first argument is user
+pg8000 pg8000.native.Connection KEYWORDS: unchanged address ('localhost', 5432), first argument is user
+Postgres 19.0 SQLAlchemy 2.1.10 pg8000 1.31.8
+SQLAlchemy pg8000 URL + application_name, explicit TLS context: app pg8000_control
+SQLAlchemy pg8000 URL passfile=pgpass TypeError connect() got an unexpected keyword argument 'passfile'
+SQLAlchemy pg8000 URL service=rotation TypeError connect() got an unexpected keyword argument 'service'
+SQLAlchemy pg8000 URL sslcert=client.crt&sslkey=client.key TypeError connect() got an unexpected keyword argument 'sslcert'
+SQLAlchemy pg8000 URL sslrootcert=root.crt TypeError connect() got an unexpected keyword argument 'sslrootcert'
+SQLAlchemy pg8000 URL ssl_context=root.crt AttributeError 'str' object has no attribute 'wrap_socket'

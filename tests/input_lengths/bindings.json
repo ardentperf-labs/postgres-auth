@@ -1,0 +1,212 @@
+{
+  "date": "2026-12-29",
+  "postgres": "19.0",
+  "fingerprint": "19e91fdc5c4bf1e427d9de6fcc5f442c9b4fe0395bba86c848696ee512afd38c",
+  "results": {
+    "size-clojure-direct-next-map": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-clojure-direct-next-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-clojure-direct-next-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-clojure-pooled-hikari-cp-conf": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-clojure-pooled-hikari-cp-hook": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-clojure-pooled-hikari-cp-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-clojure-pooled-next-c3p0-c3p0": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-clojure-pooled-next-tomcat-tomcat": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-clojure-pooled-set-credentials": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-fs-direct-fsharp-source": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-fs-direct-fsharp-string": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-fs-pooled-fsharp-pool-source": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-fs-pooled-fsharp-pool-string": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-fs-pooled-fsharp-pool-uri": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-fs-pooled-native-callback": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-groovy-direct-groovy-new": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-groovy-pooled-groovy-pool-cache": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-groovy-pooled-set-credentials": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-kotlin-direct-exposed-factory": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-kotlin-direct-exposed-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-kotlin-direct-exposed-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-kotlin-pooled-exposed-pool-ds": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-kotlin-pooled-exposed-pool-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-kotlin-pooled-set-credentials": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-net-direct-native-property": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-net-pooled-native-callback": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-net-pooled-native-periodic": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-net-pooled-native-property": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-net-pooled-native-setter": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-pgpool-pooled-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-psy-pooled-system": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-psy2-pooled-system": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-scala-direct-scalike-auth": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-scala-direct-scalike-plain": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-scala-pooled-set-credentials": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-scala-pooled-slick-alias": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-scala-pooled-slick-dsurl": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-scala-pooled-slick-props": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-scala-pooled-slick-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-scala-pooled-slick-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-vb-pooled-native-callback": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    }
+  }
+}

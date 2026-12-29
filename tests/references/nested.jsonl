@@ -1,0 +1,177 @@
+{"id": "direct-async-path", "group": "async", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [405, 406]}
+{"id": "direct-c-service", "group": "c", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [408, 409]}
+{"id": "direct-async-path", "group": "async", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [448, 454]}
+{"id": "direct-c-service", "group": "c", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [472, 476]}
+{"id": "direct-async-path", "group": "async", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [477, 481]}
+{"id": "direct-c-service", "group": "c", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [515, 517]}
+{"id": "pooled-c3p0-service", "group": "c3p0", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [518, 544]}
+{"id": "pooled-c3p0-service", "group": "c3p0", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "pooled", "result": "inconclusive", "error": "RuntimeError", "line": 279, "pids": []}
+{"id": "pooled-clojure-service", "group": "clojure", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [616, 617]}
+{"id": "direct-d-service", "group": "d", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [622, 623]}
+{"id": "direct-diesel-service", "group": "diesel", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [627, 628]}
+{"id": "direct-elisp-service", "group": "elisp", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [633, 635]}
+{"id": "pooled-c3p0-service", "group": "c3p0", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [694, 712]}
+{"id": "pooled-clojure-service", "group": "clojure", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "pooled", "result": "inconclusive", "error": "RuntimeError", "line": 279, "pids": []}
+{"id": "direct-d-service", "group": "d", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [745, 749]}
+{"id": "direct-groovy-service", "group": "groovy", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [696, 747]}
+{"id": "direct-haskell-service", "group": "haskell", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [760, 762]}
+{"id": "direct-diesel-service", "group": "diesel", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [754, 761]}
+{"id": "direct-elisp-service", "group": "elisp", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [786, 790]}
+{"id": "pooled-hikari-service", "group": "hikari", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [821, 822]}
+{"id": "direct-julia-service", "group": "julia", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [833, 841]}
+{"id": "direct-groovy-service", "group": "groovy", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "direct", "result": "inconclusive", "error": "RuntimeError", "line": 279, "pids": []}
+{"id": "direct-haskell-service", "group": "haskell", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [870, 873]}
+{"id": "pooled-hikari-service", "group": "hikari", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "pooled", "result": "inconclusive", "error": "RuntimeError", "line": 279, "pids": []}
+{"id": "direct-julia-service", "group": "julia", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [905, 908]}
+{"id": "pooled-kotlin-service", "group": "kotlin", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "pooled", "result": "inconclusive", "error": "RuntimeError", "line": 279, "pids": []}
+{"id": "pooled-lwt-service", "group": "lwt", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [944, 949]}
+{"id": "direct-nim-service", "group": "nim", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [967, 977]}
+{"id": "pooled-norm-service", "group": "norm", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [981, 987]}
+{"id": "direct-pascal-service", "group": "pascal", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [991, 994]}
+{"id": "pooled-kotlin-service", "group": "kotlin", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [985, 989]}
+{"id": "pooled-lwt-service", "group": "lwt", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [1000, 1001]}
+{"id": "direct-nim-service", "group": "nim", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [1003, 1004]}
+{"id": "pooled-norm-service", "group": "norm", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [1006, 1007]}
+{"id": "direct-pascal-service", "group": "pascal", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [1011, 1013]}
+{"id": "pooled-perl-service", "group": "perl", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [1009, 1016]}
+{"id": "pooled-pgd-service", "group": "pgd", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [1019, 1022]}
+{"id": "direct-pgx-cert", "group": "pgx", "postgres": "19.0", "field": "password", "source": "nested-parsed", "connection": "direct", "result": "rejected", "pids": [1029]}
+{"id": "pooled-perl-service", "group": "perl", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [1033, 1034]}
+{"id": "pooled-pgd-service", "group": "pgd", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "pooled", "result": "stale", "pids": [1043, 1044]}
+{"id": "direct-pgx-cert", "group": "pgx", "postgres": "19.0", "field": "cert", "source": "nested-parsed", "connection": "direct", "result": "fresh", "pids": [1051, 1053]}
+{"id": "pooled-pgx-cert", "group": "pgx", "postgres": "19.0", "field": "password", "source": "nested-sql", "connection": "pooled", "result": "fresh", "pids": [1041, 1060]}
+{"id": "pooled-pgx-cert", "group": "pgx", "postgres": "19.0", "field": "cert", "source": "nested-sql", "connection": "pooled", "result": "fresh", "pids": [1059, 1061]}
+{"id": "direct-php-service", "group": "php", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [1066, 1068]}
+{"id": "pooled-pq-cert", "group": "pq", "postgres": "19.0", "field": "cert", "source": "nested-pq", "connection": "pooled", "result": "fresh", "pids": [1074, 1075]}
+{"id": "direct-php-service", "group": "php", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [1067, 1079]}
+{"id": "pooled-pq-cert", "group": "pq", "postgres": "19.0", "field": "password", "source": "nested-pq", "connection": "pooled", "result": "fresh", "pids": [1087, 1090]}
+{"id": "pooled-psy-service", "group": "psy", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [1097, 1098]}
+{"id": "pooled-psy2-service", "group": "psy2", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [1106, 1108]}
+{"id": "pooled-psy-service", "group": "psy", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [1104, 1109]}
+{"id": "pooled-psy2-service", "group": "psy2", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [1130, 1135]}
+{"id": "pooled-clojure-service", "group": "clojure", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [1146, 1152]}
+{"id": "direct-d-service", "group": "d", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [1162, 1165]}
+{"id": "pooled-rpool-service", "group": "rpool", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [1164, 1173]}
+{"id": "direct-diesel-service", "group": "diesel", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [1179, 1182]}
+{"id": "pooled-rpool-service", "group": "rpool", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [1174, 1188]}
+{"id": "pooled-ruby-service", "group": "ruby", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [1194, 1198]}
+{"id": "pooled-ruby-service", "group": "ruby", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [1218, 1229]}
+{"id": "direct-elisp-service", "group": "elisp", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [1232, 1247]}
+{"id": "pooled-scala-service", "group": "scala", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "pooled", "result": "inconclusive", "error": "RuntimeError", "line": 279, "pids": []}
+{"id": "direct-tao-service", "group": "tao", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [1288, 1291]}
+{"id": "direct-tcl-service", "group": "tcl", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [1294, 1297]}
+{"id": "direct-zig-service", "group": "zig", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [1300, 1304]}
+{"id": "pooled-scala-service", "group": "scala", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [1314, 1315]}
+{"id": "direct-tao-service", "group": "tao", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [1319, 1322]}
+{"id": "direct-tcl-service", "group": "tcl", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [1325, 1326]}
+{"id": "direct-zig-service", "group": "zig", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [1328, 1329]}
+{"id": "direct-groovy-service", "group": "groovy", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [1406, 1410]}
+{"id": "direct-haskell-service", "group": "haskell", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [1421, 1423]}
+{"id": "pooled-async-path", "group": "async", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [1466, 1475]}
+{"id": "pooled-c-service", "group": "c", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [1480, 1482]}
+{"id": "pooled-async-path", "group": "async", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [1481, 1507]}
+{"id": "pooled-c-service", "group": "c", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [1511, 1516]}
+{"id": "pooled-hikari-service", "group": "hikari", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [1582, 1584]}
+{"id": "direct-julia-service", "group": "julia", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [1616, 1620]}
+{"id": "direct-clojure-service", "group": "clojure", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "direct", "result": "inconclusive", "error": "RuntimeError", "line": 279, "pids": []}
+{"id": "direct-clojure-service", "group": "clojure", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [1605, 1654]}
+{"id": "direct-cpp-service", "group": "cpp", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [1662, 1664]}
+{"id": "direct-cpp-service", "group": "cpp", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [1660, 1666]}
+{"id": "pooled-dbcp-service", "group": "dbcp", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "pooled", "result": "inconclusive", "error": "ValueError", "line": 291, "pids": []}
+{"id": "pooled-diesel-service", "group": "diesel", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [1724, 1729]}
+{"id": "direct-fortran-service", "group": "fortran", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [1732, 1752]}
+{"id": "pooled-dbcp-service", "group": "dbcp", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [1801, 1805]}
+{"id": "pooled-diesel-service", "group": "diesel", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [1814, 1815]}
+{"id": "direct-fortran-service", "group": "fortran", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [1817, 1818]}
+{"id": "pooled-kotlin-service", "group": "kotlin", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [1797, 1806]}
+{"id": "pooled-groovy-service", "group": "groovy", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "pooled", "result": "inconclusive", "error": "RuntimeError", "line": 279, "pids": []}
+{"id": "pooled-lwt-service", "group": "lwt", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [1857, 1860]}
+{"id": "pooled-haskell-service", "group": "haskell", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [1851, 1861]}
+{"id": "direct-nim-service", "group": "nim", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [1887, 1893]}
+{"id": "direct-jdbc-service", "group": "jdbc", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "direct", "result": "inconclusive", "error": "RuntimeError", "line": 279, "pids": []}
+{"id": "pooled-norm-service", "group": "norm", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [1901, 1903]}
+{"id": "direct-pascal-service", "group": "pascal", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [1935, 1937]}
+{"id": "direct-kotlin-service", "group": "kotlin", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "direct", "result": "inconclusive", "error": "RuntimeError", "line": 279, "pids": []}
+{"id": "direct-lua-service", "group": "lua", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [1946, 1952]}
+{"id": "pooled-perl-service", "group": "perl", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [1958, 1960]}
+{"id": "pooled-nav-service", "group": "nav", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [1974, 1983]}
+{"id": "pooled-pgd-service", "group": "pgd", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "pooled", "wrong_root": "rejected", "result": "untrusted", "pids": [1977]}
+{"id": "direct-norm-service", "group": "norm", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [1994, 1999]}
+{"id": "direct-pgx-cert", "group": "pgx", "postgres": "19.0", "field": "trust", "source": "nested-parsed", "connection": "direct", "wrong_root": "rejected", "result": "untrusted", "pids": [2005]}
+{"id": "direct-ocaml-service", "group": "ocaml", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [2009, 2015]}
+{"id": "pooled-groovy-service", "group": "groovy", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [1972, 1991]}
+{"id": "pooled-haskell-service", "group": "haskell", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [2029, 2031]}
+{"id": "direct-perl-service", "group": "perl", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [2055, 2064]}
+{"id": "pooled-pgx-cert", "group": "pgx", "postgres": "19.0", "field": "trust", "source": "nested-sql", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [2045, 2065]}
+{"id": "direct-pgd-service", "group": "pgd", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [2068, 2074]}
+{"id": "direct-pgx-cert", "group": "pgx", "postgres": "19.0", "field": "password", "source": "nested-direct", "connection": "direct", "result": "fresh", "pids": [2083, 2089]}
+{"id": "direct-php-service", "group": "php", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [2087, 2091]}
+{"id": "pooled-pgx-cert", "group": "pgx", "postgres": "19.0", "field": "password", "source": "nested-pool", "connection": "pooled", "result": "rejected", "pids": [2104]}
+{"id": "pooled-pgx-cert", "group": "pgx", "postgres": "19.0", "field": "password", "source": "nested-opendb", "connection": "pooled", "result": "rejected", "pids": [2124]}
+{"id": "pooled-pq-cert", "group": "pq", "postgres": "19.0", "field": "trust", "source": "nested-pq", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [2118, 2130]}
+{"id": "direct-pq-cert", "group": "pq", "postgres": "19.0", "field": "password", "source": "nested-pqdirect", "connection": "direct", "result": "fresh", "pids": [2137, 2142]}
+{"id": "direct-psy-service", "group": "psy", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [2145, 2148]}
+{"id": "direct-psy2-service", "group": "psy2", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [2153, 2156]}
+{"id": "direct-jdbc-service", "group": "jdbc", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [2125, 2170]}
+{"id": "direct-r-service", "group": "r", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [2209, 2212]}
+{"id": "pooled-psy-service", "group": "psy", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [2205, 2207]}
+{"id": "direct-ruby-service", "group": "ruby", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [2226, 2231]}
+{"id": "pooled-psy2-service", "group": "psy2", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [2228, 2232]}
+{"id": "direct-kotlin-service", "group": "kotlin", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [2208, 2266]}
+{"id": "direct-scala-service", "group": "scala", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "direct", "result": "inconclusive", "error": "RuntimeError", "line": 279, "pids": []}
+{"id": "direct-lua-service", "group": "lua", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [2276, 2277]}
+{"id": "direct-swift-service", "group": "swift", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [2282, 2285]}
+{"id": "pooled-nav-service", "group": "nav", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [2294, 2296]}
+{"id": "direct-norm-service", "group": "norm", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [2299, 2301]}
+{"id": "pooled-tao-service", "group": "tao", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [2288, 2300]}
+{"id": "direct-ocaml-service", "group": "ocaml", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [2303, 2305]}
+{"id": "direct-perl-service", "group": "perl", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [2329, 2331]}
+{"id": "direct-pgd-service", "group": "pgd", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "direct", "result": "stale", "pids": [2336, 2337]}
+{"id": "direct-pgx-cert", "group": "pgx", "postgres": "19.0", "field": "cert", "source": "nested-direct", "connection": "direct", "result": "fresh", "pids": [2344, 2347]}
+{"id": "pooled-pgx-cert", "group": "pgx", "postgres": "19.0", "field": "cert", "source": "nested-pool", "connection": "pooled", "result": "fresh", "pids": [2358, 2359]}
+{"id": "pooled-pgx-cert", "group": "pgx", "postgres": "19.0", "field": "cert", "source": "nested-opendb", "connection": "pooled", "result": "fresh", "pids": [2366, 2369]}
+{"id": "pooled-tomcat-service", "group": "tomcat", "postgres": "19.0", "field": "password", "source": "nested-standard", "connection": "pooled", "result": "inconclusive", "error": "RuntimeError", "line": 279, "pids": []}
+{"id": "direct-pq-cert", "group": "pq", "postgres": "19.0", "field": "cert", "source": "nested-pqdirect", "connection": "direct", "result": "fresh", "pids": [2380, 2381]}
+{"id": "pooled-rpool-service", "group": "rpool", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [2388, 2392]}
+{"id": "pooled-ruby-service", "group": "ruby", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [2411, 2416]}
+{"id": "direct-psy-service", "group": "psy", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [2403, 2407]}
+{"id": "direct-psy2-service", "group": "psy2", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [2450, 2451]}
+{"id": "direct-r-service", "group": "r", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [2466, 2467]}
+{"id": "direct-ruby-service", "group": "ruby", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [2472, 2473]}
+{"id": "direct-scala-service", "group": "scala", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [2500, 2532]}
+{"id": "direct-swift-service", "group": "swift", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "direct", "result": "fresh", "pids": [2559, 2560]}
+{"id": "pooled-tao-service", "group": "tao", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [2562, 2563]}
+{"id": "pooled-async-path", "group": "async", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [2566, 2587]}
+{"id": "pooled-c-service", "group": "c", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [2596, 2599]}
+{"id": "pooled-scala-service", "group": "scala", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [2635, 2638]}
+{"id": "direct-tao-service", "group": "tao", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [2653, 2655]}
+{"id": "pooled-tomcat-service", "group": "tomcat", "postgres": "19.0", "field": "cert", "source": "nested-standard", "connection": "pooled", "result": "fresh", "pids": [2613, 2646]}
+{"id": "direct-tcl-service", "group": "tcl", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [2666, 2668]}
+{"id": "direct-zig-service", "group": "zig", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [2676, 2678]}
+{"id": "direct-clojure-service", "group": "clojure", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [2725, 2729]}
+{"id": "direct-cpp-service", "group": "cpp", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [2739, 2741]}
+{"id": "pooled-dbcp-service", "group": "dbcp", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [2800, 2802]}
+{"id": "pooled-diesel-service", "group": "diesel", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [2821, 2823]}
+{"id": "direct-fortran-service", "group": "fortran", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [2831, 2833]}
+{"id": "pooled-groovy-service", "group": "groovy", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [2894, 2896]}
+{"id": "pooled-haskell-service", "group": "haskell", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [2908, 2910]}
+{"id": "direct-jdbc-service", "group": "jdbc", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [2961, 2966]}
+{"id": "direct-kotlin-service", "group": "kotlin", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [3018, 3023]}
+{"id": "direct-lua-service", "group": "lua", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [3032, 3034]}
+{"id": "pooled-nav-service", "group": "nav", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [3053, 3056]}
+{"id": "direct-norm-service", "group": "norm", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [3064, 3066]}
+{"id": "direct-ocaml-service", "group": "ocaml", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [3074, 3076]}
+{"id": "direct-perl-service", "group": "perl", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [3084, 3086]}
+{"id": "direct-pgd-service", "group": "pgd", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "direct", "wrong_root": "rejected", "result": "untrusted", "pids": [3094]}
+{"id": "direct-pgx-cert", "group": "pgx", "postgres": "19.0", "field": "trust", "source": "nested-direct", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [3112, 3114]}
+{"id": "pooled-pgx-cert", "group": "pgx", "postgres": "19.0", "field": "trust", "source": "nested-pool", "connection": "pooled", "wrong_root": "rejected", "result": "untrusted", "pids": [3131]}
+{"id": "pooled-pgx-cert", "group": "pgx", "postgres": "19.0", "field": "trust", "source": "nested-opendb", "connection": "pooled", "wrong_root": "rejected", "result": "untrusted", "pids": [3148]}
+{"id": "direct-pq-cert", "group": "pq", "postgres": "19.0", "field": "trust", "source": "nested-pqdirect", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [3166, 3168]}
+{"id": "direct-psy-service", "group": "psy", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [3176, 3178]}
+{"id": "direct-psy2-service", "group": "psy2", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [3186, 3188]}
+{"id": "direct-r-service", "group": "r", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [3216, 3218]}
+{"id": "direct-ruby-service", "group": "ruby", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [3230, 3232]}
+{"id": "direct-scala-service", "group": "scala", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [3284, 3289]}
+{"id": "direct-swift-service", "group": "swift", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [3300, 3302]}
+{"id": "pooled-tao-service", "group": "tao", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [3310, 3312]}
+{"id": "pooled-tomcat-service", "group": "tomcat", "postgres": "19.0", "field": "trust", "source": "nested-standard", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [3365, 3370]}

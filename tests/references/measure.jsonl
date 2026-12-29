@@ -1,0 +1,313 @@
+{"id": "pooled-amp-cert", "group": "amp", "postgres": "19.0", "field": "cert", "source": "control", "connection": "pooled", "result": "fresh", "pids": [122, 136]}
+{"id": "direct-amp-cert", "group": "amp", "postgres": "19.0", "field": "cert", "source": "control", "connection": "direct", "result": "fresh", "pids": [137, 139]}
+{"id": "direct-async-passfile", "group": "async", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "direct", "result": "fresh", "pids": [141, 144]}
+{"id": "direct-async-path", "group": "async", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [145, 146]}
+{"id": "pooled-async-passfile", "group": "async", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "pooled", "result": "fresh", "pids": [148, 152]}
+{"id": "pooled-async-path", "group": "async", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "pooled", "result": "fresh", "pids": [153, 155]}
+{"id": "direct-c-cert", "group": "c", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [160, 161]}
+{"id": "pooled-c-trust", "group": "c", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [174, 177]}
+{"id": "direct-c-service", "group": "c", "postgres": "19.0", "field": "password", "source": "service", "connection": "direct", "result": "fresh", "pids": [180, 183]}
+{"id": "pooled-c-service-user", "group": "c", "postgres": "19.0", "field": "username", "source": "service", "connection": "pooled", "result": "fresh", "pids": [188, 189]}
+{"id": "pooled-async-path-trust", "group": "async", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [186, 193]}
+{"id": "direct-c-trust", "group": "c", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [225, 227]}
+{"id": "direct-async-path-trust", "group": "async", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [218, 224]}
+{"id": "pooled-c-password", "group": "c", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "pooled", "result": "fresh", "pids": [230, 236]}
+{"id": "pooled-c-cert", "group": "c", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "pooled", "result": "fresh", "pids": [235, 237]}
+{"id": "direct-c-service-user", "group": "c", "postgres": "19.0", "field": "username", "source": "service", "connection": "direct", "result": "fresh", "pids": [244, 247]}
+{"id": "direct-c-password", "group": "c", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "direct", "result": "fresh", "pids": [240, 270]}
+{"id": "pooled-c-service", "group": "c", "postgres": "19.0", "field": "password", "source": "service", "connection": "pooled", "result": "fresh", "pids": [272, 279]}
+{"id": "pooled-c3p0-service", "group": "c3p0", "postgres": "19.0", "field": "password", "source": "service", "connection": "pooled", "result": "fresh", "pids": [301, 315]}
+{"id": "pooled-c3p0-cert", "group": "c3p0", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "pooled", "result": "fresh", "pids": [318, 351]}
+{"id": "pooled-clojure-cert", "group": "clojure", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "pooled", "result": "fresh", "pids": [435, 441]}
+{"id": "pooled-c3p0-trust", "group": "c3p0", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [438, 445]}
+{"id": "pooled-c3p0-service-user", "group": "c3p0", "postgres": "19.0", "field": "username", "source": "service", "connection": "pooled", "result": "fresh", "pids": [427, 498]}
+{"id": "direct-clojure-cert", "group": "clojure", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [539, 554]}
+{"id": "direct-clojure-service", "group": "clojure", "postgres": "19.0", "field": "password", "source": "service", "connection": "direct", "result": "fresh", "pids": [553, 597]}
+{"id": "pooled-clojure-service-user", "group": "clojure", "postgres": "19.0", "field": "username", "source": "service", "connection": "pooled", "result": "fresh", "pids": [673, 676]}
+{"id": "direct-cpp-password", "group": "cpp", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "direct", "result": "fresh", "pids": [692, 696]}
+{"id": "direct-crystal-cert", "group": "crystal", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [698, 699]}
+{"id": "pooled-crystal-trust", "group": "crystal", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [722, 734]}
+{"id": "direct-d-password", "group": "d", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "direct", "result": "fresh", "pids": [738, 744]}
+{"id": "direct-dart-cert", "group": "dart", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [749, 752]}
+{"id": "pooled-dart-trust", "group": "dart", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "pooled", "wrong_root": "rejected", "result": "untrusted", "pids": [764]}
+{"id": "direct-clojure-trust", "group": "clojure", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [695, 751]}
+{"id": "pooled-dbcp-service", "group": "dbcp", "postgres": "19.0", "field": "password", "source": "service", "connection": "pooled", "result": "fresh", "pids": [829, 840]}
+{"id": "pooled-dead-fixed", "group": "dead", "postgres": "19.0", "field": "cert", "source": "control", "connection": "pooled", "result": "stale", "pids": [848, 849]}
+{"id": "direct-diesel-path", "group": "diesel", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [853, 854]}
+{"id": "pooled-diesel-path-trust", "group": "diesel", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [872, 874]}
+{"id": "direct-diesel-service-user", "group": "diesel", "postgres": "19.0", "field": "username", "source": "service", "connection": "direct", "result": "fresh", "pids": [889, 891]}
+{"id": "direct-elisp-trust", "group": "elisp", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [899, 902]}
+{"id": "direct-elisp-service-user", "group": "elisp", "postgres": "19.0", "field": "username", "source": "service", "connection": "direct", "result": "fresh", "pids": [918, 922]}
+{"id": "pooled-clojure-service", "group": "clojure", "postgres": "19.0", "field": "password", "source": "service", "connection": "pooled", "result": "fresh", "pids": [912, 924]}
+{"id": "direct-cpp-cert", "group": "cpp", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [942, 944]}
+{"id": "direct-cpp-service", "group": "cpp", "postgres": "19.0", "field": "password", "source": "service", "connection": "direct", "result": "fresh", "pids": [946, 950]}
+{"id": "pooled-crystal-cert", "group": "crystal", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "pooled", "result": "fresh", "pids": [957, 974]}
+{"id": "pooled-clojure-trust", "group": "clojure", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [916, 920]}
+{"id": "direct-d-cert", "group": "d", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [977, 978]}
+{"id": "direct-d-service", "group": "d", "postgres": "19.0", "field": "password", "source": "service", "connection": "direct", "result": "fresh", "pids": [981, 987]}
+{"id": "pooled-dart-cert", "group": "dart", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "pooled", "result": "stale", "pids": [1011, 1014]}
+{"id": "direct-ex-cert", "group": "ex", "postgres": "19.0", "field": "cert", "source": "control", "connection": "direct", "result": "stale", "pids": [1040, 1044]}
+{"id": "direct-fortran-trust", "group": "fortran", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [1054, 1056]}
+{"id": "direct-fortran-service-user", "group": "fortran", "postgres": "19.0", "field": "username", "source": "service", "connection": "direct", "result": "fresh", "pids": [1061, 1062]}
+{"id": "pooled-dbcp-cert", "group": "dbcp", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "pooled", "result": "fresh", "pids": [1099, 1100]}
+{"id": "direct-fs-trust", "group": "fs", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [1103, 1141]}
+{"id": "pooled-fs-password", "group": "fs", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "pooled", "result": "fresh", "pids": [1155, 1166]}
+{"id": "direct-clojure-service-user", "group": "clojure", "postgres": "19.0", "field": "username", "source": "service", "connection": "direct", "result": "fresh", "pids": [1139, 1193]}
+{"id": "pooled-dbcp-service-user", "group": "dbcp", "postgres": "19.0", "field": "username", "source": "service", "connection": "pooled", "result": "fresh", "pids": [1172, 1195]}
+{"id": "direct-cpp-trust", "group": "cpp", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [1204, 1206]}
+{"id": "direct-diesel-pass", "group": "diesel", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "direct", "result": "fresh", "pids": [1210, 1216]}
+{"id": "pooled-diesel-path", "group": "diesel", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "pooled", "result": "fresh", "pids": [1225, 1226]}
+{"id": "direct-cpp-service-user", "group": "cpp", "postgres": "19.0", "field": "username", "source": "service", "connection": "direct", "result": "fresh", "pids": [1224, 1227]}
+{"id": "direct-diesel-service", "group": "diesel", "postgres": "19.0", "field": "password", "source": "service", "connection": "direct", "result": "fresh", "pids": [1231, 1237]}
+{"id": "pooled-diesel-service-user", "group": "diesel", "postgres": "19.0", "field": "username", "source": "service", "connection": "pooled", "result": "fresh", "pids": [1247, 1249]}
+{"id": "direct-crystal-trust", "group": "crystal", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [1251, 1256]}
+{"id": "direct-elisp-password", "group": "elisp", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "direct", "result": "fresh", "pids": [1261, 1269]}
+{"id": "direct-d-trust", "group": "d", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [1266, 1270]}
+{"id": "direct-d-service-user", "group": "d", "postgres": "19.0", "field": "username", "source": "service", "connection": "direct", "result": "fresh", "pids": [1284, 1285]}
+{"id": "direct-dart-trust", "group": "dart", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [1316, 1320]}
+{"id": "direct-erl-cert", "group": "erl", "postgres": "19.0", "field": "cert", "source": "control", "connection": "direct", "result": "stale", "pids": [1335, 1349]}
+{"id": "pooled-ex-cert", "group": "ex", "postgres": "19.0", "field": "cert", "source": "control", "connection": "pooled", "result": "stale", "pids": [1412, 1419]}
+{"id": "direct-fortran-password", "group": "fortran", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "direct", "result": "fresh", "pids": [1425, 1428]}
+{"id": "direct-fs-cert", "group": "fs", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [1462, 1470]}
+{"id": "direct-groovy-trust", "group": "groovy", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [1418, 1471]}
+{"id": "pooled-fs-trust", "group": "fs", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [1534, 1543]}
+{"id": "pooled-dbcp-trust", "group": "dbcp", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [1546, 1573]}
+{"id": "direct-dead-fixed", "group": "dead", "postgres": "19.0", "field": "cert", "source": "control", "connection": "direct", "result": "stale", "pids": [1581, 1582]}
+{"id": "pooled-diesel-pass", "group": "diesel", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "pooled", "result": "fresh", "pids": [1590, 1594]}
+{"id": "direct-diesel-path-trust", "group": "diesel", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [1610, 1612]}
+{"id": "pooled-diesel-service", "group": "diesel", "postgres": "19.0", "field": "password", "source": "service", "connection": "pooled", "result": "fresh", "pids": [1623, 1626]}
+{"id": "pooled-groovy-service", "group": "groovy", "postgres": "19.0", "field": "password", "source": "service", "connection": "pooled", "result": "fresh", "pids": [1601, 1616]}
+{"id": "direct-haskell-cert", "group": "haskell", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [1634, 1636]}
+{"id": "direct-elisp-cert", "group": "elisp", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [1631, 1635]}
+{"id": "direct-elisp-service", "group": "elisp", "postgres": "19.0", "field": "password", "source": "service", "connection": "direct", "result": "fresh", "pids": [1644, 1652]}
+{"id": "pooled-haskell-trust", "group": "haskell", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [1649, 1653]}
+{"id": "direct-haskell-service", "group": "haskell", "postgres": "19.0", "field": "password", "source": "service", "connection": "direct", "result": "fresh", "pids": [1676, 1683]}
+{"id": "pooled-haskell-service-user", "group": "haskell", "postgres": "19.0", "field": "username", "source": "service", "connection": "pooled", "result": "fresh", "pids": [1688, 1689]}
+{"id": "direct-groovy-cert", "group": "groovy", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [1638, 1721]}
+{"id": "pooled-erl-cert", "group": "erl", "postgres": "19.0", "field": "cert", "source": "control", "connection": "pooled", "result": "stale", "pids": [1716, 1719]}
+{"id": "direct-fortran-cert", "group": "fortran", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [1745, 1746]}
+{"id": "direct-fortran-service", "group": "fortran", "postgres": "19.0", "field": "password", "source": "service", "connection": "direct", "result": "fresh", "pids": [1749, 1752]}
+{"id": "pooled-fs-cert", "group": "fs", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "pooled", "result": "fresh", "pids": [1764, 1775]}
+{"id": "pooled-hikari-service", "group": "hikari", "postgres": "19.0", "field": "password", "source": "service", "connection": "pooled", "result": "fresh", "pids": [1771, 1780]}
+{"id": "direct-fs-password", "group": "fs", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "direct", "result": "fresh", "pids": [1815, 1828]}
+{"id": "direct-jdbc-trust", "group": "jdbc", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [1906, 1912]}
+{"id": "direct-julia-cert", "group": "julia", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [1925, 1926]}
+{"id": "pooled-groovy-trust", "group": "groovy", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [1933, 1936]}
+{"id": "direct-julia-service", "group": "julia", "postgres": "19.0", "field": "password", "source": "service", "connection": "direct", "result": "fresh", "pids": [1945, 1955]}
+{"id": "pooled-groovy-cert", "group": "groovy", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "pooled", "result": "fresh", "pids": [1952, 2001]}
+{"id": "pooled-kotlin-cert", "group": "kotlin", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "pooled", "result": "fresh", "pids": [2034, 2035]}
+{"id": "direct-groovy-service-user", "group": "groovy", "postgres": "19.0", "field": "username", "source": "service", "connection": "direct", "result": "fresh", "pids": [2062, 2071]}
+{"id": "pooled-haskell-cert", "group": "haskell", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "pooled", "result": "fresh", "pids": [2078, 2080]}
+{"id": "direct-groovy-service", "group": "groovy", "postgres": "19.0", "field": "password", "source": "service", "connection": "direct", "result": "fresh", "pids": [2037, 2086]}
+{"id": "direct-haskell-password", "group": "haskell", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "direct", "result": "fresh", "pids": [2085, 2096]}
+{"id": "pooled-haskell-service", "group": "haskell", "postgres": "19.0", "field": "password", "source": "service", "connection": "pooled", "result": "fresh", "pids": [2101, 2106]}
+{"id": "direct-kotlin-service", "group": "kotlin", "postgres": "19.0", "field": "password", "source": "service", "connection": "direct", "result": "fresh", "pids": [2064, 2095]}
+{"id": "pooled-groovy-service-user", "group": "groovy", "postgres": "19.0", "field": "username", "source": "service", "connection": "pooled", "result": "fresh", "pids": [2193, 2199]}
+{"id": "pooled-kotlin-service-user", "group": "kotlin", "postgres": "19.0", "field": "username", "source": "service", "connection": "pooled", "result": "fresh", "pids": [2191, 2198]}
+{"id": "direct-haskell-trust", "group": "haskell", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [2220, 2224]}
+{"id": "direct-lua-cert", "group": "lua", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [2222, 2225]}
+{"id": "pooled-hikari-cert", "group": "hikari", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "pooled", "result": "fresh", "pids": [2206, 2209]}
+{"id": "direct-lua-service", "group": "lua", "postgres": "19.0", "field": "password", "source": "service", "connection": "direct", "result": "fresh", "pids": [2233, 2239]}
+{"id": "pooled-haskell-password", "group": "haskell", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "pooled", "result": "fresh", "pids": [2231, 2252]}
+{"id": "direct-haskell-service-user", "group": "haskell", "postgres": "19.0", "field": "username", "source": "service", "connection": "direct", "result": "fresh", "pids": [2272, 2274]}
+{"id": "pooled-lwt-trust", "group": "lwt", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [2275, 2278]}
+{"id": "pooled-lwt-service-user", "group": "lwt", "postgres": "19.0", "field": "username", "source": "service", "connection": "pooled", "result": "fresh", "pids": [2304, 2305]}
+{"id": "pooled-nav-cert", "group": "nav", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "pooled", "result": "fresh", "pids": [2316, 2318]}
+{"id": "pooled-nav-service", "group": "nav", "postgres": "19.0", "field": "password", "source": "service", "connection": "pooled", "result": "fresh", "pids": [2326, 2333]}
+{"id": "pooled-net-cert", "group": "net", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "pooled", "result": "fresh", "pids": [2353, 2360]}
+{"id": "pooled-hikari-service-user", "group": "hikari", "postgres": "19.0", "field": "username", "source": "service", "connection": "pooled", "result": "fresh", "pids": [2349, 2350]}
+{"id": "direct-net-pass", "group": "net", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "direct", "result": "fresh", "pids": [2419, 2427]}
+{"id": "direct-nim-trust", "group": "nim", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [2434, 2436]}
+{"id": "direct-nim-service-user", "group": "nim", "postgres": "19.0", "field": "username", "source": "service", "connection": "direct", "result": "fresh", "pids": [2443, 2444]}
+{"id": "direct-node-path", "group": "node", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [2455, 2457]}
+{"id": "direct-jdbc-service", "group": "jdbc", "postgres": "19.0", "field": "password", "source": "service", "connection": "direct", "result": "fresh", "pids": [2437, 2471]}
+{"id": "pooled-hikari-trust", "group": "hikari", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [2460, 2473]}
+{"id": "pooled-node-path-trust", "group": "node", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [2520, 2524]}
+{"id": "direct-norm-trust", "group": "norm", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [2540, 2542]}
+{"id": "pooled-norm-pass", "group": "norm", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "pooled", "result": "fresh", "pids": [2547, 2550]}
+{"id": "direct-julia-trust", "group": "julia", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [2537, 2545]}
+{"id": "direct-norm-service-user", "group": "norm", "postgres": "19.0", "field": "username", "source": "service", "connection": "direct", "result": "fresh", "pids": [2555, 2557]}
+{"id": "direct-ocaml-trust", "group": "ocaml", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [2567, 2571]}
+{"id": "direct-ocaml-service-user", "group": "ocaml", "postgres": "19.0", "field": "username", "source": "service", "connection": "direct", "result": "fresh", "pids": [2582, 2583]}
+{"id": "direct-pascal-password", "group": "pascal", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "direct", "result": "fresh", "pids": [2585, 2589]}
+{"id": "direct-julia-service-user", "group": "julia", "postgres": "19.0", "field": "username", "source": "service", "connection": "direct", "result": "fresh", "pids": [2581, 2588]}
+{"id": "direct-jdbc-cert", "group": "jdbc", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [2529, 2591]}
+{"id": "direct-perl-cert", "group": "perl", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [2618, 2626]}
+{"id": "pooled-perl-trust", "group": "perl", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [2650, 2652]}
+{"id": "direct-perl-service", "group": "perl", "postgres": "19.0", "field": "password", "source": "service", "connection": "direct", "result": "fresh", "pids": [2682, 2685]}
+{"id": "direct-jdbc-service-user", "group": "jdbc", "postgres": "19.0", "field": "username", "source": "service", "connection": "direct", "result": "fresh", "pids": [2642, 2690]}
+{"id": "pooled-perl-service-user", "group": "perl", "postgres": "19.0", "field": "username", "source": "service", "connection": "pooled", "result": "fresh", "pids": [2696, 2697]}
+{"id": "direct-pgd-cert", "group": "pgd", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "stale", "pids": [2699, 2700]}
+{"id": "pooled-pgd-trust", "group": "pgd", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "pooled", "wrong_root": "rejected", "result": "untrusted", "pids": [2714]}
+{"id": "direct-julia-password", "group": "julia", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "direct", "result": "fresh", "pids": [2715, 2727]}
+{"id": "direct-pgd-service", "group": "pgd", "postgres": "19.0", "field": "password", "source": "service", "connection": "direct", "result": "fresh", "pids": [2722, 2731]}
+{"id": "direct-kotlin-trust", "group": "kotlin", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [2693, 2726]}
+{"id": "pooled-pgd-service-user", "group": "pgd", "postgres": "19.0", "field": "username", "source": "service", "connection": "pooled", "result": "oldUser", "pids": [2755, 2758]}
+{"id": "direct-pgx-cert", "group": "pgx", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [2768, 2776]}
+{"id": "pooled-pgx-trust", "group": "pgx", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "pooled", "wrong_root": "rejected", "result": "untrusted", "pids": [2803]}
+{"id": "direct-pgzig-trust", "group": "pgzig", "postgres": "19.0", "field": "trust", "source": "control", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [2813, 2815]}
+{"id": "direct-php-trust", "group": "php", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [2824, 2826]}
+{"id": "direct-php-service-user", "group": "php", "postgres": "19.0", "field": "username", "source": "service", "connection": "direct", "result": "fresh", "pids": [2832, 2833]}
+{"id": "direct-pq-trust", "group": "pq", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [2849, 2851]}
+{"id": "direct-kotlin-cert", "group": "kotlin", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [2820, 2856]}
+{"id": "pooled-kotlin-service", "group": "kotlin", "postgres": "19.0", "field": "password", "source": "service", "connection": "pooled", "result": "fresh", "pids": [2883, 2886]}
+{"id": "pooled-psy-cert", "group": "psy", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "pooled", "result": "fresh", "pids": [2898, 2899]}
+{"id": "direct-psy-password", "group": "psy", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "direct", "result": "fresh", "pids": [2913, 2935]}
+{"id": "direct-lisp-cert", "group": "lisp", "postgres": "19.0", "field": "cert", "source": "control", "connection": "direct", "result": "fresh", "pids": [2940, 2941]}
+{"id": "direct-lua-trust", "group": "lua", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [2958, 2962]}
+{"id": "direct-lua-service-user", "group": "lua", "postgres": "19.0", "field": "username", "source": "service", "connection": "direct", "result": "fresh", "pids": [2969, 2970]}
+{"id": "pooled-kotlin-trust", "group": "kotlin", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [2945, 2964]}
+{"id": "pooled-lwt-pass", "group": "lwt", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "pooled", "result": "fresh", "pids": [2972, 2978]}
+{"id": "direct-moon-cert", "group": "moon", "postgres": "19.0", "field": "cert", "source": "control", "connection": "direct", "result": "fresh", "pids": [2982, 3002]}
+{"id": "pooled-psy-service", "group": "psy", "postgres": "19.0", "field": "password", "source": "service", "connection": "pooled", "result": "fresh", "pids": [2952, 2960]}
+{"id": "direct-psy2-cert", "group": "psy2", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [3009, 3010]}
+{"id": "pooled-psy2-trust", "group": "psy2", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [3024, 3028]}
+{"id": "direct-psy2-service", "group": "psy2", "postgres": "19.0", "field": "password", "source": "service", "connection": "direct", "result": "fresh", "pids": [3035, 3038]}
+{"id": "pooled-nav-trust", "group": "nav", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [3047, 3050]}
+{"id": "pooled-psy2-service-user", "group": "psy2", "postgres": "19.0", "field": "username", "source": "service", "connection": "pooled", "result": "fresh", "pids": [3051, 3053]}
+{"id": "direct-kotlin-service-user", "group": "kotlin", "postgres": "19.0", "field": "username", "source": "service", "connection": "direct", "result": "fresh", "pids": [3012, 3065]}
+{"id": "pooled-nav-service-user", "group": "nav", "postgres": "19.0", "field": "username", "source": "service", "connection": "pooled", "result": "fresh", "pids": [3075, 3077]}
+{"id": "direct-r-password", "group": "r", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "direct", "result": "fresh", "pids": [3089, 3100]}
+{"id": "direct-net-trust", "group": "net", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [3128, 3136]}
+{"id": "pooled-rpool-cert", "group": "rpool", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "pooled", "result": "fresh", "pids": [3147, 3149]}
+{"id": "pooled-lisp-cert", "group": "lisp", "postgres": "19.0", "field": "cert", "source": "control", "connection": "pooled", "result": "fresh", "pids": [3169, 3171]}
+{"id": "direct-lua-password", "group": "lua", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "direct", "result": "fresh", "pids": [3175, 3179]}
+{"id": "pooled-lwt-cert", "group": "lwt", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "pooled", "result": "fresh", "pids": [3181, 3182]}
+{"id": "pooled-net-pass", "group": "net", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "pooled", "result": "fresh", "pids": [3151, 3177]}
+{"id": "pooled-lwt-service", "group": "lwt", "postgres": "19.0", "field": "password", "source": "service", "connection": "pooled", "result": "fresh", "pids": [3185, 3188]}
+{"id": "pooled-moon-cert", "group": "moon", "postgres": "19.0", "field": "cert", "source": "control", "connection": "pooled", "result": "fresh", "pids": [3190, 3193]}
+{"id": "direct-nim-password", "group": "nim", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "direct", "result": "fresh", "pids": [3192, 3198]}
+{"id": "direct-nio-cert", "group": "nio", "postgres": "19.0", "field": "cert", "source": "control", "connection": "direct", "result": "stale", "pids": [3214, 3215]}
+{"id": "pooled-nav-pass", "group": "nav", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "pooled", "result": "fresh", "pids": [3227, 3235]}
+{"id": "pooled-rpool-service", "group": "rpool", "postgres": "19.0", "field": "password", "source": "service", "connection": "pooled", "result": "fresh", "pids": [3218, 3233]}
+{"id": "pooled-node-path", "group": "node", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "pooled", "result": "fresh", "pids": [3237, 3249]}
+{"id": "direct-norm-cert", "group": "norm", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [3253, 3254]}
+{"id": "pooled-ruby-cert", "group": "ruby", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "pooled", "result": "fresh", "pids": [3257, 3261]}
+{"id": "pooled-norm-trust", "group": "norm", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [3277, 3282]}
+{"id": "direct-norm-service", "group": "norm", "postgres": "19.0", "field": "password", "source": "service", "connection": "direct", "result": "fresh", "pids": [3286, 3293]}
+{"id": "pooled-norm-service-user", "group": "norm", "postgres": "19.0", "field": "username", "source": "service", "connection": "pooled", "result": "fresh", "pids": [3298, 3300]}
+{"id": "direct-ruby-password", "group": "ruby", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "direct", "result": "fresh", "pids": [3281, 3291]}
+{"id": "direct-net-cert", "group": "net", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [3270, 3299]}
+{"id": "pooled-ruby-service", "group": "ruby", "postgres": "19.0", "field": "password", "source": "service", "connection": "pooled", "result": "inconclusive", "error": "RuntimeError", "line": 279, "pids": []}
+{"id": "direct-ocaml-password", "group": "ocaml", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "direct", "result": "fresh", "pids": [3305, 3347]}
+{"id": "direct-pascal-cert", "group": "pascal", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [3350, 3351]}
+{"id": "direct-pascal-service", "group": "pascal", "postgres": "19.0", "field": "password", "source": "service", "connection": "direct", "result": "fresh", "pids": [3353, 3357]}
+{"id": "pooled-perl-cert", "group": "perl", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "pooled", "result": "fresh", "pids": [3373, 3374]}
+{"id": "direct-perl-password", "group": "perl", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "direct", "result": "fresh", "pids": [3384, 3387]}
+{"id": "pooled-net-trust", "group": "net", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [3379, 3391]}
+{"id": "direct-nim-cert", "group": "nim", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [3400, 3402]}
+{"id": "pooled-perl-service", "group": "perl", "postgres": "19.0", "field": "password", "source": "service", "connection": "pooled", "result": "fresh", "pids": [3395, 3401]}
+{"id": "direct-nim-service", "group": "nim", "postgres": "19.0", "field": "password", "source": "service", "connection": "direct", "result": "fresh", "pids": [3405, 3409]}
+{"id": "pooled-nio-cert", "group": "nio", "postgres": "19.0", "field": "cert", "source": "control", "connection": "pooled", "result": "stale", "pids": [3426, 3428]}
+{"id": "direct-scala-cert", "group": "scala", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [3376, 3416]}
+{"id": "direct-pg8000-fixed", "group": "pg8000", "postgres": "19.0", "field": "cert", "source": "control", "connection": "direct", "result": "stale", "pids": [3460, 3463]}
+{"id": "pooled-pgd-cert", "group": "pgd", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "pooled", "result": "stale", "pids": [3476, 3478]}
+{"id": "direct-node-path-trust", "group": "node", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [3472, 3479]}
+{"id": "pooled-norm-cert", "group": "norm", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "pooled", "result": "fresh", "pids": [3485, 3487]}
+{"id": "direct-pgd-pass", "group": "pgd", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "direct", "result": "fresh", "pids": [3481, 3492]}
+{"id": "pooled-pgd-service", "group": "pgd", "postgres": "19.0", "field": "password", "source": "service", "connection": "pooled", "result": "inconclusive", "error": "RuntimeError", "line": 279, "pids": [3496]}
+{"id": "direct-norm-pass", "group": "norm", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "direct", "result": "fresh", "pids": [3489, 3494]}
+{"id": "pooled-norm-service", "group": "norm", "postgres": "19.0", "field": "password", "source": "service", "connection": "pooled", "result": "fresh", "pids": [3503, 3506]}
+{"id": "direct-ocaml-cert", "group": "ocaml", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [3508, 3509]}
+{"id": "direct-ocaml-service", "group": "ocaml", "postgres": "19.0", "field": "password", "source": "service", "connection": "direct", "result": "fresh", "pids": [3516, 3519]}
+{"id": "direct-pascal-trust", "group": "pascal", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [3530, 3533]}
+{"id": "direct-pascal-service-user", "group": "pascal", "postgres": "19.0", "field": "username", "source": "service", "connection": "direct", "result": "fresh", "pids": [3541, 3542]}
+{"id": "direct-pgjl-cert", "group": "pgjl", "postgres": "19.0", "field": "cert", "source": "control", "connection": "direct", "result": "fresh", "pids": [3537, 3553]}
+{"id": "pooled-pgx-cert", "group": "pgx", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "pooled", "result": "fresh", "pids": [3574, 3576]}
+{"id": "direct-pgx-passfile", "group": "pgx", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "direct", "result": "fresh", "pids": [3583, 3587]}
+{"id": "direct-perl-trust", "group": "perl", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [3597, 3603]}
+{"id": "pooled-pgzig-trust", "group": "pgzig", "postgres": "19.0", "field": "trust", "source": "control", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [3604, 3607]}
+{"id": "pooled-perl-password", "group": "perl", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "pooled", "result": "fresh", "pids": [3612, 3616]}
+{"id": "direct-php-password", "group": "php", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "direct", "result": "fresh", "pids": [3611, 3621]}
+{"id": "direct-pq-cert", "group": "pq", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [3631, 3632]}
+{"id": "direct-perl-service-user", "group": "perl", "postgres": "19.0", "field": "username", "source": "service", "connection": "direct", "result": "fresh", "pids": [3639, 3641]}
+{"id": "pooled-pq-trust", "group": "pq", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [3649, 3652]}
+{"id": "pooled-scala-trust", "group": "scala", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [3624, 3654]}
+{"id": "pooled-pg8000-fixed", "group": "pg8000", "postgres": "19.0", "field": "cert", "source": "control", "connection": "pooled", "result": "stale", "pids": [3688, 3691]}
+{"id": "direct-pgd-trust", "group": "pgd", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "untrusted", "pids": [3700]}
+{"id": "pooled-pgd-pass", "group": "pgd", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "pooled", "result": "fresh", "pids": [3706, 3710]}
+{"id": "direct-pgd-service-user", "group": "pgd", "postgres": "19.0", "field": "username", "source": "service", "connection": "direct", "result": "fresh", "pids": [3717, 3718]}
+{"id": "direct-scala-service-user", "group": "scala", "postgres": "19.0", "field": "username", "source": "service", "connection": "direct", "result": "fresh", "pids": [3687, 3722]}
+{"id": "pooled-sqlx-path", "group": "sqlx", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "pooled", "result": "fresh", "pids": [3732, 3735]}
+{"id": "direct-psy-trust", "group": "psy", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [3711, 3714]}
+{"id": "direct-swift-cert", "group": "swift", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [3738, 3739]}
+{"id": "direct-swift-service", "group": "swift", "postgres": "19.0", "field": "password", "source": "service", "connection": "direct", "result": "fresh", "pids": [3744, 3747]}
+{"id": "pooled-tao-cert", "group": "tao", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "pooled", "result": "fresh", "pids": [3750, 3751]}
+{"id": "pooled-pgjl-cert", "group": "pgjl", "postgres": "19.0", "field": "cert", "source": "control", "connection": "pooled", "result": "fresh", "pids": [3743, 3749]}
+{"id": "direct-tao-pass", "group": "tao", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "direct", "result": "fresh", "pids": [3758, 3765]}
+{"id": "direct-pgx-trust", "group": "pgx", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "untrusted", "pids": [3771]}
+{"id": "pooled-tao-service", "group": "tao", "postgres": "19.0", "field": "password", "source": "service", "connection": "pooled", "result": "fresh", "pids": [3775, 3787]}
+{"id": "pooled-pgx-passfile", "group": "pgx", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "pooled", "result": "rejected", "pids": [3783]}
+{"id": "direct-tcl-cert", "group": "tcl", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [3790, 3794]}
+{"id": "direct-php-cert", "group": "php", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [3800, 3802]}
+{"id": "direct-tcl-service", "group": "tcl", "postgres": "19.0", "field": "password", "source": "service", "connection": "direct", "result": "fresh", "pids": [3799, 3805]}
+{"id": "direct-php-service", "group": "php", "postgres": "19.0", "field": "password", "source": "service", "connection": "direct", "result": "fresh", "pids": [3821, 3833]}
+{"id": "pooled-pq-cert", "group": "pq", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "pooled", "result": "fresh", "pids": [3839, 3840]}
+{"id": "pooled-psy-password", "group": "psy", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "pooled", "result": "fresh", "pids": [3797, 3813]}
+{"id": "direct-psy-service-user", "group": "psy", "postgres": "19.0", "field": "username", "source": "service", "connection": "direct", "result": "fresh", "pids": [3848, 3849]}
+{"id": "pooled-psy2-cert", "group": "psy2", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "pooled", "result": "fresh", "pids": [3852, 3854]}
+{"id": "direct-psy-cert", "group": "psy", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [3853, 3855]}
+{"id": "direct-psy2-password", "group": "psy2", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "direct", "result": "fresh", "pids": [3857, 3860]}
+{"id": "pooled-psy2-service", "group": "psy2", "postgres": "19.0", "field": "password", "source": "service", "connection": "pooled", "result": "fresh", "pids": [3863, 3866]}
+{"id": "direct-r-cert", "group": "r", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [3880, 3881]}
+{"id": "direct-r-service", "group": "r", "postgres": "19.0", "field": "password", "source": "service", "connection": "direct", "result": "fresh", "pids": [3929, 3933]}
+{"id": "pooled-psy-trust", "group": "psy", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [3946, 3948]}
+{"id": "pooled-tomcat-trust", "group": "tomcat", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [3930, 3959]}
+{"id": "direct-ts-path", "group": "ts", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [3974, 3982]}
+{"id": "direct-psy-service", "group": "psy", "postgres": "19.0", "field": "password", "source": "service", "connection": "direct", "result": "fresh", "pids": [3993, 3997]}
+{"id": "pooled-rpool-trust", "group": "rpool", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [4012, 4014]}
+{"id": "pooled-ts-path-trust", "group": "ts", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [4025, 4029]}
+{"id": "pooled-psy-service-user", "group": "psy", "postgres": "19.0", "field": "username", "source": "service", "connection": "pooled", "result": "fresh", "pids": [4019, 4021]}
+{"id": "direct-psy2-trust", "group": "psy2", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [4056, 4058]}
+{"id": "pooled-psy2-password", "group": "psy2", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "pooled", "result": "fresh", "pids": [4063, 4068]}
+{"id": "direct-psy2-service-user", "group": "psy2", "postgres": "19.0", "field": "username", "source": "service", "connection": "direct", "result": "fresh", "pids": [4077, 4079]}
+{"id": "pooled-rpool-service-user", "group": "rpool", "postgres": "19.0", "field": "username", "source": "service", "connection": "pooled", "result": "fresh", "pids": [4065, 4067]}
+{"id": "direct-ruby-trust", "group": "ruby", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [4119, 4123]}
+{"id": "pooled-ruby-password", "group": "ruby", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "pooled", "result": "fresh", "pids": [4137, 4152]}
+{"id": "direct-vb-trust", "group": "vb", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [4125, 4155]}
+{"id": "direct-ruby-service-user", "group": "ruby", "postgres": "19.0", "field": "username", "source": "service", "connection": "direct", "result": "inconclusive", "error": "RuntimeError", "line": 279, "pids": []}
+{"id": "direct-r-trust", "group": "r", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [4200, 4202]}
+{"id": "pooled-vb-password", "group": "vb", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "pooled", "result": "fresh", "pids": [4207, 4229]}
+{"id": "direct-zig-cert", "group": "zig", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [4232, 4233]}
+{"id": "direct-zig-service", "group": "zig", "postgres": "19.0", "field": "password", "source": "service", "connection": "direct", "result": "fresh", "pids": [4235, 4238]}
+{"id": "direct-r-service-user", "group": "r", "postgres": "19.0", "field": "username", "source": "service", "connection": "direct", "result": "fresh", "pids": [4239, 4240]}
+{"id": "pooled-scala-cert", "group": "scala", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "pooled", "result": "fresh", "pids": [4258, 4259]}
+{"id": "pooled-rpool-pass", "group": "rpool", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "pooled", "result": "fresh", "pids": [4284, 4287]}
+{"id": "direct-ruby-cert", "group": "ruby", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [4295, 4298]}
+{"id": "pooled-ruby-trust", "group": "ruby", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [4316, 4321]}
+{"id": "direct-ruby-service", "group": "ruby", "postgres": "19.0", "field": "password", "source": "service", "connection": "direct", "result": "inconclusive", "error": "RuntimeError", "line": 279, "pids": []}
+{"id": "pooled-ruby-service-user", "group": "ruby", "postgres": "19.0", "field": "username", "source": "service", "connection": "pooled", "result": "inconclusive", "error": "RuntimeError", "line": 279, "pids": []}
+{"id": "direct-scala-service", "group": "scala", "postgres": "19.0", "field": "password", "source": "service", "connection": "direct", "result": "fresh", "pids": [4301, 4362]}
+{"id": "pooled-scala-service-user", "group": "scala", "postgres": "19.0", "field": "username", "source": "service", "connection": "pooled", "result": "fresh", "pids": [4424, 4426]}
+{"id": "direct-sqlx-path-trust", "group": "sqlx", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [4443, 4448]}
+{"id": "direct-scala-trust", "group": "scala", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [4418, 4446]}
+{"id": "direct-swift-trust", "group": "swift", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [4481, 4484]}
+{"id": "direct-swift-service-user", "group": "swift", "postgres": "19.0", "field": "username", "source": "service", "connection": "direct", "result": "fresh", "pids": [4489, 4490]}
+{"id": "direct-tao-trust", "group": "tao", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [4497, 4499]}
+{"id": "pooled-tao-pass", "group": "tao", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "pooled", "result": "fresh", "pids": [4502, 4505]}
+{"id": "direct-tao-service-user", "group": "tao", "postgres": "19.0", "field": "username", "source": "service", "connection": "direct", "result": "fresh", "pids": [4510, 4511]}
+{"id": "direct-tcl-trust", "group": "tcl", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [4518, 4520]}
+{"id": "direct-tcl-service-user", "group": "tcl", "postgres": "19.0", "field": "username", "source": "service", "connection": "direct", "result": "fresh", "pids": [4525, 4526]}
+{"id": "pooled-scala-service", "group": "scala", "postgres": "19.0", "field": "password", "source": "service", "connection": "pooled", "result": "fresh", "pids": [4552, 4556]}
+{"id": "direct-sqlx-path", "group": "sqlx", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [4563, 4565]}
+{"id": "pooled-sqlx-path-trust", "group": "sqlx", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [4580, 4583]}
+{"id": "direct-swift-password", "group": "swift", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "direct", "result": "fresh", "pids": [4588, 4591]}
+{"id": "direct-tao-cert", "group": "tao", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [4594, 4596]}
+{"id": "pooled-tomcat-service", "group": "tomcat", "postgres": "19.0", "field": "password", "source": "service", "connection": "pooled", "result": "fresh", "pids": [4557, 4599]}
+{"id": "pooled-tao-trust", "group": "tao", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [4605, 4608]}
+{"id": "direct-tao-service", "group": "tao", "postgres": "19.0", "field": "password", "source": "service", "connection": "direct", "result": "fresh", "pids": [4617, 4620]}
+{"id": "pooled-tao-service-user", "group": "tao", "postgres": "19.0", "field": "username", "source": "service", "connection": "pooled", "result": "fresh", "pids": [4625, 4626]}
+{"id": "pooled-ts-path", "group": "ts", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "pooled", "result": "fresh", "pids": [4623, 4627]}
+{"id": "direct-tcl-password", "group": "tcl", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "direct", "result": "fresh", "pids": [4636, 4641]}
+{"id": "direct-vb-cert", "group": "vb", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "direct", "result": "fresh", "pids": [4664, 4670]}
+{"id": "pooled-tomcat-cert", "group": "tomcat", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "pooled", "result": "fresh", "pids": [4682, 4705]}
+{"id": "pooled-vb-trust", "group": "vb", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [4707, 4718]}
+{"id": "direct-zeos-cert", "group": "zeos", "postgres": "19.0", "field": "cert", "source": "control", "connection": "direct", "result": "fresh", "pids": [4742, 4743]}
+{"id": "direct-zig-trust", "group": "zig", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [4750, 4752]}
+{"id": "direct-zig-service-user", "group": "zig", "postgres": "19.0", "field": "username", "source": "service", "connection": "direct", "result": "fresh", "pids": [4758, 4759]}
+{"id": "pooled-tomcat-service-user", "group": "tomcat", "postgres": "19.0", "field": "username", "source": "service", "connection": "pooled", "result": "fresh", "pids": [4761, 4764]}
+{"id": "direct-ts-path-trust", "group": "ts", "postgres": "19.0", "field": "trust", "source": "tls", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [4784, 4786]}
+{"id": "pooled-vb-cert", "group": "vb", "postgres": "19.0", "field": "cert", "source": "tls", "connection": "pooled", "result": "fresh", "pids": [4798, 4805]}
+{"id": "direct-vb-password", "group": "vb", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "direct", "result": "fresh", "pids": [4816, 4824]}
+{"id": "pooled-zeos-cert", "group": "zeos", "postgres": "19.0", "field": "cert", "source": "control", "connection": "pooled", "result": "fresh", "pids": [4826, 4827]}
+{"id": "direct-zig-password", "group": "zig", "postgres": "19.0", "field": "password", "source": "passfile", "connection": "direct", "result": "fresh", "pids": [4829, 4832]}

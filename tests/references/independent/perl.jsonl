@@ -1,0 +1,7 @@
+{"postgres": "19.0"}
+{"group": "perl", "mode": "direct", "syntax": "uri", "field": "password", "reference": "passfile", "first_pid": 4567, "second_pid": 4570, "result": "fresh"}
+{"group": "perl", "mode": "direct", "syntax": "uri", "field": "password", "reference": "inline-service", "first_pid": 4573, "second_pid": 4578, "result": "fresh"}
+{"group": "perl", "mode": "direct", "syntax": "uri", "field": "cert", "reference": "tls", "first_pid": 4581, "second_pid": 4583, "result": "fresh", "serial": 202}
+{"group": "perl", "mode": "pool", "syntax": "uri", "field": "password", "reference": "passfile", "result": "first-error", "reason": "no password supplied"}
+{"group": "perl", "mode": "pool", "syntax": "uri", "field": "password", "reference": "inline-service", "first_pid": 4588, "second_pid": 4593, "result": "fresh"}
+{"group": "perl", "mode": "pool", "syntax": "uri", "field": "cert", "reference": "tls", "result": "first-error", "reason": "RuntimeError"}

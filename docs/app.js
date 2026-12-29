@@ -84,97 +84,28 @@ function initializeContents() {
 }
 
 function initializeDriver() {
-  const picker = $(".mode-picker");
-  const select = $(".mode-picker select");
-  const buttons = [...document.querySelectorAll(".mode-picker button")];
-  const fields = [...document.querySelectorAll(".result-field")];
-  const groups = [...document.querySelectorAll(".trial-group")].map((group) => {
-    const trials = [...group.querySelectorAll(".observation")];
-    const names = trials.map((trial) => trial.querySelector(".trial-mode").textContent);
-    // Show which run supplied the command and let readers inspect its peers.
-    const links = document.createElement("div");
-    links.className = "proof-links trial-links";
-    if (trials.length > 1) {
-      trials.forEach((trial, i) => {
-        const link = document.createElement("a");
-        link.href = "#" + trial.id;
-        link.textContent = names[i];
-        links.append(link);
-      });
-    }
-    return { group, trials, names, links };
-  });
-
-  function render(mode, target) {
-    if (select) select.value = mode;
-    for (const button of buttons) button.setAttribute("aria-pressed", button.value === mode);
-    for (const { group, trials, names, links } of groups) {
-      const match = trials.includes(target)
-        ? target
-        : trials.find((t) => !mode || t.dataset.mode === mode);
-      group.hidden = !match;
-      for (const trial of trials) {
-        trial.hidden = trial !== match;
-        if (trial.hidden) trial.open = false;
-      }
-      if (!match) continue;
-      const index = trials.indexOf(match);
-      match.querySelector(".trial-mode").textContent = mode ? names[index] : group.dataset.label;
-      if (trials.length > 1) {
-        const proof = match.querySelector(".proof-links:not(.trial-links)");
-        proof.before(links);
-        links.hidden = !!mode;
-        proof.firstElementChild.hidden = !mode;
-        for (const link of links.children) {
-          link.setAttribute("aria-current", link.hash === "#" + match.id ? "true" : "false");
-        }
-      }
-    }
-    for (const field of fields) field.hidden = !field.querySelector(".trial-group:not([hidden])");
-  }
-
-  function setMode(mode, hash = location.hash) {
-    const url = new URL(location.href);
-    if (mode) url.searchParams.set("mode", mode);
-    else url.searchParams.delete("mode");
-    url.hash = hash;
-    history.replaceState(null, "", url);
-  }
   function openObservation() {
-    const anchor = document.getElementById(location.hash.slice(1));
-    const target = anchor?.closest(".observation") || anchor;
-    const requested = new URLSearchParams(location.search).get("mode");
-    let mode = buttons.find((b) => b.value === requested)?.value || "";
-    // Links from the matrix, precedence rules and other modes always win.
-    if (mode && target?.matches(".trial-group .observation") && target.dataset.mode !== mode) {
-      mode = target.dataset.mode;
-      setMode(mode);
-    } else if (
-      mode &&
-      target?.closest(".result-field") &&
-      !target.matches(".observation") &&
-      !target.closest(".result-field").querySelector(`[data-mode="${mode}"]`)
-    ) {
-      mode = "";
-      setMode(mode);
+    const id = location.hash.slice(1);
+    const anchor = document.getElementById(id);
+    if (id && !anchor && /^[a-z0-9_-]+$/i.test(id)) {
+      const matrix = new URL($(".driver-page .row a:last-child").href);
+      matrix.hash = id;
+      location.replace(matrix);
+      return;
     }
-    render(mode, target);
-    if (target?.matches(".app-field")) target.closest(".app-pool").scrollIntoView();
-    if (target?.matches(".observation")) {
-      const checks = target.closest(".input-checks");
-      if (checks) checks.open = true;
-      target.open = true;
-      target.scrollIntoView({ block: "start" });
+    const examples = anchor?.closest(".additional-tests");
+    if (examples) {
+      examples.open = true;
+      anchor.scrollIntoView({ block: "start" });
+      return;
     }
+    const target = anchor?.closest(".observation");
+    if (!target) return;
+    const checks = target.closest(".input-checks");
+    if (checks) checks.open = true;
+    target.open = true;
+    target.scrollIntoView({ block: "start" });
   }
-  function changeMode(mode) {
-    setMode(mode, "#rotation");
-    render(mode);
-    if ($("#rotation").getBoundingClientRect().top < 0) $("#rotation").scrollIntoView();
-  }
-  for (const button of buttons) button.onclick = () => changeMode(button.value);
-  if (select) select.onchange = () => changeMode(select.value);
-  if (picker) picker.hidden = false;
   window.addEventListener("hashchange", openObservation);
   openObservation();
 }
@@ -185,7 +116,7 @@ document.addEventListener("click", async (event) => {
   const share = button.hasAttribute("data-share");
   const text = share
     ? location.href
-    : (button.closest(".replay")?.querySelector("code") || button.parentElement.nextElementSibling)
+    : (button.closest(".replay, .test-command")?.querySelector("code") || button.parentElement.nextElementSibling)
         .textContent;
   const label = button.innerHTML;
   button.disabled = true;
@@ -214,38 +145,135 @@ function positionHeader() {
 window.addEventListener("scroll", positionHeader, { passive: true });
 if ($(".table")) {
   window.addEventListener("resize", positionHeader);
-  positionHeader();
+  if (scrollY) positionHeader();
 }
 if ($("#filters")) initializeMatrix();
 
 function initializeMatrix() {
+  const status = $("#matrix-status");
+  let ready = false;
+  let failed = false;
+  let repo;
+  const byId = new Map();
   const search = $("#search");
+  const channelFilter = $("#channel-filter");
+  let exactChannel = "";
+  channelFilter.onclick = () => { exactChannel = ""; change(); };
   const filters = [...document.querySelectorAll("#filters select")];
   const controls = [...filters, $("#sort")];
+  const expanded = new Set();
+  const children = new WeakMap();
+  const choices = new Map(filters.map(f => [f, [...f.options]]));
   const outcomes = [...document.querySelectorAll("#outcomes button")];
   const body = $(".table tbody");
-  const rows = [...body.rows].map((row, index) => ({
-    row,
-    index,
-    works: !row.classList.contains("unsupported"),
-    terms: [
-      row.dataset.search,
-      row.dataset.mode,
-      ...Array.from(row.cells, (cell) => cell.textContent),
-    ]
-      .join(" ")
-      .toLowerCase(),
-  }));
+  const summaries = [...body.rows].map((row, key) => {
+    const dataset = { ...row.dataset };
+    const channel = row.querySelector(".channel").textContent;
+    const members = [];
+    children.set(row, { key, members });
+    const terms = [dataset.mode, channel, ...[1, 2, 3, 5, 6, 7].map(i => row.cells[i].textContent)].join(" ");
+    const count = parseInt(row.querySelector(".test-count").textContent, 10);
+    const state = row.classList.contains("mixed") ? "mixed" : row.classList.contains("unsupported") ? "fails" : "works";
+    return { row, dataset, channel, members, terms, count, state, key };
+  });
+  const ordered = [...summaries];
+  function element(tag, text, name) {
+    const el = document.createElement(tag);
+    if (name) el.className = name;
+    if (text) el.textContent = text;
+    return el;
+  }
+  function link(text, url, name) {
+    const a = element("a", text, name);
+    a.href = url;
+    return a;
+  }
+  function populateEvidence(panel, test) {
+    const observation = element("div");
+    observation.append(element("strong", "Observed result"), element("p", test.explanation));
+    const configuration = element("div");
+    configuration.append(element("strong", "Configuration"), element("pre", test.setting));
+    panel.append(observation, configuration);
+    const group = summaries[test.group];
+    const driver = group.row.querySelector(".language").href;
+    if (test.limit) {
+      const limit = element("p");
+      limit.append(link("First-login password limit", driver + "#lengths"), " " + test.limit.toLocaleString("en-US") + " bytes");
+      panel.append(limit);
+    }
+    if (test.alternative) {
+      const target = test.alternative.startsWith("live-") ? driver :
+        "?driver=" + group.dataset.driver;
+      panel.append(link("Working example", target + "#" + test.alternative));
+    }
+    for (const other of test.repeats || []) panel.append(link("Repeated test", repo + other.file), element("pre", other.replay));
+  }
+  function detail(test) {
+    if (test.element) return test.element;
+    const row = element("tr", "", test.works ? "test-detail" : "test-detail unsupported");
+    row.id = test.id;
+    const button = element("button", test.works ? "✅" : "❌", "result");
+    const label = test.works ? "Automatic rotation" : "Restart/reload required";
+    button.dataset.case = test.id;
+    button.setAttribute("aria-label", label + " · Show test details · " + (test.qualifier || test.id));
+    const details = element("button", "Test details", "show-details");
+    const panel = element("div", "", "test-info");
+    panel.id = "evidence-" + test.id;
+    panel.hidden = true;
+    function toggleEvidence() {
+      if (!panel.hasChildNodes()) populateEvidence(panel, test);
+      panel.hidden = !panel.hidden;
+      for (const control of [button, details]) control.setAttribute("aria-expanded", !panel.hidden);
+      positionHeader();
+    }
+    for (const control of [button, details]) {
+      control.type = "button";
+      control.setAttribute("aria-expanded", "false");
+      control.setAttribute("aria-controls", panel.id);
+      control.onclick = toggleEvidence;
+    }
+    row.insertCell().append(button);
+    const cell = row.insertCell();
+    cell.colSpan = 7;
+    const line = element("div", "", "test-line");
+    const variation = element("div", test.qualifier || "—", "variation");
+    const permalink = link("", "?driver=" + summaries[test.group].dataset.driver + "#" + test.id, "permalink");
+    permalink.title = "Permalink";
+    permalink.setAttribute("aria-label", "Permalink to " + (test.qualifier || test.id));
+    permalink.append($("#permalink-icon").content.cloneNode(true));
+    const links = element("div", "", "test-links");
+    links.append(details);
+    for (const [title, path] of [["Source", test.source], ["Results", test.report], ["Client", test.client], ["Definition", test.definition]]) {
+      if (path) links.append(link(title, repo + path));
+    }
+    const command = element("div", "", "test-command");
+    const copy = element("button", "Copy", "copy");
+    copy.setAttribute("aria-label", "Copy command");
+    command.append(element("code", test.replay), copy);
+    line.append(variation, links, element("time", test.date), command, permalink);
+    cell.append(line, panel);
+    test.element = row;
+    return row;
+  }
   function matchesFilter(row, key, value) {
-    if (key === "mode" && value === "pooled") return row.dataset.connection === "pooled";
-    if (key === "interface" && value === "callbacks") return row.hasAttribute("data-callback");
-    if (key === "controls" && value === "settings")
-      return row.dataset.controls !== "application-code";
+    if (key === "delivery" && value === row.dataset.source) return true;
     return row.dataset[key] === value;
+  }
+  function updateOptions(available) {
+    for (const filter of filters) {
+      const selected = filter.value;
+      const options = choices.get(filter).filter(option =>
+        !option.value || option.value === selected || available[filter.id].has(option.value)
+      );
+      if (options.length !== filter.length || options.some((o, i) => filter.options[i] !== o)) {
+        filter.replaceChildren(...options);
+        filter.value = selected;
+      }
+    }
   }
   let result = "all";
   let sort = "driver";
-  const columns = { rotation: 1, driver: 2, mode: 3, interface: 4, delivery: 5, source: 6 };
+  const columns = { rotation: 1, driver: 2, mode: 3, channel: 4, source: 5, input: 6, category: 7 };
   const compare = new Intl.Collator("en", { sensitivity: "base", numeric: true }).compare;
   function order() {
     const key = $("#sort").value;
@@ -254,14 +282,63 @@ function initializeMatrix() {
     const col = columns[key];
     $(".table [aria-sort]").removeAttribute("aria-sort");
     $(".table thead tr").cells[col].setAttribute("aria-sort", "ascending");
-    const value = ({ row }) => row.dataset[key] || row.cells[col].textContent;
-    rows.sort((a, b) => (key === "driver" ? 0 : compare(value(a), value(b))) || a.index - b.index);
-    body.replaceChildren(...rows.map(({ row }) => row));
+    const value = group => key === "channel" ? group.channel : group.dataset[key];
+    ordered.sort((a, b) => (key === "driver" ? 0 : compare(value(a), value(b))) || a.key - b.key);
+  }
+  function summary(group, members, state) {
+    const { key, row, channel } = group;
+    const size = ready ? members.length : group.count;
+    const prior = children.get(row);
+    children.set(row, { key, members, size });
+    if (prior.size === size &&
+        row.classList.contains("expanded") === expanded.has(key) &&
+        row.classList.contains("mixed") === (state === "mixed") &&
+        row.classList.contains("unsupported") === (state === "fails")) return row;
+    const button = row.querySelector("button");
+    const count = size + (size === 1 ? " test" : " tests");
+    const label = { works: "Automatic rotation", fails: "Restart/reload required", mixed: "Mixed results" }[state];
+    button.textContent = { works: "✅", fails: "❌", mixed: "●" }[state];
+    button.setAttribute("aria-label", label + ", " + count + ", " + channel);
+    button.setAttribute("aria-expanded", expanded.has(key));
+    row.querySelector(".test-count").textContent = count;
+    row.classList.toggle("mixed", state === "mixed");
+    row.classList.toggle("unsupported", state === "fails");
+    row.classList.toggle("expanded", expanded.has(key));
+    return row;
+  }
+  function groupDetails(members) {
+    return members.map((test, index) => {
+      const row = detail(test);
+      row.classList.toggle("last-test", index === members.length - 1);
+      return row;
+    });
+  }
+  function toggle(row) {
+    const { key, members } = children.get(row);
+    if (failed) return;
+    if (!ready) {
+      if (expanded.has(key)) expanded.delete(key);
+      else expanded.add(key);
+      row.classList.toggle("pending", expanded.has(key));
+      status.hidden = !expanded.size && !search.value;
+      return;
+    }
+    if (expanded.has(key)) {
+      expanded.delete(key);
+      for (const member of members) member.element.remove();
+    } else {
+      expanded.add(key);
+      row.after(...groupDetails(members));
+    }
+    row.classList.toggle("expanded", expanded.has(key));
+    row.querySelector("button").setAttribute("aria-expanded", expanded.has(key));
+    positionHeader();
   }
   function sizeFilters() {
     for (const select of filters) select.parentNode.classList.toggle("on", !!select.value);
   }
   function render() {
+    body.querySelector(".linked-test")?.classList.remove("linked-test");
     order();
     sizeFilters();
     const q = search.value;
@@ -271,28 +348,49 @@ function initializeMatrix() {
       .replace(/\bno libpq\b/g, "without-libpq")
       .split(/\s+/);
     const active = filters.filter((f) => f.value).map((f) => [f.id, f.value]);
-    const totals = { all: 0, works: 0, fails: 0 };
+    const totals = { all: 0, works: 0, fails: 0, mixed: 0 };
+    const available = Object.fromEntries(filters.map(f => [f.id, new Set()]));
+    const display = [];
+    if (!ready && !failed) status.hidden = !q && !expanded.size;
     let previous;
-    for (const { row, works, terms: keywords } of rows) {
-      const matches =
-        active.every(([key, value]) => matchesFilter(row, key, value)) &&
-        terms.every((term) =>
-          term === "libpq"
-            ? row.dataset.kind === "libpq"
-            : term === "without-libpq"
-              ? row.dataset.kind !== "libpq"
-              : keywords.includes(term),
-        );
-      const state = works ? "works" : "fails";
-      if (matches) {
-        totals.all++;
-        totals[state]++;
+    channelFilter.hidden = !exactChannel;
+    channelFilter.textContent = exactChannel + " ×";
+    channelFilter.setAttribute("aria-label", "Remove input channel filter " + exactChannel);
+    for (const group of ordered) {
+      if (exactChannel && group.channel !== exactChannel) continue;
+      const { key, dataset } = group;
+      const misses = active.filter(([id, value]) => !matchesFilter(group, id, value));
+      if (misses.length > 1) continue;
+      const matches = ready && q ? group.members.filter(test => terms.every(term =>
+        term === "libpq" ? dataset.kind === "libpq" :
+        term === "without-libpq" ? dataset.kind !== "libpq" : test.terms.includes(term))) : group.members;
+      if (ready && !matches.length) continue;
+      // Search can split a mixed group. Dropdown values are shared by all members.
+      let state = group.state;
+      if (matches.length !== group.members.length) {
+        state = matches.some(t => t.works !== matches[0].works) ? "mixed" : matches[0].works ? "works" : "fails";
       }
-      row.hidden = !matches || (result !== "all" && result !== state);
-      if (row.hidden) continue;
+      if (result === "all" || result === state) {
+        for (const filter of filters) {
+          if (misses.length && filter.id !== misses[0][0]) continue;
+          available[filter.id].add(dataset[filter.id]);
+          if (filter.id === "delivery") available.delivery.add(dataset.source);
+        }
+      }
+      if (misses.length) continue;
+      totals.all++;
+      totals[state]++;
+      if (result !== "all" && state !== result) continue;
+      const row = summary(group, matches, state);
       row.classList.toggle("group-start", !!previous && previous !== row.dataset.group);
       previous = row.dataset.group;
+      display.push(row);
+      if (ready && expanded.has(key)) display.push(...groupDetails(matches));
     }
+    // Keep the existing nodes in place when a filter leaves the view unchanged.
+    if (display.length !== body.rows.length || display.some((row, i) => row !== body.rows[i]))
+      body.replaceChildren(...display);
+    updateOptions(available);
     for (const button of outcomes) {
       button.querySelector("span").textContent = totals[button.dataset.outcome];
       button.setAttribute("aria-pressed", button.dataset.outcome === result);
@@ -300,9 +398,9 @@ function initializeMatrix() {
     $("#count").textContent = totals[result] + " configurations";
     $("#list").hidden = $("#offset-note").hidden = !totals[result];
     $("#empty").hidden = !!totals[result];
-    $("#clear").hidden = !q && !active.length && result === "all" && sort === "driver";
+    $("#clear").hidden = !exactChannel && !q && !active.length && result === "all" && sort === "driver";
     const note =
-      $("#controls").value === "application-code" || $("#interface").value === "callbacks"
+      $("#category").value && $("#category").value !== "connection-configuration"
         ? ""
         : $("#rotation").value === "username"
           ? 'A password file can match a user without choosing one. <a href="../guide/#roles">How to rotate both fields</a>'
@@ -315,6 +413,7 @@ function initializeMatrix() {
   }
   function change() {
     const params = new URLSearchParams();
+    if (exactChannel) params.set("channel", exactChannel);
     if (search.value) params.set("q", search.value);
     for (const control of controls)
       if (control.selectedIndex > 0) params.set(control.id, control.value);
@@ -331,6 +430,8 @@ function initializeMatrix() {
     };
   for (const button of document.querySelectorAll(".reset"))
     button.onclick = () => {
+      expanded.clear();
+      exactChannel = "";
       search.value = "";
       for (const filter of filters) filter.selectedIndex = 0;
       $("#sort").selectedIndex = 0;
@@ -349,14 +450,15 @@ function initializeMatrix() {
     if (event.button || event.metaKey || event.shiftKey || event.ctrlKey || event.altKey) return;
     const link = event.target.closest("a");
     if (!link && !getSelection().isCollapsed) return;
-    const target = link || event.target.closest("tr")?.querySelector(".result");
-    if (!target) return;
+    const group = event.target.closest(".summary");
+    if (group && !link) return toggle(group);
+    if (!link) return;
     history.scrollRestoration = "manual";
-    history.replaceState({ left: scroller.scrollLeft, top: scrollY }, "");
-    if (!link) location.assign(target.href);
+    history.replaceState({ left: scroller.scrollLeft, top: scrollY, expanded: [...expanded] }, "");
+
   });
   // Browsers may restore the window but lose the table's own horizontal offset.
-  window.addEventListener("pageshow", async () => {
+  async function restoreScroll() {
     const saved = history.state;
     if (!saved || saved.left == null) return;
     // Font substitution can rewrap the introductory text by a line on phones.
@@ -365,18 +467,74 @@ function initializeMatrix() {
     scroller.scrollLeft = saved.left;
     window.scrollTo(0, saved.top);
     positionHeader();
-  });
+  }
+  window.addEventListener("pageshow", restoreScroll);
   function restore() {
     const params = new URLSearchParams(location.search);
+    expanded.clear();
+    for (const key of history.state?.expanded || []) expanded.add(key);
+    for (const [filter, options] of choices) filter.replaceChildren(...options);
+    exactChannel = params.get("channel") || "";
     search.value = params.get("q") || "";
     for (const control of controls) {
       control.value = params.get(control.id) || "";
       if (control.selectedIndex < 0) control.selectedIndex = 0;
     }
-    result = ["works", "fails"].includes(params.get("result")) ? params.get("result") : "all";
+    const allowed = ["works", "fails", "mixed"];
+    result = allowed.includes(params.get("result")) ? params.get("result") : "all";
     render();
   }
-  window.addEventListener("popstate", restore);
-  restore();
+  function reveal() {
+    const test = byId.get(location.hash.slice(1));
+    if (!test) return;
+    expanded.add(test.group);
+    render();
+    test.element?.classList.add("linked-test");
+    test.element?.scrollIntoView({block: "center", inline: "nearest"});
+  }
+  window.addEventListener("popstate", () => { restore(); reveal(); });
+  if (location.search || history.state?.expanded?.length) restore();
+  else {
+    // The build already rendered the complete default view.
+    $("#clear").hidden = true;
+    $("#count").textContent = summaries.length + " configurations";
+  }
+  $("#group-hint").hidden = false;
+  for (const { row } of summaries) row.querySelector("button").disabled = false;
   $(".tools").hidden = $(".result-bar").hidden = false;
+  async function loadTests() {
+    try {
+      const version = body.dataset.version;
+      const response = await fetch("./tests.json?v=" + version);
+      if (!response.ok) throw Error("Matrix data unavailable");
+      const data = await response.json();
+      if (data.version !== version) throw Error("Matrix version mismatch");
+      repo = data.repo;
+      for (const test of data.tests) {
+        const group = summaries[test.group];
+        test.terms = [group.terms, test.id, test.qualifier, test.search].join(" ").toLowerCase();
+        group.members.push(test);
+        byId.set(test.id, test);
+        for (const repeat of test.repeats || []) byId.set(repeat.id, test);
+      }
+      ready = true;
+      status.hidden = true;
+      for (const { row } of summaries) row.classList.remove("pending");
+      if (byId.has(location.hash.slice(1))) reveal();
+      else if (search.value || expanded.size) render();
+      body.dataset.ready = "true";
+      restoreScroll();
+    } catch (error) {
+      console.error(error);
+      failed = true;
+      search.disabled = true;
+      for (const { row } of summaries) {
+        row.classList.remove("pending");
+        row.querySelector("button").disabled = true;
+      }
+      status.textContent = "Individual tests couldn’t load. Reload to retry. Summary filters are still available.";
+      status.hidden = false;
+    }
+  }
+  requestAnimationFrame(() => setTimeout(loadTests, 0));
 }

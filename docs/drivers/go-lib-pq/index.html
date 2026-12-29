@@ -27,9 +27,9 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../../style.css?v=42">
+<link rel="stylesheet" href="../../style.css?v=58">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../../app.js?v=29"></script>
+<script defer src="../../app.js?v=42"></script>
 </head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
@@ -67,33 +67,102 @@
     <a class="back" href="../../matrix/?driver=go-lib-pq">Filter the matrix →</a>
   </div>
   <h1><img src="../../assets/go.svg" alt="Go" aria-hidden="true"><em>Go</em> · lib/pq</h1>
-  <figure class="capabilities">
+  <p class="lead"><code>sql.Open("postgres", dsn)</code> reread the service file. A reused connector kept the original login but reread the password file and TLS files. <a href="../../guide/#spiffe">SPIFFE example</a></p>
+  <figure class="capabilities" id="rotation">
     <table aria-label="Credential rotation by connection mode">
       <colgroup><col></colgroup><colgroup span="4"></colgroup><colgroup span="4"></colgroup>
       <thead><tr><th rowspan="2" scope="col">Mode</th>
         <th colspan="4" scope="colgroup">Settings only</th><th colspan="4" scope="colgroup">Application code</th>
       </tr><tr><th scope="col"><span>Username</span></th><th scope="col"><span>Password</span></th><th scope="col"><span>Certificate</span></th><th scope="col"><span>Server CA</span></th><th scope="col"><span>Username</span></th><th scope="col"><span>Password</span></th><th scope="col"><span>Certificate</span></th><th scope="col"><span>Server CA</span></th></tr></thead>
-      <tbody><tr data-group="pq" data-connection="direct"><th scope="row" title="Direct">Direct</th><td title="Direct · Settings only · Username · No working example in the matrix"><span role="img" aria-label="Direct · Settings only · Username · No working example in the matrix">✕</span></td><td title="Direct · Settings only · Password · Working example"><a href="#direct-pq-pass" aria-label="Direct · Settings only · Password · Working example">✓</a></td><td title="Direct · Settings only · Certificate · Working example"><a href="#direct-pq-cert" aria-label="Direct · Settings only · Certificate · Working example">✓</a></td><td title="Direct · Settings only · Server CA · Working example"><a href="#direct-pq-trust" aria-label="Direct · Settings only · Server CA · Working example">✓</a></td><td title="Direct · Application code · Username · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Username · Assumed support">✓</a></td><td title="Direct · Application code · Password · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Password · Assumed support">✓</a></td><td title="Direct · Application code · Certificate · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Certificate · Assumed support">✓</a></td><td title="Direct · Application code · Server CA · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Server CA · Assumed support">✓</a></td></tr><tr data-group="pq" data-connection="pooled"><th scope="row" title="database/sql">database/sql</th><td title="database/sql · Settings only · Username · No working example in the matrix"><span role="img" aria-label="database/sql · Settings only · Username · No working example in the matrix">✕</span></td><td title="database/sql · Settings only · Password · Working example"><a href="#go-pq-jwt" aria-label="database/sql · Settings only · Password · Working example">✓</a></td><td title="database/sql · Settings only · Certificate · Working example"><a href="#pooled-pq-cert" aria-label="database/sql · Settings only · Certificate · Working example">✓</a></td><td title="database/sql · Settings only · Server CA · Working example"><a href="#pooled-pq-trust" aria-label="database/sql · Settings only · Server CA · Working example">✓</a></td><td title="database/sql · Application code · Username · Working example"><a href="#provider-pq-username" aria-label="database/sql · Application code · Username · Working example">✓</a></td><td title="database/sql · Application code · Password · Working example"><a href="#provider-pq-password" aria-label="database/sql · Application code · Password · Working example">✓</a></td><td title="database/sql · Application code · Certificate · Working example"><a href="#provider-pq-cert" aria-label="database/sql · Application code · Certificate · Working example">✓</a></td><td title="database/sql · Application code · Server CA · No working example in the matrix"><span role="img" aria-label="database/sql · Application code · Server CA · No working example in the matrix">✕</span></td></tr></tbody>
+      <tbody><tr data-group="pq" data-connection="direct"><th scope="row" title="Direct">Direct</th><td title="Direct · Settings only · Username · Mixed results"><a class="mixed" href="../../matrix/?driver=go-lib-pq&amp;mode=direct&amp;rotation=username&amp;category=connection-configuration" aria-label="Direct · Settings only · Username · Mixed results">●</a></td><td title="Direct · Settings only · Password · Mixed results"><a class="mixed" href="../../matrix/?driver=go-lib-pq&amp;mode=direct&amp;rotation=password&amp;category=connection-configuration" aria-label="Direct · Settings only · Password · Mixed results">●</a></td><td title="Direct · Settings only · Certificate · All passed"><a class="works" href="../../matrix/?driver=go-lib-pq&amp;mode=direct&amp;rotation=certificate&amp;category=connection-configuration" aria-label="Direct · Settings only · Certificate · All passed">✓</a></td><td title="Direct · Settings only · Server CA · All passed"><a class="works" href="../../matrix/?driver=go-lib-pq&amp;mode=direct&amp;rotation=server-ca&amp;category=connection-configuration" aria-label="Direct · Settings only · Server CA · All passed">✓</a></td><td title="Direct · Application code · Username · No qualifying test"><span class="untested" role="img" aria-label="Direct · Application code · Username · No qualifying test">—</span></td><td title="Direct · Application code · Password · No qualifying test"><span class="untested" role="img" aria-label="Direct · Application code · Password · No qualifying test">—</span></td><td title="Direct · Application code · Certificate · No qualifying test"><span class="untested" role="img" aria-label="Direct · Application code · Certificate · No qualifying test">—</span></td><td title="Direct · Application code · Server CA · No qualifying test"><span class="untested" role="img" aria-label="Direct · Application code · Server CA · No qualifying test">—</span></td></tr><tr data-group="pq" data-connection="pooled"><th scope="row" title="database/sql">database/sql</th><td title="database/sql · Settings only · Username · Mixed results"><a class="mixed" href="../../matrix/?driver=go-lib-pq&amp;mode=database-sql&amp;rotation=username&amp;category=connection-configuration" aria-label="database/sql · Settings only · Username · Mixed results">●</a></td><td title="database/sql · Settings only · Password · Mixed results"><a class="mixed" href="../../matrix/?driver=go-lib-pq&amp;mode=database-sql&amp;rotation=password&amp;category=connection-configuration" aria-label="database/sql · Settings only · Password · Mixed results">●</a></td><td title="database/sql · Settings only · Certificate · All passed"><a class="works" href="../../matrix/?driver=go-lib-pq&amp;mode=database-sql&amp;rotation=certificate&amp;category=connection-configuration" aria-label="database/sql · Settings only · Certificate · All passed">✓</a></td><td title="database/sql · Settings only · Server CA · All passed"><a class="works" href="../../matrix/?driver=go-lib-pq&amp;mode=database-sql&amp;rotation=server-ca&amp;category=connection-configuration" aria-label="database/sql · Settings only · Server CA · All passed">✓</a></td><td title="database/sql · Application code · Username · All passed"><a class="works" href="../../matrix/?driver=go-lib-pq&amp;mode=database-sql&amp;rotation=username&amp;q=application-code" aria-label="database/sql · Application code · Username · All passed">✓</a></td><td title="database/sql · Application code · Password · All passed"><a class="works" href="../../matrix/?driver=go-lib-pq&amp;mode=database-sql&amp;rotation=password&amp;q=application-code" aria-label="database/sql · Application code · Password · All passed">✓</a></td><td title="database/sql · Application code · Certificate · All passed"><a class="works" href="../../matrix/?driver=go-lib-pq&amp;mode=database-sql&amp;rotation=certificate&amp;q=application-code" aria-label="database/sql · Application code · Certificate · All passed">✓</a></td><td title="database/sql · Application code · Server CA · No qualifying test"><span class="untested" role="img" aria-label="database/sql · Application code · Server CA · No qualifying test">—</span></td></tr></tbody>
     </table>
-    <figcaption>Settings only assumes the app loads its settings once at startup. The driver must pick up the change through the original reference on a new connection.<br>
-      <span class="tested">✓</span> Working example in the matrix.
-      <span class="assumed">✓</span> Assumed for direct connections with application code.
-      <span class="unproven">✕</span> No working example in the matrix, including untested cases.</figcaption>
+    <figcaption><span><b class="works">✓</b> All passed</span> <span><b class="mixed">●</b> Mixed results</span> <span><b class="fails">✕</b> All failed</span> <span><b class="untested">—</b> No qualifying test</span><br>
+      Select a result to see the tests. Settings only assumes the app loads its settings once at startup. <a href="#direct-inputs">Direct connections with application code</a> are assumed to work and aren’t tested separately.</figcaption>
   </figure>
-  <p class="lead">The running database/sql pool used a replacement password file. <a href="../../guide/#spiffe">See the signed JWT transport example →</a></p>
+
   <div class="contents">
     <nav aria-labelledby="contents-title">
       <strong id="contents-title">On this page</strong>
-      <ol><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#rotation">Rotation results</a></li><li><a href="#precedence">Credential precedence</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#live-reload">Live reload</a></li><li><a href="#app-credentials">Rotating credentials in application code</a></li></ol>
+      <ol><li><a href="#interfaces">API test coverage</a></li><li><a href="#precedence">Credential precedence</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li></ol>
     </nav>
   </div>
 
-  <h2 id="interfaces">Connection interfaces</h2>
-  <p>A connection interface is how an app asks a driver or pool for a connection to Postgres.</p>
-  <p><code>pq.Driver.Open / sql.Open</code></p>
-  <p class="versions">lib/pq 1.12.3 · Go 1.27.5</p>
-  <dl class="choices"><dt>URI<small>String / String + env</small></dt><dd><div>By reference · <a href="#direct-pq-cert">Cert + key paths</a>, <a href="#direct-pq-pass">PGPASSFILE</a>, <a href="#direct-pq-trust">Root CA path</a></div><div>By value · <a href="#direct-pq-pass-user">Inline user</a></div></dd><dt>Keyword DSN<small>String / String + env</small></dt><dd><div>By reference · <a href="#go-pq-cert">SPIFFE PEM</a>, <a href="#go-pq-jwt">JWT via pgpass</a></div><div>By value · <a href="#go-pq-environment">PGPASSWORD</a></div></dd></dl>
-  <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
+  <section class="api-coverage app-providers">
+    <h2 id="interfaces">API test coverage</h2>
+    <p><a class="api-docs" href="https://pkg.go.dev/github.com/lib/pq">Driver API documentation ↗</a> ·
+      <a href="../../guide/#callbacks">How these APIs work</a></p>
+    <p class="versions">lib/pq 1.12.3 · Go 1.27.5</p>
+    <p>Each column lists everything tested, including failed rotations. Select an input or pool to see the combinations and results.</p>
+    <h3>Connection configuration</h3>
+    <table class="api-table" aria-label="Implicit input"><thead><tr>
+      <th scope="col">Implicit input</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.pg_service.conf"><code>$HOME/.pg_service.conf</code></a></td>
+
+        <td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.pg_service.conf&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.pg_service.conf&amp;mode=database-sql">database/sql</a></td>
+        <td class="tested-credentials">Username, Password</td></tr><tr><td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.pgpass"><code>$HOME/.pgpass</code></a></td>
+
+        <td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.pgpass&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.pgpass&amp;mode=database-sql">database/sql</a></td>
+        <td class="tested-credentials">Password</td></tr><tr><td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Fpostgresql.crt"><code>$HOME/.postgresql/postgresql.crt</code></a></td>
+
+        <td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Fpostgresql.crt&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Fpostgresql.crt&amp;mode=database-sql">database/sql</a></td>
+        <td class="tested-credentials">Client cert</td></tr><tr><td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Froot.crt"><code>$HOME/.postgresql/root.crt</code></a></td>
+
+        <td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Froot.crt&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Froot.crt&amp;mode=database-sql">database/sql</a></td>
+        <td class="tested-credentials">Server CA</td></tr><tr><td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=env%3A%20%24PGPASSFILE"><code>$PGPASSFILE</code></a></td>
+
+        <td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=env%3A%20%24PGPASSFILE&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=env%3A%20%24PGPASSFILE&amp;mode=database-sql">database/sql</a></td>
+        <td class="tested-credentials">Password</td></tr><tr><td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSERVICEFILE"><code>$PGSERVICEFILE</code></a></td>
+
+        <td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSERVICEFILE&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSERVICEFILE&amp;mode=database-sql">database/sql</a></td>
+        <td class="tested-credentials">Username, Password</td></tr><tr><td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSSLCERT"><code>$PGSSLCERT</code></a></td>
+
+        <td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSSLCERT&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSSLCERT&amp;mode=database-sql">database/sql</a></td>
+        <td class="tested-credentials">Client cert</td></tr><tr><td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSSLROOTCERT"><code>$PGSSLROOTCERT</code></a></td>
+
+        <td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSSLROOTCERT&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSSLROOTCERT&amp;mode=database-sql">database/sql</a></td>
+        <td class="tested-credentials">Server CA</td></tr></tbody></table>
+    <table class="api-table" aria-label="Function or property"><thead><tr>
+      <th scope="col">Function or property</th><th scope="col">Input types</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=func%3A%20pq.Connector.Connect()"><code>pq.Connector.Connect()</code></a></td>
+        <td>Key-value, URL</td>
+        <td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=func%3A%20pq.Connector.Connect()&amp;mode=direct">Direct</a></td>
+        <td class="tested-credentials">Username, Password</td></tr><tr><td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=func%3A%20pq.DialOpen()"><code>pq.DialOpen()</code></a></td>
+        <td>Key-value, URL</td>
+        <td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=func%3A%20pq.DialOpen()&amp;mode=direct">Direct</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=func%3A%20pq.Driver.Open()"><code>pq.Driver.Open()</code></a></td>
+        <td>Key-value, URL</td>
+        <td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=func%3A%20pq.Driver.Open()&amp;mode=direct">Direct</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=func%3A%20pq.NewConfig()"><code>pq.NewConfig()</code></a></td>
+        <td>Key-value, URL</td>
+        <td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=func%3A%20pq.NewConfig()&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=func%3A%20pq.NewConfig()&amp;mode=database-sql">database/sql</a></td>
+        <td class="tested-credentials">Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=func%3A%20pq.NewConnector()"><code>pq.NewConnector()</code></a></td>
+        <td>Key-value, URL</td>
+        <td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=func%3A%20pq.NewConnector()&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=func%3A%20pq.NewConnector()&amp;mode=database-sql">database/sql</a></td>
+        <td class="tested-credentials">Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=func%3A%20pq.Open()"><code>pq.Open()</code></a></td>
+        <td>Key-value, URL</td>
+        <td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=func%3A%20pq.Open()&amp;mode=direct">Direct</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=func%3A%20sql.Open()"><code>sql.Open()</code></a></td>
+        <td>Key-value, URL</td>
+        <td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=func%3A%20sql.Open()&amp;mode=database-sql">database/sql</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=func%3A%20sql.OpenDB()"><code>sql.OpenDB()</code></a></td>
+        <td>Key-value, URL</td>
+        <td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-configuration&amp;channel=func%3A%20sql.OpenDB()&amp;mode=database-sql">database/sql</a></td>
+        <td class="tested-credentials">Username, Password</td></tr></tbody></table><div class="callback-list" id="app-credentials"><h3 data-kind="factory"><svg class="api-symbol" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><title>Connection factory</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 6.5h7M17.5 3v7"/></svg> Connection factory</h3>
+      <table class="api-table" aria-label="Function or property"><thead><tr>
+      <th scope="col">Function or property</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-factory&amp;channel=func%3A%20driver.Connector.Connect()"><code>driver.Connector.Connect()</code></a></td>
+
+        <td><a href="../../matrix/?driver=go-lib-pq&amp;category=connection-factory&amp;channel=func%3A%20driver.Connector.Connect()&amp;mode=database-sql">database/sql</a></td>
+        <td class="tested-credentials">Username, Password, Client cert</td></tr></tbody></table></div>
+    <p><a href="../../matrix/?q=application-code&amp;driver=go-lib-pq">Compare application code tests →</a></p>
+    <p id="direct-inputs"><strong>Direct connections with application code.</strong>
+      The app opens a connection when it needs one and closes it when done.
+      Each time, it can supply the current username and password and build a fresh TLS context
+      with the current client certificate, private key and server CA.
+      We don’t test each combination individually.</p>
+    <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
+          <p><code>pq.Driver.Open / sql.Open</code></p>
+
           <div class="record"><details id="direct-pq-pass-user" class="observation" data-mode="direct">
    <summary><span>Inline user<small><span class="trial-mode">Direct</span>URI</small></span></summary>
    <div class="record">
@@ -117,7 +186,7 @@ PGPASSFILE=/run/postgres/pgpass
 PGPASSWORD=JWT_SVID
 # pgpass at startup
 127.0.0.1:5432:postgres:app:wrong</code></pre>
-    <div class="proof-links"><a href="#go-pq-environment">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/probe.go">Client ↗</a><time>2026-12-28</time></div>
+    <div class="proof-links"><a href="#go-pq-environment">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/probe.go">Client ↗</a><time>2026-12-29</time></div>
     <div class="replay"><code>CASES=&quot;go&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-pq-pass-user" class="observation" data-mode="database-sql">
@@ -134,105 +203,14 @@ PGPASSFILE=/run/postgres/pgpass
     <div class="replay"><code>CASES=&quot;pooled-pq-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></details>
-  <h2 id="rotation">Rotation results</h2>
-  <div id="observations">
-    <div class="mode-picker" role="group" aria-label="Connection mode" hidden>
-      <label><select aria-label="Connection mode"><option value="">All connection modes</option><option value="direct">Direct</option><option value="database-sql">database/sql</option></select></label>
-      <button type="button" value="" aria-pressed="true">All</button>
-      <button type="button" value="direct" aria-pressed="false">Direct</button><button type="button" value="database-sql" aria-pressed="false">database/sql</button>
-    </div>
-    <section class="result-field"><h3 id="certificate">Certificate</h3><div class="trial-group" data-label="All modes"><details id="direct-pq-cert" class="observation" data-mode="direct">
-   <summary><span>Cert + key paths<small><span class="trial-mode">Direct</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. </p>
-
-    <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
-    <div class="proof-links"><a href="#direct-pq-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2059-L2072">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-pq-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-pq-cert" class="observation" data-mode="database-sql">
-   <summary><span>Cert + key paths<small><span class="trial-mode">database/sql</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. </p>
-
-    <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
-    <div class="proof-links"><a href="#pooled-pq-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2059-L2072">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-pq-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="database/sql"><details id="go-pq-cert" class="observation" data-mode="database-sql">
-   <summary><span>SPIFFE PEM<small><span class="trial-mode">database/sql</span>Keyword DSN</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. Postgres matched the common name reader on the certificate from SPIFFE Helper 0.12.4.</p>
-    <p>Call <code>sql.Open</code></p>
-    <pre><code>host=127.0.0.1 port=5432 dbname=postgres user=reader sslmode=verify-full sslrootcert=root.crt sslcert=svid.pem sslkey=svid_key.pem</code></pre>
-    <div class="proof-links"><a href="#go-pq-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/probe.go">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;go&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></section><section class="result-field"><h3 id="password">Password</h3><div class="trial-group" data-label="All modes"><details id="direct-pq-pass" class="observation" data-mode="direct">
-   <summary><span>PGPASSFILE<small><span class="trial-mode">Direct</span>URI</small></span><span class="rotation-labels"><span class="length-flag">Below 1 MiB</span><span class="state fresh">Automatic rotation</span></span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Omit the inline password. Match the host, port, database and role in the password file. The <a href="#lengths">password limit at first login</a> was 65,506 bytes.</p>
-
-    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt
-PGPASSFILE=/run/postgres/pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-pq-pass">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2073-L2088">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-pq-pass&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-pq-pass" class="observation" data-mode="database-sql">
-   <summary><span>PGPASSFILE<small><span class="trial-mode">database/sql</span>URI</small></span><span class="rotation-labels"><span class="length-flag">Below 1 MiB</span><span class="state fresh">Automatic rotation</span></span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Omit the inline password. Match the host, port, database and role in the password file. The <a href="#lengths">password limit at first login</a> was 65,506 bytes.</p>
-
-    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt
-PGPASSFILE=/run/postgres/pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-pq-pass">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2073-L2088">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-pq-pass&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="database/sql"><details id="go-pq-jwt" class="observation" data-mode="database-sql">
-   <summary><span>JWT via pgpass<small><span class="trial-mode">database/sql</span>Keyword DSN</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. The fixture put the JWT-SVID from SPIFFE Helper 0.12.4 into the password file. Postgres checked the string through SCRAM without validating JWT claims.</p>
-    <p>Call <code>sql.Open</code></p>
-    <pre><code>host=127.0.0.1 port=5432 dbname=postgres user=app sslmode=verify-full sslrootcert=root.crt
-PGPASSFILE=/run/postgres/pgpass
-# pgpass at startup
-127.0.0.1:5432:postgres:app:JWT_SVID</code></pre>
-    <div class="proof-links"><a href="#go-pq-jwt">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/probe.go">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;go&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></section><section class="result-field"><h3 id="server-ca">Server CA</h3><div class="trial-group" data-label="All modes"><details id="direct-pq-trust" class="observation" data-mode="direct">
-   <summary><span>Root CA path<small><span class="trial-mode">Direct</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
-
-    <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
-    <div class="proof-links"><a href="#direct-pq-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2059-L2072">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-pq-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-pq-trust" class="observation" data-mode="database-sql">
-   <summary><span>Root CA path<small><span class="trial-mode">database/sql</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
-
-    <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
-    <div class="proof-links"><a href="#pooled-pq-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/go/main.go">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2059-L2072">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-pq-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></section>
-  </div>
-  <details class="length-replay additional-tests"><summary>Additional application examples and replay commands</summary>
-      <div class="record"><div data-proof="live-pq-direct-username" data-field="username"
+    <details class="length-replay additional-tests"><summary>Additional application examples and replay commands</summary>
+      <div class="record"><div id="live-pq-direct-username" data-proof="live-pq-direct-username" data-field="username"
         data-group="pq" data-connection="direct" data-kind="live">
-      <p><strong>Direct · Username</strong> · New connection URL
+      <p><strong>Direct · Username</strong> · Read a new connection URL
         <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/live/pq.go">Tested code ↗</a></p>
       <div class="replay"><code>docker buildx bake live</code><button class="copy">Copy command</button></div>
     </div></div></details>
+  </section>
   <section class="precedence"><h2 id="precedence">Credential precedence</h2><dl class="choices"><dt>DSN password</dt><dd>The password in the keyword DSN took priority over both <code>PGPASSWORD</code> and the password file. With a wrong DSN password, Postgres rejected the login (<code>28P01</code>) even though both other sources held the working token.<div class="rule-links"><a href="#go-pq-override">database/sql</a></div><div class="rule-tests"><details id="go-pq-override" class="observation" data-mode="database-sql">
    <summary><span>Inline password<small><span class="trial-mode">database/sql</span>Keyword DSN</small></span></summary>
    <div class="record">
@@ -243,13 +221,13 @@ PGPASSFILE=/run/postgres/pgpass
 PGPASSWORD=JWT_SVID
 # pgpass at startup
 127.0.0.1:5432:postgres:app:JWT_SVID</code></pre>
-    <div class="proof-links"><a href="#go-pq-override">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/probe.go">Client ↗</a><time>2026-12-28</time></div>
+    <div class="proof-links"><a href="#go-pq-override">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/go/probe.go">Client ↗</a><time>2026-12-29</time></div>
     <div class="replay"><code>CASES=&quot;go&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
    </div>
-  </details></div></dd><dt>Environment</dt><dd>With no DSN password, <code>PGPASSWORD</code> took priority over the file selected by <code>PGPASSFILE</code>. Remove both password values to use the file.<div class="rule-links"><a href="#go-pq-environment">database/sql</a></div></dd><dt>Role selection</dt><dd>The password file matches the requested role. Adding a password for a second role left the original username in use. <div class="rule-links"><a href="#direct-pq-pass-user">Explicit user · Direct</a> · <a href="#pooled-pq-pass-user">Explicit user · database/sql</a> · <a href="#provider-pq-username">Application code · database/sql</a></div></dd></dl></section>
+  </details></div></dd><dt>Environment</dt><dd>With no DSN password, <code>PGPASSWORD</code> took priority over the file selected by <code>PGPASSFILE</code>. Remove both password values to use the file.<div class="rule-links"><a href="#go-pq-environment">database/sql</a></div></dd><dt>Role selection</dt><dd>The password file matches the requested role. Adding a password for a second role left the original username in use. Omit the explicit username and PGUSER to let a named service choose the role.<div class="rule-links"><a href="#direct-pq-pass-user">Explicit user · Direct</a> · <a href="#pooled-pq-pass-user">Explicit user · database/sql</a> · <a href="../../matrix/?driver=go-lib-pq#lookup-async-pq-driver-env-service-user">Service user · Direct</a> · <a href="../../matrix/?driver=go-lib-pq#lookup-async-pq-dial-env-service-user">Service user · Direct</a> · <a href="../../matrix/?driver=go-lib-pq#lookup-async-pq-driver-default-service-user">Service user · Direct</a> · <a href="../../matrix/?driver=go-lib-pq#lookup-async-pq-driver-uri-service-user">Service user · Direct</a> · <a href="../../matrix/?driver=go-lib-pq#lookup-async-pq-dial-default-service-user">Service user · Direct</a> · <a href="../../matrix/?driver=go-lib-pq#lookup-async-pq-dial-uri-service-user">Service user · Direct</a> · <a href="../../matrix/?driver=go-lib-pq#lookup-async-pq-driver-keywords-service-user">Service user · Direct</a> · <a href="../../matrix/?driver=go-lib-pq#lookup-async-pq-dial-keywords-service-user">Service user · Direct</a> · <a href="../../matrix/?driver=go-lib-pq#lookup-async-pq-sql-env-service-user">Service user · database/sql</a> · <a href="../../matrix/?driver=go-lib-pq#lookup-async-pq-open-env-service-user">Service user · Direct</a> · <a href="../../matrix/?driver=go-lib-pq#lookup-async-pq-sql-default-service-user">Service user · database/sql</a> · <a href="../../matrix/?driver=go-lib-pq#lookup-async-pq-open-default-service-user">Service user · Direct</a> · <a href="../../matrix/?driver=go-lib-pq#lookup-async-pq-sql-uri-service-user">Service user · database/sql</a> · <a href="../../matrix/?driver=go-lib-pq#lookup-async-pq-open-uri-service-user">Service user · Direct</a> · <a href="../../matrix/?driver=go-lib-pq#lookup-async-pq-sql-keywords-service-user">Service user · database/sql</a> · <a href="../../matrix/?driver=go-lib-pq#lookup-async-pq-open-keywords-service-user">Service user · Direct</a> · <a href="../../matrix/?driver=go-lib-pq#lookup-async-pq-opendb-env-service-user">Cached service user · database/sql</a> · <a href="../../matrix/?driver=go-lib-pq#lookup-async-pq-config-env-service-user">Cached service user · Direct</a> · <a href="../../matrix/?driver=go-lib-pq#lookup-async-pq-opendb-default-service-user">Cached service user · database/sql</a> · <a href="../../matrix/?driver=go-lib-pq#lookup-async-pq-config-default-service-user">Cached service user · Direct</a> · <a href="../../matrix/?driver=go-lib-pq#lookup-async-pq-opendb-uri-service-user">Cached service user · database/sql</a> · <a href="../../matrix/?driver=go-lib-pq#lookup-async-pq-config-uri-service-user">Cached service user · Direct</a> · <a href="../../matrix/?driver=go-lib-pq#lookup-async-pq-opendb-keywords-service-user">Cached service user · database/sql</a> · <a href="../../matrix/?driver=go-lib-pq#lookup-async-pq-config-keywords-service-user">Cached service user · Direct</a> · <a href="../../matrix/?driver=go-lib-pq#lookup-async-pq-configdb-env-service-user">Cached service user · database/sql</a> · <a href="../../matrix/?driver=go-lib-pq#lookup-async-pq-connector-env-service-user">Cached service user · Direct</a> · <a href="../../matrix/?driver=go-lib-pq#lookup-async-pq-connector-default-service-user">Cached service user · Direct</a> · <a href="../../matrix/?driver=go-lib-pq#lookup-async-pq-configdb-default-service-user">Cached service user · database/sql</a> · <a href="../../matrix/?driver=go-lib-pq#lookup-async-pq-connector-uri-service-user">Cached service user · Direct</a> · <a href="../../matrix/?driver=go-lib-pq#lookup-async-pq-configdb-uri-service-user">Cached service user · database/sql</a> · <a href="../../matrix/?driver=go-lib-pq#lookup-async-pq-connector-keywords-service-user">Cached service user · Direct</a> · <a href="../../matrix/?driver=go-lib-pq#lookup-async-pq-configdb-keywords-service-user">Cached service user · database/sql</a></div></dd></dl></section>
   <section class="escaping">
     <h2 id="escaping">Quoting and escaping</h2>
-    <p>In the <a href="#direct-pq-pass">password file</a>, have the helper escape each
+    <p>In the <a href="../../matrix/?driver=go-lib-pq#direct-pq-pass">password file</a>, have the helper escape each
       colon and backslash with a backslash. For <code>a:b\c</code>, write <code>a\:b\\c</code> in the last field
       without quotes. This is the <a href="https://www.postgresql.org/docs/current/libpq-pgpass.html">libpq format</a>.</p>
 <p>If you use <code>PGPASSWORD</code>, the environment variable takes the
@@ -259,50 +237,13 @@ PGPASSWORD=JWT_SVID
       backslash as <code>\\</code>.</p>
   </section>
   <h2 id="lengths">Password length at first login</h2>
-  <div class="sizes"><div class="limit-group"><strong>65,506 bytes</strong> · Login rejected at 65,507 bytes<dl><dt>PGPASSFILE with no inline password</dt><dd><a data-measurement="direct-pq-pass" href="#direct-pq-pass">Direct</a> · <a data-measurement="pooled-pq-pass" href="#pooled-pq-pass">database/sql</a></dd></dl></div>
-    <p class="size-note">The password file reader allows 65,536 bytes per line. The first four fields, separators and newline used 30 bytes here. Longer fields or extra escapes leave less room for the password. <a href="../../about/#lengths">How I measured length</a></p>
+  <div class="sizes"><div class="limit-group"><strong>65,506 bytes</strong> · Login rejected at 65,507 bytes<ul><li>$PGPASSFILE · URL — <span data-measurement="direct-pq-pass">Direct</span>, <span data-measurement="pooled-pq-pass">database/sql</span></li><li><details><summary>$PGPASSFILE · Environment settings — Direct, database/sql</summary><span data-measurement="lookup-async-pq-open-env-passfile">pq.Open</span>, <span data-measurement="lookup-async-pq-driver-env-passfile">pq.Driver.Open</span>, <span data-measurement="lookup-async-pq-dial-env-passfile">pq.DialOpen</span>, <span data-measurement="lookup-async-pq-connector-env-passfile">pq.NewConnector</span>, <span data-measurement="lookup-async-pq-config-env-passfile">pq.NewConnectorConfig</span>, <span data-measurement="lookup-async-pq-sql-env-passfile">sql.Open</span>, <span data-measurement="lookup-async-pq-opendb-env-passfile">sql.OpenDB · NewConnector</span>, <span data-measurement="lookup-async-pq-configdb-env-passfile">sql.OpenDB · NewConnectorConfig</span></details></li><li><details><summary>$HOME/.pgpass — Direct, database/sql</summary><span data-measurement="lookup-async-pq-open-default-passfile">pq.Open</span>, <span data-measurement="lookup-async-pq-driver-default-passfile">pq.Driver.Open</span>, <span data-measurement="lookup-async-pq-dial-default-passfile">pq.DialOpen</span>, <span data-measurement="lookup-async-pq-connector-default-passfile">pq.NewConnector</span>, <span data-measurement="lookup-async-pq-config-default-passfile">pq.NewConnectorConfig</span>, <span data-measurement="lookup-async-pq-sql-default-passfile">sql.Open</span>, <span data-measurement="lookup-async-pq-opendb-default-passfile">sql.OpenDB · NewConnector</span>, <span data-measurement="lookup-async-pq-configdb-default-passfile">sql.OpenDB · NewConnectorConfig</span></details></li><li><details><summary>Password file · URL — Direct, database/sql</summary><span data-measurement="lookup-async-pq-open-uri-passfile">pq.Open</span>, <span data-measurement="lookup-async-pq-driver-uri-passfile">pq.Driver.Open</span>, <span data-measurement="lookup-async-pq-dial-uri-passfile">pq.DialOpen</span>, <span data-measurement="lookup-async-pq-connector-uri-passfile">pq.NewConnector</span>, <span data-measurement="lookup-async-pq-config-uri-passfile">pq.NewConnectorConfig</span>, <span data-measurement="lookup-async-pq-sql-uri-passfile">sql.Open</span>, <span data-measurement="lookup-async-pq-opendb-uri-passfile">sql.OpenDB · NewConnector</span>, <span data-measurement="lookup-async-pq-configdb-uri-passfile">sql.OpenDB · NewConnectorConfig</span></details></li><li><details><summary>Password file · Key-value — Direct, database/sql</summary><span data-measurement="lookup-async-pq-open-keywords-passfile">pq.Open</span>, <span data-measurement="lookup-async-pq-driver-keywords-passfile">pq.Driver.Open</span>, <span data-measurement="lookup-async-pq-dial-keywords-passfile">pq.DialOpen</span>, <span data-measurement="lookup-async-pq-connector-keywords-passfile">pq.NewConnector</span>, <span data-measurement="lookup-async-pq-config-keywords-passfile">pq.NewConnectorConfig</span>, <span data-measurement="lookup-async-pq-sql-keywords-passfile">sql.Open</span>, <span data-measurement="lookup-async-pq-opendb-keywords-passfile">sql.OpenDB · NewConnector</span>, <span data-measurement="lookup-async-pq-configdb-keywords-passfile">sql.OpenDB · NewConnectorConfig</span></details></li><li><details><summary>Service → password file · URL — Direct, database/sql</summary><span data-measurement="length-pq-open-nested-uri">pq.Open</span>, <span data-measurement="ref-pq-pqdirect-uri-nested-password">pq.Driver.Open</span>, <span data-measurement="length-pq-dial-nested-uri">pq.DialOpen</span>, <span data-measurement="length-pq-connector-nested-uri">pq.NewConnector</span>, <span data-measurement="length-pq-config-nested-uri">pq.NewConnectorConfig</span>, <span data-measurement="ref-pq-pq-uri-nested-password">sql.Open</span>, <span data-measurement="length-pq-opendb-nested-uri">sql.OpenDB · NewConnector</span>, <span data-measurement="length-pq-configdb-nested-uri">sql.OpenDB · NewConnectorConfig</span></details></li><li><details><summary>Service → password file · Key-value — Direct, database/sql</summary><span data-measurement="length-pq-open-nested-keywords">pq.Open</span>, <span data-measurement="length-pq-driver-nested-keywords">pq.Driver.Open</span>, <span data-measurement="length-pq-dial-nested-keywords">pq.DialOpen</span>, <span data-measurement="length-pq-connector-nested-keywords">pq.NewConnector</span>, <span data-measurement="length-pq-config-nested-keywords">pq.NewConnectorConfig</span>, <span data-measurement="length-pq-sql-nested-keywords">sql.Open</span>, <span data-measurement="length-pq-opendb-nested-keywords">sql.OpenDB · NewConnector</span>, <span data-measurement="length-pq-configdb-nested-keywords">sql.OpenDB · NewConnectorConfig</span></details></li></ul></div><div class="limit-group"><strong>65,526 bytes</strong> · Service file reader rejected the line at 65,527 password bytes<ul><li><details><summary>Service password · $PGSERVICEFILE — Direct, database/sql</summary><span data-measurement="lookup-async-pq-open-env-service-password">pq.Open</span>, <span data-measurement="lookup-async-pq-driver-env-service-password">pq.Driver.Open</span>, <span data-measurement="lookup-async-pq-dial-env-service-password">pq.DialOpen</span>, <span data-measurement="lookup-async-pq-connector-env-service-password">pq.NewConnector</span>, <span data-measurement="lookup-async-pq-config-env-service-password">pq.NewConnectorConfig</span>, <span data-measurement="lookup-async-pq-sql-env-service-password">sql.Open</span>, <span data-measurement="lookup-async-pq-opendb-env-service-password">sql.OpenDB · NewConnector</span>, <span data-measurement="lookup-async-pq-configdb-env-service-password">sql.OpenDB · NewConnectorConfig</span></details></li><li><details><summary>Service password · $HOME/.pg_service.conf — Direct, database/sql</summary><span data-measurement="lookup-async-pq-open-default-service-password">pq.Open</span>, <span data-measurement="lookup-async-pq-driver-default-service-password">pq.Driver.Open</span>, <span data-measurement="lookup-async-pq-dial-default-service-password">pq.DialOpen</span>, <span data-measurement="lookup-async-pq-connector-default-service-password">pq.NewConnector</span>, <span data-measurement="lookup-async-pq-config-default-service-password">pq.NewConnectorConfig</span>, <span data-measurement="lookup-async-pq-sql-default-service-password">sql.Open</span>, <span data-measurement="lookup-async-pq-opendb-default-service-password">sql.OpenDB · NewConnector</span>, <span data-measurement="lookup-async-pq-configdb-default-service-password">sql.OpenDB · NewConnectorConfig</span></details></li><li><details><summary>Service password · URL — Direct, database/sql</summary><span data-measurement="lookup-async-pq-open-uri-service-password">pq.Open</span>, <span data-measurement="lookup-async-pq-driver-uri-service-password">pq.Driver.Open</span>, <span data-measurement="lookup-async-pq-dial-uri-service-password">pq.DialOpen</span>, <span data-measurement="lookup-async-pq-connector-uri-service-password">pq.NewConnector</span>, <span data-measurement="lookup-async-pq-config-uri-service-password">pq.NewConnectorConfig</span>, <span data-measurement="lookup-async-pq-sql-uri-service-password">sql.Open</span>, <span data-measurement="lookup-async-pq-opendb-uri-service-password">sql.OpenDB · NewConnector</span>, <span data-measurement="lookup-async-pq-configdb-uri-service-password">sql.OpenDB · NewConnectorConfig</span></details></li><li><details><summary>Service password · Key-value — Direct, database/sql</summary><span data-measurement="lookup-async-pq-open-keywords-service-password">pq.Open</span>, <span data-measurement="lookup-async-pq-driver-keywords-service-password">pq.Driver.Open</span>, <span data-measurement="lookup-async-pq-dial-keywords-service-password">pq.DialOpen</span>, <span data-measurement="lookup-async-pq-connector-keywords-service-password">pq.NewConnector</span>, <span data-measurement="lookup-async-pq-config-keywords-service-password">pq.NewConnectorConfig</span>, <span data-measurement="lookup-async-pq-sql-keywords-service-password">sql.Open</span>, <span data-measurement="lookup-async-pq-opendb-keywords-service-password">sql.OpenDB · NewConnector</span>, <span data-measurement="lookup-async-pq-configdb-keywords-service-password">sql.OpenDB · NewConnectorConfig</span></details></li></ul></div><div class="limit-group"><strong>≥ 1,048,576 bytes</strong><ul><li><details><summary>Inline password · URL — Direct, database/sql</summary><span data-measurement="length-pq-open-inline-uri">pq.Open</span>, <span data-measurement="length-pq-driver-inline-uri">pq.Driver.Open</span>, <span data-measurement="length-pq-dial-inline-uri">pq.DialOpen</span>, <span data-measurement="length-pq-connector-inline-uri">pq.NewConnector</span>, <span data-measurement="length-pq-config-inline-uri">pq.NewConnectorConfig</span>, <span data-measurement="length-pq-sql-inline-uri">sql.Open</span>, <span data-measurement="length-pq-opendb-inline-uri">sql.OpenDB · NewConnector</span>, <span data-measurement="length-pq-configdb-inline-uri">sql.OpenDB · NewConnectorConfig</span></details></li><li><details><summary>Inline password · Key-value — Direct, database/sql</summary><span data-measurement="length-pq-open-inline-keywords">pq.Open</span>, <span data-measurement="length-pq-driver-inline-keywords">pq.Driver.Open</span>, <span data-measurement="length-pq-dial-inline-keywords">pq.DialOpen</span>, <span data-measurement="length-pq-connector-inline-keywords">pq.NewConnector</span>, <span data-measurement="length-pq-config-inline-keywords">pq.NewConnectorConfig</span>, <span data-measurement="length-pq-sql-inline-keywords">sql.Open</span>, <span data-measurement="length-pq-opendb-inline-keywords">sql.OpenDB · NewConnector</span>, <span data-measurement="length-pq-configdb-inline-keywords">sql.OpenDB · NewConnectorConfig</span></details></li><li><details><summary>Config.Password — Direct, database/sql</summary><span data-measurement="length-pq-config-field">pq.NewConnectorConfig</span>, <span data-measurement="length-pq-configdb-field">sql.OpenDB · NewConnectorConfig</span></details></li><li>Connection factory — <span data-measurement="provider-pq-password">driver.Connector.Connect</span></li></ul></div>
+    <p class="size-note">≥ marks the largest size tested successfully. Both file readers allow 65,536 bytes per line. The password file used 30 bytes for the other fields, separators and newline. The service file used 10 bytes for <code>password=</code> and the newline. <a href="../../about/#lengths">How I measured length</a></p>
     <details class="length-replay"><summary>Measurements and test commands</summary>
-      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-28</a></div>
-        <div class="replay"><code>CASES=&quot;direct-pq-pass pooled-pq-pass&quot; docker buildx bake lengths</code><button class="copy">Copy command</button></div>
+      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pq_lengths/results.json">Go lib/pq · 2026-12-29</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-28</a></div>
+        <div class="replay"><code>docker buildx bake pq-lengths</code><button class="copy">Copy command</button></div><div class="replay"><code>CASES=&quot;direct-pq-pass pooled-pq-pass&quot; docker buildx bake lengths</code><button class="copy">Copy command</button></div>
       </div>
     </details></div>
-  <section class="reload">
-    <h2 id="live-reload">Live reload</h2>
-    <p><a href="#pooled-pq-pass">A passfile</a> handled password changes.
-          For a new <a href="#pooled-pq-pass-user">username</a>, publish a complete
-          PostgreSQL URL. Read it for each direct <code>pq.Driver.Open</code> call.</p>
-        <p>For <code>database/sql</code>, implement
-          <a href="#provider-pq-username"><code>driver.Connector.Connect</code></a>
-          to load the current pair for each new physical connection.
-          See the <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/live/pq.go">direct example</a> for the unpooled call.</p>
-  </section>
-  <section class="app-providers">
-    <h2 id="app-credentials">Rotating credentials in application code</h2>
-    <div class="callback-list">
-    <p><a class="api-docs" href="https://pkg.go.dev/github.com/lib/pq">Driver API documentation ↗</a> ·
-    <a href="../../guide/#callbacks">How these APIs work</a></p>
-    <p>Select a function or setting to see the tested configuration or source code.</p><strong>Connection factory</strong><ul data-kind="factory"><li><svg class="api-symbol" role="img" aria-label="Connection factory" viewBox="0 0 24 24" width="18" height="18"><title>Connection factory</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 6.5h7M17.5 3v7"/></svg> <a href="#provider-pq-password"><code>driver.Connector.Connect</code></a> · database/sql</li></ul>
-  </div>
-    <p>These tests show how your code can supply a new login, client identity or server CA
-      when a pool opens a new connection.
-      <a href="../../matrix/?controls=application-code&amp;driver=go-lib-pq">Compare results</a></p>
-    <section class="app-pool"><h3>database/sql</h3><div class="app-config">
-        <code>driver.Connector.Connect</code>
-        <div class="app-fields"><a id="provider-pq-username" href="#provider-pq-username" data-outcome="fresh" class="app-field fresh" aria-label="database/sql · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="provider-pq-password" href="#provider-pq-password" data-outcome="fresh" class="app-field fresh" aria-label="database/sql · Password · Refreshed">✓ Password<small>Refreshed</small></a><a id="provider-pq-cert" href="#provider-pq-cert" data-outcome="fresh" class="app-field fresh" aria-label="database/sql · Certificate · Refreshed">✓ Certificate<small>Refreshed</small></a></div>
-        <p>Implement Connect on the connector. Build a pq.NewConnector from current settings and call its Connect method.</p>
-        <details class="length-replay"><summary>Example and evidence</summary>
-        <pre><code>db := sql.OpenDB(connector{})</code></pre>
-        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/go/provider.go">Tested code ↗</a>
-          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/go/results.json">Results · 2026-12-28</a>
-        </div>
-        <div class="replay"><code>CASES=&quot;go&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
-      </div></section>
-    <p id="direct-inputs"><strong>Direct connections with application code.</strong>
-      The app opens a connection when it needs one and closes it when done.
-      Each time, it can supply the current username and password and build a fresh TLS context
-      with the current client certificate, private key and server CA.
-      Blue checks indicate assumed support. We don’t test each combination individually.</p>
-  </section>
   <div class="proof-links">
     <a href="../../guide/#live-reload">Restart or reload</a>
     <a href="../../helpers/#delivery">Helper design requirements</a>

@@ -14,6 +14,11 @@ FAILURES = {
 }
 APPLICATION = {"callback", "checkout", "update", "periodic"}
 REPEATS = {
+    "ref-pgx-direct-uri-passfile-password": "direct-pgx-passfile",
+    "ref-pgx-parsed-uri-tls-cert": "direct-pgx-cert",
+    "ref-pgx-parsed-uri-tls-trust": "direct-pgx-trust",
+    "ref-pgx-sql-keyword-tls-trust": "go-sql-trust",
+    "ref-pgx-opendb-keyword-tls-trust": "go-opendb-trust",
     "attempt-nio-username": "pooled-nio-startup-user",
     "attempt-nio-password": "pooled-nio-startup",
     "attempt-nio-cert": "pooled-nio-cert",
@@ -110,6 +115,9 @@ PYTHON_POOLS = {"psyasync", "psyasyncsa", "psysa", "psy2sa", "psy2simple", "asyn
 
 def native_reference(r):
     key, group, field = r["id"], r["group"], r["method"]
+    if r["suite"] == "odbc" and group in {"odbc", "r-odbc", "node-odbc"}:
+        routes = ("dsn", "service") if field == "username" else (field,)
+        return key in {f"{group}-{r['connection']}-{route}" for route in routes}
     if r["suite"] == "go":
         prefix, _, route = key[3:].partition("-")
         if GO_GROUPS.get(prefix) != group or not key.startswith("go-"):
@@ -364,7 +372,7 @@ def experiment(group, mode, recipe):
             return "reload"
         if group in ("erl", "ex") and recipe in ("password", "password-user"):
             return "reload"
-    # Examples cited in the live-reload chapter. Several pooled counterparts
+    # Application examples on driver pages. Several pooled counterparts
     # have their own reviewed mechanisms in inventory.application.
     if recipe == "login-user" and group in (
         "jdbc",
@@ -435,6 +443,26 @@ def classify(r):
     """Return placement and intervention for a validated measurement."""
     if r["id"] in REPEATS:
         return "regression", "repeat"
+    if "jvmRoute" in r:
+        import jvm_matrix
+        assert r["group"] in jvm_matrix.DRIVERS
+        assert r["id"] == jvm_matrix.case_id(r["group"], r["connection"], r["jvmRoute"], r["method"])
+        return jvm_matrix.classify(r["connection"], r["jvmRoute"])
+    if r.get("expanded"):
+        assert r["id"].startswith("expanded-") and r["group"] in {"kotlin","scala","groovy","clojure","fs","vb"}
+        return "matrix", {"config": "reference", "checkout": "checkout", "update": "update",
+                          "factory": "callback", "supply": "periodic" if r["call"] == "UsePeriodicPasswordProvider" else "callback"}[r["apiCode"]]
+    if "framework" in r:
+        assert r["id"].startswith("wrapper-") and r["poolConfig"].endswith(f" ({r['framework']})")
+        assert r["poolConfig"].startswith("Direct (") == (r["connection"] == "direct")
+        return "matrix", {"config":"reference", "checkout":"checkout","update":"update",
+                          "supply":"periodic" if r["call"]=="UsePeriodicPasswordProvider" else "callback"}[r["apiCode"]]
+    if "lookup" in r:
+        assert r["id"].startswith("lookup-") and r["delivery"] == "reference"
+        return "matrix", "reference"
+    if "referenceBatch" in r:
+        assert r["id"].startswith("ref-") and r["delivery"] == "reference"
+        return "matrix", "reference"
     if "extension" in r:
         action = extension_action(r)
     elif "suite" in r:
@@ -475,6 +503,7 @@ def check_claim(row):
     if row.get("suite"):
         direct = (
             (row["suite"] == "jdbc" and row["group"] == "jdbc")
+            or (row["suite"] == "odbc" and key.startswith(f"{row['group']}-direct-"))
             or (row["suite"] == "psy" and key.endswith("-direct"))
             or key.startswith(("go-direct-", "go-parsed-"))
         )
@@ -521,6 +550,13 @@ def select(rows, calls):
     seen = {}
     for r in rows:
         key = r["id"]
+        if "referenceBatch" in r:
+            assert key not in seen and r["group"] in calls, key
+            seen[key] = r
+            r["placement"], r["action"] = classify(r)
+            r["roleSelection"] = False
+            check_claim(r)
+            continue
         r["replay"] = (
             f'CASES="{r["extension"]}" docker buildx bake extensions'
             if "extension" in r
@@ -536,9 +572,13 @@ def select(rows, calls):
         seen[key] = r
         r["placement"], r["action"] = classify(r)
         r["call"] = (
-            r["interface"]
-            if r["action"] in APPLICATION or r.get("provider")
-            else calls[r["group"]]
+            r["call"]
+            if r.get("suite") == "odbc"
+            else (
+                r["interface"]
+                if r["action"] in APPLICATION or r.get("provider")
+                else calls[r["group"]]
+            )
         )
         if r.get("suite") == "go" or (
             r["group"] == "pgx" and r["action"] in ("startup", "reference")

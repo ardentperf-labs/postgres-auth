@@ -27,9 +27,9 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../../style.css?v=42">
+<link rel="stylesheet" href="../../style.css?v=58">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../../app.js?v=29"></script>
+<script defer src="../../app.js?v=42"></script>
 </head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
@@ -67,35 +67,102 @@
     <a class="back" href="../../matrix/?driver=visual-basic-npgsql">Filter the matrix →</a>
   </div>
   <h1><img src="../../assets/visualbasic.svg" alt="Visual Basic" aria-hidden="true"><em>Visual Basic</em> · Npgsql</h1>
-  <figure class="capabilities">
+  <p class="lead">A password file worked with pooling on or off. The username in the connection string stayed fixed.</p>
+  <figure class="capabilities" id="rotation">
     <table aria-label="Credential rotation by connection mode">
       <colgroup><col></colgroup><colgroup span="4"></colgroup><colgroup span="4"></colgroup>
       <thead><tr><th rowspan="2" scope="col">Mode</th>
         <th colspan="4" scope="colgroup">Settings only</th><th colspan="4" scope="colgroup">Application code</th>
       </tr><tr><th scope="col"><span>Username</span></th><th scope="col"><span>Password</span></th><th scope="col"><span>Certificate</span></th><th scope="col"><span>Server CA</span></th><th scope="col"><span>Username</span></th><th scope="col"><span>Password</span></th><th scope="col"><span>Certificate</span></th><th scope="col"><span>Server CA</span></th></tr></thead>
-      <tbody><tr data-group="vb" data-connection="direct"><th scope="row" title="Direct">Direct</th><td title="Direct · Settings only · Username · No working example in the matrix"><span role="img" aria-label="Direct · Settings only · Username · No working example in the matrix">✕</span></td><td title="Direct · Settings only · Password · Working example"><a href="#direct-vb-password" aria-label="Direct · Settings only · Password · Working example">✓</a></td><td title="Direct · Settings only · Certificate · Working example"><a href="#direct-vb-cert" aria-label="Direct · Settings only · Certificate · Working example">✓</a></td><td title="Direct · Settings only · Server CA · Working example"><a href="#direct-vb-trust" aria-label="Direct · Settings only · Server CA · Working example">✓</a></td><td title="Direct · Application code · Username · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Username · Assumed support">✓</a></td><td title="Direct · Application code · Password · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Password · Assumed support">✓</a></td><td title="Direct · Application code · Certificate · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Certificate · Assumed support">✓</a></td><td title="Direct · Application code · Server CA · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Server CA · Assumed support">✓</a></td></tr><tr data-group="vb" data-connection="pooled"><th scope="row" title="Npgsql">Npgsql</th><td title="Npgsql · Settings only · Username · No working example in the matrix"><span role="img" aria-label="Npgsql · Settings only · Username · No working example in the matrix">✕</span></td><td title="Npgsql · Settings only · Password · Working example"><a href="#pooled-vb-password" aria-label="Npgsql · Settings only · Password · Working example">✓</a></td><td title="Npgsql · Settings only · Certificate · Working example"><a href="#pooled-vb-cert" aria-label="Npgsql · Settings only · Certificate · Working example">✓</a></td><td title="Npgsql · Settings only · Server CA · Working example"><a href="#pooled-vb-trust" aria-label="Npgsql · Settings only · Server CA · Working example">✓</a></td><td title="Npgsql · Application code · Username · No working example in the matrix"><span role="img" aria-label="Npgsql · Application code · Username · No working example in the matrix">✕</span></td><td title="Npgsql · Application code · Password · Working example"><a href="#provider-vb-password" aria-label="Npgsql · Application code · Password · Working example">✓</a></td><td title="Npgsql · Application code · Certificate · Working example"><a href="#provider-vb-cert" aria-label="Npgsql · Application code · Certificate · Working example">✓</a></td><td title="Npgsql · Application code · Server CA · No working example in the matrix"><span role="img" aria-label="Npgsql · Application code · Server CA · No working example in the matrix">✕</span></td></tr></tbody>
+      <tbody><tr data-group="vb" data-connection="direct"><th scope="row" title="Direct">Direct</th><td title="Direct · Settings only · Username · No qualifying test"><span class="untested" role="img" aria-label="Direct · Settings only · Username · No qualifying test">—</span></td><td title="Direct · Settings only · Password · All passed"><a class="works" href="../../matrix/?driver=visual-basic-npgsql&amp;mode=direct&amp;rotation=password&amp;category=connection-configuration" aria-label="Direct · Settings only · Password · All passed">✓</a></td><td title="Direct · Settings only · Certificate · All passed"><a class="works" href="../../matrix/?driver=visual-basic-npgsql&amp;mode=direct&amp;rotation=certificate&amp;category=connection-configuration" aria-label="Direct · Settings only · Certificate · All passed">✓</a></td><td title="Direct · Settings only · Server CA · All passed"><a class="works" href="../../matrix/?driver=visual-basic-npgsql&amp;mode=direct&amp;rotation=server-ca&amp;category=connection-configuration" aria-label="Direct · Settings only · Server CA · All passed">✓</a></td><td title="Direct · Application code · Username · No qualifying test"><span class="untested" role="img" aria-label="Direct · Application code · Username · No qualifying test">—</span></td><td title="Direct · Application code · Password · No qualifying test"><span class="untested" role="img" aria-label="Direct · Application code · Password · No qualifying test">—</span></td><td title="Direct · Application code · Certificate · No qualifying test"><span class="untested" role="img" aria-label="Direct · Application code · Certificate · No qualifying test">—</span></td><td title="Direct · Application code · Server CA · No qualifying test"><span class="untested" role="img" aria-label="Direct · Application code · Server CA · No qualifying test">—</span></td></tr><tr data-group="vb" data-connection="pooled"><th scope="row" title="Npgsql">Npgsql</th><td title="Npgsql · Settings only · Username · No qualifying test"><span class="untested" role="img" aria-label="Npgsql · Settings only · Username · No qualifying test">—</span></td><td title="Npgsql · Settings only · Password · All passed"><a class="works" href="../../matrix/?driver=visual-basic-npgsql&amp;mode=npgsql&amp;rotation=password&amp;category=connection-configuration" aria-label="Npgsql · Settings only · Password · All passed">✓</a></td><td title="Npgsql · Settings only · Certificate · All passed"><a class="works" href="../../matrix/?driver=visual-basic-npgsql&amp;mode=npgsql&amp;rotation=certificate&amp;category=connection-configuration" aria-label="Npgsql · Settings only · Certificate · All passed">✓</a></td><td title="Npgsql · Settings only · Server CA · All passed"><a class="works" href="../../matrix/?driver=visual-basic-npgsql&amp;mode=npgsql&amp;rotation=server-ca&amp;category=connection-configuration" aria-label="Npgsql · Settings only · Server CA · All passed">✓</a></td><td title="Npgsql · Application code · Username · No qualifying test"><span class="untested" role="img" aria-label="Npgsql · Application code · Username · No qualifying test">—</span></td><td title="Npgsql · Application code · Password · All passed"><a class="works" href="../../matrix/?driver=visual-basic-npgsql&amp;mode=npgsql&amp;rotation=password&amp;q=application-code" aria-label="Npgsql · Application code · Password · All passed">✓</a></td><td title="Npgsql · Application code · Certificate · All passed"><a class="works" href="../../matrix/?driver=visual-basic-npgsql&amp;mode=npgsql&amp;rotation=certificate&amp;q=application-code" aria-label="Npgsql · Application code · Certificate · All passed">✓</a></td><td title="Npgsql · Application code · Server CA · No qualifying test"><span class="untested" role="img" aria-label="Npgsql · Application code · Server CA · No qualifying test">—</span></td></tr></tbody>
     </table>
-    <figcaption>Settings only assumes the app loads its settings once at startup. The driver must pick up the change through the original reference on a new connection.<br>
-      <span class="tested">✓</span> Working example in the matrix.
-      <span class="assumed">✓</span> Assumed for direct connections with application code.
-      <span class="unproven">✕</span> No working example in the matrix, including untested cases.</figcaption>
+    <figcaption><span><b class="works">✓</b> All passed</span> <span><b class="mixed">●</b> Mixed results</span> <span><b class="fails">✕</b> All failed</span> <span><b class="untested">—</b> No qualifying test</span><br>
+      Select a result to see the tests. Settings only assumes the app loads its settings once at startup. <a href="#direct-inputs">Direct connections with application code</a> are assumed to work and aren’t tested separately.</figcaption>
   </figure>
-  <p class="lead">Npgsql 10.0.4 · .NET 10</p>
+
   <div class="contents">
     <nav aria-labelledby="contents-title">
       <strong id="contents-title">On this page</strong>
-      <ol><li><a href="#runtime-limits">API limitations</a></li><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#rotation">Rotation results</a></li><li><a href="#precedence">Credential precedence</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#live-reload">Live reload</a></li><li><a href="#app-credentials">Rotating credentials in application code</a></li></ol>
+      <ol><li><a href="#runtime-limits">API limitations</a></li><li><a href="#interfaces">API test coverage</a></li><li><a href="#precedence">Credential precedence</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li></ol>
     </nav>
   </div>
-  <section class="runtime"><h2 id="runtime-limits">API limitations</h2>
-      <p>These configurations have no API to refresh the listed field by value or by reference.</p><div id="runtime-limits-username"><h3>Username</h3><ul><li><strong>NpgsqlDataSourceBuilder.Build</strong> <small>Npgsql 10.0.4 · .NET 10</small>
-          <p>A built data source exposes no role setter or per-open username argument. UsePasswordProvider returns only a password. <a href="#provider-vb-username">Test</a> · <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/dotnet/README.md">API review ↗</a></p></li></ul></div></section>
-  <h2 id="interfaces">Connection interfaces</h2>
-  <p>A connection interface is how an app asks a driver or pool for a connection to Postgres.</p>
-  <p><code>NpgsqlDataSource.OpenConnection</code></p>
+  <section class="runtime"><h2 id="runtime-limits">API limitations</h2><p id="runtime-limits-username"><strong>Username</strong> — Npgsql provides no API to change the username on an existing data source. <a href="#provider-vb-username">Test</a> · <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/dotnet/README.md">API review ↗</a></p></section>
+  <section class="api-coverage app-providers">
+    <h2 id="interfaces">API test coverage</h2>
+    <p><a class="api-docs" href="https://www.npgsql.org/doc/api/Npgsql.NpgsqlDataSourceBuilder.html">Driver API documentation ↗</a> ·
+      <a href="../../guide/#callbacks">How these APIs work</a></p>
+    <p class="versions">Npgsql 10.0.4 · .NET 10</p>
+    <p>Each column lists everything tested, including failed rotations. Select an input or pool to see the combinations and results.</p>
+    <h3>Connection configuration</h3>
+    <table class="api-table" aria-label="Implicit input"><thead><tr>
+      <th scope="col">Implicit input</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.pgpass"><code>$HOME/.pgpass</code></a></td>
 
-  <dl class="choices"><dt>Key-value<small>String</small></dt><dd><div>By reference · <a href="#direct-vb-cert">Cert + key paths</a>, <a href="#direct-vb-password">Passfile path</a>, <a href="#direct-vb-trust">Root CA path</a></div><div>By value · <a href="#direct-vb-password-user">Inline user</a></div></dd><dt>UsePasswordProvider<small>Application code</small></dt><dd><div>By value · <a href="#provider-vb-username">Direct Credential Provider</a></div></dd></dl>
-  <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
+        <td><a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.pgpass&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.pgpass&amp;mode=npgsql">Npgsql</a></td>
+        <td class="tested-credentials">Password</td></tr><tr><td><a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Fpostgresql.crt"><code>$HOME/.postgresql/postgresql.crt</code></a></td>
+
+        <td><a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Fpostgresql.crt&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Fpostgresql.crt&amp;mode=npgsql">Npgsql</a></td>
+        <td class="tested-credentials">Client cert</td></tr><tr><td><a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Froot.crt"><code>$HOME/.postgresql/root.crt</code></a></td>
+
+        <td><a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Froot.crt&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Froot.crt&amp;mode=npgsql">Npgsql</a></td>
+        <td class="tested-credentials">Server CA</td></tr><tr><td><a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=env%3A%20%24PGPASSFILE"><code>$PGPASSFILE</code></a></td>
+
+        <td><a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=env%3A%20%24PGPASSFILE&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=env%3A%20%24PGPASSFILE&amp;mode=npgsql">Npgsql</a></td>
+        <td class="tested-credentials">Password</td></tr><tr><td><a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSSLCERT"><code>$PGSSLCERT</code></a></td>
+
+        <td><a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSSLCERT&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSSLCERT&amp;mode=npgsql">Npgsql</a></td>
+        <td class="tested-credentials">Client cert</td></tr><tr><td><a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSSLROOTCERT"><code>$PGSSLROOTCERT</code></a></td>
+
+        <td><a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSSLROOTCERT&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSSLROOTCERT&amp;mode=npgsql">Npgsql</a></td>
+        <td class="tested-credentials">Server CA</td></tr></tbody></table>
+    <table class="api-table" aria-label="Function or property"><thead><tr>
+      <th scope="col">Function or property</th><th scope="col">Input types</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=prop%3A%20NpgsqlConnection.ConnectionString"><code>NpgsqlConnection.ConnectionString</code></a></td>
+        <td>Key-value</td>
+        <td><a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=prop%3A%20NpgsqlConnection.ConnectionString&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=prop%3A%20NpgsqlConnection.ConnectionString&amp;mode=npgsql">Npgsql</a></td>
+        <td class="tested-credentials">Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=func%3A%20NpgsqlConnection()"><code>NpgsqlConnection()</code></a></td>
+        <td>Key-value</td>
+        <td><a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=func%3A%20NpgsqlConnection()&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=func%3A%20NpgsqlConnection()&amp;mode=npgsql">Npgsql</a></td>
+        <td class="tested-credentials">Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=func%3A%20NpgsqlConnectionStringBuilder()"><code>NpgsqlConnectionStringBuilder()</code></a></td>
+        <td>Key-value</td>
+        <td><a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=func%3A%20NpgsqlConnectionStringBuilder()&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=func%3A%20NpgsqlConnectionStringBuilder()&amp;mode=npgsql">Npgsql</a></td>
+        <td class="tested-credentials">Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=func%3A%20NpgsqlDataSource.OpenConnection()"><code>NpgsqlDataSource.OpenConnection()</code></a></td>
+        <td>Key-value</td>
+        <td><a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=func%3A%20NpgsqlDataSource.OpenConnection()&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=func%3A%20NpgsqlDataSource.OpenConnection()&amp;mode=npgsql">Npgsql</a></td>
+        <td class="tested-credentials">Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=func%3A%20NpgsqlDataSourceBuilder()"><code>NpgsqlDataSourceBuilder()</code></a></td>
+        <td>Key-value</td>
+        <td><a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=func%3A%20NpgsqlDataSourceBuilder()&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=func%3A%20NpgsqlDataSourceBuilder()&amp;mode=npgsql">Npgsql</a></td>
+        <td class="tested-credentials">Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=func%3A%20NpgsqlSlimDataSourceBuilder()"><code>NpgsqlSlimDataSourceBuilder()</code></a></td>
+        <td>Key-value</td>
+        <td><a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=func%3A%20NpgsqlSlimDataSourceBuilder()&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=visual-basic-npgsql&amp;category=connection-configuration&amp;channel=func%3A%20NpgsqlSlimDataSourceBuilder()&amp;mode=npgsql">Npgsql</a></td>
+        <td class="tested-credentials">Password, Client cert, Server CA</td></tr></tbody></table><div class="callback-list" id="app-credentials"><h3 data-kind="supply"><svg class="api-symbol" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><title>Credential callback</title><path d="M11 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0h10v4m-4-4v3"/></svg> Credential callback</h3>
+      <table class="api-table" aria-label="Function or property"><thead><tr>
+      <th scope="col">Function or property</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=visual-basic-npgsql&amp;category=credential-callback&amp;channel=func%3A%20UsePasswordProvider()"><code>UsePasswordProvider()</code></a></td>
+
+        <td><a href="../../matrix/?driver=visual-basic-npgsql&amp;category=credential-callback&amp;channel=func%3A%20UsePasswordProvider()&amp;mode=npgsql">Npgsql</a></td>
+        <td class="tested-credentials">Password</td></tr><tr><td><a href="../../matrix/?driver=visual-basic-npgsql&amp;category=credential-callback&amp;channel=func%3A%20UsePeriodicPasswordProvider()"><code>UsePeriodicPasswordProvider()</code></a></td>
+
+        <td><a href="../../matrix/?driver=visual-basic-npgsql&amp;category=credential-callback&amp;channel=func%3A%20UsePeriodicPasswordProvider()&amp;mode=npgsql">Npgsql</a></td>
+        <td class="tested-credentials">Password</td></tr><tr><td><a href="../../matrix/?driver=visual-basic-npgsql&amp;category=credential-callback&amp;channel=func%3A%20UseSslClientAuthenticationOptionsCallback()"><code>UseSslClientAuthenticationOptionsCallback()</code></a></td>
+
+        <td><a href="../../matrix/?driver=visual-basic-npgsql&amp;category=credential-callback&amp;channel=func%3A%20UseSslClientAuthenticationOptionsCallback()&amp;mode=npgsql">Npgsql</a></td>
+        <td class="tested-credentials">Client cert</td></tr></tbody></table><h3 data-kind="update"><svg class="api-symbol" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><title>Runtime credential update</title><path d="M4 15 16 3l5 5-12 12-6 1zM13 6l5 5"/></svg> Runtime credential update</h3>
+      <table class="api-table" aria-label="Function or property"><thead><tr>
+      <th scope="col">Function or property</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=visual-basic-npgsql&amp;category=runtime-credential-update&amp;channel=prop%3A%20NpgsqlDataSource.Password"><code>NpgsqlDataSource.Password</code></a></td>
+
+        <td><a href="../../matrix/?driver=visual-basic-npgsql&amp;category=runtime-credential-update&amp;channel=prop%3A%20NpgsqlDataSource.Password&amp;mode=npgsql">Npgsql</a></td>
+        <td class="tested-credentials">Password</td></tr></tbody></table></div>
+    <p><a href="../../matrix/?q=application-code&amp;driver=visual-basic-npgsql">Compare application code tests →</a></p>
+    <p id="direct-inputs"><strong>Direct connections with application code.</strong>
+      The app opens a connection when it needs one and closes it when done.
+      Each time, it can supply the current username and password and build a fresh TLS context
+      with the current client certificate, private key and server CA.
+      We don’t test each combination individually.</p>
+    <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
+          <p><code>NpgsqlDataSource.OpenConnection</code></p>
+
           <div class="record"><details id="direct-vb-password-user" class="observation" data-mode="direct">
    <summary><span>Inline user<small><span class="trial-mode">Direct</span>Key-value</small></span></summary>
    <div class="record">
@@ -130,86 +197,18 @@
     <div class="replay"><code>CASES=&quot;pooled-vb-password-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></details>
-  <h2 id="rotation">Rotation results</h2>
-  <div id="observations">
-    <div class="mode-picker" role="group" aria-label="Connection mode" hidden>
-      <label><select aria-label="Connection mode"><option value="">All connection modes</option><option value="direct">Direct</option><option value="npgsql">Npgsql</option></select></label>
-      <button type="button" value="" aria-pressed="true">All</button>
-      <button type="button" value="direct" aria-pressed="false">Direct</button><button type="button" value="npgsql" aria-pressed="false">Npgsql</button>
-    </div>
-    <section class="result-field"><h3 id="certificate">Certificate</h3><div class="trial-group" data-label="Direct"><details id="direct-vb-cert" class="observation" data-mode="direct">
-   <summary><span>Cert + key paths<small><span class="trial-mode">Direct</span>Key-value</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. </p>
-
-    <pre><code>Host=127.0.0.1;Port=5432;Database=postgres;Username=reader;SSL Mode=VerifyFull;Root Certificate=root.crt;SSL Certificate=client.crt;SSL Key=client.key;Pooling=false</code></pre>
-    <div class="proof-links"><a href="#direct-vb-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2651-L2662">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-vb-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="Npgsql"><details id="pooled-vb-cert" class="observation" data-mode="npgsql">
-   <summary><span>Cert + key paths<small><span class="trial-mode">Npgsql</span>Key-value</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. </p>
-
-    <pre><code>Host=127.0.0.1;Port=5432;Database=postgres;Username=reader;SSL Mode=VerifyFull;Root Certificate=root.crt;SSL Certificate=client.crt;SSL Key=client.key</code></pre>
-    <div class="proof-links"><a href="#pooled-vb-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2651-L2662">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-vb-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></section><section class="result-field"><h3 id="password">Password</h3><div class="trial-group" data-label="Direct"><details id="direct-vb-password" class="observation" data-mode="direct">
-   <summary><span>Passfile path<small><span class="trial-mode">Direct</span>Key-value</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Omit the inline password. Match the host, port, database and role in the password file.</p>
-
-    <pre><code>Host=127.0.0.1;Port=5432;Database=postgres;Username=app;SSL Mode=VerifyFull;Root Certificate=root.crt;Passfile=pgpass;Pooling=false
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-vb-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2663-L2676">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-vb-password&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="Npgsql"><details id="pooled-vb-password" class="observation" data-mode="npgsql">
-   <summary><span>Passfile path<small><span class="trial-mode">Npgsql</span>Key-value</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Omit the inline password. Match the host, port, database and role in the password file.</p>
-
-    <pre><code>Host=127.0.0.1;Port=5432;Database=postgres;Username=app;SSL Mode=VerifyFull;Root Certificate=root.crt;Passfile=pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-vb-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2663-L2676">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-vb-password&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></section><section class="result-field"><h3 id="server-ca">Server CA</h3><div class="trial-group" data-label="Direct"><details id="direct-vb-trust" class="observation" data-mode="direct">
-   <summary><span>Root CA path<small><span class="trial-mode">Direct</span>Key-value</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
-
-    <pre><code>Host=127.0.0.1;Port=5432;Database=postgres;Username=reader;SSL Mode=VerifyFull;Root Certificate=root.crt;SSL Certificate=client.crt;SSL Key=client.key;Pooling=false</code></pre>
-    <div class="proof-links"><a href="#direct-vb-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2651-L2662">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-vb-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="Npgsql"><details id="pooled-vb-trust" class="observation" data-mode="npgsql">
-   <summary><span>Root CA path<small><span class="trial-mode">Npgsql</span>Key-value</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
-
-    <pre><code>Host=127.0.0.1;Port=5432;Database=postgres;Username=reader;SSL Mode=VerifyFull;Root Certificate=root.crt;SSL Certificate=client.crt;SSL Key=client.key</code></pre>
-    <div class="proof-links"><a href="#pooled-vb-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.vb">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2651-L2662">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-vb-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></section>
-  </div>
-  <details class="length-replay additional-tests"><summary>Additional application examples and replay commands</summary>
-      <div class="record"><div data-proof="live-vb-direct-username" data-field="username"
+    <details class="length-replay additional-tests"><summary>Additional application examples and replay commands</summary>
+      <div class="record"><div id="live-vb-direct-username" data-proof="live-vb-direct-username" data-field="username"
         data-group="vb" data-connection="direct" data-kind="live">
       <p><strong>Direct · Username</strong> · New data source with pooling off
         <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/reload/Reload.vb">Tested code ↗</a></p>
       <div class="replay"><code>docker buildx bake live</code><button class="copy">Copy command</button></div>
     </div></div></details>
-  <section class="precedence"><h2 id="precedence">Credential precedence</h2><dl class="choices"><dt>Role selection</dt><dd>The password file matches the requested role. Adding a password for a second role left the original username in use. <div class="rule-links"><a href="#direct-vb-password-user">Explicit user · Direct</a> · <a href="#pooled-vb-password-user">Explicit user · Npgsql</a></div></dd><dt>Password callback</dt><dd>UsePasswordProvider supplies only the password. The <a href="#runtime-limits-username">username stays fixed</a> on the running data source.<div class="rule-links"><a href="#provider-vb-username">Original username</a> · <a href="#provider-vb-password">Current password</a></div></dd></dl></section>
+  </section>
+  <section class="precedence"><h2 id="precedence">Credential precedence</h2><dl class="choices"><dt>Role selection</dt><dd>The password file matches the requested role. Adding a password for a second role left the original username in use. <div class="rule-links"><a href="#direct-vb-password-user">Explicit user · Direct</a> · <a href="#pooled-vb-password-user">Explicit user · Npgsql</a></div></dd><dt>Password callback</dt><dd>UsePasswordProvider supplies only the password. The <a href="#runtime-limits-username">username stays fixed</a> on the running data source.<div class="rule-links"><a href="#provider-vb-username">Original username</a> · <a href="../../matrix/?driver=visual-basic-npgsql#provider-vb-password">Current password</a></div></dd></dl></section>
   <section class="escaping">
     <h2 id="escaping">Quoting and escaping</h2>
-    <p>In the <a href="#direct-vb-password">password file</a>, have the helper escape each
+    <p>In the <a href="../../matrix/?driver=visual-basic-npgsql#direct-vb-password">password file</a>, have the helper escape each
       colon and backslash with a backslash. For <code>a:b\c</code>, write <code>a\:b\\c</code> in the last field
       without quotes. This is the <a href="https://www.postgresql.org/docs/current/libpq-pgpass.html">libpq format</a>.</p>
 <p>In an <a href="https://www.npgsql.org/doc/connection-string-parameters.html">Npgsql connection string</a>,
@@ -217,61 +216,13 @@
       For <code>a;b"c</code>, write <code>Password="a;b""c"</code>.</p>
   </section>
   <h2 id="lengths">Password length at first login</h2>
-  <div class="sizes"><div class="limit-group"><strong>≥ 1,048,576 bytes</strong><dl><dt>Password file</dt><dd><a data-measurement="direct-vb-password" href="#direct-vb-password">Direct</a> · <a data-measurement="pooled-vb-password" href="#pooled-vb-password">Npgsql</a></dd></dl></div>
+  <div class="sizes"><div class="limit-group"><strong>≥ 1,048,576 bytes</strong><ul><li>Password file — <span data-measurement="direct-vb-password">Direct</span>, <span data-measurement="pooled-vb-password">Npgsql</span></li><li>Inline password · builder — <span data-measurement="size-vb-direct-builder">Direct</span>, <span data-measurement="size-vb-pooled-builder">Npgsql</span></li><li>Inline password · connection — <span data-measurement="size-vb-direct-connection">Direct</span>, <span data-measurement="size-vb-pooled-connection">Npgsql</span></li><li>Inline password · slim — <span data-measurement="size-vb-direct-slim">Direct</span>, <span data-measurement="size-vb-pooled-slim">Npgsql</span></li><li>Inline password · build — <span data-measurement="size-vb-direct-build">Direct</span>, <span data-measurement="size-vb-pooled-build">Npgsql</span></li><li>Inline password · multi — <span data-measurement="size-vb-direct-multi">Direct</span>, <span data-measurement="size-vb-pooled-multi">Npgsql</span></li><li>Inline password · factory — <span data-measurement="size-vb-direct-factory">Direct</span>, <span data-measurement="size-vb-pooled-factory">Npgsql</span></li><li>Periodic password provider — <span data-measurement="size-vb-pooled-periodic">Npgsql</span></li><li>Data source password setter — <span data-measurement="size-vb-pooled-setter">Npgsql</span></li><li>UsePasswordProvider — <span data-measurement="size-vb-pooled-native-callback">Npgsql</span></li></ul></div>
     <p class="size-note">≥ marks the largest size tested successfully. <a href="../../about/#lengths">How I measured length</a></p>
     <details class="length-replay"><summary>Measurements and test commands</summary>
-      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-28</a></div>
-        <div class="replay"><code>CASES=&quot;direct-vb-password pooled-vb-password&quot; docker buildx bake lengths</code><button class="copy">Copy command</button></div>
+      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-28</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/input_lengths/managed.json">JDBC pools and .NET · 2026-12-29</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/input_lengths/bindings.json">Frameworks and bindings · 2026-12-29</a></div>
+        <div class="replay"><code>CASES=&quot;direct-vb-password pooled-vb-password&quot; docker buildx bake lengths</code><button class="copy">Copy command</button></div><div class="replay"><code>docker buildx bake managed-lengths</code><button class="copy">Copy command</button></div><div class="replay"><code>docker buildx bake bindings-lengths</code><button class="copy">Copy command</button></div>
       </div>
     </details></div>
-  <section class="reload">
-    <h2 id="live-reload">Live reload</h2>
-    <p>Keep <a href="#pooled-vb-password"><code>Passfile</code></a> for password-only changes.
-          A new username needs an updated connection string with
-          <a href="#direct-vb-password-user">pooling off</a> or
-          <a href="#pooled-vb-password-user">pooling on</a>.</p>
-        <p>For a direct connection, load the current login with pooling disabled.
-          The <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/reload/Reload.vb">direct test</a> verified
-          the new role with both OpenBao and Vault. For pooled connections, see the
-          <a href="#runtime-limits-username">username limitation</a>.</p>
-  </section>
-  <section class="app-providers">
-    <h2 id="app-credentials">Rotating credentials in application code</h2>
-    <div class="callback-list">
-    <p><a class="api-docs" href="https://www.npgsql.org/doc/api/Npgsql.NpgsqlDataSourceBuilder.html">Driver API documentation ↗</a> ·
-    <a href="../../guide/#callbacks">How these APIs work</a></p>
-    <p>Select a function or setting to see the tested configuration or source code.</p><strong>Credential callback</strong><ul data-kind="supply"><li><svg class="api-symbol" role="img" aria-label="Credential callback" viewBox="0 0 24 24" width="18" height="18"><title>Credential callback</title><path d="M11 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0h10v4m-4-4v3"/></svg> <a href="#provider-vb-password"><code>UsePasswordProvider</code></a> · Npgsql</li><li><svg class="api-symbol" role="img" aria-label="Credential callback" viewBox="0 0 24 24" width="18" height="18"><title>Credential callback</title><path d="M11 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0h10v4m-4-4v3"/></svg> <a href="#provider-vb-cert"><code>UseSslClientAuthenticationOptionsCallback</code></a> · Npgsql</li></ul>
-  </div>
-    <p>These tests show how your code can supply a new login, client identity or server CA
-      when a pool opens a new connection.
-      <a href="../../matrix/?controls=application-code&amp;driver=visual-basic-npgsql">Compare results</a></p>
-    <section class="app-pool"><h3>Npgsql</h3><div class="app-config">
-        <code>Use<wbr>Password<wbr>Provider</code>
-        <div class="app-fields"><a id="provider-vb-password" href="#provider-vb-password" data-outcome="fresh" class="app-field fresh" aria-label="Npgsql · Password · Refreshed">✓ Password<small>Refreshed</small></a></div>
-        <p>Npgsql calls the password provider when the pool opens a new physical connection.</p>
-        <details class="length-replay"><summary>Example and evidence</summary>
-        <pre><code>builder.UsePasswordProvider(…)</code></pre>
-        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/bindings/VisualBasicBindings.vb">Tested code ↗</a>
-          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/bindings/results.json">Results · 2026-12-28</a>
-        </div>
-        <div class="replay"><code>CASES=&quot;bindings&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
-      </div><div class="app-config">
-        <code>Use<wbr>Ssl<wbr>Client<wbr>Authentication<wbr>Options<wbr>Callback</code>
-        <div class="app-fields"><a id="provider-vb-cert" href="#provider-vb-cert" data-outcome="fresh" class="app-field fresh" aria-label="Npgsql · Certificate · Refreshed">✓ Certificate<small>Refreshed</small></a></div>
-        <p>The TLS callback opens the replacement certificate and private key for the new physical connection.</p>
-        <details class="length-replay"><summary>Example and evidence</summary>
-        <pre><code>builder.UseSslClientAuthenticationOptionsCallback(…)</code></pre>
-        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/bindings/VisualBasicBindings.vb">Tested code ↗</a>
-          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/bindings/results.json">Results · 2026-12-28</a>
-        </div>
-        <div class="replay"><code>CASES=&quot;bindings&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
-      </div></section>
-    <p id="direct-inputs"><strong>Direct connections with application code.</strong>
-      The app opens a connection when it needs one and closes it when done.
-      Each time, it can supply the current username and password and build a fresh TLS context
-      with the current client certificate, private key and server CA.
-      Blue checks indicate assumed support. We don’t test each combination individually.</p>
-  </section>
   <div class="proof-links">
     <a href="../../guide/#live-reload">Restart or reload</a>
     <a href="../../helpers/#delivery">Helper design requirements</a>

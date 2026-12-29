@@ -1,0 +1,870 @@
+{"mode": "pq-driver", "field": "passfile", "form": "env", "first": 156, "second": 160, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-driver", "field": "passfile", "form": "default", "first": 173, "second": 179, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-dial", "field": "passfile", "form": "env", "first": 170, "second": 180, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-driver", "field": "passfile", "form": "uri", "first": 188, "second": 196, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-dial", "field": "passfile", "form": "default", "first": 193, "second": 205, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-driver", "field": "passfile", "form": "keywords", "first": 204, "second": 210, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-dial", "field": "passfile", "form": "uri", "first": 216, "second": 226, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-driver", "field": "service-password", "form": "env", "first": 225, "second": 236, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-dial", "field": "passfile", "form": "keywords", "first": 235, "second": 239, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-dial", "field": "service-password", "form": "env", "first": 253, "second": 259, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-driver", "field": "service-password", "form": "default", "first": 248, "second": 258, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-dial", "field": "service-password", "form": "default", "first": 273, "second": 301, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-driver", "field": "service-password", "form": "uri", "first": 286, "second": 302, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-dial", "field": "service-password", "form": "uri", "first": 314, "second": 336, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-open", "field": "passfile", "form": "env", "first": 333, "second": 342, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-driver", "field": "service-password", "form": "keywords", "first": 318, "second": 349, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-driver", "field": "service-password", "form": "uri-servicefile", "result": "initial-error", "reason": "service file", "postgres": "19.0"}
+{"mode": "pq-sql", "field": "passfile", "form": "env", "first": 326, "second": 365, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-driver", "field": "service-password", "form": "keywords-servicefile", "result": "initial-error", "reason": "service file", "postgres": "19.0"}
+{"mode": "pq-dial", "field": "service-password", "form": "keywords", "first": 348, "second": 367, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-dial", "field": "service-password", "form": "uri-servicefile", "result": "initial-error", "reason": "service file", "postgres": "19.0"}
+{"mode": "pq-open", "field": "passfile", "form": "default", "first": 358, "second": 391, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-dial", "field": "service-password", "form": "keywords-servicefile", "result": "initial-error", "reason": "service file", "postgres": "19.0"}
+{"mode": "pq-driver", "field": "service-user", "form": "env", "first": 397, "second": 406, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-sql", "field": "passfile", "form": "default", "first": 395, "second": 415, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-open", "field": "passfile", "form": "uri", "first": 413, "second": 439, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-dial", "field": "service-user", "form": "env", "first": 427, "second": 443, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-driver", "field": "service-user", "form": "default", "first": 440, "second": 445, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-sql", "field": "passfile", "form": "uri", "first": 433, "second": 448, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-open", "field": "passfile", "form": "keywords", "first": 455, "second": 479, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-driver", "field": "service-user", "form": "uri", "first": 467, "second": 483, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-dial", "field": "service-user", "form": "default", "first": 478, "second": 486, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-open", "field": "service-password", "form": "env", "first": 492, "second": 495, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-sql", "field": "passfile", "form": "keywords", "first": 477, "second": 496, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-dial", "field": "service-user", "form": "uri", "first": 519, "second": 533, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-sql", "field": "service-password", "form": "env", "first": 512, "second": 534, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-open", "field": "service-password", "form": "default", "first": 513, "second": 536, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-driver", "field": "service-user", "form": "keywords", "first": 530, "second": 539, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-sql", "field": "service-password", "form": "default", "first": 546, "second": 562, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-dial", "field": "service-user", "form": "keywords", "first": 559, "second": 565, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-driver", "field": "service-user", "form": "uri-servicefile", "result": "initial-error", "reason": "service file", "postgres": "19.0"}
+{"mode": "pq-open", "field": "service-password", "form": "uri", "first": 552, "second": 575, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-driver", "field": "service-user", "form": "keywords-servicefile", "result": "initial-error", "reason": "service file", "postgres": "19.0"}
+{"mode": "pq-dial", "field": "service-user", "form": "uri-servicefile", "result": "initial-error", "reason": "service file", "postgres": "19.0"}
+{"mode": "pq-sql", "field": "service-password", "form": "uri", "first": 581, "second": 601, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-dial", "field": "service-user", "form": "keywords-servicefile", "result": "initial-error", "reason": "service file", "postgres": "19.0"}
+{"mode": "pq-open", "field": "service-password", "form": "keywords", "first": 608, "second": 629, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-sql", "field": "service-password", "form": "keywords", "first": 616, "second": 630, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-driver", "field": "cert", "form": "env", "first": 602, "second": 622, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pq-open", "field": "service-password", "form": "uri-servicefile", "result": "initial-error", "reason": "service file", "postgres": "19.0"}
+{"mode": "pq-sql", "field": "service-password", "form": "uri-servicefile", "result": "initial-error", "reason": "service file", "postgres": "19.0"}
+{"mode": "pq-sql", "field": "service-password", "form": "keywords-servicefile", "result": "initial-error", "reason": "service file", "postgres": "19.0"}
+{"mode": "pq-open", "field": "service-password", "form": "keywords-servicefile", "result": "initial-error", "reason": "service file", "postgres": "19.0"}
+{"mode": "pq-dial", "field": "cert", "form": "env", "first": 650, "second": 665, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pq-driver", "field": "cert", "form": "default", "first": 659, "second": 675, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pq-sql", "field": "service-user", "form": "env", "first": 682, "second": 691, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-open", "field": "service-user", "form": "env", "first": 689, "second": 706, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-driver", "field": "cert", "form": "uri", "first": 697, "second": 708, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pq-dial", "field": "cert", "form": "default", "first": 705, "second": 711, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pq-sql", "field": "service-user", "form": "default", "first": 724, "second": 734, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-driver", "field": "cert", "form": "keywords", "first": 732, "second": 742, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pq-open", "field": "service-user", "form": "default", "first": 725, "second": 744, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-dial", "field": "cert", "form": "uri", "first": 743, "second": 756, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pq-sql", "field": "service-user", "form": "uri", "first": 768, "second": 775, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-open", "field": "service-user", "form": "uri", "first": 762, "second": 776, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-driver", "field": "trust", "form": "env", "first": 754, "second": 774, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pq-dial", "field": "cert", "form": "keywords", "first": 782, "second": 788, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pq-sql", "field": "service-user", "form": "keywords", "first": 796, "second": 818, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-open", "field": "service-user", "form": "keywords", "first": 804, "second": 820, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-sql", "field": "service-user", "form": "uri-servicefile", "result": "initial-error", "reason": "service file", "postgres": "19.0"}
+{"mode": "pq-open", "field": "service-user", "form": "uri-servicefile", "result": "initial-error", "reason": "service file", "postgres": "19.0"}
+{"mode": "pq-sql", "field": "service-user", "form": "keywords-servicefile", "result": "initial-error", "reason": "service file", "postgres": "19.0"}
+{"mode": "pq-open", "field": "service-user", "form": "keywords-servicefile", "result": "initial-error", "reason": "service file", "postgres": "19.0"}
+{"mode": "pq-dial", "field": "trust", "form": "env", "first": 819, "second": 841, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pq-driver", "field": "trust", "form": "default", "first": 811, "second": 833, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pq-sql", "field": "cert", "form": "env", "first": 863, "second": 878, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pq-open", "field": "cert", "form": "env", "first": 870, "second": 894, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pq-sql", "field": "cert", "form": "default", "first": 893, "second": 900, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pq-dial", "field": "trust", "form": "default", "first": 877, "second": 897, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pq-driver", "field": "trust", "form": "uri", "first": 887, "second": 907, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pq-open", "field": "cert", "form": "default", "first": 906, "second": 911, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pq-sql", "field": "cert", "form": "uri", "first": 920, "second": 941, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pq-open", "field": "cert", "form": "uri", "first": 937, "second": 944, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pq-driver", "field": "trust", "form": "keywords", "first": 926, "second": 943, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pq-dial", "field": "trust", "form": "uri", "first": 932, "second": 946, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pq-sql", "field": "cert", "form": "keywords", "first": 952, "second": 970, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pq-open", "field": "cert", "form": "keywords", "first": 960, "second": 972, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pq-driver", "field": "wrong-root", "form": "env", "first": 969, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pq-dial", "field": "trust", "form": "keywords", "first": 979, "second": 995, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pq-sql", "field": "trust", "form": "env", "first": 986, "second": 997, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pq-open", "field": "trust", "form": "env", "first": 991, "second": 999, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pq-driver", "field": "wrong-root", "form": "default", "first": 1006, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pq-dial", "field": "wrong-root", "form": "env", "first": 1017, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pq-sql", "field": "trust", "form": "default", "first": 1025, "second": 1038, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pq-open", "field": "trust", "form": "default", "first": 1032, "second": 1039, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pq-driver", "field": "wrong-root", "form": "uri", "first": 1047, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pq-dial", "field": "wrong-root", "form": "default", "first": 1058, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pq-open", "field": "trust", "form": "uri", "first": 1071, "second": 1079, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pq-sql", "field": "trust", "form": "uri", "first": 1064, "second": 1087, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pq-driver", "field": "wrong-root", "form": "keywords", "first": 1085, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pq-dial", "field": "wrong-root", "form": "uri", "first": 1097, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pq-open", "field": "trust", "form": "keywords", "first": 1106, "second": 1118, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pq-sql", "field": "trust", "form": "keywords", "first": 1112, "second": 1125, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pq-opendb", "field": "passfile", "form": "env", "first": 1124, "second": 1145, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-dial", "field": "wrong-root", "form": "keywords", "first": 1137, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pq-opendb", "field": "passfile", "form": "default", "first": 1161, "second": 1170, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-open", "field": "wrong-root", "form": "env", "first": 1143, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pq-sql", "field": "wrong-root", "form": "env", "first": 1153, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pq-config", "field": "passfile", "form": "env", "first": 1179, "second": 1205, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-opendb", "field": "passfile", "form": "uri", "first": 1189, "second": 1207, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-open", "field": "wrong-root", "form": "default", "first": 1196, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pq-sql", "field": "wrong-root", "form": "default", "first": 1204, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pq-config", "field": "passfile", "form": "default", "first": 1218, "second": 1239, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-opendb", "field": "passfile", "form": "keywords", "first": 1225, "second": 1241, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-config", "field": "passfile", "form": "uri", "first": 1254, "second": 1267, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-open", "field": "wrong-root", "form": "uri", "first": 1237, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pq-opendb", "field": "service-password", "form": "env", "first": 1264, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pq-sql", "field": "wrong-root", "form": "uri", "first": 1247, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pq-config", "field": "passfile", "form": "keywords", "first": 1285, "second": 1305, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-open", "field": "wrong-root", "form": "keywords", "first": 1282, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pq-opendb", "field": "service-password", "form": "default", "first": 1303, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pq-sql", "field": "wrong-root", "form": "keywords", "first": 1294, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pq-config", "field": "service-password", "form": "env", "first": 1318, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pq-connector", "field": "passfile", "form": "env", "first": 1326, "second": 1356, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-opendb", "field": "service-password", "form": "uri", "first": 1336, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pq-configdb", "field": "passfile", "form": "env", "first": 1344, "second": 1360, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-config", "field": "service-password", "form": "default", "first": 1354, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pq-opendb", "field": "service-password", "form": "keywords", "first": 1370, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pq-connector", "field": "passfile", "form": "default", "first": 1376, "second": 1391, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-opendb", "field": "service-password", "form": "uri-servicefile", "result": "initial-error", "reason": "service file", "postgres": "19.0"}
+{"mode": "pq-config", "field": "service-password", "form": "uri", "first": 1397, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pq-configdb", "field": "passfile", "form": "default", "first": 1388, "second": 1414, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-opendb", "field": "service-password", "form": "keywords-servicefile", "result": "initial-error", "reason": "service file", "postgres": "19.0"}
+{"mode": "pq-connector", "field": "passfile", "form": "uri", "first": 1415, "second": 1433, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-config", "field": "service-password", "form": "keywords", "first": 1431, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pq-configdb", "field": "passfile", "form": "uri", "first": 1438, "second": 1453, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-config", "field": "service-password", "form": "uri-servicefile", "result": "initial-error", "reason": "service file", "postgres": "19.0"}
+{"mode": "pq-connector", "field": "passfile", "form": "keywords", "first": 1452, "second": 1470, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-config", "field": "service-password", "form": "keywords-servicefile", "result": "initial-error", "reason": "service file", "postgres": "19.0"}
+{"mode": "pq-opendb", "field": "service-user", "form": "env", "first": 1458, "second": 1475, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-configdb", "field": "passfile", "form": "keywords", "first": 1476, "second": 1494, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-config", "field": "service-user", "form": "env", "first": 1502, "second": 1507, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-connector", "field": "service-password", "form": "env", "first": 1492, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pq-configdb", "field": "service-password", "form": "env", "first": 1518, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pq-opendb", "field": "service-user", "form": "default", "first": 1519, "second": 1527, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-config", "field": "service-user", "form": "default", "first": 1538, "second": 1545, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-connector", "field": "service-password", "form": "default", "first": 1540, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pq-configdb", "field": "service-password", "form": "default", "first": 1552, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pq-opendb", "field": "service-user", "form": "uri", "first": 1561, "second": 1568, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-config", "field": "service-user", "form": "uri", "first": 1575, "second": 1591, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-configdb", "field": "service-password", "form": "uri", "first": 1583, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pq-connector", "field": "service-password", "form": "uri", "first": 1588, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pq-opendb", "field": "service-user", "form": "keywords", "first": 1600, "second": 1608, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-config", "field": "service-user", "form": "keywords", "first": 1620, "second": 1631, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-configdb", "field": "service-password", "form": "keywords", "first": 1614, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pq-connector", "field": "service-password", "form": "keywords", "first": 1629, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pq-opendb", "field": "service-user", "form": "uri-servicefile", "result": "initial-error", "reason": "service file", "postgres": "19.0"}
+{"mode": "pq-config", "field": "service-user", "form": "uri-servicefile", "result": "initial-error", "reason": "service file", "postgres": "19.0"}
+{"mode": "pq-configdb", "field": "service-password", "form": "uri-servicefile", "result": "initial-error", "reason": "service file", "postgres": "19.0"}
+{"mode": "pq-connector", "field": "service-password", "form": "uri-servicefile", "result": "initial-error", "reason": "service file", "postgres": "19.0"}
+{"mode": "pq-configdb", "field": "service-password", "form": "keywords-servicefile", "result": "initial-error", "reason": "service file", "postgres": "19.0"}
+{"mode": "pq-connector", "field": "service-password", "form": "keywords-servicefile", "result": "initial-error", "reason": "service file", "postgres": "19.0"}
+{"mode": "pq-opendb", "field": "service-user", "form": "keywords-servicefile", "result": "initial-error", "reason": "service file", "postgres": "19.0"}
+{"mode": "pq-config", "field": "service-user", "form": "keywords-servicefile", "result": "initial-error", "reason": "service file", "postgres": "19.0"}
+{"mode": "pq-config", "field": "cert", "form": "env", "first": 1703, "second": 1719, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pq-opendb", "field": "cert", "form": "env", "first": 1705, "second": 1720, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pq-configdb", "field": "service-user", "form": "env", "first": 1717, "second": 1724, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-connector", "field": "service-user", "form": "env", "first": 1718, "second": 1725, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-config", "field": "cert", "form": "default", "first": 1738, "second": 1747, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pq-opendb", "field": "cert", "form": "default", "first": 1739, "second": 1745, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pq-connector", "field": "service-user", "form": "default", "first": 1759, "second": 1776, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-configdb", "field": "service-user", "form": "default", "first": 1754, "second": 1777, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-config", "field": "cert", "form": "uri", "first": 1770, "second": 1782, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pq-opendb", "field": "cert", "form": "uri", "first": 1775, "second": 1781, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pq-config", "field": "cert", "form": "keywords", "first": 1800, "second": 1815, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pq-opendb", "field": "cert", "form": "keywords", "first": 1806, "second": 1819, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pq-connector", "field": "service-user", "form": "uri", "first": 1794, "second": 1817, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-configdb", "field": "service-user", "form": "uri", "first": 1813, "second": 1822, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-connector", "field": "service-user", "form": "keywords", "first": 1842, "second": 1854, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-configdb", "field": "service-user", "form": "keywords", "first": 1849, "second": 1857, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-connector", "field": "service-user", "form": "uri-servicefile", "result": "initial-error", "reason": "service file", "postgres": "19.0"}
+{"mode": "pq-configdb", "field": "service-user", "form": "uri-servicefile", "result": "initial-error", "reason": "service file", "postgres": "19.0"}
+{"mode": "pq-opendb", "field": "trust", "form": "env", "first": 1829, "second": 1856, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pq-config", "field": "trust", "form": "env", "first": 1833, "second": 1855, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pq-connector", "field": "service-user", "form": "keywords-servicefile", "result": "initial-error", "reason": "service file", "postgres": "19.0"}
+{"mode": "pq-configdb", "field": "service-user", "form": "keywords-servicefile", "result": "initial-error", "reason": "service file", "postgres": "19.0"}
+{"mode": "pq-configdb", "field": "cert", "form": "env", "first": 1916, "second": 1922, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pq-connector", "field": "cert", "form": "env", "first": 1904, "second": 1918, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pq-config", "field": "trust", "form": "default", "first": 1885, "second": 1917, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pq-configdb", "field": "cert", "form": "default", "first": 1930, "second": 1939, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pq-opendb", "field": "trust", "form": "default", "first": 1897, "second": 1921, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pq-connector", "field": "cert", "form": "default", "first": 1937, "second": 1955, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pq-configdb", "field": "cert", "form": "uri", "first": 1954, "second": 1970, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pq-connector", "field": "cert", "form": "uri", "first": 1964, "second": 1972, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pq-connector", "field": "cert", "form": "keywords", "first": 1992, "second": 1994, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pq-opendb", "field": "trust", "form": "uri", "first": 1969, "second": 1984, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pq-config", "field": "trust", "form": "uri", "first": 1947, "second": 1976, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pq-configdb", "field": "cert", "form": "keywords", "first": 1983, "second": 2013, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pq-opendb", "field": "trust", "form": "keywords", "first": 2006, "second": 2022, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pq-connector", "field": "trust", "form": "env", "first": 2014, "second": 2033, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pq-config", "field": "trust", "form": "keywords", "first": 2019, "second": 2032, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pq-configdb", "field": "trust", "form": "env", "first": 2029, "second": 2038, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pq-opendb", "field": "wrong-root", "form": "env", "first": 2044, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pq-config", "field": "wrong-root", "form": "env", "first": 2059, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pq-connector", "field": "trust", "form": "default", "first": 2060, "second": 2073, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pq-configdb", "field": "trust", "form": "default", "first": 2068, "second": 2078, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pq-opendb", "field": "wrong-root", "form": "default", "first": 2084, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pq-config", "field": "wrong-root", "form": "default", "first": 2093, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pq-connector", "field": "trust", "form": "uri", "first": 2101, "second": 2114, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pq-configdb", "field": "trust", "form": "uri", "first": 2113, "second": 2125, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pq-opendb", "field": "wrong-root", "form": "uri", "first": 2122, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pq-config", "field": "wrong-root", "form": "uri", "first": 2134, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pq-connector", "field": "trust", "form": "keywords", "first": 2142, "second": 2162, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pq-configdb", "field": "trust", "form": "keywords", "first": 2151, "second": 2165, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pq-opendb", "field": "wrong-root", "form": "keywords", "first": 2161, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pq-config", "field": "wrong-root", "form": "keywords", "first": 2174, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pq-connector", "field": "wrong-root", "form": "env", "first": 2184, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-options", "field": "passfile", "form": "env", "first": 2200, "second": 2215, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-configdb", "field": "wrong-root", "form": "env", "first": 2193, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-config", "field": "passfile", "form": "env", "first": 2214, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-config", "field": "passfile", "form": "default", "first": 2251, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-options", "field": "passfile", "form": "default", "first": 2235, "second": 2258, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-connector", "field": "wrong-root", "form": "default", "first": 2228, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pq-configdb", "field": "wrong-root", "form": "default", "first": 2243, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-options", "field": "passfile", "form": "uri", "first": 2281, "second": 2295, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-config", "field": "passfile", "form": "uri", "first": 2269, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pq-connector", "field": "wrong-root", "form": "uri", "first": 2280, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pq-configdb", "field": "wrong-root", "form": "uri", "first": 2289, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-config", "field": "passfile", "form": "keywords", "first": 2312, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-options", "field": "passfile", "form": "keywords", "first": 2306, "second": 2327, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pq-connector", "field": "wrong-root", "form": "keywords", "first": 2321, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-config", "field": "service-password", "form": "env", "first": 2337, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pq-configdb", "field": "wrong-root", "form": "keywords", "first": 2342, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-options", "field": "service-password", "form": "env", "first": 2352, "second": 2373, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-config", "field": "service-password", "form": "default", "first": 2372, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-connect", "field": "passfile", "form": "env", "first": 2366, "second": 2394, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "wire-connect", "field": "passfile", "form": "env", "first": 2383, "second": 2400, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-options", "field": "service-password", "form": "default", "first": 2390, "second": 2412, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-config", "field": "service-password", "form": "uri", "first": 2407, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-connect", "field": "passfile", "form": "default", "first": 2411, "second": 2432, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "wire-connect", "field": "passfile", "form": "default", "first": 2430, "second": 2446, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-options", "field": "service-password", "form": "uri", "first": 2429, "second": 2445, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-config", "field": "service-password", "form": "keywords", "first": 2444, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-connect", "field": "passfile", "form": "uri", "first": 2452, "second": 2472, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "wire-connect", "field": "passfile", "form": "uri", "first": 2470, "second": 2487, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-options", "field": "service-password", "form": "keywords", "first": 2469, "second": 2485, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-config", "field": "service-password", "form": "uri-servicefile", "first": 2484, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-connect", "field": "passfile", "form": "keywords", "first": 2493, "second": 2519, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-config", "field": "service-password", "form": "keywords-servicefile", "first": 2520, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "wire-connect", "field": "passfile", "form": "keywords", "first": 2511, "second": 2534, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-options", "field": "service-password", "form": "uri-servicefile", "first": 2509, "second": 2535, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-connect", "field": "service-password", "form": "env", "first": 2533, "second": 2561, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-config", "field": "service-user", "form": "env", "first": 2559, "second": 2566, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "wire-connect", "field": "service-password", "form": "env", "first": 2543, "second": 2564, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-options", "field": "service-password", "form": "keywords-servicefile", "first": 2558, "second": 2567, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "wire-connect", "field": "service-password", "form": "default", "first": 2583, "second": 2603, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-config", "field": "service-user", "form": "default", "first": 2592, "second": 2604, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-connect", "field": "service-password", "form": "default", "first": 2584, "second": 2606, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-options", "field": "service-user", "form": "env", "first": 2601, "second": 2608, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "wire-connect", "field": "service-password", "form": "uri", "first": 2616, "second": 2639, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-config", "field": "service-user", "form": "uri", "first": 2623, "second": 2646, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-connect", "field": "service-password", "form": "uri", "first": 2631, "second": 2644, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-options", "field": "service-user", "form": "default", "first": 2641, "second": 2647, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "wire-connect", "field": "service-password", "form": "keywords", "first": 2653, "second": 2670, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-config", "field": "service-user", "form": "keywords", "first": 2669, "second": 2674, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-connect", "field": "service-password", "form": "keywords", "first": 2662, "second": 2683, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "wire-connect", "field": "service-password", "form": "uri-servicefile", "first": 2682, "second": 2699, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-config", "field": "service-user", "form": "uri-servicefile", "first": 2700, "second": 2712, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-options", "field": "service-user", "form": "uri", "first": 2694, "second": 2705, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-connect", "field": "service-password", "form": "uri-servicefile", "first": 2711, "second": 2725, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "wire-connect", "field": "service-password", "form": "keywords-servicefile", "first": 2718, "second": 2732, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-options", "field": "service-user", "form": "keywords", "first": 2734, "second": 2749, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-config", "field": "service-user", "form": "keywords-servicefile", "first": 2739, "second": 2750, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-connect", "field": "service-password", "form": "keywords-servicefile", "first": 2747, "second": 2760, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "wire-connect", "field": "service-user", "form": "env", "first": 2759, "second": 2770, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-options", "field": "service-user", "form": "uri-servicefile", "first": 2779, "second": 2796, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-config", "field": "cert", "form": "env", "first": 2771, "second": 2781, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "wire-connect", "field": "service-user", "form": "default", "first": 2795, "second": 2807, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-connect", "field": "service-user", "form": "env", "first": 2794, "second": 2806, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-config", "field": "cert", "form": "default", "first": 2808, "second": 2813, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-options", "field": "service-user", "form": "keywords-servicefile", "first": 2818, "second": 2828, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "wire-connect", "field": "service-user", "form": "uri", "first": 2827, "second": 2840, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-config", "field": "cert", "form": "uri", "first": 2835, "second": 2846, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-connect", "field": "service-user", "form": "default", "first": 2845, "second": 2857, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-options", "field": "cert", "form": "env", "first": 2853, "second": 2863, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-config", "field": "cert", "form": "keywords", "first": 2862, "second": 2873, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "wire-connect", "field": "service-user", "form": "keywords", "first": 2872, "second": 2882, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-connect", "field": "service-user", "form": "uri", "first": 2890, "second": 2899, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-options", "field": "cert", "form": "default", "first": 2884, "second": 2901, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-config", "field": "trust", "form": "env", "first": 2895, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "wire-connect", "field": "service-user", "form": "uri-servicefile", "first": 2908, "second": 2920, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-connect", "field": "service-user", "form": "keywords", "first": 2918, "second": 2939, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-options", "field": "cert", "form": "uri", "first": 2929, "second": 2940, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "wire-connect", "field": "service-user", "form": "keywords-servicefile", "first": 2945, "second": 2958, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-config", "field": "trust", "form": "default", "first": 2935, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-options", "field": "cert", "form": "keywords", "first": 2956, "second": 2966, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-connect", "field": "service-user", "form": "uri-servicefile", "first": 2965, "second": 2970, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "wire-connect", "field": "cert", "form": "env", "first": 2978, "second": 2994, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-config", "field": "trust", "form": "uri", "first": 2986, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "wire-connect", "field": "cert", "form": "default", "first": 3008, "second": 3014, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-options", "field": "trust", "form": "env", "first": 2993, "second": 3001, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pgx-connect", "field": "service-user", "form": "keywords-servicefile", "first": 3012, "second": 3026, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "wire-connect", "field": "cert", "form": "uri", "first": 3033, "second": 3042, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-connect", "field": "cert", "form": "env", "first": 3051, "second": 3062, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "wire-connect", "field": "cert", "form": "keywords", "first": 3057, "second": 3063, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-config", "field": "trust", "form": "keywords", "first": 3027, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-options", "field": "trust", "form": "default", "first": 3039, "second": 3060, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pgx-connect", "field": "cert", "form": "default", "first": 3073, "second": 3084, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-connect", "field": "cert", "form": "uri", "first": 3102, "second": 3108, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "wire-connect", "field": "trust", "form": "env", "first": 3088, "second": 3105, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pgx-config", "field": "wrong-root", "form": "env", "first": 3081, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-connect", "field": "cert", "form": "keywords", "first": 3120, "second": 3129, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-options", "field": "trust", "form": "uri", "first": 3101, "second": 3121, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "wire-connect", "field": "trust", "form": "default", "first": 3128, "second": 3146, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pgx-config", "field": "wrong-root", "form": "default", "first": 3136, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-connect", "field": "trust", "form": "env", "first": 3142, "second": 3158, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pgx-options", "field": "trust", "form": "keywords", "first": 3153, "second": 3162, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "wire-connect", "field": "trust", "form": "uri", "first": 3168, "second": 3180, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pgx-config", "field": "wrong-root", "form": "uri", "first": 3175, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-connect", "field": "trust", "form": "default", "first": 3185, "second": 3206, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "wire-connect", "field": "trust", "form": "keywords", "first": 3203, "second": 3215, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pgx-options", "field": "wrong-root", "form": "env", "first": 3195, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-config", "field": "wrong-root", "form": "keywords", "first": 3212, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-pool", "field": "passfile", "form": "env", "first": 3251, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-connect", "field": "trust", "form": "uri", "first": 3228, "second": 3235, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pgx-options", "field": "wrong-root", "form": "default", "first": 3244, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "wire-connect", "field": "wrong-root", "form": "env", "first": 3245, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-pool", "field": "passfile", "form": "default", "first": 3281, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-options", "field": "wrong-root", "form": "uri", "first": 3283, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "wire-connect", "field": "wrong-root", "form": "default", "first": 3290, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-connect", "field": "trust", "form": "keywords", "first": 3279, "second": 3299, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pgx-pool", "field": "passfile", "form": "uri", "first": 3314, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-options", "field": "wrong-root", "form": "keywords", "first": 3316, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "wire-connect", "field": "wrong-root", "form": "uri", "first": 3322, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-connect", "field": "wrong-root", "form": "env", "first": 3333, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-pool", "field": "passfile", "form": "keywords", "first": 3343, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "wire-config", "field": "passfile", "form": "env", "first": 3355, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-pool", "field": "service-password", "form": "env", "first": 3375, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-connect", "field": "wrong-root", "form": "default", "first": 3368, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "wire-config", "field": "passfile", "form": "default", "first": 3394, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-pool", "field": "service-password", "form": "default", "first": 3403, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "wire-config", "field": "passfile", "form": "uri", "first": 3423, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-connect", "field": "wrong-root", "form": "uri", "first": 3414, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "wire-connect", "field": "wrong-root", "form": "keywords", "first": 3386, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-pool", "field": "service-password", "form": "uri", "first": 3433, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "wire-config", "field": "passfile", "form": "keywords", "first": 3446, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-connect", "field": "wrong-root", "form": "keywords", "first": 3455, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "wire-config", "field": "service-password", "form": "env", "first": 3481, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-pool-config", "field": "passfile", "form": "env", "first": 3478, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-pool", "field": "service-password", "form": "keywords", "first": 3479, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "wire-options", "field": "passfile", "form": "env", "first": 3496, "second": 3520, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "wire-config", "field": "service-password", "form": "default", "first": 3509, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-pool", "field": "service-password", "form": "uri-servicefile", "first": 3522, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-pool-config", "field": "passfile", "form": "default", "first": 3523, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "wire-config", "field": "service-password", "form": "uri", "first": 3536, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-pool-config", "field": "passfile", "form": "uri", "first": 3562, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "wire-options", "field": "passfile", "form": "default", "first": 3545, "second": 3571, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-pool", "field": "service-password", "form": "keywords-servicefile", "first": 3561, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "wire-config", "field": "service-password", "form": "keywords", "first": 3578, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-pool", "field": "service-user", "form": "env", "first": 3606, "second": 3615, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-pool-config", "field": "passfile", "form": "keywords", "first": 3607, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "wire-config", "field": "service-password", "form": "uri-servicefile", "first": 3608, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "wire-options", "field": "passfile", "form": "uri", "first": 3592, "second": 3622, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-pool", "field": "service-user", "form": "default", "first": 3637, "second": 3645, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-pool", "field": "service-user", "form": "uri", "first": 3665, "second": 3670, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "wire-config", "field": "service-password", "form": "keywords-servicefile", "first": 3644, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-pool-config", "field": "service-password", "form": "env", "first": 3630, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "wire-options", "field": "passfile", "form": "keywords", "first": 3657, "second": 3673, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-pool", "field": "service-user", "form": "keywords", "first": 3688, "second": 3699, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "wire-config", "field": "service-user", "form": "env", "first": 3696, "second": 3704, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-pool-config", "field": "service-password", "form": "default", "first": 3689, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-pool", "field": "service-user", "form": "uri-servicefile", "first": 3711, "second": 3720, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "wire-options", "field": "service-password", "form": "env", "first": 3718, "second": 3733, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-pool-config", "field": "service-password", "form": "uri", "first": 3730, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "wire-options", "field": "service-password", "form": "default", "first": 3749, "second": 3757, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-pool", "field": "service-user", "form": "keywords-servicefile", "first": 3739, "second": 3755, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-pool-config", "field": "service-password", "form": "keywords", "first": 3762, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-pool", "field": "cert", "form": "env", "first": 3780, "second": 3792, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "wire-options", "field": "service-password", "form": "uri", "first": 3770, "second": 3791, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-pool-config", "field": "service-password", "form": "uri-servicefile", "first": 3800, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-pool", "field": "cert", "form": "default", "first": 3809, "second": 3813, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "wire-config", "field": "service-user", "form": "default", "first": 3788, "second": 3794, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-pool", "field": "cert", "form": "uri", "first": 3835, "second": 3842, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-pool-config", "field": "service-password", "form": "keywords-servicefile", "first": 3821, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "wire-config", "field": "service-user", "form": "uri", "first": 3850, "second": 3861, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-pool", "field": "cert", "form": "keywords", "first": 3860, "second": 3869, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-pool-config", "field": "service-user", "form": "env", "first": 3868, "second": 3872, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "wire-options", "field": "service-password", "form": "keywords", "first": 3828, "second": 3871, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "wire-config", "field": "service-user", "form": "keywords", "first": 3890, "second": 3899, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-pool-config", "field": "service-user", "form": "default", "first": 3898, "second": 3904, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-pool", "field": "trust", "form": "env", "first": 3883, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "wire-options", "field": "service-password", "form": "uri-servicefile", "first": 3912, "second": 3924, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "wire-config", "field": "service-user", "form": "uri-servicefile", "first": 3918, "second": 3925, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-pool-config", "field": "service-user", "form": "uri", "first": 3939, "second": 3957, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "wire-options", "field": "service-password", "form": "keywords-servicefile", "first": 3946, "second": 3960, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "wire-config", "field": "service-user", "form": "keywords-servicefile", "first": 3955, "second": 3961, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-pool", "field": "trust", "form": "default", "first": 3940, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "wire-config", "field": "cert", "form": "env", "first": 3971, "second": 3988, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-pool-config", "field": "service-user", "form": "keywords", "first": 3987, "second": 3994, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "wire-options", "field": "service-user", "form": "env", "first": 3981, "second": 4006, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "wire-config", "field": "cert", "form": "default", "first": 4005, "second": 4009, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-pool-config", "field": "service-user", "form": "uri-servicefile", "first": 4017, "second": 4029, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-pool", "field": "trust", "form": "uri", "first": 3999, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "wire-config", "field": "cert", "form": "uri", "first": 4026, "second": 4038, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "wire-options", "field": "service-user", "form": "default", "first": 4036, "second": 4042, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "wire-config", "field": "cert", "form": "keywords", "first": 4062, "second": 4066, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-pool-config", "field": "service-user", "form": "keywords-servicefile", "first": 4061, "second": 4068, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "wire-options", "field": "service-user", "form": "uri", "first": 4075, "second": 4092, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-pool-config", "field": "cert", "form": "env", "first": 4091, "second": 4095, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-pool", "field": "trust", "form": "keywords", "first": 4050, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-pool-config", "field": "cert", "form": "default", "first": 4113, "second": 4122, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "wire-config", "field": "trust", "form": "env", "first": 4083, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "wire-options", "field": "service-user", "form": "keywords", "first": 4112, "second": 4124, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-pool-config", "field": "cert", "form": "uri", "first": 4139, "second": 4151, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "wire-options", "field": "service-user", "form": "uri-servicefile", "first": 4150, "second": 4155, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-pool", "field": "wrong-root", "form": "env", "first": 4120, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "wire-config", "field": "trust", "form": "default", "first": 4140, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-pool-config", "field": "cert", "form": "keywords", "first": 4163, "second": 4180, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "wire-options", "field": "service-user", "form": "keywords-servicefile", "first": 4181, "second": 4192, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "wire-options", "field": "cert", "form": "env", "first": 4207, "second": 4211, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-pool", "field": "wrong-root", "form": "default", "first": 4173, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "wire-config", "field": "trust", "form": "uri", "first": 4191, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "wire-options", "field": "cert", "form": "default", "first": 4222, "second": 4233, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-pool-config", "field": "trust", "form": "env", "first": 4201, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-pool", "field": "wrong-root", "form": "uri", "first": 4230, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "wire-options", "field": "cert", "form": "uri", "first": 4250, "second": 4259, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "wire-config", "field": "trust", "form": "keywords", "first": 4239, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "wire-options", "field": "cert", "form": "keywords", "first": 4278, "second": 4281, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-pool-config", "field": "trust", "form": "default", "first": 4256, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-pool", "field": "wrong-root", "form": "keywords", "first": 4275, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "wire-config", "field": "wrong-root", "form": "env", "first": 4287, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "wire-options", "field": "trust", "form": "env", "first": 4297, "second": 4308, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pgx-pool-config", "field": "trust", "form": "uri", "first": 4303, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-opendb", "field": "passfile", "form": "env", "first": 4318, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "wire-config", "field": "wrong-root", "form": "default", "first": 4326, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-opendb", "field": "passfile", "form": "default", "first": 4353, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "wire-options", "field": "trust", "form": "default", "first": 4339, "second": 4362, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pgx-pool-config", "field": "trust", "form": "keywords", "first": 4354, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-opendb", "field": "passfile", "form": "uri", "first": 4376, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "wire-config", "field": "wrong-root", "form": "uri", "first": 4375, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "wire-options", "field": "trust", "form": "uri", "first": 4397, "second": 4407, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pgx-opendb", "field": "passfile", "form": "keywords", "first": 4405, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-pool-config", "field": "wrong-root", "form": "env", "first": 4396, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "wire-config", "field": "wrong-root", "form": "keywords", "first": 4418, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-opendb", "field": "service-password", "form": "env", "first": 4437, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "wire-options", "field": "trust", "form": "keywords", "first": 4428, "second": 4446, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pgx-opendb", "field": "service-password", "form": "default", "first": 4466, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-pool-config", "field": "wrong-root", "form": "default", "first": 4444, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-sql-version", "field": "passfile", "form": "env", "first": 4460, "second": 4480, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-opendb", "field": "service-password", "form": "uri", "first": 4490, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-sql-version", "field": "passfile", "form": "default", "first": 4497, "second": 4509, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "wire-options", "field": "wrong-root", "form": "env", "first": 4476, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-opendb", "field": "service-password", "form": "keywords", "first": 4517, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-pool-config", "field": "wrong-root", "form": "uri", "first": 4505, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-sql-version", "field": "passfile", "form": "uri", "first": 4529, "second": 4548, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-opendb", "field": "service-password", "form": "uri-servicefile", "first": 4547, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "wire-options", "field": "wrong-root", "form": "default", "first": 4535, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-opendb", "field": "service-password", "form": "keywords-servicefile", "first": 4576, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-pool-config", "field": "wrong-root", "form": "keywords", "first": 4554, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-sql-version", "field": "passfile", "form": "keywords", "first": 4569, "second": 4590, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-sql-version", "field": "service-password", "form": "env", "first": 4600, "second": 4619, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-get", "field": "passfile", "form": "env", "first": 4606, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "wire-options", "field": "wrong-root", "form": "uri", "first": 4589, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-opendb", "field": "service-user", "form": "env", "first": 4615, "second": 4625, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-get", "field": "passfile", "form": "default", "first": 4638, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-sql-version", "field": "service-password", "form": "default", "first": 4633, "second": 4653, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-get", "field": "passfile", "form": "uri", "first": 4670, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-opendb", "field": "service-user", "form": "default", "first": 4661, "second": 4681, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "wire-options", "field": "wrong-root", "form": "keywords", "first": 4648, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-sql-version", "field": "service-password", "form": "uri", "first": 4679, "second": 4693, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-get", "field": "passfile", "form": "keywords", "first": 4694, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-opendb", "field": "service-user", "form": "uri", "first": 4704, "second": 4722, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-sql-version", "field": "service-password", "form": "keywords", "first": 4715, "second": 4725, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-sql", "field": "passfile", "form": "env", "first": 4709, "second": 4724, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-get", "field": "service-password", "form": "env", "first": 4738, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-opendb", "field": "service-user", "form": "keywords", "first": 4744, "second": 4762, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-sql", "field": "passfile", "form": "default", "first": 4755, "second": 4765, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-sql-version", "field": "service-password", "form": "uri-servicefile", "first": 4754, "second": 4766, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-get", "field": "service-password", "form": "default", "first": 4776, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-opendb", "field": "service-user", "form": "uri-servicefile", "first": 4800, "second": 4806, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-sql", "field": "passfile", "form": "uri", "first": 4784, "second": 4805, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-sql-version", "field": "service-password", "form": "keywords-servicefile", "first": 4801, "second": 4816, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-get", "field": "service-password", "form": "uri", "first": 4817, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-sql", "field": "passfile", "form": "keywords", "first": 4824, "second": 4839, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-opendb", "field": "service-user", "form": "keywords-servicefile", "first": 4833, "second": 4854, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-sql-version", "field": "service-user", "form": "env", "first": 4846, "second": 4856, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-get", "field": "service-password", "form": "keywords", "first": 4853, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-sql", "field": "service-password", "form": "env", "first": 4862, "second": 4884, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-opendb", "field": "cert", "form": "env", "first": 4876, "second": 4886, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-sql-version", "field": "service-user", "form": "default", "first": 4883, "second": 4897, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-get", "field": "service-password", "form": "uri-servicefile", "first": 4892, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-opendb", "field": "cert", "form": "default", "first": 4910, "second": 4918, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-sql", "field": "service-password", "form": "default", "first": 4908, "second": 4925, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-get", "field": "service-password", "form": "keywords-servicefile", "first": 4923, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-sql-version", "field": "service-user", "form": "uri", "first": 4934, "second": 4952, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-opendb", "field": "cert", "form": "uri", "first": 4941, "second": 4955, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-sql", "field": "service-password", "form": "uri", "first": 4947, "second": 4956, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-opendb", "field": "cert", "form": "keywords", "first": 4971, "second": 4987, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-get", "field": "service-user", "form": "env", "first": 4970, "second": 4988, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-sql-version", "field": "service-user", "form": "keywords", "first": 4982, "second": 4992, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-sql", "field": "service-password", "form": "keywords", "first": 4989, "second": 5003, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-get", "field": "service-user", "form": "default", "first": 5010, "second": 5028, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-sql-version", "field": "service-user", "form": "uri-servicefile", "first": 5020, "second": 5029, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-opendb", "field": "trust", "form": "env", "first": 5000, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-sql", "field": "service-password", "form": "uri-servicefile", "first": 5027, "second": 5036, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-sql-version", "field": "service-user", "form": "keywords-servicefile", "first": 5050, "second": 5066, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-get", "field": "service-user", "form": "uri", "first": 5051, "second": 5067, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-sql", "field": "service-password", "form": "keywords-servicefile", "first": 5065, "second": 5080, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-opendb", "field": "trust", "form": "default", "first": 5059, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-sql-version", "field": "cert", "form": "env", "first": 5079, "second": 5091, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-get", "field": "service-user", "form": "keywords", "first": 5088, "second": 5095, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-sql", "field": "service-user", "form": "env", "first": 5107, "second": 5119, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-sql-version", "field": "cert", "form": "default", "first": 5114, "second": 5121, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-opendb", "field": "trust", "form": "uri", "first": 5108, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-get", "field": "service-user", "form": "uri-servicefile", "first": 5128, "second": 5142, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-sql-version", "field": "cert", "form": "uri", "first": 5138, "second": 5151, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-sql", "field": "service-user", "form": "default", "first": 5147, "second": 5159, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-get", "field": "service-user", "form": "keywords-servicefile", "first": 5173, "second": 5179, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-sql-version", "field": "cert", "form": "keywords", "first": 5168, "second": 5180, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-opendb", "field": "trust", "form": "keywords", "first": 5158, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-sql", "field": "service-user", "form": "uri", "first": 5187, "second": 5204, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-get", "field": "cert", "form": "env", "first": 5202, "second": 5207, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-sql", "field": "service-user", "form": "keywords", "first": 5224, "second": 5235, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-get", "field": "cert", "form": "default", "first": 5232, "second": 5236, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-sql-version", "field": "trust", "form": "env", "first": 5203, "second": 5225, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pgx-opendb", "field": "wrong-root", "form": "env", "first": 5216, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-get", "field": "cert", "form": "uri", "first": 5247, "second": 5264, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-sql", "field": "service-user", "form": "uri-servicefile", "first": 5262, "second": 5267, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-get", "field": "cert", "form": "keywords", "first": 5280, "second": 5287, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-sql", "field": "service-user", "form": "keywords-servicefile", "first": 5292, "second": 5297, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-sql-version", "field": "trust", "form": "default", "first": 5257, "second": 5285, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pgx-opendb", "field": "wrong-root", "form": "default", "first": 5274, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-sql", "field": "cert", "form": "env", "first": 5313, "second": 5324, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-get", "field": "trust", "form": "env", "first": 5303, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-sql", "field": "cert", "form": "default", "first": 5338, "second": 5343, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-sql-version", "field": "trust", "form": "uri", "first": 5319, "second": 5340, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pgx-opendb", "field": "wrong-root", "form": "uri", "first": 5331, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-sql", "field": "cert", "form": "uri", "first": 5359, "second": 5363, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-sql", "field": "cert", "form": "keywords", "first": 5386, "second": 5389, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-get", "field": "trust", "form": "default", "first": 5353, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-sql-version", "field": "trust", "form": "keywords", "first": 5370, "second": 5390, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pgx-opendb", "field": "wrong-root", "form": "keywords", "first": 5379, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-from-pool", "field": "passfile", "form": "env", "first": 5429, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-sql", "field": "trust", "form": "env", "first": 5400, "second": 5419, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pgx-get", "field": "trust", "form": "uri", "first": 5408, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-sql-version", "field": "wrong-root", "form": "env", "first": 5418, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-from-pool", "field": "passfile", "form": "default", "first": 5457, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-from-pool", "field": "passfile", "form": "uri", "first": 5479, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-get", "field": "trust", "form": "keywords", "first": 5458, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-sql", "field": "trust", "form": "default", "first": 5455, "second": 5473, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pgx-sql-version", "field": "wrong-root", "form": "default", "first": 5471, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-from-pool", "field": "passfile", "form": "keywords", "first": 5496, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-get", "field": "wrong-root", "form": "env", "first": 5507, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-from-pool", "field": "service-password", "form": "env", "first": 5530, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-sql", "field": "trust", "form": "uri", "first": 5508, "second": 5529, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pgx-sql-version", "field": "wrong-root", "form": "uri", "first": 5521, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-from-pool", "field": "service-password", "form": "default", "first": 5552, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-get", "field": "wrong-root", "form": "default", "first": 5545, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-from-pool", "field": "service-password", "form": "uri", "first": 5582, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-sql", "field": "trust", "form": "keywords", "first": 5560, "second": 5583, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pgx-sql-version", "field": "wrong-root", "form": "keywords", "first": 5572, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-from-pool", "field": "service-password", "form": "keywords", "first": 5612, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-register", "field": "passfile", "form": "env", "first": 5623, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-get", "field": "wrong-root", "form": "uri", "first": 5597, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-sql", "field": "wrong-root", "form": "env", "first": 5605, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-from-pool", "field": "service-password", "form": "uri-servicefile", "first": 5636, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-register", "field": "passfile", "form": "default", "first": 5646, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-from-pool", "field": "service-password", "form": "keywords-servicefile", "first": 5674, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-get", "field": "wrong-root", "form": "keywords", "first": 5654, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-register", "field": "passfile", "form": "uri", "first": 5685, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-sql", "field": "wrong-root", "form": "default", "first": 5667, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-from-pool", "field": "service-user", "form": "env", "first": 5705, "second": 5719, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-get-pool", "field": "passfile", "form": "env", "first": 5709, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-register", "field": "passfile", "form": "keywords", "first": 5716, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-from-pool", "field": "service-user", "form": "default", "first": 5750, "second": 5758, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-register", "field": "service-password", "form": "env", "first": 5753, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-get-pool", "field": "passfile", "form": "default", "first": 5742, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-sql", "field": "wrong-root", "form": "uri", "first": 5729, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-from-pool", "field": "service-user", "form": "uri", "first": 5773, "second": 5792, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-register", "field": "service-password", "form": "default", "first": 5780, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-get-pool", "field": "passfile", "form": "uri", "first": 5787, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-from-pool", "field": "service-user", "form": "keywords", "first": 5825, "second": 5832, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-register", "field": "service-password", "form": "uri", "first": 5813, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-get-pool", "field": "passfile", "form": "keywords", "first": 5826, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-sql", "field": "wrong-root", "form": "keywords", "first": 5799, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-register", "field": "service-password", "form": "keywords", "first": 5846, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-from-pool", "field": "service-user", "form": "uri-servicefile", "first": 5861, "second": 5873, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-openconnector", "field": "passfile", "form": "env", "first": 5867, "second": 5877, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-get-pool", "field": "service-password", "form": "env", "first": 5854, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-register", "field": "service-password", "form": "uri-servicefile", "first": 5887, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-openconnector", "field": "passfile", "form": "default", "first": 5895, "second": 5918, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-get-pool", "field": "service-password", "form": "default", "first": 5903, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-from-pool", "field": "service-user", "form": "keywords-servicefile", "first": 5910, "second": 5919, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-register", "field": "service-password", "form": "keywords-servicefile", "first": 5927, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-from-pool", "field": "cert", "form": "env", "first": 5948, "second": 5956, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-openconnector", "field": "passfile", "form": "uri", "first": 5946, "second": 5958, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-get-pool", "field": "service-password", "form": "uri", "first": 5949, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-from-pool", "field": "cert", "form": "default", "first": 5971, "second": 5993, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-register", "field": "service-user", "form": "env", "first": 5984, "second": 5996, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-openconnector", "field": "passfile", "form": "keywords", "first": 5982, "second": 5999, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-get-pool", "field": "service-password", "form": "keywords", "first": 5989, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-from-pool", "field": "cert", "form": "uri", "first": 6006, "second": 6032, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-register", "field": "service-user", "form": "default", "first": 6031, "second": 6040, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-get-pool", "field": "service-password", "form": "uri-servicefile", "first": 6029, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-openconnector", "field": "service-password", "form": "env", "first": 6030, "second": 6048, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-from-pool", "field": "cert", "form": "keywords", "first": 6046, "second": 6052, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-register", "field": "service-user", "form": "uri", "first": 6075, "second": 6088, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-get-pool", "field": "service-password", "form": "keywords-servicefile", "first": 6061, "result": "second-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "pgx-openconnector", "field": "service-password", "form": "default", "first": 6068, "second": 6090, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-register", "field": "service-user", "form": "keywords", "first": 6108, "second": 6121, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-openconnector", "field": "service-password", "form": "uri", "first": 6102, "second": 6122, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-get-pool", "field": "service-user", "form": "env", "first": 6116, "second": 6123, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-from-pool", "field": "trust", "form": "env", "first": 6084, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-register", "field": "service-user", "form": "uri-servicefile", "first": 6143, "second": 6160, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-openconnector", "field": "service-password", "form": "keywords", "first": 6135, "second": 6162, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-get-pool", "field": "service-user", "form": "default", "first": 6157, "second": 6163, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-register", "field": "service-user", "form": "keywords-servicefile", "first": 6183, "second": 6194, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-openconnector", "field": "service-password", "form": "uri-servicefile", "first": 6175, "second": 6196, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-get-pool", "field": "service-user", "form": "uri", "first": 6192, "second": 6197, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-from-pool", "field": "trust", "form": "default", "first": 6149, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-register", "field": "cert", "form": "env", "first": 6205, "second": 6222, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-openconnector", "field": "service-password", "form": "keywords-servicefile", "first": 6214, "second": 6235, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-get-pool", "field": "service-user", "form": "keywords", "first": 6230, "second": 6241, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-register", "field": "cert", "form": "default", "first": 6240, "second": 6247, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-from-pool", "field": "trust", "form": "uri", "first": 6223, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-get-pool", "field": "service-user", "form": "uri-servicefile", "first": 6264, "second": 6276, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-openconnector", "field": "service-user", "form": "env", "first": 6258, "second": 6274, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-register", "field": "cert", "form": "uri", "first": 6270, "second": 6278, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-register", "field": "cert", "form": "keywords", "first": 6296, "second": 6313, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-get-pool", "field": "service-user", "form": "keywords-servicefile", "first": 6309, "second": 6315, "result": "old-user", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-openconnector", "field": "service-user", "form": "default", "first": 6308, "second": 6316, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-from-pool", "field": "trust", "form": "keywords", "first": 6285, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-get-pool", "field": "cert", "form": "env", "first": 6332, "second": 6342, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-openconnector", "field": "service-user", "form": "uri", "first": 6340, "second": 6352, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-get-pool", "field": "cert", "form": "default", "first": 6361, "second": 6365, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-register", "field": "trust", "form": "env", "first": 6325, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-openconnector", "field": "service-user", "form": "keywords", "first": 6370, "second": 6382, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-get-pool", "field": "cert", "form": "uri", "first": 6381, "second": 6391, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-from-pool", "field": "wrong-root", "form": "env", "first": 6351, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-openconnector", "field": "service-user", "form": "uri-servicefile", "first": 6400, "second": 6419, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-get-pool", "field": "cert", "form": "keywords", "first": 6407, "second": 6422, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-register", "field": "trust", "form": "default", "first": 6389, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-openconnector", "field": "service-user", "form": "keywords-servicefile", "first": 6429, "second": 6443, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-from-pool", "field": "wrong-root", "form": "default", "first": 6418, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-openconnector", "field": "cert", "form": "env", "first": 6456, "second": 6461, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-get-pool", "field": "trust", "form": "env", "first": 6440, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-register", "field": "trust", "form": "uri", "first": 6449, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-openconnector", "field": "cert", "form": "default", "first": 6477, "second": 6485, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-openconnector", "field": "cert", "form": "uri", "first": 6503, "second": 6505, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-from-pool", "field": "wrong-root", "form": "uri", "first": 6469, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-get-pool", "field": "trust", "form": "default", "first": 6489, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-openconnector", "field": "cert", "form": "keywords", "first": 6525, "second": 6528, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-register", "field": "trust", "form": "keywords", "first": 6498, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-from-pool", "field": "wrong-root", "form": "keywords", "first": 6524, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-get-pool", "field": "trust", "form": "uri", "first": 6537, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-register", "field": "wrong-root", "form": "env", "first": 6551, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-openconnector", "field": "trust", "form": "env", "first": 6544, "second": 6556, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pgx-get-pool", "field": "trust", "form": "keywords", "first": 6574, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-register", "field": "wrong-root", "form": "default", "first": 6591, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-openconnector", "field": "trust", "form": "default", "first": 6592, "second": 6597, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pgx-get-pool", "field": "wrong-root", "form": "env", "first": 6607, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "js-pool", "field": "passfile", "form": "env", "first": 6608, "second": 6633, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-openconnector", "field": "trust", "form": "uri", "first": 6627, "second": 6635, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pgx-register", "field": "wrong-root", "form": "uri", "first": 6628, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-get-pool", "field": "wrong-root", "form": "default", "first": 6646, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-register", "field": "wrong-root", "form": "keywords", "first": 6668, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-openconnector", "field": "trust", "form": "keywords", "first": 6662, "second": 6674, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pgx-get-pool", "field": "wrong-root", "form": "uri", "first": 6683, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "js-pool", "field": "passfile", "form": "default", "first": 6687, "second": 6714, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-openconnector", "field": "wrong-root", "form": "env", "first": 6696, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-get-pool", "field": "wrong-root", "form": "keywords", "first": 6720, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "pgx-openconnector", "field": "wrong-root", "form": "default", "first": 6730, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "js-client", "field": "passfile", "form": "env", "first": 6741, "second": 6764, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-openconnector", "field": "wrong-root", "form": "uri", "first": 6757, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "js-pool", "field": "passfile", "form": "object-env", "first": 6766, "second": 6784, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-openconnector", "field": "wrong-root", "form": "keywords", "first": 6791, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "js-client", "field": "passfile", "form": "default", "first": 6806, "second": 6823, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "js-raw", "field": "passfile", "form": "env", "first": 6793, "second": 6826, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-driver", "field": "passfile", "form": "env", "first": 6822, "second": 6830, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-driver", "field": "passfile", "form": "default", "first": 6840, "second": 6861, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "js-pool", "field": "passfile", "form": "object-default", "first": 6833, "second": 6862, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-driver", "field": "passfile", "form": "uri", "first": 6869, "second": 6879, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "js-raw", "field": "passfile", "form": "default", "first": 6872, "second": 6889, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-driver", "field": "passfile", "form": "keywords", "first": 6894, "second": 6904, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "js-client", "field": "passfile", "form": "object-env", "first": 6895, "second": 6921, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-driver", "field": "service-password", "form": "env", "first": 6920, "second": 6924, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "js-pool", "field": "service-password", "form": "env", "result": "initial-error", "reason": "password must be a string", "postgres": "19.0"}
+{"mode": "pgx-driver", "field": "service-password", "form": "default", "first": 6933, "second": 6948, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "js-raw", "field": "service-password", "form": "env", "result": "initial-error", "reason": "password must be a string", "postgres": "19.0"}
+{"mode": "pgx-driver", "field": "service-password", "form": "uri", "first": 6962, "second": 6977, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "pgx-driver", "field": "service-password", "form": "keywords", "first": 6990, "second": 6995, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "js-client", "field": "passfile", "form": "object-default", "first": 6978, "second": 6996, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "js-pool", "field": "service-password", "form": "default", "result": "initial-error", "reason": "password must be a string", "postgres": "19.0"}
+{"mode": "pgx-driver", "field": "service-password", "form": "uri-servicefile", "first": 7008, "second": 7017, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "js-raw", "field": "service-password", "form": "default", "result": "initial-error", "reason": "password must be a string", "postgres": "19.0"}
+{"mode": "pgx-driver", "field": "service-password", "form": "keywords-servicefile", "first": 7040, "second": 7046, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "js-client", "field": "service-password", "form": "env", "result": "initial-error", "reason": "password must be a string", "postgres": "19.0"}
+{"mode": "pgx-driver", "field": "service-user", "form": "env", "first": 7062, "second": 7070, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "js-pool", "field": "service-user", "form": "env", "result": "initial-error", "reason": "password must be a string", "postgres": "19.0"}
+{"mode": "js-raw", "field": "service-user", "form": "env", "result": "initial-error", "reason": "password must be a string", "postgres": "19.0"}
+{"mode": "pgx-driver", "field": "service-user", "form": "default", "first": 7093, "second": 7106, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "js-client", "field": "service-password", "form": "default", "result": "initial-error", "reason": "password must be a string", "postgres": "19.0"}
+{"mode": "pgx-driver", "field": "service-user", "form": "uri", "first": 7126, "second": 7132, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "js-pool", "field": "service-user", "form": "default", "result": "initial-error", "reason": "password must be a string", "postgres": "19.0"}
+{"mode": "pgx-driver", "field": "service-user", "form": "keywords", "first": 7153, "second": 7161, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "js-raw", "field": "service-user", "form": "default", "result": "initial-error", "reason": "password must be a string", "postgres": "19.0"}
+{"mode": "pgx-driver", "field": "service-user", "form": "uri-servicefile", "first": 7176, "second": 7185, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "js-client", "field": "service-user", "form": "env", "result": "initial-error", "reason": "password must be a string", "postgres": "19.0"}
+{"mode": "js-pool", "field": "cert", "form": "env", "result": "initial-error", "reason": "requires a valid client certificate", "postgres": "19.0"}
+{"mode": "pgx-driver", "field": "service-user", "form": "keywords-servicefile", "first": 7208, "second": 7216, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "js-raw", "field": "cert", "form": "env", "result": "initial-error", "reason": "requires a valid client certificate", "postgres": "19.0"}
+{"mode": "pgx-driver", "field": "cert", "form": "env", "first": 7225, "second": 7229, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "js-pool", "field": "cert", "form": "default", "result": "initial-error", "reason": "requires a valid client certificate", "postgres": "19.0"}
+{"mode": "pgx-driver", "field": "cert", "form": "default", "first": 7243, "second": 7247, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "js-client", "field": "service-user", "form": "default", "result": "initial-error", "reason": "password must be a string", "postgres": "19.0"}
+{"mode": "pgx-driver", "field": "cert", "form": "uri", "first": 7261, "second": 7273, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "js-raw", "field": "cert", "form": "default", "result": "initial-error", "reason": "requires a valid client certificate", "postgres": "19.0"}
+{"mode": "pgx-driver", "field": "cert", "form": "keywords", "first": 7283, "second": 7287, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "js-client", "field": "cert", "form": "env", "result": "initial-error", "reason": "requires a valid client certificate", "postgres": "19.0"}
+{"mode": "js-pool", "field": "cert", "form": "uri", "first": 7302, "second": 7308, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "pgx-driver", "field": "trust", "form": "env", "first": 7299, "second": 7306, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "js-raw", "field": "cert", "form": "uri", "first": 7314, "second": 7327, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "js-client", "field": "cert", "form": "default", "result": "initial-error", "reason": "requires a valid client certificate", "postgres": "19.0"}
+{"mode": "pgx-driver", "field": "trust", "form": "default", "first": 7325, "second": 7336, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "js-pool", "field": "trust", "form": "env", "result": "initial-error", "reason": "self-signed certificate", "postgres": "19.0"}
+{"mode": "js-raw", "field": "trust", "form": "env", "result": "initial-error", "reason": "self-signed certificate", "postgres": "19.0"}
+{"mode": "pgx-driver", "field": "trust", "form": "uri", "first": 7354, "second": 7369, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "js-client", "field": "cert", "form": "uri", "first": 7373, "second": 7390, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "js-pool", "field": "trust", "form": "default", "result": "initial-error", "reason": "self-signed certificate", "postgres": "19.0"}
+{"mode": "pgx-driver", "field": "trust", "form": "keywords", "first": 7388, "second": 7397, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "js-raw", "field": "trust", "form": "default", "result": "initial-error", "reason": "self-signed certificate", "postgres": "19.0"}
+{"mode": "js-client", "field": "trust", "form": "env", "result": "initial-error", "reason": "self-signed certificate", "postgres": "19.0"}
+{"mode": "pgx-driver", "field": "wrong-root", "form": "env", "first": 7419, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "js-pool", "field": "trust", "form": "uri", "first": 7427, "second": 7440, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "js-client", "field": "trust", "form": "default", "result": "initial-error", "reason": "self-signed certificate", "postgres": "19.0"}
+{"mode": "pgx-driver", "field": "wrong-root", "form": "default", "first": 7448, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "js-raw", "field": "trust", "form": "uri", "first": 7449, "second": 7463, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pgx-driver", "field": "wrong-root", "form": "uri", "first": 7479, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "js-pool", "field": "trust", "form": "node-ca", "first": 7484, "result": "second-error", "reason": "unable to verify the first certificate", "postgres": "19.0"}
+{"mode": "js-client", "field": "trust", "form": "uri", "first": 7486, "second": 7504, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "pgx-driver", "field": "wrong-root", "form": "keywords", "first": 7502, "result": "second-error", "reason": "unknown authority", "postgres": "19.0"}
+{"mode": "js-raw", "field": "trust", "form": "node-ca", "first": 7510, "result": "second-error", "reason": "unable to verify the first certificate", "postgres": "19.0"}
+{"mode": "js-pool", "field": "wrong-root", "form": "env", "result": "initial-error", "reason": "self-signed certificate", "postgres": "19.0"}
+{"mode": "ts-client", "field": "passfile", "form": "env", "first": 7543, "second": 7563, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "js-pool", "field": "wrong-root", "form": "default", "result": "initial-error", "reason": "self-signed certificate", "postgres": "19.0"}
+{"mode": "js-client", "field": "trust", "form": "node-ca", "first": 7544, "result": "second-error", "reason": "unable to verify the first certificate", "postgres": "19.0"}
+{"mode": "js-raw", "field": "wrong-root", "form": "env", "result": "initial-error", "reason": "self-signed certificate", "postgres": "19.0"}
+{"mode": "ts-client", "field": "passfile", "form": "default", "first": 7589, "second": 7608, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "js-raw", "field": "wrong-root", "form": "default", "result": "initial-error", "reason": "self-signed certificate", "postgres": "19.0"}
+{"mode": "js-client", "field": "wrong-root", "form": "env", "result": "initial-error", "reason": "self-signed certificate", "postgres": "19.0"}
+{"mode": "js-pool", "field": "wrong-root", "form": "uri", "first": 7610, "result": "second-error", "reason": "unable to verify the first certificate", "postgres": "19.0"}
+{"mode": "js-client", "field": "wrong-root", "form": "default", "result": "initial-error", "reason": "self-signed certificate", "postgres": "19.0"}
+{"mode": "ts-client", "field": "passfile", "form": "object-env", "first": 7640, "second": 7655, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "js-raw", "field": "wrong-root", "form": "uri", "first": 7654, "result": "second-error", "reason": "unable to verify the first certificate", "postgres": "19.0"}
+{"mode": "js-pool", "field": "wrong-root", "form": "node-ca", "first": 7668, "result": "second-error", "reason": "unable to verify the first certificate", "postgres": "19.0"}
+{"mode": "ts-client", "field": "passfile", "form": "object-default", "first": 7688, "second": 7699, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "js-client", "field": "wrong-root", "form": "uri", "first": 7687, "result": "second-error", "reason": "unable to verify the first certificate", "postgres": "19.0"}
+{"mode": "js-raw", "field": "wrong-root", "form": "node-ca", "first": 7706, "result": "second-error", "reason": "unable to verify the first certificate", "postgres": "19.0"}
+{"mode": "ts-client", "field": "service-password", "form": "env", "result": "initial-error", "reason": "password must be a string", "postgres": "19.0"}
+{"mode": "ts-raw", "field": "passfile", "form": "env", "first": 7726, "second": 7744, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "ts-client", "field": "service-password", "form": "default", "result": "initial-error", "reason": "password must be a string", "postgres": "19.0"}
+{"mode": "js-client", "field": "wrong-root", "form": "node-ca", "first": 7752, "result": "second-error", "reason": "unable to verify the first certificate", "postgres": "19.0"}
+{"mode": "async-connect", "field": "passfile", "form": "env", "first": 7759, "second": 7766, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "ts-raw", "field": "passfile", "form": "default", "first": 7789, "second": 7799, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "async-connect", "field": "passfile", "form": "default", "first": 7798, "second": 7804, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "ts-client", "field": "service-user", "form": "env", "result": "initial-error", "reason": "password must be a string", "postgres": "19.0"}
+{"mode": "ts-pool", "field": "passfile", "form": "env", "first": 7802, "second": 7821, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "ts-raw", "field": "service-password", "form": "env", "result": "initial-error", "reason": "password must be a string", "postgres": "19.0"}
+{"mode": "ts-client", "field": "service-user", "form": "default", "result": "initial-error", "reason": "password must be a string", "postgres": "19.0"}
+{"mode": "async-connect", "field": "passfile", "form": "uri", "first": 7836, "second": 7858, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "ts-raw", "field": "service-password", "form": "default", "result": "initial-error", "reason": "password must be a string", "postgres": "19.0"}
+{"mode": "async-connect", "field": "passfile", "form": "args", "first": 7888, "second": 7899, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "ts-pool", "field": "passfile", "form": "default", "first": 7881, "second": 7900, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "ts-client", "field": "cert", "form": "env", "result": "initial-error", "reason": "requires a valid client certificate", "postgres": "19.0"}
+{"mode": "ts-raw", "field": "service-user", "form": "env", "result": "initial-error", "reason": "password must be a string", "postgres": "19.0"}
+{"mode": "async-connect", "field": "passfile", "form": "args-uri", "first": 7914, "second": 7922, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "async-connect", "field": "service-password", "form": "env", "result": "initial-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "ts-client", "field": "cert", "form": "default", "result": "initial-error", "reason": "requires a valid client certificate", "postgres": "19.0"}
+{"mode": "ts-pool", "field": "passfile", "form": "object-env", "first": 7925, "second": 7946, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "ts-raw", "field": "service-user", "form": "default", "result": "initial-error", "reason": "password must be a string", "postgres": "19.0"}
+{"mode": "async-connect", "field": "service-password", "form": "default", "result": "initial-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "ts-client", "field": "cert", "form": "uri", "first": 7982, "second": 7991, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "ts-pool", "field": "passfile", "form": "object-default", "first": 7984, "second": 7995, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "ts-raw", "field": "cert", "form": "env", "result": "initial-error", "reason": "requires a valid client certificate", "postgres": "19.0"}
+{"mode": "async-connect", "field": "service-password", "form": "uri", "first": 8004, "second": 8021, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "ts-client", "field": "trust", "form": "env", "result": "initial-error", "reason": "self-signed certificate", "postgres": "19.0"}
+{"mode": "ts-pool", "field": "service-password", "form": "env", "result": "initial-error", "reason": "password must be a string", "postgres": "19.0"}
+{"mode": "ts-raw", "field": "cert", "form": "default", "result": "initial-error", "reason": "requires a valid client certificate", "postgres": "19.0"}
+{"mode": "async-connect", "field": "service-password", "form": "args", "result": "initial-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "ts-client", "field": "trust", "form": "default", "result": "initial-error", "reason": "self-signed certificate", "postgres": "19.0"}
+{"mode": "ts-raw", "field": "cert", "form": "uri", "first": 8061, "second": 8066, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "ts-pool", "field": "service-password", "form": "default", "result": "initial-error", "reason": "password must be a string", "postgres": "19.0"}
+{"mode": "async-connect", "field": "service-password", "form": "args-uri", "first": 8063, "second": 8070, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "async-connect", "field": "service-password", "form": "env-uri", "result": "initial-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "ts-raw", "field": "trust", "form": "env", "result": "initial-error", "reason": "self-signed certificate", "postgres": "19.0"}
+{"mode": "ts-pool", "field": "service-user", "form": "env", "result": "initial-error", "reason": "password must be a string", "postgres": "19.0"}
+{"mode": "ts-client", "field": "trust", "form": "uri", "first": 8100, "second": 8105, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "async-connect", "field": "service-password", "form": "service-uri-env-file", "first": 8112, "second": 8120, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "ts-raw", "field": "trust", "form": "default", "result": "initial-error", "reason": "self-signed certificate", "postgres": "19.0"}
+{"mode": "ts-pool", "field": "service-user", "form": "default", "result": "initial-error", "reason": "password must be a string", "postgres": "19.0"}
+{"mode": "async-connect", "field": "service-password", "form": "args-uri-default", "first": 8145, "second": 8162, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "ts-client", "field": "trust", "form": "node-ca", "first": 8150, "result": "second-error", "reason": "unable to verify the first certificate", "postgres": "19.0"}
+{"mode": "ts-pool", "field": "cert", "form": "env", "result": "initial-error", "reason": "requires a valid client certificate", "postgres": "19.0"}
+{"mode": "async-connect", "field": "service-user", "form": "env", "result": "initial-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "ts-raw", "field": "trust", "form": "uri", "first": 8177, "second": 8190, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "ts-client", "field": "wrong-root", "form": "env", "result": "initial-error", "reason": "self-signed certificate", "postgres": "19.0"}
+{"mode": "async-connect", "field": "service-user", "form": "default", "result": "initial-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "ts-pool", "field": "cert", "form": "default", "result": "initial-error", "reason": "requires a valid client certificate", "postgres": "19.0"}
+{"mode": "ts-client", "field": "wrong-root", "form": "default", "result": "initial-error", "reason": "self-signed certificate", "postgres": "19.0"}
+{"mode": "async-connect", "field": "service-user", "form": "uri", "first": 8234, "second": 8238, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "ts-raw", "field": "trust", "form": "node-ca", "first": 8232, "result": "second-error", "reason": "unable to verify the first certificate", "postgres": "19.0"}
+{"mode": "ts-pool", "field": "cert", "form": "uri", "first": 8248, "second": 8253, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "async-connect", "field": "service-user", "form": "args", "result": "initial-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "ts-client", "field": "wrong-root", "form": "uri", "first": 8254, "result": "second-error", "reason": "unable to verify the first certificate", "postgres": "19.0"}
+{"mode": "ts-pool", "field": "trust", "form": "env", "result": "initial-error", "reason": "self-signed certificate", "postgres": "19.0"}
+{"mode": "ts-raw", "field": "wrong-root", "form": "env", "result": "initial-error", "reason": "self-signed certificate", "postgres": "19.0"}
+{"mode": "async-connect", "field": "service-user", "form": "args-uri", "first": 8295, "second": 8300, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "ts-pool", "field": "trust", "form": "default", "result": "initial-error", "reason": "self-signed certificate", "postgres": "19.0"}
+{"mode": "ts-client", "field": "wrong-root", "form": "node-ca", "first": 8307, "result": "second-error", "reason": "unable to verify the first certificate", "postgres": "19.0"}
+{"mode": "ts-raw", "field": "wrong-root", "form": "default", "result": "initial-error", "reason": "self-signed certificate", "postgres": "19.0"}
+{"mode": "async-connect", "field": "service-user", "form": "env-uri", "result": "initial-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "ts-pool", "field": "trust", "form": "uri", "first": 8337, "second": 8342, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "async-pool", "field": "passfile", "form": "env", "first": 8340, "second": 8345, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "async-connect", "field": "service-user", "form": "service-uri-env-file", "first": 8346, "second": 8349, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "ts-raw", "field": "wrong-root", "form": "uri", "first": 8341, "result": "second-error", "reason": "unable to verify the first certificate", "postgres": "19.0"}
+{"mode": "async-pool", "field": "passfile", "form": "default", "first": 8368, "second": 8377, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "async-connect", "field": "service-user", "form": "args-uri-default", "first": 8378, "second": 8381, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "ts-pool", "field": "trust", "form": "node-ca", "first": 8379, "result": "second-error", "reason": "unable to verify the first certificate", "postgres": "19.0"}
+{"mode": "ts-raw", "field": "wrong-root", "form": "node-ca", "first": 8382, "result": "second-error", "reason": "unable to verify the first certificate", "postgres": "19.0"}
+{"mode": "async-connect", "field": "cert", "form": "env", "first": 8395, "second": 8404, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "ts-pool", "field": "wrong-root", "form": "env", "result": "initial-error", "reason": "self-signed certificate", "postgres": "19.0"}
+{"mode": "async-pool", "field": "passfile", "form": "uri", "first": 8405, "second": 8409, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "async-connect", "field": "cert", "form": "default", "first": 8421, "second": 8424, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "ts-pool", "field": "wrong-root", "form": "default", "result": "initial-error", "reason": "self-signed certificate", "postgres": "19.0"}
+{"mode": "async-pool", "field": "passfile", "form": "args", "first": 8427, "second": 8431, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "async-connect", "field": "cert", "form": "uri", "first": 8436, "second": 8444, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "async-pool", "field": "passfile", "form": "args-uri", "first": 8447, "second": 8451, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "ts-pool", "field": "wrong-root", "form": "uri", "first": 8449, "result": "second-error", "reason": "unable to verify the first certificate", "postgres": "19.0"}
+{"mode": "async-connect", "field": "trust", "form": "env", "first": 8453, "second": 8458, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "async-pool", "field": "service-password", "form": "env", "result": "initial-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "async-pool", "field": "service-password", "form": "default", "result": "initial-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "ts-pool", "field": "wrong-root", "form": "node-ca", "first": 8474, "result": "second-error", "reason": "unable to verify the first certificate", "postgres": "19.0"}
+{"mode": "async-connect", "field": "trust", "form": "default", "first": 8475, "second": 8481, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "async-pool", "field": "service-password", "form": "uri", "first": 8487, "second": 8491, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "async-pool", "field": "service-password", "form": "args", "result": "initial-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "async-connect", "field": "trust", "form": "uri", "first": 8493, "second": 8496, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "async-pool", "field": "service-password", "form": "args-uri", "first": 8504, "second": 8508, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "async-connect", "field": "wrong-root", "form": "env", "first": 8503, "result": "second-error", "reason": "certificate verify failed", "postgres": "19.0"}
+{"mode": "async-pool", "field": "service-password", "form": "env-uri", "result": "initial-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "async-connect", "field": "wrong-root", "form": "default", "first": 8518, "result": "second-error", "reason": "certificate verify failed", "postgres": "19.0"}
+{"mode": "async-pool", "field": "service-password", "form": "service-uri-env-file", "first": 8519, "second": 8524, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "async-connect", "field": "wrong-root", "form": "uri", "first": 8530, "result": "second-error", "reason": "certificate verify failed", "postgres": "19.0"}
+{"mode": "async-pool", "field": "service-password", "form": "args-uri-default", "first": 8531, "second": 8536, "result": "fresh", "user": "app", "serial": null, "postgres": "19.0"}
+{"mode": "async-pool", "field": "service-user", "form": "env", "result": "initial-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "async-pool", "field": "service-user", "form": "default", "result": "initial-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "async-pool", "field": "service-user", "form": "uri", "first": 8550, "second": 8552, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "async-pool", "field": "service-user", "form": "args", "result": "initial-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "async-pool", "field": "service-user", "form": "args-uri", "first": 8560, "second": 8562, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "async-pool", "field": "service-user", "form": "env-uri", "result": "initial-error", "reason": "password authentication failed", "postgres": "19.0"}
+{"mode": "async-pool", "field": "service-user", "form": "service-uri-env-file", "first": 8570, "second": 8572, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "async-pool", "field": "service-user", "form": "args-uri-default", "first": 8576, "second": 8578, "result": "fresh", "user": "next_app", "serial": null, "postgres": "19.0"}
+{"mode": "async-pool", "field": "cert", "form": "env", "first": 8581, "second": 8583, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "async-pool", "field": "cert", "form": "default", "first": 8586, "second": 8588, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "async-pool", "field": "cert", "form": "uri", "first": 8591, "second": 8593, "result": "fresh", "user": "reader", "serial": 202, "postgres": "19.0"}
+{"mode": "async-pool", "field": "trust", "form": "env", "first": 8596, "second": 8598, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "async-pool", "field": "trust", "form": "default", "first": 8602, "second": 8604, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "async-pool", "field": "trust", "form": "uri", "first": 8608, "second": 8610, "result": "fresh", "user": "reader", "serial": 101, "postgres": "19.0"}
+{"mode": "async-pool", "field": "wrong-root", "form": "env", "first": 8614, "result": "second-error", "reason": "certificate verify failed", "postgres": "19.0"}
+{"mode": "async-pool", "field": "wrong-root", "form": "default", "first": 8620, "result": "second-error", "reason": "certificate verify failed", "postgres": "19.0"}
+{"mode": "async-pool", "field": "wrong-root", "form": "uri", "first": 8626, "result": "second-error", "reason": "certificate verify failed", "postgres": "19.0"}

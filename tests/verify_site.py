@@ -32,6 +32,8 @@ class Page(HTMLParser):
         self.ids = set()
         self.links = []
         self.rows = {}
+        self.summaries = []
+        self.version = None
         self.proofs = {}
         self.current = None
         self.feed(html)
@@ -40,6 +42,10 @@ class Page(HTMLParser):
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         classes = attrs.get("class", "").split()
+        if tag == "tbody" and "data-version" in attrs:
+            self.version = attrs["data-version"]
+        if tag == "tr" and "summary" in classes:
+            self.summaries.append((attrs["data-driver"], set(classes)))
         if key := attrs.get("id"):
             assert key not in self.ids, f"Duplicate anchor {self.route}#{key}"
             self.ids.add(key)
@@ -101,4 +107,25 @@ def check_pages(root, records):
     for path in root.rglob("index.html"):
         route = "/" + path.relative_to(root).as_posix().removesuffix("index.html")
         pages[route] = Page(route, path.read_text())
-    verify(pages, {r["id"]: r for r in records})
+    matrix = pages["/matrix/"]
+    payload = read_report(root / "matrix/tests.json", "site")
+    assert payload["version"] == matrix.version
+    outcomes = [set() for _ in matrix.summaries]
+    by_id = {r["id"]: r for r in records}
+    for test in payload["tests"]:
+        key, group = test["id"], test["group"]
+        assert 0 <= group < len(outcomes) and key not in matrix.rows, key
+        driver, _ = matrix.summaries[group]
+        outcomes[group].add(test["works"])
+        label = "Automatic rotation" if test["works"] else "Restart/reload required"
+        assert key not in matrix.ids and f"/drivers/{driver}/" in pages, key
+        matrix.ids.add(key)
+        matrix.proofs[key] = test["result"]
+        matrix.rows[key] = (matrix.route, key, label)
+        for field in ("setting", "date", "replay", "result"):
+            assert test[field] == by_id[key][field], (key, field)
+        assert test["source"] == by_id[key]["file"] and test["report"], key
+    for (_, classes), states in zip(matrix.summaries, outcomes):
+        assert states and ("mixed" in classes) == (len(states) == 2)
+        assert ("unsupported" in classes) == (states == {False})
+    verify(pages, by_id)

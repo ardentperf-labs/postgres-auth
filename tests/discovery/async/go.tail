@@ -1,0 +1,5 @@
+FROM go-tests AS discovery-async-go
+COPY --from=discovery --chown=ubuntu:ubuntu client.go tests/go/discovery/main.go
+RUN --network=none cd tests/go && gofmt -w discovery/main.go && CGO_ENABLED=0 go build -mod=readonly -p 2 -o /tmp/client ./discovery
+FROM scratch AS discovery-async-bin
+COPY --from=discovery-async-go /tmp/client /client

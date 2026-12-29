@@ -27,9 +27,9 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../../style.css?v=42">
+<link rel="stylesheet" href="../../style.css?v=58">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../../app.js?v=29"></script>
+<script defer src="../../app.js?v=42"></script>
 </head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
@@ -67,24 +67,27 @@
     <a class="back" href="../../matrix/?driver=java-pgjdbc">Filter the matrix →</a>
   </div>
   <h1><img src="../../assets/java.svg" alt="Java" aria-hidden="true"><em>Java</em> · pgJDBC</h1>
-  <figure class="capabilities">
+  <p class="lead"><a href="../../guide/#roles">HikariCP</a> picked up a new service username through the JDBC URL. The legacy <a href="../../matrix/?driver=java-pgjdbc#jdbc-native-pgpool-service-user">PGPoolingDataSource</a> kept the original username.</p>
+  <figure class="capabilities" id="rotation">
     <table aria-label="Credential rotation by connection mode">
       <colgroup><col></colgroup><colgroup span="4"></colgroup><colgroup span="4"></colgroup>
       <thead><tr><th rowspan="2" scope="col">Mode</th>
         <th colspan="4" scope="colgroup">Settings only</th><th colspan="4" scope="colgroup">Application code</th>
       </tr><tr><th scope="col"><span>Username</span></th><th scope="col"><span>Password</span></th><th scope="col"><span>Certificate</span></th><th scope="col"><span>Server CA</span></th><th scope="col"><span>Username</span></th><th scope="col"><span>Password</span></th><th scope="col"><span>Certificate</span></th><th scope="col"><span>Server CA</span></th></tr></thead>
-      <tbody><tr data-group="jdbc" data-connection="direct"><th scope="row" title="Direct">Direct</th><td title="Direct · Settings only · Username · Working example"><a href="#jdbc-native-service-user" aria-label="Direct · Settings only · Username · Working example">✓</a></td><td title="Direct · Settings only · Password · Working example"><a href="#jdbc-native-omit" aria-label="Direct · Settings only · Password · Working example">✓</a></td><td title="Direct · Settings only · Certificate · Working example"><a href="#direct-jdbc-cert" aria-label="Direct · Settings only · Certificate · Working example">✓</a></td><td title="Direct · Settings only · Server CA · Working example"><a href="#direct-jdbc-trust" aria-label="Direct · Settings only · Server CA · Working example">✓</a></td><td title="Direct · Application code · Username · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Username · Assumed support">✓</a></td><td title="Direct · Application code · Password · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Password · Assumed support">✓</a></td><td title="Direct · Application code · Certificate · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Certificate · Assumed support">✓</a></td><td title="Direct · Application code · Server CA · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Server CA · Assumed support">✓</a></td></tr><tr data-group="agroal" data-connection="pooled"><th scope="row" title="Agroal">Agroal</th><td title="Agroal · Settings only · Username · Working example"><a href="#native-agroal-username" aria-label="Agroal · Settings only · Username · Working example">✓</a></td><td title="Agroal · Settings only · Password · Working example"><a href="#native-agroal-password" aria-label="Agroal · Settings only · Password · Working example">✓</a></td><td title="Agroal · Settings only · Certificate · Working example"><a href="#native-agroal-cert" aria-label="Agroal · Settings only · Certificate · Working example">✓</a></td><td title="Agroal · Settings only · Server CA · Working example"><a href="#native-agroal-trust" aria-label="Agroal · Settings only · Server CA · Working example">✓</a></td><td title="Agroal · Application code · Username · Working example"><a href="#provider-agroal-username" aria-label="Agroal · Application code · Username · Working example">✓</a></td><td title="Agroal · Application code · Password · Working example"><a href="#provider-agroal-password" aria-label="Agroal · Application code · Password · Working example">✓</a></td><td title="Agroal · Application code · Certificate · Working example"><a href="#provider-agroal-cert" aria-label="Agroal · Application code · Certificate · Working example">✓</a></td><td title="Agroal · Application code · Server CA · No working example in the matrix"><span role="img" aria-label="Agroal · Application code · Server CA · No working example in the matrix">✕</span></td></tr><tr data-group="c3p0" data-connection="pooled"><th scope="row" title="c3p0">c3p0</th><td title="c3p0 · Settings only · Username · Working example"><a href="#pooled-c3p0-service-user" aria-label="c3p0 · Settings only · Username · Working example">✓</a></td><td title="c3p0 · Settings only · Password · Working example"><a href="#pooled-c3p0-pass" aria-label="c3p0 · Settings only · Password · Working example">✓</a></td><td title="c3p0 · Settings only · Certificate · Working example"><a href="#pooled-c3p0-cert" aria-label="c3p0 · Settings only · Certificate · Working example">✓</a></td><td title="c3p0 · Settings only · Server CA · Working example"><a href="#pooled-c3p0-trust" aria-label="c3p0 · Settings only · Server CA · Working example">✓</a></td><td title="c3p0 · Application code · Username · Working example"><a href="#checkout-c3p0-username" aria-label="c3p0 · Application code · Username · Working example">✓</a></td><td title="c3p0 · Application code · Password · Working example"><a href="#checkout-c3p0-password" aria-label="c3p0 · Application code · Password · Working example">✓</a></td><td title="c3p0 · Application code · Certificate · Working example"><a href="#provider-c3p0-cert" aria-label="c3p0 · Application code · Certificate · Working example">✓</a></td><td title="c3p0 · Application code · Server CA · No working example in the matrix"><span role="img" aria-label="c3p0 · Application code · Server CA · No working example in the matrix">✕</span></td></tr><tr data-group="dbcp" data-connection="pooled"><th scope="row" title="Commons DBCP 2">Commons DBCP 2</th><td title="Commons DBCP 2 · Settings only · Username · Working example"><a href="#pooled-dbcp-service-user" aria-label="Commons DBCP 2 · Settings only · Username · Working example">✓</a></td><td title="Commons DBCP 2 · Settings only · Password · Working example"><a href="#pooled-dbcp-pass" aria-label="Commons DBCP 2 · Settings only · Password · Working example">✓</a></td><td title="Commons DBCP 2 · Settings only · Certificate · Working example"><a href="#pooled-dbcp-cert" aria-label="Commons DBCP 2 · Settings only · Certificate · Working example">✓</a></td><td title="Commons DBCP 2 · Settings only · Server CA · Working example"><a href="#pooled-dbcp-trust" aria-label="Commons DBCP 2 · Settings only · Server CA · Working example">✓</a></td><td title="Commons DBCP 2 · Application code · Username · Working example"><a href="#provider-dbcp-username" aria-label="Commons DBCP 2 · Application code · Username · Working example">✓</a></td><td title="Commons DBCP 2 · Application code · Password · Working example"><a href="#provider-dbcp-password" aria-label="Commons DBCP 2 · Application code · Password · Working example">✓</a></td><td title="Commons DBCP 2 · Application code · Certificate · Working example"><a href="#provider-dbcp-cert" aria-label="Commons DBCP 2 · Application code · Certificate · Working example">✓</a></td><td title="Commons DBCP 2 · Application code · Server CA · No working example in the matrix"><span role="img" aria-label="Commons DBCP 2 · Application code · Server CA · No working example in the matrix">✕</span></td></tr><tr data-group="hikari" data-connection="pooled"><th scope="row" title="HikariCP">Hikari<wbr>CP</th><td title="HikariCP · Settings only · Username · Working example"><a href="#jdbc-native-hikari-service-user" aria-label="HikariCP · Settings only · Username · Working example">✓</a></td><td title="HikariCP · Settings only · Password · Working example"><a href="#jdbc-native-hikari-omit" aria-label="HikariCP · Settings only · Password · Working example">✓</a></td><td title="HikariCP · Settings only · Certificate · Working example"><a href="#pooled-hikari-cert" aria-label="HikariCP · Settings only · Certificate · Working example">✓</a></td><td title="HikariCP · Settings only · Server CA · Working example"><a href="#pooled-hikari-trust" aria-label="HikariCP · Settings only · Server CA · Working example">✓</a></td><td title="HikariCP · Application code · Username · Working example"><a href="#pooled-hikari-update-user" aria-label="HikariCP · Application code · Username · Working example">✓</a></td><td title="HikariCP · Application code · Password · Working example"><a href="#pooled-hikari-update" aria-label="HikariCP · Application code · Password · Working example">✓</a></td><td title="HikariCP · Application code · Certificate · Working example"><a href="#provider-hikari-cert" aria-label="HikariCP · Application code · Certificate · Working example">✓</a></td><td title="HikariCP · Application code · Server CA · No working example in the matrix"><span role="img" aria-label="HikariCP · Application code · Server CA · No working example in the matrix">✕</span></td></tr><tr data-group="pgpool" data-connection="pooled"><th scope="row" title="PGPoolingDataSource">PGPooling<wbr>Data<wbr>Source</th><td title="PGPoolingDataSource · Settings only · Username · No working example in the matrix"><span role="img" aria-label="PGPoolingDataSource · Settings only · Username · No working example in the matrix">✕</span></td><td title="PGPoolingDataSource · Settings only · Password · Working example"><a href="#jdbc-native-pgpool-fields-path" aria-label="PGPoolingDataSource · Settings only · Password · Working example">✓</a></td><td title="PGPoolingDataSource · Settings only · Certificate · No working example in the matrix"><span role="img" aria-label="PGPoolingDataSource · Settings only · Certificate · No working example in the matrix">✕</span></td><td title="PGPoolingDataSource · Settings only · Server CA · Working example"><a href="#native-pgpool-trust" aria-label="PGPoolingDataSource · Settings only · Server CA · Working example">✓</a></td><td title="PGPoolingDataSource · Application code · Username · Working example"><a href="#provider-pgpool-username" aria-label="PGPoolingDataSource · Application code · Username · Working example">✓</a></td><td title="PGPoolingDataSource · Application code · Password · Working example"><a href="#provider-pgpool-password" aria-label="PGPoolingDataSource · Application code · Password · Working example">✓</a></td><td title="PGPoolingDataSource · Application code · Certificate · Working example"><a href="#provider-pgpool-cert" aria-label="PGPoolingDataSource · Application code · Certificate · Working example">✓</a></td><td title="PGPoolingDataSource · Application code · Server CA · No working example in the matrix"><span role="img" aria-label="PGPoolingDataSource · Application code · Server CA · No working example in the matrix">✕</span></td></tr><tr data-group="tomcat" data-connection="pooled"><th scope="row" title="Tomcat JDBC Pool">Tomcat JDBC Pool</th><td title="Tomcat JDBC Pool · Settings only · Username · Working example"><a href="#pooled-tomcat-service-user" aria-label="Tomcat JDBC Pool · Settings only · Username · Working example">✓</a></td><td title="Tomcat JDBC Pool · Settings only · Password · Working example"><a href="#pooled-tomcat-pass" aria-label="Tomcat JDBC Pool · Settings only · Password · Working example">✓</a></td><td title="Tomcat JDBC Pool · Settings only · Certificate · Working example"><a href="#pooled-tomcat-cert" aria-label="Tomcat JDBC Pool · Settings only · Certificate · Working example">✓</a></td><td title="Tomcat JDBC Pool · Settings only · Server CA · Working example"><a href="#pooled-tomcat-trust" aria-label="Tomcat JDBC Pool · Settings only · Server CA · Working example">✓</a></td><td title="Tomcat JDBC Pool · Application code · Username · Working example"><a href="#checkout-tomcat-username" aria-label="Tomcat JDBC Pool · Application code · Username · Working example">✓</a></td><td title="Tomcat JDBC Pool · Application code · Password · Working example"><a href="#checkout-tomcat-password" aria-label="Tomcat JDBC Pool · Application code · Password · Working example">✓</a></td><td title="Tomcat JDBC Pool · Application code · Certificate · Working example"><a href="#provider-tomcat-cert" aria-label="Tomcat JDBC Pool · Application code · Certificate · Working example">✓</a></td><td title="Tomcat JDBC Pool · Application code · Server CA · No working example in the matrix"><span role="img" aria-label="Tomcat JDBC Pool · Application code · Server CA · No working example in the matrix">✕</span></td></tr></tbody>
+      <tbody><tr data-group="jdbc" data-connection="direct"><th scope="row" title="Direct">Direct</th><td title="Direct · Settings only · Username · Mixed results"><a class="mixed" href="../../matrix/?driver=java-pgjdbc&amp;mode=direct&amp;rotation=username&amp;category=connection-configuration" aria-label="Direct · Settings only · Username · Mixed results">●</a></td><td title="Direct · Settings only · Password · Mixed results"><a class="mixed" href="../../matrix/?driver=java-pgjdbc&amp;mode=direct&amp;rotation=password&amp;category=connection-configuration" aria-label="Direct · Settings only · Password · Mixed results">●</a></td><td title="Direct · Settings only · Certificate · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=direct&amp;rotation=certificate&amp;category=connection-configuration" aria-label="Direct · Settings only · Certificate · All passed">✓</a></td><td title="Direct · Settings only · Server CA · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=direct&amp;rotation=server-ca&amp;category=connection-configuration" aria-label="Direct · Settings only · Server CA · All passed">✓</a></td><td title="Direct · Application code · Username · No qualifying test"><span class="untested" role="img" aria-label="Direct · Application code · Username · No qualifying test">—</span></td><td title="Direct · Application code · Password · No qualifying test"><span class="untested" role="img" aria-label="Direct · Application code · Password · No qualifying test">—</span></td><td title="Direct · Application code · Certificate · No qualifying test"><span class="untested" role="img" aria-label="Direct · Application code · Certificate · No qualifying test">—</span></td><td title="Direct · Application code · Server CA · No qualifying test"><span class="untested" role="img" aria-label="Direct · Application code · Server CA · No qualifying test">—</span></td></tr><tr data-group="agroal" data-connection="pooled"><th scope="row" title="Agroal">Agroal</th><td title="Agroal · Settings only · Username · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=agroal&amp;rotation=username&amp;category=connection-configuration" aria-label="Agroal · Settings only · Username · All passed">✓</a></td><td title="Agroal · Settings only · Password · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=agroal&amp;rotation=password&amp;category=connection-configuration" aria-label="Agroal · Settings only · Password · All passed">✓</a></td><td title="Agroal · Settings only · Certificate · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=agroal&amp;rotation=certificate&amp;category=connection-configuration" aria-label="Agroal · Settings only · Certificate · All passed">✓</a></td><td title="Agroal · Settings only · Server CA · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=agroal&amp;rotation=server-ca&amp;category=connection-configuration" aria-label="Agroal · Settings only · Server CA · All passed">✓</a></td><td title="Agroal · Application code · Username · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=agroal&amp;rotation=username&amp;q=application-code" aria-label="Agroal · Application code · Username · All passed">✓</a></td><td title="Agroal · Application code · Password · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=agroal&amp;rotation=password&amp;q=application-code" aria-label="Agroal · Application code · Password · All passed">✓</a></td><td title="Agroal · Application code · Certificate · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=agroal&amp;rotation=certificate&amp;q=application-code" aria-label="Agroal · Application code · Certificate · All passed">✓</a></td><td title="Agroal · Application code · Server CA · No qualifying test"><span class="untested" role="img" aria-label="Agroal · Application code · Server CA · No qualifying test">—</span></td></tr><tr data-group="c3p0" data-connection="pooled"><th scope="row" title="c3p0">c3p0</th><td title="c3p0 · Settings only · Username · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=c3p0&amp;rotation=username&amp;category=connection-configuration" aria-label="c3p0 · Settings only · Username · All passed">✓</a></td><td title="c3p0 · Settings only · Password · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=c3p0&amp;rotation=password&amp;category=connection-configuration" aria-label="c3p0 · Settings only · Password · All passed">✓</a></td><td title="c3p0 · Settings only · Certificate · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=c3p0&amp;rotation=certificate&amp;category=connection-configuration" aria-label="c3p0 · Settings only · Certificate · All passed">✓</a></td><td title="c3p0 · Settings only · Server CA · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=c3p0&amp;rotation=server-ca&amp;category=connection-configuration" aria-label="c3p0 · Settings only · Server CA · All passed">✓</a></td><td title="c3p0 · Application code · Username · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=c3p0&amp;rotation=username&amp;q=application-code" aria-label="c3p0 · Application code · Username · All passed">✓</a></td><td title="c3p0 · Application code · Password · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=c3p0&amp;rotation=password&amp;q=application-code" aria-label="c3p0 · Application code · Password · All passed">✓</a></td><td title="c3p0 · Application code · Certificate · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=c3p0&amp;rotation=certificate&amp;q=application-code" aria-label="c3p0 · Application code · Certificate · All passed">✓</a></td><td title="c3p0 · Application code · Server CA · No qualifying test"><span class="untested" role="img" aria-label="c3p0 · Application code · Server CA · No qualifying test">—</span></td></tr><tr data-group="dbcp" data-connection="pooled"><th scope="row" title="Commons DBCP 2">Commons DBCP 2</th><td title="Commons DBCP 2 · Settings only · Username · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=commons-dbcp-2&amp;rotation=username&amp;category=connection-configuration" aria-label="Commons DBCP 2 · Settings only · Username · All passed">✓</a></td><td title="Commons DBCP 2 · Settings only · Password · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=commons-dbcp-2&amp;rotation=password&amp;category=connection-configuration" aria-label="Commons DBCP 2 · Settings only · Password · All passed">✓</a></td><td title="Commons DBCP 2 · Settings only · Certificate · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=commons-dbcp-2&amp;rotation=certificate&amp;category=connection-configuration" aria-label="Commons DBCP 2 · Settings only · Certificate · All passed">✓</a></td><td title="Commons DBCP 2 · Settings only · Server CA · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=commons-dbcp-2&amp;rotation=server-ca&amp;category=connection-configuration" aria-label="Commons DBCP 2 · Settings only · Server CA · All passed">✓</a></td><td title="Commons DBCP 2 · Application code · Username · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=commons-dbcp-2&amp;rotation=username&amp;q=application-code" aria-label="Commons DBCP 2 · Application code · Username · All passed">✓</a></td><td title="Commons DBCP 2 · Application code · Password · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=commons-dbcp-2&amp;rotation=password&amp;q=application-code" aria-label="Commons DBCP 2 · Application code · Password · All passed">✓</a></td><td title="Commons DBCP 2 · Application code · Certificate · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=commons-dbcp-2&amp;rotation=certificate&amp;q=application-code" aria-label="Commons DBCP 2 · Application code · Certificate · All passed">✓</a></td><td title="Commons DBCP 2 · Application code · Server CA · No qualifying test"><span class="untested" role="img" aria-label="Commons DBCP 2 · Application code · Server CA · No qualifying test">—</span></td></tr><tr data-group="hikari" data-connection="pooled"><th scope="row" title="HikariCP">Hikari<wbr>CP</th><td title="HikariCP · Settings only · Username · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=hikaricp&amp;rotation=username&amp;category=connection-configuration" aria-label="HikariCP · Settings only · Username · All passed">✓</a></td><td title="HikariCP · Settings only · Password · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=hikaricp&amp;rotation=password&amp;category=connection-configuration" aria-label="HikariCP · Settings only · Password · All passed">✓</a></td><td title="HikariCP · Settings only · Certificate · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=hikaricp&amp;rotation=certificate&amp;category=connection-configuration" aria-label="HikariCP · Settings only · Certificate · All passed">✓</a></td><td title="HikariCP · Settings only · Server CA · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=hikaricp&amp;rotation=server-ca&amp;category=connection-configuration" aria-label="HikariCP · Settings only · Server CA · All passed">✓</a></td><td title="HikariCP · Application code · Username · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=hikaricp&amp;rotation=username&amp;q=application-code" aria-label="HikariCP · Application code · Username · All passed">✓</a></td><td title="HikariCP · Application code · Password · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=hikaricp&amp;rotation=password&amp;q=application-code" aria-label="HikariCP · Application code · Password · All passed">✓</a></td><td title="HikariCP · Application code · Certificate · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=hikaricp&amp;rotation=certificate&amp;q=application-code" aria-label="HikariCP · Application code · Certificate · All passed">✓</a></td><td title="HikariCP · Application code · Server CA · No qualifying test"><span class="untested" role="img" aria-label="HikariCP · Application code · Server CA · No qualifying test">—</span></td></tr><tr data-group="pgpool" data-connection="pooled"><th scope="row" title="PGPoolingDataSource">PGPooling<wbr>Data<wbr>Source</th><td title="PGPoolingDataSource · Settings only · Username · All failed"><a class="fails" href="../../matrix/?driver=java-pgjdbc&amp;mode=pgpoolingdatasource&amp;rotation=username&amp;category=connection-configuration" aria-label="PGPoolingDataSource · Settings only · Username · All failed">✕</a></td><td title="PGPoolingDataSource · Settings only · Password · Mixed results"><a class="mixed" href="../../matrix/?driver=java-pgjdbc&amp;mode=pgpoolingdatasource&amp;rotation=password&amp;category=connection-configuration" aria-label="PGPoolingDataSource · Settings only · Password · Mixed results">●</a></td><td title="PGPoolingDataSource · Settings only · Certificate · No qualifying test"><span class="untested" role="img" aria-label="PGPoolingDataSource · Settings only · Certificate · No qualifying test">—</span></td><td title="PGPoolingDataSource · Settings only · Server CA · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=pgpoolingdatasource&amp;rotation=server-ca&amp;category=connection-configuration" aria-label="PGPoolingDataSource · Settings only · Server CA · All passed">✓</a></td><td title="PGPoolingDataSource · Application code · Username · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=pgpoolingdatasource&amp;rotation=username&amp;q=application-code" aria-label="PGPoolingDataSource · Application code · Username · All passed">✓</a></td><td title="PGPoolingDataSource · Application code · Password · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=pgpoolingdatasource&amp;rotation=password&amp;q=application-code" aria-label="PGPoolingDataSource · Application code · Password · All passed">✓</a></td><td title="PGPoolingDataSource · Application code · Certificate · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=pgpoolingdatasource&amp;rotation=certificate&amp;q=application-code" aria-label="PGPoolingDataSource · Application code · Certificate · All passed">✓</a></td><td title="PGPoolingDataSource · Application code · Server CA · No qualifying test"><span class="untested" role="img" aria-label="PGPoolingDataSource · Application code · Server CA · No qualifying test">—</span></td></tr><tr data-group="tomcat" data-connection="pooled"><th scope="row" title="Tomcat JDBC Pool">Tomcat JDBC Pool</th><td title="Tomcat JDBC Pool · Settings only · Username · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=tomcat-jdbc-pool&amp;rotation=username&amp;category=connection-configuration" aria-label="Tomcat JDBC Pool · Settings only · Username · All passed">✓</a></td><td title="Tomcat JDBC Pool · Settings only · Password · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=tomcat-jdbc-pool&amp;rotation=password&amp;category=connection-configuration" aria-label="Tomcat JDBC Pool · Settings only · Password · All passed">✓</a></td><td title="Tomcat JDBC Pool · Settings only · Certificate · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=tomcat-jdbc-pool&amp;rotation=certificate&amp;category=connection-configuration" aria-label="Tomcat JDBC Pool · Settings only · Certificate · All passed">✓</a></td><td title="Tomcat JDBC Pool · Settings only · Server CA · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=tomcat-jdbc-pool&amp;rotation=server-ca&amp;category=connection-configuration" aria-label="Tomcat JDBC Pool · Settings only · Server CA · All passed">✓</a></td><td title="Tomcat JDBC Pool · Application code · Username · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=tomcat-jdbc-pool&amp;rotation=username&amp;q=application-code" aria-label="Tomcat JDBC Pool · Application code · Username · All passed">✓</a></td><td title="Tomcat JDBC Pool · Application code · Password · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=tomcat-jdbc-pool&amp;rotation=password&amp;q=application-code" aria-label="Tomcat JDBC Pool · Application code · Password · All passed">✓</a></td><td title="Tomcat JDBC Pool · Application code · Certificate · All passed"><a class="works" href="../../matrix/?driver=java-pgjdbc&amp;mode=tomcat-jdbc-pool&amp;rotation=certificate&amp;q=application-code" aria-label="Tomcat JDBC Pool · Application code · Certificate · All passed">✓</a></td><td title="Tomcat JDBC Pool · Application code · Server CA · No qualifying test"><span class="untested" role="img" aria-label="Tomcat JDBC Pool · Application code · Server CA · No qualifying test">—</span></td></tr></tbody>
     </table>
-    <figcaption>Settings only assumes the app loads its settings once at startup. The driver must pick up the change through the original reference on a new connection.<br>
-      <span class="tested">✓</span> Working example in the matrix.
-      <span class="assumed">✓</span> Assumed for direct connections with application code.
-      <span class="unproven">✕</span> No working example in the matrix, including untested cases.</figcaption>
+    <figcaption><span><b class="works">✓</b> All passed</span> <span><b class="mixed">●</b> Mixed results</span> <span><b class="fails">✕</b> All failed</span> <span><b class="untested">—</b> No qualifying test</span><br>
+      Select a result to see the tests. Settings only assumes the app loads its settings once at startup. <a href="#direct-inputs">Direct connections with application code</a> are assumed to work and aren’t tested separately.</figcaption>
   </figure>
-  <p class="lead">A named service rotated the login with <a href="../../guide/#roles">HikariCP</a>. The legacy <a href="#jdbc-native-pgpool-service-user">PGPoolingDataSource</a> kept the original login with <code>setURL</code>.</p>
+  <p class="driver-note"><strong>DataSource settings.</strong>
+    PGSimpleDataSource, PGConnectionPoolDataSource and PGXADataSource reread login files with
+    <a href="../../matrix/?driver=java-pgjdbc#lookup-managed-setters-direct-pass-env">individual setters</a> or <code>setProperty()</code>.
+    Calling <a href="../../matrix/?driver=java-pgjdbc#lookup-managed-simple-direct-pass-env"><code>setURL()</code></a> once fixed the login at startup.
+    TLS files refreshed either way. When updating <a href="../../matrix/?driver=java-pgjdbc#pooled-hikari-update-user">HikariCP credentials</a> at runtime, leave the username and password out of the JDBC URL.</p>
   <aside class="provider-notes pool-warning" id="idle-connections" role="note" aria-labelledby="idle-connections-title">
     <strong id="idle-connections-title">c3p0 can accumulate idle sessions after rotation</strong>
-    <p>Supplying a new <a href="#checkout-c3p0-username">username</a> or
-      <a href="#checkout-c3p0-password">password</a> at checkout selects a separate internal pool.
+    <p>Supplying a new <a href="../../matrix/?driver=java-pgjdbc#checkout-c3p0-username">username</a> or
+      <a href="../../matrix/?driver=java-pgjdbc#checkout-c3p0-password">password</a> at checkout selects a separate internal pool.
       <code>maxPoolSize</code> applies to each pool separately. Idle sessions in earlier pools
       still occupy Postgres connection slots.</p>
     <p>In our <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/check.py">cleanup test</a>, three login changes
@@ -98,16 +101,137 @@
   <div class="contents">
     <nav aria-labelledby="contents-title">
       <strong id="contents-title">On this page</strong>
-      <ol><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#rotation">Rotation results</a></li><li><a href="#precedence">Credential precedence</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#live-reload">Live reload</a></li><li><a href="#app-credentials">Rotating credentials in application code</a></li></ol>
+      <ol><li><a href="#interfaces">API test coverage</a></li><li><a href="#precedence">Credential precedence</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li></ol>
     </nav>
   </div>
 
-  <h2 id="interfaces">Connection interfaces</h2>
-  <p>A connection interface is how an app asks a driver or pool for a connection to Postgres.</p>
-  <p><code>DriverManager.getConnection / DataSource.getConnection</code> · <code>AgroalDataSource.getConnection</code> · <code>PGPoolingDataSource.getConnection</code></p>
-  <p class="versions">pgJDBC 42.7.15 · Agroal 3.3 · c3p0 0.15.1 · Commons DBCP 2.14.0 · HikariCP 7.0.2 · Tomcat JDBC Pool 11.0.30</p>
-  <dl class="choices"><dt>JDBC URL<small>String / String + env / String + home</small></dt><dd><div>By reference · <a href="#direct-jdbc-cert">Cert + key paths</a>, <a href="#direct-jdbc-pass">PGPASSFILE</a>, <a href="#direct-jdbc-service">Service + pgpass</a>, <a href="#jdbc-native-service-password">Service file only</a>, <a href="#direct-jdbc-trust">Root CA path</a>, <a href="#direct-jdbc-service-user">Service user</a>, <a href="#native-agroal-cert">Certificate + PKCS#8 key</a>, <a href="#native-agroal-trust">sslrootcert</a>, <a href="#native-agroal-username">Named service + PGPASSFILE</a></div><div>By value · <a href="#direct-jdbc-static">Inline password</a>, <a href="#direct-jdbc-static-user">Inline user + inline password</a>, <a href="#direct-jdbc-pass-user">Inline user + PGPASSFILE</a></div></dd><dt>DriverManager<small>String + home / String + env / Fields + home</small></dt><dd><div>By reference · <a href="#jdbc-native-omit">Default .pgpass</a>, <a href="#jdbc-native-path">PGPASSFILE over home</a></div><div>By value · <a href="#jdbc-native-value">Password property</a></div></dd><dt>HikariConfig<small>String + home / String + env / Fields + home</small></dt><dd><div>By reference · <a href="#jdbc-native-hikari-omit">Default .pgpass</a>, <a href="#jdbc-native-hikari-path">PGPASSFILE over home</a></div><div>By value · <a href="#jdbc-native-hikari-value">Pool password</a></div></dd><dt>pgJDBC AuthenticationPlugin<small>Application code</small></dt><dd><div>By value · <a href="#pooled-hikari-plugin-user">Password-only callback</a></div></dd><dt>setURL<small>String + home / String + env</small></dt><dd><div>By reference · <a href="#jdbc-native-pgpool-omit">Default .pgpass</a>, <a href="#jdbc-native-pgpool-path">PGPASSFILE over home</a>, <a href="#jdbc-native-pgpool-service-password">Service file only</a></div></dd><dt>Setters<small>Fields + env</small></dt><dd><div>By reference · <a href="#jdbc-native-pgpool-fields-path">PGPASSFILE over home</a></div></dd></dl>
-  <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
+  <section class="api-coverage app-providers">
+    <h2 id="interfaces">API test coverage</h2>
+    <p><a class="api-docs" href="https://jdbc.postgresql.org/documentation/publicapi/index.html">Driver API documentation ↗</a> ·
+      <a href="../../guide/#callbacks">How these APIs work</a></p>
+    <p class="versions">pgJDBC 42.7.15 · Agroal 3.3 · c3p0 0.15.1 · Commons DBCP 2.14.0 · HikariCP 7.0.2 · Tomcat JDBC Pool 11.0.30</p>
+    <p>Each column lists everything tested, including failed rotations. Select an input or pool to see the combinations and results.</p>
+    <h3>Connection configuration</h3>
+    <table class="api-table" aria-label="Implicit input"><thead><tr>
+      <th scope="col">Implicit input</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.pgpass"><code>$HOME/.pgpass</code></a></td>
+
+        <td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.pgpass&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.pgpass&amp;mode=hikaricp">HikariCP</a> · <a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.pgpass&amp;mode=pgpoolingdatasource">PGPoolingDataSource</a></td>
+        <td class="tested-credentials">Password</td></tr><tr><td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Fpostgresql.crt"><code>$HOME/.postgresql/postgresql.crt</code></a></td>
+
+        <td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Fpostgresql.crt&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Fpostgresql.crt&amp;mode=hikaricp">HikariCP</a></td>
+        <td class="tested-credentials">Client cert</td></tr><tr><td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Froot.crt"><code>$HOME/.postgresql/root.crt</code></a></td>
+
+        <td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Froot.crt&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Froot.crt&amp;mode=hikaricp">HikariCP</a></td>
+        <td class="tested-credentials">Server CA</td></tr><tr><td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=env%3A%20%24PGPASSFILE"><code>$PGPASSFILE</code></a></td>
+
+        <td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=env%3A%20%24PGPASSFILE&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=env%3A%20%24PGPASSFILE&amp;mode=agroal">Agroal</a> · <a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=env%3A%20%24PGPASSFILE&amp;mode=c3p0">c3p0</a> · <a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=env%3A%20%24PGPASSFILE&amp;mode=commons-dbcp-2">Commons DBCP 2</a> · <a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=env%3A%20%24PGPASSFILE&amp;mode=hikaricp">HikariCP</a> · <a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=env%3A%20%24PGPASSFILE&amp;mode=pgpoolingdatasource">PGPoolingDataSource</a> · <a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=env%3A%20%24PGPASSFILE&amp;mode=tomcat-jdbc-pool">Tomcat JDBC Pool</a></td>
+        <td class="tested-credentials">Password</td></tr><tr><td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSYSCONFDIR"><code>$PGSYSCONFDIR</code></a></td>
+
+        <td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSYSCONFDIR&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSYSCONFDIR&amp;mode=hikaricp">HikariCP</a></td>
+        <td class="tested-credentials">Username</td></tr><tr><td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=prop%3A%20org.postgresql.pgpassfile"><code>org.postgresql.pgpassfile</code></a></td>
+
+        <td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=prop%3A%20org.postgresql.pgpassfile&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=prop%3A%20org.postgresql.pgpassfile&amp;mode=hikaricp">HikariCP</a></td>
+        <td class="tested-credentials">Password</td></tr><tr><td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=prop%3A%20org.postgresql.pgservicefile"><code>org.postgresql.pgservicefile</code></a></td>
+
+        <td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=prop%3A%20org.postgresql.pgservicefile&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=prop%3A%20org.postgresql.pgservicefile&amp;mode=hikaricp">HikariCP</a></td>
+        <td class="tested-credentials">Username</td></tr></tbody></table>
+    <table class="api-table" aria-label="Function or property"><thead><tr>
+      <th scope="col">Function or property</th><th scope="col">Input types</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20AgroalDataSource.getConnection()"><code>AgroalDataSource.getConnection()</code></a></td>
+        <td>URL</td>
+        <td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20AgroalDataSource.getConnection()&amp;mode=agroal">Agroal</a></td>
+        <td class="tested-credentials">Username, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20BasicDataSource.setUrl()"><code>BasicDataSource.setUrl()</code></a></td>
+        <td>URL</td>
+        <td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20BasicDataSource.setUrl()&amp;mode=commons-dbcp-2">Commons DBCP 2</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20ComboPooledDataSource.setJdbcUrl()"><code>ComboPooledDataSource.setJdbcUrl()</code></a></td>
+        <td>URL</td>
+        <td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20ComboPooledDataSource.setJdbcUrl()&amp;mode=c3p0">c3p0</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20Driver.connect()"><code>Driver.connect()</code></a></td>
+        <td>Options object</td>
+        <td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20Driver.connect()&amp;mode=direct">Direct</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20DriverManager.getConnection()"><code>DriverManager.getConnection()</code></a></td>
+        <td>URL</td>
+        <td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20DriverManager.getConnection()&amp;mode=direct">Direct</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20HikariConfig.setJdbcUrl()"><code>HikariConfig.setJdbcUrl()</code></a></td>
+        <td>URL</td>
+        <td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20HikariConfig.setJdbcUrl()&amp;mode=hikaricp">HikariCP</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20PGConnectionPoolDataSource.setProperty()"><code>PGConnectionPoolDataSource.setProperty()</code></a></td>
+        <td>Options object</td>
+        <td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20PGConnectionPoolDataSource.setProperty()&amp;mode=direct">Direct</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20PGConnectionPoolDataSource.setURL()"><code>PGConnectionPoolDataSource.setURL()</code></a></td>
+        <td>URL</td>
+        <td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20PGConnectionPoolDataSource.setURL()&amp;mode=direct">Direct</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20PGPoolingDataSource.setURL()"><code>PGPoolingDataSource.setURL()</code></a></td>
+        <td>URL</td>
+        <td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20PGPoolingDataSource.setURL()&amp;mode=pgpoolingdatasource">PGPoolingDataSource</a></td>
+        <td class="tested-credentials">Username, Password, Server CA</td></tr><tr><td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20PGSimpleDataSource.setProperty()"><code>PGSimpleDataSource.setProperty()</code></a></td>
+        <td>Options object</td>
+        <td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20PGSimpleDataSource.setProperty()&amp;mode=direct">Direct</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20PGSimpleDataSource.setURL()"><code>PGSimpleDataSource.setURL()</code></a></td>
+        <td>URL</td>
+        <td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20PGSimpleDataSource.setURL()&amp;mode=direct">Direct</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20PGXADataSource.setProperty()"><code>PGXADataSource.setProperty()</code></a></td>
+        <td>Options object</td>
+        <td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20PGXADataSource.setProperty()&amp;mode=direct">Direct</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20PGXADataSource.setURL()"><code>PGXADataSource.setURL()</code></a></td>
+        <td>URL</td>
+        <td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20PGXADataSource.setURL()&amp;mode=direct">Direct</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20PoolProperties.setUrl()"><code>PoolProperties.setUrl()</code></a></td>
+        <td>URL</td>
+        <td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20PoolProperties.setUrl()&amp;mode=tomcat-jdbc-pool">Tomcat JDBC Pool</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr></tbody></table><div class="callback-list" id="app-credentials"><h3 data-kind="supply"><svg class="api-symbol" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><title>Credential callback</title><path d="M11 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0h10v4m-4-4v3"/></svg> Credential callback</h3>
+      <table class="api-table" aria-label="Function or property"><thead><tr>
+      <th scope="col">Function or property</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=java-pgjdbc&amp;category=credential-callback&amp;channel=func%3A%20AgroalSecurityProvider()"><code>AgroalSecurityProvider()</code></a></td>
+
+        <td><a href="../../matrix/?driver=java-pgjdbc&amp;category=credential-callback&amp;channel=func%3A%20AgroalSecurityProvider()&amp;mode=agroal">Agroal</a></td>
+        <td class="tested-credentials">Username, Password, Client cert</td></tr><tr><td><a href="../../matrix/?driver=java-pgjdbc&amp;category=credential-callback&amp;channel=func%3A%20AuthenticationPlugin.getPassword()"><code>AuthenticationPlugin.getPassword()</code></a></td>
+
+        <td><a href="../../matrix/?driver=java-pgjdbc&amp;category=credential-callback&amp;channel=func%3A%20AuthenticationPlugin.getPassword()&amp;mode=hikaricp">HikariCP</a></td>
+        <td class="tested-credentials">Password</td></tr><tr><td><a href="../../matrix/?driver=java-pgjdbc&amp;category=credential-callback&amp;channel=func%3A%20setCredentialsProvider()"><code>setCredentialsProvider()</code></a></td>
+
+        <td><a href="../../matrix/?driver=java-pgjdbc&amp;category=credential-callback&amp;channel=func%3A%20setCredentialsProvider()&amp;mode=hikaricp">HikariCP</a></td>
+        <td class="tested-credentials">Username, Password</td></tr></tbody></table><p class="api-support">Source code · <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java"><code>AuthenticationPlugin.getPassword()</code></a> · c3p0</p><p class="api-support">Source code · <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java"><code>AuthenticationPlugin.getPassword()</code></a> · Commons DBCP 2</p><p class="api-support">Source code · <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java"><code>AuthenticationPlugin.getPassword()</code></a> · Tomcat JDBC Pool</p><h3 data-kind="factory"><svg class="api-symbol" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><title>Connection factory</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 6.5h7M17.5 3v7"/></svg> Connection factory</h3>
+      <table class="api-table" aria-label="Function or property"><thead><tr>
+      <th scope="col">Function or property</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-factory&amp;channel=func%3A%20BasicDataSource.createConnectionFactory()"><code>BasicDataSource.createConnectionFactory()</code></a></td>
+
+        <td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-factory&amp;channel=func%3A%20BasicDataSource.createConnectionFactory()&amp;mode=commons-dbcp-2">Commons DBCP 2</a></td>
+        <td class="tested-credentials">Username, Password, Client cert</td></tr><tr><td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-factory&amp;channel=func%3A%20DataSource.setDataSource()"><code>DataSource.setDataSource()</code></a></td>
+
+        <td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-factory&amp;channel=func%3A%20DataSource.setDataSource()&amp;mode=tomcat-jdbc-pool">Tomcat JDBC Pool</a></td>
+        <td class="tested-credentials">Username, Password, Client cert</td></tr><tr><td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-factory&amp;channel=func%3A%20DataSources.pooledDataSource()"><code>DataSources.pooledDataSource()</code></a></td>
+
+        <td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-factory&amp;channel=func%3A%20DataSources.pooledDataSource()&amp;mode=c3p0">c3p0</a></td>
+        <td class="tested-credentials">Username, Password, Client cert</td></tr><tr><td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-factory&amp;channel=func%3A%20HikariConfig.setDataSource()"><code>HikariConfig.setDataSource()</code></a></td>
+
+        <td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-factory&amp;channel=func%3A%20HikariConfig.setDataSource()&amp;mode=hikaricp">HikariCP</a></td>
+        <td class="tested-credentials">Username, Password, Client cert</td></tr><tr><td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-factory&amp;channel=func%3A%20PGPoolingDataSource.createConnectionPool()"><code>PGPoolingDataSource.createConnectionPool()</code></a></td>
+
+        <td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-factory&amp;channel=func%3A%20PGPoolingDataSource.createConnectionPool()&amp;mode=pgpoolingdatasource">PGPoolingDataSource</a></td>
+        <td class="tested-credentials">Username, Password, Client cert</td></tr></tbody></table><h3 data-kind="update"><svg class="api-symbol" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><title>Runtime credential update</title><path d="M4 15 16 3l5 5-12 12-6 1zM13 6l5 5"/></svg> Runtime credential update</h3>
+      <table class="api-table" aria-label="Function or property"><thead><tr>
+      <th scope="col">Function or property</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=java-pgjdbc&amp;category=runtime-credential-update&amp;channel=func%3A%20HikariConfigMXBean.setCredentials()"><code>HikariConfigMXBean.setCredentials()</code></a></td>
+
+        <td><a href="../../matrix/?driver=java-pgjdbc&amp;category=runtime-credential-update&amp;channel=func%3A%20HikariConfigMXBean.setCredentials()&amp;mode=hikaricp">HikariCP</a></td>
+        <td class="tested-credentials">Username, Password</td></tr></tbody></table><h3 data-kind="checkout"><svg class="api-symbol" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><title>Connection pool checkout arguments</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 10l8.5-8.5H15M22.5 1.5V9"/></svg> Connection pool checkout arguments</h3>
+      <table class="api-table" aria-label="Function or property"><thead><tr>
+      <th scope="col">Function or property</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-pool-checkout-arguments&amp;channel=func%3A%20getConnection()"><code>getConnection()</code></a></td>
+
+        <td><a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-pool-checkout-arguments&amp;channel=func%3A%20getConnection()&amp;mode=c3p0">c3p0</a> · <a href="../../matrix/?driver=java-pgjdbc&amp;category=connection-pool-checkout-arguments&amp;channel=func%3A%20getConnection()&amp;mode=tomcat-jdbc-pool">Tomcat JDBC Pool</a></td>
+        <td class="tested-credentials">Username, Password</td></tr></tbody></table></div>
+    <p><a href="../../matrix/?q=application-code&amp;driver=java-pgjdbc">Compare application code tests →</a></p>
+    <p id="direct-inputs"><strong>Direct connections with application code.</strong>
+      The app opens a connection when it needs one and closes it when done.
+      Each time, it can supply the current username and password and build a fresh TLS context
+      with the current client certificate, private key and server CA.
+      We don’t test each combination individually.</p>
+    <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
+          <p><code>DriverManager.getConnection / DataSource.getConnection</code> · <code>AgroalDataSource.getConnection</code> · <code>PGPoolingDataSource.getConnection</code></p>
+
           <div class="record"><details id="direct-jdbc-static" class="observation" data-mode="direct">
    <summary><span>Inline password<small><span class="trial-mode">Direct</span>JDBC URL</small></span></summary>
    <div class="record">
@@ -126,7 +250,7 @@
 Properties.password=VALUE
 # ~/.pgpass, no PGPASSFILE
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-value">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
+    <div class="proof-links"><a href="#jdbc-native-value">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-29</time></div>
     <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="direct-jdbc-static-user" class="observation" data-mode="direct">
@@ -231,7 +355,7 @@ PGPASSFILE=/run/postgres/pgpass
 HikariConfig.setPassword at startup
 # ~/.pgpass, no PGPASSFILE
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-hikari-value">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
+    <div class="proof-links"><a href="#jdbc-native-hikari-value">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-29</time></div>
     <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-hikari-static-user" class="observation" data-mode="hikaricp">
@@ -259,7 +383,7 @@ PGPASSFILE=/run/postgres/pgpass
   </details><details id="pooled-hikari-plugin-user" class="observation" data-mode="hikaricp">
    <summary><span>Password-only callback<small><span class="trial-mode">HikariCP</span>pgJDBC AuthenticationPlugin</small></span></summary>
    <div class="record">
-    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Set the plugin class in the JDBC URL and omit the password. getPassword returns the current password for the configured role. The separate OpenBao and Vault trials with two new login pairs kept the original role.</p>
+    <p><strong>By value.</strong> The new connection still used the original role. The old role was deliberately kept valid. Set the plugin class in the JDBC URL and omit the password. getPassword returns the current password for the configured role.</p>
 
     <pre><code>user=app&amp;authenticationPluginClassName=Rotation$FilePassword</code></pre>
     <div class="proof-links"><a href="#pooled-hikari-plugin-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1003-L1015">Definition ↗</a><time>2026-12-28</time></div>
@@ -297,601 +421,8 @@ PGPASSFILE=/run/postgres/pgpass
     <div class="replay"><code>CASES=&quot;pooled-tomcat-pass-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></details>
-  <h2 id="rotation">Rotation results</h2>
-  <div id="observations">
-    <div class="mode-picker" role="group" aria-label="Connection mode" hidden>
-      <label><select aria-label="Connection mode"><option value="">All connection modes</option><option value="direct">Direct</option><option value="agroal">Agroal</option><option value="c3p0">c3p0</option><option value="commons-dbcp-2">Commons DBCP 2</option><option value="hikaricp">HikariCP</option><option value="pgpoolingdatasource">PGPoolingDataSource</option><option value="tomcat-jdbc-pool">Tomcat JDBC Pool</option></select></label>
-      <button type="button" value="" aria-pressed="true">All</button>
-      <button type="button" value="direct" aria-pressed="false">Direct</button><button type="button" value="agroal" aria-pressed="false">Agroal</button><button type="button" value="c3p0" aria-pressed="false">c3p0</button><button type="button" value="commons-dbcp-2" aria-pressed="false">Commons DBCP 2</button><button type="button" value="hikaricp" aria-pressed="false">HikariCP</button><button type="button" value="pgpoolingdatasource" aria-pressed="false">PGPoolingDataSource</button><button type="button" value="tomcat-jdbc-pool" aria-pressed="false">Tomcat JDBC Pool</button>
-    </div>
-    <section class="result-field"><h3 id="certificate">Certificate</h3><div class="trial-group" data-label="Direct + 4 pools"><details id="direct-jdbc-cert" class="observation" data-mode="direct">
-   <summary><span>Cert + key paths<small><span class="trial-mode">Direct</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. The client certificate is PEM. The private key is unencrypted PKCS#8 in DER format.</p>
 
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8</code></pre>
-    <div class="proof-links"><a href="#direct-jdbc-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1067-L1077">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-jdbc-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-c3p0-cert" class="observation" data-mode="c3p0">
-   <summary><span>Cert + key paths<small><span class="trial-mode">c3p0</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. The client certificate is PEM. The private key is unencrypted PKCS#8 in DER format.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8</code></pre>
-    <div class="proof-links"><a href="#pooled-c3p0-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L255-L265">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-c3p0-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-dbcp-cert" class="observation" data-mode="commons-dbcp-2">
-   <summary><span>Cert + key paths<small><span class="trial-mode">Commons DBCP 2</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. The client certificate is PEM. The private key is unencrypted PKCS#8 in DER format.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8</code></pre>
-    <div class="proof-links"><a href="#pooled-dbcp-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L553-L563">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-dbcp-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-hikari-cert" class="observation" data-mode="hikaricp">
-   <summary><span>Cert + key paths<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. The client certificate is PEM. The private key is unencrypted PKCS#8 in DER format.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8</code></pre>
-    <div class="proof-links"><a href="#pooled-hikari-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L980-L990">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-hikari-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-tomcat-cert" class="observation" data-mode="tomcat-jdbc-pool">
-   <summary><span>Cert + key paths<small><span class="trial-mode">Tomcat JDBC Pool</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. The client certificate is PEM. The private key is unencrypted PKCS#8 in DER format.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8</code></pre>
-    <div class="proof-links"><a href="#pooled-tomcat-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2512-L2522">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-tomcat-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="Agroal"><details id="native-agroal-cert" class="observation" data-mode="agroal">
-   <summary><span>Certificate + PKCS#8 key<small><span class="trial-mode">Agroal</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. pgJDBC opened the replacement certificate and key at their configured paths.</p>
-
-    <pre><code>factory.jdbcUrl(
-    &quot;jdbc:postgresql://127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;user=reader&quot;
-    + &quot;&amp;sslcert=client.crt&amp;sslkey=client.pk8&quot;);</code></pre>
-    <div class="proof-links"><a href="#native-agroal-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/PoolProbe.java">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;java&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></section><section class="result-field"><h3 id="password">Password</h3><div class="trial-group" data-label="Direct"><details id="jdbc-native-omit" class="observation" data-mode="direct">
-   <summary><span>Default .pgpass<small><span class="trial-mode">Direct</span>DriverManager</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. The driver used the replacement in the Java user’s home directory.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-Password omitted
-# ~/.pgpass, no PGPASSFILE
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-omit">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="Direct + 4 pools"><details id="direct-jdbc-pass" class="observation" data-mode="direct">
-   <summary><span>PGPASSFILE<small><span class="trial-mode">Direct</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Omit the inline password. Match the host, port, database and role in the password file.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-PGPASSFILE=/run/postgres/pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-jdbc-pass">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1091-L1102">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-jdbc-pass&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-c3p0-pass" class="observation" data-mode="c3p0">
-   <summary><span>PGPASSFILE<small><span class="trial-mode">c3p0</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Omit the inline password. Match the host, port, database and role in the password file.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-PGPASSFILE=/run/postgres/pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-c3p0-pass">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L266-L277">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-c3p0-pass&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-dbcp-pass" class="observation" data-mode="commons-dbcp-2">
-   <summary><span>PGPASSFILE<small><span class="trial-mode">Commons DBCP 2</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Omit the inline password. Match the host, port, database and role in the password file.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-PGPASSFILE=/run/postgres/pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-dbcp-pass">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L564-L575">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-dbcp-pass&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-hikari-pass" class="observation" data-mode="hikaricp">
-   <summary><span>PGPASSFILE<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Omit the inline password. Match the host, port, database and role in the password file.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-PGPASSFILE=/run/postgres/pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-hikari-pass">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L991-L1002">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-hikari-pass&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-tomcat-pass" class="observation" data-mode="tomcat-jdbc-pool">
-   <summary><span>PGPASSFILE<small><span class="trial-mode">Tomcat JDBC Pool</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Omit the inline password. Match the host, port, database and role in the password file.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-PGPASSFILE=/run/postgres/pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-tomcat-pass">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2523-L2534">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-tomcat-pass&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="Direct"><details id="jdbc-native-path" class="observation" data-mode="direct">
-   <summary><span>PGPASSFILE over home<small><span class="trial-mode">Direct</span>DriverManager</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. PGPASSFILE selected the replacement. The home directory file contained a wrong password.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-Password omitted
-PGPASSFILE=/run/db/selected
-# selected
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-path">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="Direct + 4 pools"><details id="direct-jdbc-service" class="observation" data-mode="direct">
-   <summary><span>Service + pgpass<small><span class="trial-mode">Direct</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-PGSERVICEFILE=/run/postgres/pg_service.conf
-PGPASSFILE=/run/postgres/pgpass
-
-# pg_service.conf
-[rotation]
-user=app
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-jdbc-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1116-L1128">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-jdbc-service&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-c3p0-service" class="observation" data-mode="c3p0">
-   <summary><span>Service + pgpass<small><span class="trial-mode">c3p0</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-PGSERVICEFILE=/run/postgres/pg_service.conf
-PGPASSFILE=/run/postgres/pgpass
-
-# pg_service.conf
-[rotation]
-user=app
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-c3p0-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L291-L303">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-c3p0-service&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-dbcp-service" class="observation" data-mode="commons-dbcp-2">
-   <summary><span>Service + pgpass<small><span class="trial-mode">Commons DBCP 2</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-PGSERVICEFILE=/run/postgres/pg_service.conf
-PGPASSFILE=/run/postgres/pgpass
-
-# pg_service.conf
-[rotation]
-user=app
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-dbcp-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L589-L601">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-dbcp-service&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-hikari-service" class="observation" data-mode="hikaricp">
-   <summary><span>Service + pgpass<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-PGSERVICEFILE=/run/postgres/pg_service.conf
-PGPASSFILE=/run/postgres/pgpass
-
-# pg_service.conf
-[rotation]
-user=app
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-hikari-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1029-L1041">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-hikari-service&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-tomcat-service" class="observation" data-mode="tomcat-jdbc-pool">
-   <summary><span>Service + pgpass<small><span class="trial-mode">Tomcat JDBC Pool</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-PGSERVICEFILE=/run/postgres/pg_service.conf
-PGPASSFILE=/run/postgres/pgpass
-
-# pg_service.conf
-[rotation]
-user=app
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-tomcat-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2548-L2560">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-tomcat-service&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="Direct · HikariCP"><details id="jdbc-native-service-password" class="observation" data-mode="direct">
-   <summary><span>Service file only<small><span class="trial-mode">Direct</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. The service supplied both fields. The default password file held a wrong password.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?service=orders&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-# ~/.pg_service.conf
-[orders]
-user=orders_api_42
-password=VALUE
-
-# ~/.pgpass (test only, deliberately wrong)
-127.0.0.1:5432:postgres:*:wrong</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-service-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="jdbc-native-hikari-service-password" class="observation" data-mode="hikaricp">
-   <summary><span>Service file only<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. The service supplied both fields. The default password file held a wrong password.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?service=orders&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-# ~/.pg_service.conf
-[orders]
-user=orders_api_42
-password=VALUE
-
-# ~/.pgpass (test only, deliberately wrong)
-127.0.0.1:5432:postgres:*:wrong</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-hikari-service-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="Agroal"><details id="native-agroal-password" class="observation" data-mode="agroal">
-   <summary><span>PGPASSFILE<small><span class="trial-mode">Agroal</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. pgJDBC read the replaced password file when Agroal created a new connection.</p>
-
-    <pre><code>factory.jdbcUrl(
-    &quot;jdbc:postgresql://127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;user=app&quot;);
-PGPASSFILE=pgpass
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#native-agroal-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/PoolProbe.java">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;java&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="HikariCP"><details id="jdbc-native-hikari-omit" class="observation" data-mode="hikaricp">
-   <summary><span>Default .pgpass<small><span class="trial-mode">HikariCP</span>HikariConfig</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. HikariCP passed the URL without a password. The next connection used the new file.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-Password omitted
-# ~/.pgpass, no PGPASSFILE
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-hikari-omit">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="HikariCP"><details id="jdbc-native-hikari-path" class="observation" data-mode="hikaricp">
-   <summary><span>PGPASSFILE over home<small><span class="trial-mode">HikariCP</span>HikariConfig</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. PGPASSFILE selected the replacement. The home directory file contained a wrong password.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-Password omitted
-PGPASSFILE=/run/db/selected
-# selected
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-hikari-path">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="PGPoolingDataSource"><details id="jdbc-native-pgpool-omit" class="observation" data-mode="pgpoolingdatasource">
-   <summary><span>Default .pgpass<small><span class="trial-mode">PGPoolingDataSource</span>setURL</small></span><span class="state warn">Restart/reload required</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> After the first login the pool retained the original credentials. The probe cannot distinguish setURL from first use as the point of resolution.  <a href="#jdbc-native-pgpool-fields-path">Working example</a></p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-Password omitted
-# ~/.pgpass, no PGPASSFILE
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-pgpool-omit">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="PGPoolingDataSource"><details id="jdbc-native-pgpool-fields-path" class="observation" data-mode="pgpoolingdatasource">
-   <summary><span>PGPASSFILE over home<small><span class="trial-mode">PGPoolingDataSource</span>Setters</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. PGPASSFILE selected the replacement. The home directory file contained a wrong password.</p>
-
-    <pre><code>serverNames=127.0.0.1
-portNumbers=5432
-databaseName=postgres
-user=app
-sslMode=verify-full
-sslRootCert=root.crt
-Password omitted
-PGPASSFILE=/run/db/selected
-# selected
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-pgpool-fields-path">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="PGPoolingDataSource"><details id="jdbc-native-pgpool-path" class="observation" data-mode="pgpoolingdatasource">
-   <summary><span>PGPASSFILE over home<small><span class="trial-mode">PGPoolingDataSource</span>setURL</small></span><span class="state warn">Restart/reload required</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> After the first login the pool retained the original credentials. The probe cannot distinguish setURL from first use as the point of resolution.  <a href="#jdbc-native-pgpool-fields-path">Working example</a></p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-Password omitted
-PGPASSFILE=/run/db/selected
-# selected
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-pgpool-path">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="PGPoolingDataSource"><details id="jdbc-native-pgpool-service-password" class="observation" data-mode="pgpoolingdatasource">
-   <summary><span>Service file only<small><span class="trial-mode">PGPoolingDataSource</span>setURL</small></span><span class="state warn">Restart/reload required</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> After the first login the pool retained the original credentials. The probe cannot distinguish setURL from first use as the point of resolution.  <a href="#provider-pgpool-password">Working example</a></p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?service=orders&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-# ~/.pg_service.conf
-[orders]
-user=orders_api_42
-password=VALUE
-
-# ~/.pgpass (test only, deliberately wrong)
-127.0.0.1:5432:postgres:*:wrong</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-pgpool-service-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></section><section class="result-field"><h3 id="username">Username</h3><div class="trial-group" data-label="Direct · HikariCP"><details id="jdbc-native-service-user" class="observation" data-mode="direct">
-   <summary><span>Service file only<small><span class="trial-mode">Direct</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. The service supplied both fields. The default password file held a wrong password. The new role also worked when both fields changed together. The old login stayed valid.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?service=orders&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-# ~/.pg_service.conf
-[orders]
-user=orders_api_42
-password=VALUE
-
-# ~/.pgpass (test only, deliberately wrong)
-127.0.0.1:5432:postgres:*:wrong</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="jdbc-native-hikari-service-user" class="observation" data-mode="hikaricp">
-   <summary><span>Service file only<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. The service supplied both fields. The default password file held a wrong password. The new role also worked when both fields changed together. The old login stayed valid.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?service=orders&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-# ~/.pg_service.conf
-[orders]
-user=orders_api_42
-password=VALUE
-
-# ~/.pgpass (test only, deliberately wrong)
-127.0.0.1:5432:postgres:*:wrong</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-hikari-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="Direct + 4 pools"><details id="direct-jdbc-service-user" class="observation" data-mode="direct">
-   <summary><span>Service user<small><span class="trial-mode">Direct</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate OpenBao and Vault trials with two new login pairs used the replacement role.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-PGSERVICEFILE=/run/postgres/pg_service.conf
-PGPASSFILE=/run/postgres/pgpass
-
-# pg_service.conf
-[rotation]
-user=app
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-jdbc-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1116-L1128">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-jdbc-service-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-c3p0-service-user" class="observation" data-mode="c3p0">
-   <summary><span>Service user<small><span class="trial-mode">c3p0</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate OpenBao and Vault trials with two new login pairs used the replacement role.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-PGSERVICEFILE=/run/postgres/pg_service.conf
-PGPASSFILE=/run/postgres/pgpass
-
-# pg_service.conf
-[rotation]
-user=app
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-c3p0-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L291-L303">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-c3p0-service-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-dbcp-service-user" class="observation" data-mode="commons-dbcp-2">
-   <summary><span>Service user<small><span class="trial-mode">Commons DBCP 2</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate OpenBao and Vault trials with two new login pairs used the replacement role.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-PGSERVICEFILE=/run/postgres/pg_service.conf
-PGPASSFILE=/run/postgres/pgpass
-
-# pg_service.conf
-[rotation]
-user=app
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-dbcp-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L589-L601">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-dbcp-service-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-hikari-service-user" class="observation" data-mode="hikaricp">
-   <summary><span>Service user<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate OpenBao and Vault trials with two new login pairs used the replacement role.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-PGSERVICEFILE=/run/postgres/pg_service.conf
-PGPASSFILE=/run/postgres/pgpass
-
-# pg_service.conf
-[rotation]
-user=app
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-hikari-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1029-L1041">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-hikari-service-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-tomcat-service-user" class="observation" data-mode="tomcat-jdbc-pool">
-   <summary><span>Service user<small><span class="trial-mode">Tomcat JDBC Pool</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate OpenBao and Vault trials with two new login pairs used the replacement role.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-PGSERVICEFILE=/run/postgres/pg_service.conf
-PGPASSFILE=/run/postgres/pgpass
-
-# pg_service.conf
-[rotation]
-user=app
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-tomcat-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2548-L2560">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-tomcat-service-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="Agroal"><details id="native-agroal-username" class="observation" data-mode="agroal">
-   <summary><span>Named service + PGPASSFILE<small><span class="trial-mode">Agroal</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. pgJDBC read the new role from the named service and looked up its password in the password file.</p>
-
-    <pre><code>factory.jdbcUrl(
-    &quot;jdbc:postgresql://127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;service=rotation&quot;);
-PGSERVICEFILE=pg_service.conf
-# pg_service.conf
-[rotation]
-user=app
-PGPASSFILE=pgpass</code></pre>
-    <div class="proof-links"><a href="#native-agroal-username">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/PoolProbe.java">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;java&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="PGPoolingDataSource"><details id="jdbc-native-pgpool-service-user" class="observation" data-mode="pgpoolingdatasource">
-   <summary><span>Service file only<small><span class="trial-mode">PGPoolingDataSource</span>setURL</small></span><span class="state warn">Restart/reload required</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> After the first login the pool retained the original credentials. The probe cannot distinguish setURL from first use as the point of resolution.  <a href="#provider-pgpool-username">Working example</a></p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?service=orders&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-# ~/.pg_service.conf
-[orders]
-user=orders_api_42
-password=VALUE
-
-# ~/.pgpass (test only, deliberately wrong)
-127.0.0.1:5432:postgres:*:wrong</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-pgpool-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></section><section class="result-field"><h3 id="server-ca">Server CA</h3><div class="trial-group" data-label="Direct + 4 pools"><details id="direct-jdbc-trust" class="observation" data-mode="direct">
-   <summary><span>Root CA path<small><span class="trial-mode">Direct</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8</code></pre>
-    <div class="proof-links"><a href="#direct-jdbc-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1067-L1077">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-jdbc-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-c3p0-trust" class="observation" data-mode="c3p0">
-   <summary><span>Root CA path<small><span class="trial-mode">c3p0</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8</code></pre>
-    <div class="proof-links"><a href="#pooled-c3p0-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L255-L265">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-c3p0-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-dbcp-trust" class="observation" data-mode="commons-dbcp-2">
-   <summary><span>Root CA path<small><span class="trial-mode">Commons DBCP 2</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8</code></pre>
-    <div class="proof-links"><a href="#pooled-dbcp-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L553-L563">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-dbcp-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-hikari-trust" class="observation" data-mode="hikaricp">
-   <summary><span>Root CA path<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8</code></pre>
-    <div class="proof-links"><a href="#pooled-hikari-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L980-L990">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-hikari-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-tomcat-trust" class="observation" data-mode="tomcat-jdbc-pool">
-   <summary><span>Root CA path<small><span class="trial-mode">Tomcat JDBC Pool</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8</code></pre>
-    <div class="proof-links"><a href="#pooled-tomcat-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2512-L2522">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-tomcat-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="Agroal"><details id="native-agroal-trust" class="observation" data-mode="agroal">
-   <summary><span>sslrootcert<small><span class="trial-mode">Agroal</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new session verified the server using the replacement root. After the server signer changed, the old root failed verification. pgJDBC opened the replacement root at the same path.</p>
-
-    <pre><code>factory.jdbcUrl(
-    &quot;jdbc:postgresql://127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;user=reader&quot;
-    + &quot;&amp;sslcert=client.crt&amp;sslkey=client.pk8&quot;);</code></pre>
-    <div class="proof-links"><a href="#native-agroal-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/PoolProbe.java">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;java&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="PGPoolingDataSource"><details id="native-pgpool-trust" class="observation" data-mode="pgpoolingdatasource">
-   <summary><span>sslrootcert<small><span class="trial-mode">PGPoolingDataSource</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new session verified the server using the replacement root. After the server signer changed, the old root failed verification. pgJDBC opened the replacement root at the same path.</p>
-
-    <pre><code>pool.setURL(
-    &quot;jdbc:postgresql://127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;user=reader&quot;
-    + &quot;&amp;sslcert=client.crt&amp;sslkey=client.pk8&quot;);</code></pre>
-    <div class="proof-links"><a href="#native-pgpool-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/PoolProbe.java">Client ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;java&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></section>
-  </div>
-
+  </section>
   <section class="precedence"><h2 id="precedence">Credential precedence</h2><dl class="choices"><dt>JDBC password</dt><dd>A wrong password in the JDBC URL overrode the working DriverManager property and Postgres rejected the login (<code>28P01</code>). A password in Properties or HikariConfig also took priority over the default password file. Omit both explicit passwords to use the file.<div class="rule-links"><a href="#jdbc-native-override">URL over Properties</a> · <a href="#jdbc-native-value">Properties over file</a> · <a href="#jdbc-native-hikari-value">HikariCP over file</a></div><div class="rule-tests"><details id="jdbc-native-override" class="observation" data-mode="direct">
    <summary><span>URL over properties<small><span class="trial-mode">Direct</span>DriverManager</small></span></summary>
    <div class="record">
@@ -901,10 +432,10 @@ password=VALUE
 Properties.password=VALUE
 # ~/.pgpass, no PGPASSFILE
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-override">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
+    <div class="proof-links"><a href="#jdbc-native-override">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-29</time></div>
     <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
    </div>
-  </details></div></dd><dt>Omitted or blank</dt><dd>Omitting the password let pgJDBC use <code>~/.pgpass</code>. Setting the DriverManager password property to an empty string blocked that lookup. When the server requested SCRAM, pgJDBC refused the empty password (<code>08004</code>).<div class="rule-links"><a href="#jdbc-native-omit">Omitted</a> · <a href="#jdbc-native-blank">Empty string</a> · <a href="#jdbc-native-hikari-omit">HikariCP omission</a></div><div class="rule-tests"><details id="jdbc-native-blank" class="observation" data-mode="direct">
+  </details></div></dd><dt>Omitted or blank</dt><dd>Omitting the password let pgJDBC use <code>~/.pgpass</code>. Setting the DriverManager password property to an empty string blocked that lookup. When the server requested SCRAM, pgJDBC refused the empty password (<code>08004</code>).<div class="rule-links"><a href="../../matrix/?driver=java-pgjdbc#jdbc-native-omit">Omitted</a> · <a href="#jdbc-native-blank">Empty string</a> · <a href="../../matrix/?driver=java-pgjdbc#jdbc-native-hikari-omit">HikariCP omission</a></div><div class="rule-tests"><details id="jdbc-native-blank" class="observation" data-mode="direct">
    <summary><span>Empty property<small><span class="trial-mode">Direct</span>DriverManager</small></span></summary>
    <div class="record">
     <p>A blank password property prevented a successful first login with a valid default password file.</p>
@@ -913,188 +444,31 @@ Properties.password=VALUE
 Properties: password=&quot;&quot;
 # ~/.pgpass, no PGPASSFILE
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#jdbc-native-blank">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-28</time></div>
+    <div class="proof-links"><a href="#jdbc-native-blank">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/check.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/jdbc/NativeJdbcCheck.java">Client ↗</a><time>2026-12-29</time></div>
     <div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
    </div>
-  </details></div></dd><dt>Named service</dt><dd>With both fields omitted from the app, <code>service=orders</code> in the JDBC URL selected the login in <code>~/.pg_service.conf</code>. Its password took priority over a wrong entry in <code>~/.pgpass</code>.<div class="rule-links"><a href="#jdbc-native-service-user">Direct user</a> · <a href="#jdbc-native-service-password">Direct password</a> · <a href="#jdbc-native-hikari-service-user">HikariCP user</a> · <a href="#jdbc-native-hikari-service-password">HikariCP password</a></div></dd><dt>Password file</dt><dd><code>PGPASSFILE</code> selected a working file even with a wrong entry in the default <code>~/.pgpass</code>.<div class="rule-links"><a href="#jdbc-native-path">DriverManager</a> · <a href="#jdbc-native-hikari-path">HikariCP</a></div></dd><dt>PGPoolingDataSource</dt><dd>In this <a href="https://jdbc.postgresql.org/documentation/publicapi/org/postgresql/ds/PGPoolingDataSource.html">deprecated pool</a>, the connections made after <code>setURL</code> retained the first password or service login. The test cannot distinguish URL parsing from first use as the point of resolution. Setting the connection fields separately and omitting the password let the pool reread <code>PGPASSFILE</code>.<div class="rule-links"><a href="#jdbc-native-pgpool-path">setURL</a> · <a href="#jdbc-native-pgpool-fields-path">Separate fields</a> · <a href="#jdbc-native-pgpool-service-user">Service user</a> · <a href="#jdbc-native-pgpool-service-password">Service password</a></div></dd><dt>Role selection</dt><dd>The password file matches the requested role. Adding a password for a second role left the original username in use. Omit the explicit username and PGUSER to let a named service choose the role.<div class="rule-links"><a href="#pooled-c3p0-pass-user">Explicit user · c3p0</a> · <a href="#pooled-dbcp-pass-user">Explicit user · Commons DBCP 2</a> · <a href="#pooled-hikari-pass-user">Explicit user · HikariCP</a> · <a href="#direct-jdbc-pass-user">Explicit user · Direct</a> · <a href="#pooled-tomcat-pass-user">Explicit user · Tomcat JDBC Pool</a> · <a href="#pooled-c3p0-service-user">Service user · c3p0</a> · <a href="#pooled-dbcp-service-user">Service user · Commons DBCP 2</a> · <a href="#pooled-hikari-service-user">Service user · HikariCP</a> · <a href="#jdbc-native-hikari-service-user">Service user · HikariCP</a> · <a href="#direct-jdbc-service-user">Service user · Direct</a> · <a href="#jdbc-native-service-user">Service user · Direct</a> · <a href="#pooled-tomcat-service-user">Service user · Tomcat JDBC Pool</a></div></dd></dl></section>
+  </details></div></dd><dt>Named service</dt><dd>With both fields omitted from the app, <code>service=orders</code> in the JDBC URL selected the login in <code>~/.pg_service.conf</code>. Its password took priority over a wrong entry in <code>~/.pgpass</code>.<div class="rule-links"><a href="../../matrix/?driver=java-pgjdbc#jdbc-native-service-user">Direct user</a> · <a href="../../matrix/?driver=java-pgjdbc#jdbc-native-service-password">Direct password</a> · <a href="../../matrix/?driver=java-pgjdbc#jdbc-native-hikari-service-user">HikariCP user</a> · <a href="../../matrix/?driver=java-pgjdbc#jdbc-native-hikari-service-password">HikariCP password</a></div></dd><dt>Password file</dt><dd><code>PGPASSFILE</code> selected a working file even with a wrong entry in the default <code>~/.pgpass</code>.<div class="rule-links"><a href="../../matrix/?driver=java-pgjdbc#jdbc-native-path">DriverManager</a> · <a href="../../matrix/?driver=java-pgjdbc#jdbc-native-hikari-path">HikariCP</a></div></dd><dt>PGPoolingDataSource</dt><dd>In this <a href="https://jdbc.postgresql.org/documentation/publicapi/org/postgresql/ds/PGPoolingDataSource.html">deprecated pool</a>, the connections made after <code>setURL</code> retained the first password or service login. The test cannot distinguish URL parsing from first use as the point of resolution. Setting the connection fields separately and omitting the password let the pool reread <code>PGPASSFILE</code>.<div class="rule-links"><a href="../../matrix/?driver=java-pgjdbc#jdbc-native-pgpool-path">setURL</a> · <a href="../../matrix/?driver=java-pgjdbc#jdbc-native-pgpool-fields-path">Separate fields</a> · <a href="../../matrix/?driver=java-pgjdbc#jdbc-native-pgpool-service-user">Service user</a> · <a href="../../matrix/?driver=java-pgjdbc#jdbc-native-pgpool-service-password">Service password</a></div></dd><dt>Role selection</dt><dd>The password file matches the requested role. Adding a password for a second role left the original username in use. Omit the explicit username and PGUSER to let a named service choose the role.<div class="rule-links"><a href="#pooled-c3p0-pass-user">Explicit user · c3p0</a> · <a href="#pooled-dbcp-pass-user">Explicit user · Commons DBCP 2</a> · <a href="#pooled-hikari-pass-user">Explicit user · HikariCP</a> · <a href="#direct-jdbc-pass-user">Explicit user · Direct</a> · <a href="#pooled-tomcat-pass-user">Explicit user · Tomcat JDBC Pool</a> · <a href="../../matrix/?driver=java-pgjdbc#pooled-c3p0-service-user">Service user · c3p0</a> · <a href="../../matrix/?driver=java-pgjdbc#pooled-dbcp-service-user">Service user · Commons DBCP 2</a> · <a href="../../matrix/?driver=java-pgjdbc#pooled-hikari-service-user">Service user · HikariCP</a> · <a href="../../matrix/?driver=java-pgjdbc#jdbc-native-hikari-service-user">Service user · HikariCP</a> · <a href="../../matrix/?driver=java-pgjdbc#direct-jdbc-service-user">Service user · Direct</a> · <a href="../../matrix/?driver=java-pgjdbc#jdbc-native-service-user">Service user · Direct</a> · <a href="../../matrix/?driver=java-pgjdbc#pooled-tomcat-service-user">Service user · Tomcat JDBC Pool</a></div></dd></dl></section>
   <section class="escaping">
     <h2 id="escaping">Quoting and escaping</h2>
-    <p>In the <a href="#direct-jdbc-pass">password file</a>, have the helper escape each
+    <p>In the <a href="../../matrix/?driver=java-pgjdbc#direct-jdbc-pass">password file</a>, have the helper escape each
       colon and backslash with a backslash. For <code>a:b\c</code>, write <code>a\:b\\c</code> in the last field
       without quotes. This is the <a href="https://www.postgresql.org/docs/current/libpq-pgpass.html">libpq format</a>.</p>
 <p>In a <a href="https://jdbc.postgresql.org/documentation/use/">JDBC URL</a>,
       percent-encode reserved characters once. For <code>a&amp;b+</code>, write
       <code>password=a%26b%2B</code>. A separate password property takes the original value.</p>
-<p>In the <a href="#jdbc-native-service-password">service file</a>,
+<p>In the <a href="../../matrix/?driver=java-pgjdbc#jdbc-native-service-password">service file</a>,
         the helper wrote colons and backslashes literally, as in <code>password=a:b\Z</code>.</p>
 <p>In the <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/spring/check.py">Spring properties file</a>,
         the helper doubles backslashes and puts a backslash before each space.</p>
   </section>
   <h2 id="lengths">Password length at first login</h2>
-  <div class="sizes"><div class="limit-group"><strong>≥ 1,048,576 bytes</strong><dl><dt>PGPASSFILE and a passwordless URL</dt><dd><a data-measurement="pooled-c3p0-pass" href="#pooled-c3p0-pass">c3p0</a> · <a data-measurement="pooled-dbcp-pass" href="#pooled-dbcp-pass">Commons DBCP 2</a> · <a data-measurement="pooled-hikari-pass" href="#pooled-hikari-pass">HikariCP</a> · <a data-measurement="direct-jdbc-pass" href="#direct-jdbc-pass">Direct</a> · <a data-measurement="pooled-tomcat-pass" href="#pooled-tomcat-pass">Tomcat JDBC Pool</a></dd><dt>Username read at startup · pgJDBC AuthenticationPlugin</dt><dd><a data-measurement="pooled-c3p0-plugin" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">c3p0</a> · <a data-measurement="pooled-dbcp-plugin" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Commons DBCP 2</a> · <a data-measurement="pooled-hikari-plugin" href="#pooled-hikari-plugin">HikariCP</a> · <a data-measurement="direct-jdbc-plugin" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Direct</a> · <a data-measurement="pooled-tomcat-plugin" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Tomcat JDBC Pool</a></dd><dt>Service file and PGPASSFILE</dt><dd><a data-measurement="pooled-c3p0-service" href="#pooled-c3p0-service">c3p0</a> · <a data-measurement="pooled-dbcp-service" href="#pooled-dbcp-service">Commons DBCP 2</a> · <a data-measurement="pooled-hikari-service" href="#pooled-hikari-service">HikariCP</a> · <a data-measurement="direct-jdbc-service" href="#direct-jdbc-service">Direct</a> · <a data-measurement="pooled-tomcat-service" href="#pooled-tomcat-service">Tomcat JDBC Pool</a></dd><dt>Password embedded at startup</dt><dd><a data-measurement="pooled-c3p0-static" href="#pooled-c3p0-static">c3p0</a> · <a data-measurement="pooled-dbcp-static" href="#pooled-dbcp-static">Commons DBCP 2</a> · <a data-measurement="pooled-hikari-static" href="#pooled-hikari-static">HikariCP</a> · <a data-measurement="direct-jdbc-static" href="#direct-jdbc-static">Direct</a> · <a data-measurement="pooled-tomcat-static" href="#pooled-tomcat-static">Tomcat JDBC Pool</a></dd><dt>HikariCredentialsProvider · Read both fields</dt><dd><a data-measurement="pooled-hikari-provider" href="#pooled-hikari-provider">HikariCP</a></dd><dt>setCredentials · Replace both fields</dt><dd><a data-measurement="pooled-hikari-update" href="#pooled-hikari-update">HikariCP</a></dd><dt>DriverManager · Read both fields</dt><dd><a data-measurement="direct-jdbc-login" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Direct</a></dd><dt>Setters · PGPASSFILE</dt><dd><a data-measurement="jdbc-native-pgpool-fields-path" href="#jdbc-native-pgpool-fields-path">PGPoolingDataSource</a></dd><dt>setURL · PGPASSFILE</dt><dd><a data-measurement="jdbc-native-pgpool-path" href="#jdbc-native-pgpool-path">PGPoolingDataSource</a></dd><dt>PGPASSFILE</dt><dd><a data-measurement="native-agroal-password" href="#native-agroal-password">Agroal</a></dd></dl></div>
+  <div class="sizes"><div class="limit-group"><strong>≥ 1,048,576 bytes</strong><ul><li>PGPASSFILE and a passwordless URL — <span data-measurement="pooled-c3p0-pass">c3p0</span>, <span data-measurement="pooled-dbcp-pass">Commons DBCP 2</span>, <span data-measurement="pooled-hikari-pass">HikariCP</span>, <span data-measurement="direct-jdbc-pass">Direct</span>, <span data-measurement="pooled-tomcat-pass">Tomcat JDBC Pool</span></li><li>Username read at startup · pgJDBC AuthenticationPlugin — <span data-measurement="pooled-c3p0-plugin">c3p0</span>, <span data-measurement="pooled-dbcp-plugin">Commons DBCP 2</span>, <span data-measurement="pooled-hikari-plugin">HikariCP</span>, <span data-measurement="direct-jdbc-plugin">Direct</span>, <span data-measurement="pooled-tomcat-plugin">Tomcat JDBC Pool</span></li><li>Service file and PGPASSFILE — <span data-measurement="pooled-c3p0-service">c3p0</span>, <span data-measurement="pooled-dbcp-service">Commons DBCP 2</span>, <span data-measurement="pooled-hikari-service">HikariCP</span>, <span data-measurement="direct-jdbc-service">Direct</span>, <span data-measurement="pooled-tomcat-service">Tomcat JDBC Pool</span></li><li>Password embedded at startup — <span data-measurement="pooled-c3p0-static">c3p0</span>, <span data-measurement="pooled-dbcp-static">Commons DBCP 2</span>, <span data-measurement="pooled-hikari-static">HikariCP</span>, <span data-measurement="direct-jdbc-static">Direct</span>, <span data-measurement="pooled-tomcat-static">Tomcat JDBC Pool</span></li><li>HikariCredentialsProvider · Read both fields — <span data-measurement="pooled-hikari-provider">HikariCP</span></li><li>setCredentials · Replace both fields — <span data-measurement="pooled-hikari-update">HikariCP</span></li><li>DriverManager · Read both fields — <span data-measurement="direct-jdbc-login">Direct</span></li><li>Setters · PGPASSFILE — <span data-measurement="jdbc-native-pgpool-fields-path">PGPoolingDataSource</span></li><li>setURL · PGPASSFILE — <span data-measurement="jdbc-native-pgpool-path">PGPoolingDataSource</span></li><li>PGPASSFILE — <span data-measurement="native-agroal-password">Agroal</span></li><li>Password in service file — <span data-measurement="size-c3p0-pooled-service">c3p0</span>, <span data-measurement="size-dbcp-pooled-service">Commons DBCP 2</span>, <span data-measurement="size-hikari-pooled-service">HikariCP</span>, <span data-measurement="size-jdbc-direct-service">Direct</span>, <span data-measurement="size-tomcat-pooled-service">Tomcat JDBC Pool</span>, <span data-measurement="size-pgpool-pooled-service">PGPoolingDataSource</span></li><li>Password in JDBC URL — <span data-measurement="size-c3p0-pooled-jdbc">c3p0</span>, <span data-measurement="size-dbcp-pooled-jdbc">Commons DBCP 2</span>, <span data-measurement="size-hikari-pooled-jdbc">HikariCP</span>, <span data-measurement="size-jdbc-direct-jdbc">Direct</span>, <span data-measurement="size-tomcat-pooled-jdbc">Tomcat JDBC Pool</span></li><li>Connection factory · Properties — <span data-measurement="size-hikari-pooled-hikari-app">HikariCP</span>, <span data-measurement="size-dbcp-pooled-dbcp-app">Commons DBCP 2</span>, <span data-measurement="size-tomcat-pooled-tomcat-app">Tomcat JDBC Pool</span>, <span data-measurement="size-c3p0-pooled-c3p0-app">c3p0</span>, <span data-measurement="size-pgpool-pooled-pgpool-app">PGPoolingDataSource</span></li><li>Checkout password — <span data-measurement="size-tomcat-pooled-tomcat-checkout">Tomcat JDBC Pool</span>, <span data-measurement="size-c3p0-pooled-c3p0-checkout">c3p0</span></li><li>Agroal security provider — <span data-measurement="size-agroal-pooled-agroal-app">Agroal</span></li></ul></div>
     <p class="size-note">≥ marks the largest size tested successfully. <a href="../../about/#lengths">How I measured length</a></p>
     <details class="length-replay"><summary>Measurements and test commands</summary>
-      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-28</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native-results.json">Native pools · 2026-12-28</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/results.json">Additional pools · java</a></div>
-        <div class="replay"><code>CASES=&quot;pooled-c3p0-pass pooled-c3p0-plugin pooled-c3p0-service pooled-c3p0-static pooled-dbcp-pass pooled-dbcp-plugin pooled-dbcp-service pooled-dbcp-static pooled-hikari-pass pooled-hikari-plugin pooled-hikari-provider pooled-hikari-service pooled-hikari-static pooled-hikari-update direct-jdbc-login direct-jdbc-pass direct-jdbc-plugin direct-jdbc-service direct-jdbc-static pooled-tomcat-pass pooled-tomcat-plugin pooled-tomcat-service pooled-tomcat-static&quot; docker buildx bake lengths</code><button class="copy">Copy command</button></div><div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div><div class="replay"><code>CASES=&quot;java&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
+      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-28</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native-results.json">Native pools · 2026-12-29</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/results.json">Additional pools · java</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/input_lengths/driver.json">Driver inputs · 2026-12-29</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/input_lengths/managed.json">JDBC pools and .NET · 2026-12-29</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/input_lengths/bindings.json">Frameworks and bindings · 2026-12-29</a></div>
+        <div class="replay"><code>CASES=&quot;pooled-c3p0-pass pooled-c3p0-plugin pooled-c3p0-service pooled-c3p0-static pooled-dbcp-pass pooled-dbcp-plugin pooled-dbcp-service pooled-dbcp-static pooled-hikari-pass pooled-hikari-plugin pooled-hikari-provider pooled-hikari-service pooled-hikari-static pooled-hikari-update direct-jdbc-login direct-jdbc-pass direct-jdbc-plugin direct-jdbc-service direct-jdbc-static pooled-tomcat-pass pooled-tomcat-plugin pooled-tomcat-service pooled-tomcat-static&quot; docker buildx bake lengths</code><button class="copy">Copy command</button></div><div class="replay"><code>CASES=&quot;jdbc&quot; docker buildx bake native</code><button class="copy">Copy command</button></div><div class="replay"><code>CASES=&quot;java&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div><div class="replay"><code>docker buildx bake driver-lengths</code><button class="copy">Copy command</button></div><div class="replay"><code>docker buildx bake managed-lengths</code><button class="copy">Copy command</button></div><div class="replay"><code>docker buildx bake bindings-lengths</code><button class="copy">Copy command</button></div>
       </div>
     </details></div>
-  <section class="reload">
-    <h2 id="live-reload">Live reload</h2>
-    <p>First try a <a href="#jdbc-native-hikari-service-user">named service</a> in the JDBC URL.
-          If the app must supply <a href="#pooled-hikari-static-user">the username</a>
-          or <a href="#pooled-hikari-static">password</a> itself, use one of these options.</p>
-        <p>For <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">direct JDBC</a>, pass the current pair to
-          <code>DriverManager.getConnection(url, user, password)</code>. With
-          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">HikariCP 7.0.2</a>,
-          apply the pair to the running pool after publication. Keep both fields out of the URL.</p>
-        <pre><code>pool.getHikariConfigMXBean().setCredentials(Credentials.of(user, password));</code></pre>
-  </section>
-  <section class="app-providers">
-    <h2 id="app-credentials">Rotating credentials in application code</h2>
-    <div class="callback-list">
-    <p><a class="api-docs" href="https://jdbc.postgresql.org/documentation/publicapi/index.html">Driver API documentation ↗</a> ·
-    <a href="../../guide/#callbacks">How these APIs work</a></p>
-    <p>Select a function or setting to see the tested configuration or source code.</p><strong>Credential callback</strong><ul data-kind="supply"><li><svg class="api-symbol" role="img" aria-label="Credential callback" viewBox="0 0 24 24" width="18" height="18"><title>Credential callback</title><path d="M11 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0h10v4m-4-4v3"/></svg> <a href="#pooled-hikari-plugin"><code>AuthenticationPlugin.getPassword</code></a> · HikariCP</li><li><svg class="api-symbol" role="img" aria-label="Credential callback" viewBox="0 0 24 24" width="18" height="18"><title>Credential callback</title><path d="M11 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0h10v4m-4-4v3"/></svg> <a href="#pooled-hikari-provider"><code>setCredentialsProvider</code></a> · HikariCP</li><li><svg class="api-symbol" role="img" aria-label="Credential callback" viewBox="0 0 24 24" width="18" height="18"><title>Credential callback</title><path d="M11 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0h10v4m-4-4v3"/></svg> <a href="#provider-agroal-username"><code>AgroalSecurityProvider</code></a> · Agroal</li><li><svg class="api-symbol" role="img" aria-label="Credential callback" viewBox="0 0 24 24" width="18" height="18"><title>Credential callback</title><path d="M11 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0h10v4m-4-4v3"/></svg> <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java"><code>AuthenticationPlugin.getPassword</code></a> · c3p0</li><li><svg class="api-symbol" role="img" aria-label="Credential callback" viewBox="0 0 24 24" width="18" height="18"><title>Credential callback</title><path d="M11 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0h10v4m-4-4v3"/></svg> <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java"><code>AuthenticationPlugin.getPassword</code></a> · Commons DBCP 2</li><li><svg class="api-symbol" role="img" aria-label="Credential callback" viewBox="0 0 24 24" width="18" height="18"><title>Credential callback</title><path d="M11 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0h10v4m-4-4v3"/></svg> <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java"><code>AuthenticationPlugin.getPassword</code></a> · Tomcat JDBC Pool</li></ul><strong>Connection factory</strong><ul data-kind="factory"><li><svg class="api-symbol" role="img" aria-label="Connection factory" viewBox="0 0 24 24" width="18" height="18"><title>Connection factory</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 6.5h7M17.5 3v7"/></svg> <a href="#provider-hikari-username"><code>setDataSource → getConnection()</code></a> · HikariCP</li><li><svg class="api-symbol" role="img" aria-label="Connection factory" viewBox="0 0 24 24" width="18" height="18"><title>Connection factory</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 6.5h7M17.5 3v7"/></svg> <a href="#provider-c3p0-username"><code>pooledDataSource → getConnection()</code></a> · c3p0</li><li><svg class="api-symbol" role="img" aria-label="Connection factory" viewBox="0 0 24 24" width="18" height="18"><title>Connection factory</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 6.5h7M17.5 3v7"/></svg> <a href="#provider-tomcat-username"><code>setDataSource → getConnection()</code></a> · Tomcat JDBC Pool</li><li><svg class="api-symbol" role="img" aria-label="Connection factory" viewBox="0 0 24 24" width="18" height="18"><title>Connection factory</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 6.5h7M17.5 3v7"/></svg> <a href="#provider-dbcp-username"><code>BasicDataSource.createConnectionFactory</code></a> · Commons DBCP 2</li><li><svg class="api-symbol" role="img" aria-label="Connection factory" viewBox="0 0 24 24" width="18" height="18"><title>Connection factory</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 6.5h7M17.5 3v7"/></svg> <a href="#provider-pgpool-username"><code>PGPoolingDataSource.createConnectionPool</code></a> · PGPoolingDataSource</li></ul><strong>Runtime credential update</strong><ul data-kind="update"><li><svg class="api-symbol" role="img" aria-label="Runtime credential update" viewBox="0 0 24 24" width="18" height="18"><title>Runtime credential update</title><path d="M4 15 16 3l5 5-12 12-6 1zM13 6l5 5"/></svg> <a href="#pooled-hikari-update"><code>HikariConfigMXBean.setCredentials</code></a> · HikariCP</li></ul><strong>Connection pool checkout arguments</strong><ul data-kind="checkout"><li><svg class="api-symbol" role="img" aria-label="Connection pool checkout arguments" viewBox="0 0 24 24" width="18" height="18"><title>Connection pool checkout arguments</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 10l8.5-8.5H15M22.5 1.5V9"/></svg> <a href="#checkout-tomcat-username"><code>getConnection(user, password)</code></a> · Tomcat JDBC Pool</li><li><svg class="api-symbol" role="img" aria-label="Connection pool checkout arguments" viewBox="0 0 24 24" width="18" height="18"><title>Connection pool checkout arguments</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 10l8.5-8.5H15M22.5 1.5V9"/></svg> <a href="#checkout-c3p0-username"><code>getConnection(user, password)</code></a> · c3p0</li></ul>
-  </div>
-    <p>These tests show how your code can supply a new login, client identity or server CA
-      when a pool opens a new connection.
-      <a href="../../matrix/?controls=application-code&amp;driver=java-pgjdbc">Compare results</a></p>
-    <section class="app-pool"><h3>HikariCP</h3><div class="app-config">
-        <code>Hikari<wbr>Config<wbr>MXBean.set<wbr>Credentials</code>
-        <div class="app-fields"><a id="pooled-hikari-update-user" href="#pooled-hikari-update-user" data-outcome="fresh" class="app-field fresh" aria-label="HikariCP · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="pooled-hikari-update" href="#pooled-hikari-update" data-outcome="fresh" class="app-field fresh" aria-label="HikariCP · Password · Refreshed">✓ Password<small>Refreshed</small></a></div>
-        <p>Return Credentials.of(user, password) from login(). Omit both login fields from the JDBC URL.</p>
-        <details class="length-replay"><summary>Example and evidence</summary>
-        <pre><code>config.setCredentials(login());
-// After publication
-pool.getHikariConfigMXBean().setCredentials(login());</code></pre>
-        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Tested code ↗</a>
-          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/results.json">Results · 2026-12-28</a>
-        </div>
-        <div class="replay"><code>CASES=&quot;pooled-hikari-update-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div><div class="replay"><code>CASES=&quot;pooled-hikari-update&quot; docker buildx bake test</code><button class="copy">Copy command</button></div></details>
-      </div><div class="app-config">
-        <code>pg<wbr>JDBC Authentication<wbr>Plugin</code>
-        <div class="app-fields"><a id="pooled-hikari-plugin" href="#pooled-hikari-plugin" data-outcome="fresh" class="app-field fresh" aria-label="HikariCP · Password · Refreshed">✓ Password<small>Refreshed</small></a></div>
-        <p>Set the plugin class in the JDBC URL and omit the password. getPassword returns the current password for the configured role.</p>
-        <details class="length-replay"><summary>Example and evidence</summary>
-        <pre><code>user=app&amp;authenticationPluginClassName=Rotation$FilePassword</code></pre>
-        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Tested code ↗</a>
-          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/results.json">Results · 2026-12-28</a>
-        </div>
-        <div class="replay"><code>CASES=&quot;pooled-hikari-plugin&quot; docker buildx bake test</code><button class="copy">Copy command</button></div></details>
-      </div><div class="app-config">
-        <code>Hikari<wbr>Config.set<wbr>Credentials<wbr>Provider</code>
-        <div class="app-fields"><a id="pooled-hikari-provider-user" href="#pooled-hikari-provider-user" data-outcome="fresh" class="app-field fresh" aria-label="HikariCP · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="pooled-hikari-provider" href="#pooled-hikari-provider" data-outcome="fresh" class="app-field fresh" aria-label="HikariCP · Password · Refreshed">✓ Password<small>Refreshed</small></a></div>
-        <p>Return the current Credentials pair at each physical open. Omit both fields from the URL. The username trial also used new pairs from OpenBao and Vault.</p>
-        <details class="length-replay"><summary>Example and evidence</summary>
-        <pre><code>config.setCredentialsProvider(Rotation::login);</code></pre>
-        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/java/Rotation.java">Tested code ↗</a>
-          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/results.json">Results · 2026-12-28</a>
-        </div>
-        <div class="replay"><code>CASES=&quot;pooled-hikari-provider-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div><div class="replay"><code>CASES=&quot;pooled-hikari-provider&quot; docker buildx bake test</code><button class="copy">Copy command</button></div></details>
-      </div><div class="app-config">
-        <code>Hikari<wbr>Config.set<wbr>Data<wbr>Source</code>
-        <div class="app-fields"><a id="provider-hikari-username" href="#provider-hikari-username" data-outcome="fresh" class="app-field fresh" aria-label="HikariCP · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="provider-hikari-password" href="#provider-hikari-password" data-outcome="fresh" class="app-field fresh" aria-label="HikariCP · Password · Refreshed">✓ Password<small>Refreshed</small></a><a id="provider-hikari-cert" href="#provider-hikari-cert" data-outcome="fresh" class="app-field fresh" aria-label="HikariCP · Certificate · Refreshed">✓ Certificate<small>Refreshed</small></a></div>
-        <p>Hikari called the injected DataSource to create the new physical connection.</p>
-        <details class="length-replay"><summary>Example and evidence</summary>
-        <pre><code>config.setDataSource(credentialDataSource);</code></pre>
-        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/PoolProbe.java">Tested code ↗</a>
-          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/results.json">Results · 2026-12-28</a>
-        </div>
-        <div class="replay"><code>CASES=&quot;java&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
-      </div></section><section class="app-pool"><h3>Tomcat JDBC Pool</h3><div class="app-config">
-        <code>get<wbr>Connection(user, password)</code>
-        <div class="app-fields"><a id="checkout-tomcat-username" href="#checkout-tomcat-username" data-outcome="fresh" class="app-field fresh" aria-label="Tomcat JDBC Pool · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="checkout-tomcat-password" href="#checkout-tomcat-password" data-outcome="fresh" class="app-field fresh" aria-label="Tomcat JDBC Pool · Password · Refreshed">✓ Password<small>Refreshed</small></a></div>
-        <p>Enable alternateUsernameAllowed before initializing the pool. Leave the pool and JDBC URL login fields unset. Supply the current login on every checkout, including the first.</p>
-        <details class="length-replay"><summary>Example and evidence</summary>
-        <pre><code>pool.setAlternateUsernameAllowed(true);
-var login = currentLogin();
-try (var connection = pool.getConnection(login.user(), login.password())) {
-    // Use the connection.
-}</code></pre>
-        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/PoolProbe.java">Tested code ↗</a>
-          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/results.json">Results · 2026-12-28</a>
-        </div>
-        <div class="replay"><code>CASES=&quot;java&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
-      </div><div class="app-config">
-        <code>Data<wbr>Source.set<wbr>Data<wbr>Source</code>
-        <div class="app-fields"><a id="provider-tomcat-username" href="#provider-tomcat-username" data-outcome="fresh" class="app-field fresh" aria-label="Tomcat JDBC Pool · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="provider-tomcat-password" href="#provider-tomcat-password" data-outcome="fresh" class="app-field fresh" aria-label="Tomcat JDBC Pool · Password · Refreshed">✓ Password<small>Refreshed</small></a><a id="provider-tomcat-cert" href="#provider-tomcat-cert" data-outcome="fresh" class="app-field fresh" aria-label="Tomcat JDBC Pool · Certificate · Refreshed">✓ Certificate<small>Refreshed</small></a></div>
-        <p>Tomcat JDBC called the injected DataSource to create the new physical connection.</p>
-        <details class="length-replay"><summary>Example and evidence</summary>
-        <pre><code>pool.setDataSource(credentialDataSource);</code></pre>
-        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/PoolProbe.java">Tested code ↗</a>
-          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/results.json">Results · 2026-12-28</a>
-        </div>
-        <div class="replay"><code>CASES=&quot;java&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
-      </div></section><section class="app-pool"><h3>c3p0</h3><div class="app-config">
-        <code>get<wbr>Connection(user, password)</code>
-        <div class="app-fields"><a id="checkout-c3p0-username" href="#checkout-c3p0-username" data-outcome="fresh" class="app-field fresh" aria-label="c3p0 · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="checkout-c3p0-password" href="#checkout-c3p0-password" data-outcome="fresh" class="app-field fresh" aria-label="c3p0 · Password · Refreshed">✓ Password<small>Refreshed</small></a></div>
-        <p>c3p0 selects a separate pool for each login pair. The pool size limit applies to each pair separately. Supply the current login on every checkout, including the first.</p>
-        <details class="length-replay"><summary>Example and evidence</summary>
-        <pre><code>pool.setMaxPoolSize(1);
-var login = currentLogin();
-try (var connection = pool.getConnection(login.user(), login.password())) {
-    // Use the connection.
-}</code></pre>
-        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/PoolProbe.java">Tested code ↗</a>
-          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/results.json">Results · 2026-12-28</a>
-        </div>
-        <div class="replay"><code>CASES=&quot;java&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
-      </div><div class="app-config">
-        <code>Data<wbr>Sources.pooled<wbr>Data<wbr>Source</code>
-        <div class="app-fields"><a id="provider-c3p0-username" href="#provider-c3p0-username" data-outcome="fresh" class="app-field fresh" aria-label="c3p0 · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="provider-c3p0-password" href="#provider-c3p0-password" data-outcome="fresh" class="app-field fresh" aria-label="c3p0 · Password · Refreshed">✓ Password<small>Refreshed</small></a><a id="provider-c3p0-cert" href="#provider-c3p0-cert" data-outcome="fresh" class="app-field fresh" aria-label="c3p0 · Certificate · Refreshed">✓ Certificate<small>Refreshed</small></a></div>
-        <p>c3p0 called the wrapped DataSource to create the new physical connection.</p>
-        <details class="length-replay"><summary>Example and evidence</summary>
-        <pre><code>DataSources.pooledDataSource(credentialDataSource, poolOverrides);</code></pre>
-        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/PoolProbe.java">Tested code ↗</a>
-          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/results.json">Results · 2026-12-28</a>
-        </div>
-        <div class="replay"><code>CASES=&quot;java&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
-      </div><p><a href="#idle-connections">Check for idle connections after rotating a login.</a></p></section><section class="app-pool"><h3>Agroal</h3><div class="app-config">
-        <code>Agroal<wbr>Security<wbr>Provider</code>
-        <div class="app-fields"><a id="provider-agroal-username" href="#provider-agroal-username" data-outcome="fresh" class="app-field fresh" aria-label="Agroal · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="provider-agroal-password" href="#provider-agroal-password" data-outcome="fresh" class="app-field fresh" aria-label="Agroal · Password · Refreshed">✓ Password<small>Refreshed</small></a><a id="provider-agroal-cert" href="#provider-agroal-cert" data-outcome="fresh" class="app-field fresh" aria-label="Agroal · Certificate · Refreshed">✓ Certificate<small>Refreshed</small></a></div>
-        <p>Agroal asked the security provider for pgJDBC properties at physical connection creation.</p>
-        <details class="length-replay"><summary>Example and evidence</summary>
-        <pre><code>factory.credential(marker).addSecurityProvider(credential -&gt;
-    credential == marker ? currentCredentials() : null);</code></pre>
-        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/PoolProbe.java">Tested code ↗</a>
-          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/results.json">Results · 2026-12-28</a>
-        </div>
-        <div class="replay"><code>CASES=&quot;java&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
-      </div></section><section class="app-pool"><h3>Commons DBCP 2</h3><div class="app-config">
-        <code>Basic<wbr>Data<wbr>Source.create<wbr>Connection<wbr>Factory</code>
-        <div class="app-fields"><a id="provider-dbcp-username" href="#provider-dbcp-username" data-outcome="fresh" class="app-field fresh" aria-label="Commons DBCP 2 · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="provider-dbcp-password" href="#provider-dbcp-password" data-outcome="fresh" class="app-field fresh" aria-label="Commons DBCP 2 · Password · Refreshed">✓ Password<small>Refreshed</small></a><a id="provider-dbcp-cert" href="#provider-dbcp-cert" data-outcome="fresh" class="app-field fresh" aria-label="Commons DBCP 2 · Certificate · Refreshed">✓ Certificate<small>Refreshed</small></a></div>
-        <p>DBCP called the overridden factory to create the new physical connection.</p>
-        <details class="length-replay"><summary>Example and evidence</summary>
-        <pre><code>@Override protected ConnectionFactory createConnectionFactory() {
-    return credentialDataSource::getConnection;
-}</code></pre>
-        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/PoolProbe.java">Tested code ↗</a>
-          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/results.json">Results · 2026-12-28</a>
-        </div>
-        <div class="replay"><code>CASES=&quot;java&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
-      </div></section><section class="app-pool"><h3>PGPoolingDataSource</h3><div class="app-config">
-        <code>PGPooling<wbr>Data<wbr>Source.create<wbr>Connection<wbr>Pool</code>
-        <div class="app-fields"><a id="provider-pgpool-username" href="#provider-pgpool-username" data-outcome="fresh" class="app-field fresh" aria-label="PGPoolingDataSource · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="provider-pgpool-password" href="#provider-pgpool-password" data-outcome="fresh" class="app-field fresh" aria-label="PGPoolingDataSource · Password · Refreshed">✓ Password<small>Refreshed</small></a><a id="provider-pgpool-cert" href="#provider-pgpool-cert" data-outcome="fresh" class="app-field fresh" aria-label="PGPoolingDataSource · Certificate · Refreshed">✓ Certificate<small>Refreshed</small></a></div>
-        <p>The legacy pool called the overridden connection source to create the new physical connection.</p>
-        <details class="length-replay"><summary>Example and evidence</summary>
-        <pre><code>@Override protected PGConnectionPoolDataSource createConnectionPool() {
-    return new PGConnectionPoolDataSource() {
-        @Override public Connection getConnection() throws SQLException {
-            return credentialDataSource.getConnection();
-        }
-    };
-}</code></pre>
-        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/PoolProbe.java">Tested code ↗</a>
-          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/results.json">Results · 2026-12-28</a>
-        </div>
-        <div class="replay"><code>CASES=&quot;java&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
-      </div></section>
-    <p id="direct-inputs"><strong>Direct connections with application code.</strong>
-      The app opens a connection when it needs one and closes it when done.
-      Each time, it can supply the current username and password and build a fresh TLS context
-      with the current client certificate, private key and server CA.
-      Blue checks indicate assumed support. We don’t test each combination individually.</p>
-  </section>
   <div class="proof-links">
     <a href="../../guide/#live-reload">Restart or reload</a>
     <a href="../../helpers/#delivery">Helper design requirements</a>

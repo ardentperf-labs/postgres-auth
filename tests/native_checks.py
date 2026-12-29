@@ -15,14 +15,28 @@ from observations import receipt, verify_run
 
 ROOT = Path(__file__).resolve().parent
 REPORT = ROOT / "native-results.json"
-EXPECTED = {"go": 36, "jdbc": 17, "psy": 16, "pools": 29}
+EXPECTED = {"go": 36, "jdbc": 17, "psy": 16, "pools": 29, "odbc": 30}
 
 
 def digest():
     sources = sorted(
         path.relative_to(ROOT)
         for path in (ROOT / "native").rglob("*")
-        if path.suffix in (".go", ".py", ".java", ".mod", ".sum")
+        if "node_modules" not in path.parts
+        and path.suffix
+        in (
+            ".go",
+            ".py",
+            ".java",
+            ".mod",
+            ".sum",
+            ".c",
+            ".js",
+            ".R",
+            ".json",
+            ".txt",
+            ".sh",
+        )
     )
     return fingerprint("native_checks.py", "observations.py", "lengths.py", *sources)
 
@@ -64,12 +78,12 @@ def validate(report):
             "jdbc-native-pgpool-path",
             "jdbc-native-pgpool-fields-path",
         )
-        or (r["suite"] == "pools" and r["method"] == "password")
+        or (r["suite"] in {"pools", "odbc"} and r["method"] == "password")
     }
     lengths.validate(samples, {r["id"]: r["sizes"] for r in samples})
     for row in rows:
         if (
-            row["suite"] in {"jdbc", "psy"}
+            row["suite"] in {"jdbc", "psy", "odbc"}
             and row["method"] == "password"
             and row["result"] != "initial"
         ):

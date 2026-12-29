@@ -27,9 +27,9 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../../style.css?v=42">
+<link rel="stylesheet" href="../../style.css?v=58">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../../app.js?v=29"></script>
+<script defer src="../../app.js?v=42"></script>
 </head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
@@ -67,36 +67,87 @@
     <a class="back" href="../../matrix/?driver=tcl-nsdbpg">Filter the matrix →</a>
   </div>
   <h1><span class="monogram" aria-hidden="true">Tc</span><em>Tcl</em> · nsdbpg</h1>
-  <figure class="capabilities">
+  <p class="lead">For username changes, leave the username out of the app’s settings and let the <a href="../../matrix/?driver=tcl-nsdbpg#lookup-nav-pooled-ns-db-gethandle-keyword-pgservice-env-home-username">service file</a> supply it.</p>
+  <figure class="capabilities" id="rotation">
     <table aria-label="Credential rotation by connection mode">
       <colgroup><col></colgroup><colgroup span="4"></colgroup><colgroup span="4"></colgroup>
       <thead><tr><th rowspan="2" scope="col">Mode</th>
         <th colspan="4" scope="colgroup">Settings only</th><th colspan="4" scope="colgroup">Application code</th>
       </tr><tr><th scope="col"><span>Username</span></th><th scope="col"><span>Password</span></th><th scope="col"><span>Certificate</span></th><th scope="col"><span>Server CA</span></th><th scope="col"><span>Username</span></th><th scope="col"><span>Password</span></th><th scope="col"><span>Certificate</span></th><th scope="col"><span>Server CA</span></th></tr></thead>
-      <tbody><tr data-group="nav" data-connection="pooled"><th scope="row" title="NaviServer nsdb">Navi<wbr>Server nsdb</th><td title="NaviServer nsdb · Settings only · Username · Working example"><a href="#pooled-nav-service-user" aria-label="NaviServer nsdb · Settings only · Username · Working example">✓</a></td><td title="NaviServer nsdb · Settings only · Password · Working example"><a href="#pooled-nav-pass" aria-label="NaviServer nsdb · Settings only · Password · Working example">✓</a></td><td title="NaviServer nsdb · Settings only · Certificate · Working example"><a href="#pooled-nav-cert" aria-label="NaviServer nsdb · Settings only · Certificate · Working example">✓</a></td><td title="NaviServer nsdb · Settings only · Server CA · Working example"><a href="#pooled-nav-trust" aria-label="NaviServer nsdb · Settings only · Server CA · Working example">✓</a></td><td title="NaviServer nsdb · Application code · Username · No working example in the matrix"><span role="img" aria-label="NaviServer nsdb · Application code · Username · No working example in the matrix">✕</span></td><td title="NaviServer nsdb · Application code · Password · No working example in the matrix"><span role="img" aria-label="NaviServer nsdb · Application code · Password · No working example in the matrix">✕</span></td><td title="NaviServer nsdb · Application code · Certificate · No working example in the matrix"><span role="img" aria-label="NaviServer nsdb · Application code · Certificate · No working example in the matrix">✕</span></td><td title="NaviServer nsdb · Application code · Server CA · No working example in the matrix"><span role="img" aria-label="NaviServer nsdb · Application code · Server CA · No working example in the matrix">✕</span></td></tr></tbody>
+      <tbody><tr data-group="nav" data-connection="pooled"><th scope="row" title="NaviServer nsdb">Navi<wbr>Server nsdb</th><td title="NaviServer nsdb · Settings only · Username · All passed"><a class="works" href="../../matrix/?driver=tcl-nsdbpg&amp;mode=naviserver-nsdb&amp;rotation=username&amp;category=connection-configuration" aria-label="NaviServer nsdb · Settings only · Username · All passed">✓</a></td><td title="NaviServer nsdb · Settings only · Password · All passed"><a class="works" href="../../matrix/?driver=tcl-nsdbpg&amp;mode=naviserver-nsdb&amp;rotation=password&amp;category=connection-configuration" aria-label="NaviServer nsdb · Settings only · Password · All passed">✓</a></td><td title="NaviServer nsdb · Settings only · Certificate · All passed"><a class="works" href="../../matrix/?driver=tcl-nsdbpg&amp;mode=naviserver-nsdb&amp;rotation=certificate&amp;category=connection-configuration" aria-label="NaviServer nsdb · Settings only · Certificate · All passed">✓</a></td><td title="NaviServer nsdb · Settings only · Server CA · All passed"><a class="works" href="../../matrix/?driver=tcl-nsdbpg&amp;mode=naviserver-nsdb&amp;rotation=server-ca&amp;category=connection-configuration" aria-label="NaviServer nsdb · Settings only · Server CA · All passed">✓</a></td><td title="NaviServer nsdb · Application code · Username · No qualifying test"><span class="untested" role="img" aria-label="NaviServer nsdb · Application code · Username · No qualifying test">—</span></td><td title="NaviServer nsdb · Application code · Password · No qualifying test"><span class="untested" role="img" aria-label="NaviServer nsdb · Application code · Password · No qualifying test">—</span></td><td title="NaviServer nsdb · Application code · Certificate · No qualifying test"><span class="untested" role="img" aria-label="NaviServer nsdb · Application code · Certificate · No qualifying test">—</span></td><td title="NaviServer nsdb · Application code · Server CA · No qualifying test"><span class="untested" role="img" aria-label="NaviServer nsdb · Application code · Server CA · No qualifying test">—</span></td></tr></tbody>
     </table>
-    <figcaption>Settings only assumes the app loads its settings once at startup. The driver must pick up the change through the original reference on a new connection.<br>
-      <span class="tested">✓</span> Working example in the matrix.
-      <span class="assumed">✓</span> Assumed for direct connections with application code.
-      <span class="unproven">✕</span> No working example in the matrix, including untested cases.</figcaption>
+    <figcaption><span><b class="works">✓</b> All passed</span> <span><b class="mixed">●</b> Mixed results</span> <span><b class="fails">✕</b> All failed</span> <span><b class="untested">—</b> No qualifying test</span><br>
+      Select a result to see the tests. Settings only assumes the app loads its settings once at startup.</figcaption>
   </figure>
-  <p class="lead">NaviServer 5.1.2 · nsdbpg 9d0290e</p>
+
   <div class="contents">
     <nav aria-labelledby="contents-title">
       <strong id="contents-title">On this page</strong>
-      <ol><li><a href="#runtime-limits">API limitations</a></li><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#rotation">Rotation results</a></li><li><a href="#precedence">How the driver selects the role</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#app-credentials">Rotating credentials in application code</a></li></ol>
+      <ol><li><a href="#runtime-limits">API limitations</a></li><li><a href="#interfaces">API test coverage</a></li><li><a href="#precedence">Credential precedence</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li></ol>
     </nav>
   </div>
-  <section class="runtime"><h2 id="runtime-limits">API limitations</h2>
-      <p>These configurations have no API to refresh the listed field by value or by reference.</p><div id="runtime-limits-username"><h3>Username</h3><ul><li><strong>ns_db gethandle with explicit login fields</strong> <small>NaviServer 5.1.2 · nsdbpg 9d0290e</small>
-          <p>The pool stores the configured login in its handles. Checkout has no credential arguments. Omit both login fields and PGUSER so the named service and matching passfile entry supply them. <a href="#attempt-nav-username">Test</a> · <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/fixed/README.md#naviserver-512-with-nsdbpg-9d0290e">API review ↗</a> <a href="#pooled-nav-service-user">Working example</a></p></li></ul></div><div id="runtime-limits-password"><h3>Password</h3><ul><li><strong>ns_db gethandle with explicit login fields</strong> <small>NaviServer 5.1.2 · nsdbpg 9d0290e</small>
-          <p>The pool stores the configured login in its handles. Checkout has no credential arguments. Omit both login fields and PGUSER so the named service and matching passfile entry supply them. <a href="#attempt-nav-password">Test</a> · <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/fixed/README.md#naviserver-512-with-nsdbpg-9d0290e">API review ↗</a> <a href="#pooled-nav-service">Working example</a></p></li></ul></div></section>
-  <h2 id="interfaces">Connection interfaces</h2>
-  <p>A connection interface is how an app asks a driver or pool for a connection to Postgres.</p>
-  <p><code>ns_db gethandle</code></p>
+  <section class="runtime"><h2 id="runtime-limits">API limitations</h2><p id="runtime-limits-username"><strong>Username</strong> — NaviServer pools can’t change an explicit username. <a href="#attempt-nav-username">Test</a> · <a href="../../matrix/?driver=tcl-nsdbpg#pooled-nav-service-user">Working example</a> · <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/fixed/README.md#naviserver-512-with-nsdbpg-9d0290e">API review ↗</a></p><p id="runtime-limits-password"><strong>Password</strong> — NaviServer pools can’t change an explicit password. <a href="#attempt-nav-password">Test</a> · <a href="../../matrix/?driver=tcl-nsdbpg#pooled-nav-service">Working example</a> · <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/fixed/README.md#naviserver-512-with-nsdbpg-9d0290e">API review ↗</a></p></section>
+  <section class="api-coverage app-providers">
+    <h2 id="interfaces">API test coverage</h2>
+    <p><a class="api-docs" href="https://github.com/naviserver-project/nsdbpg#readme">Driver API documentation ↗</a> ·
+      <a href="../../guide/#callbacks">How these APIs work</a></p>
+    <p class="versions">NaviServer 5.1.2 · nsdbpg 9d0290e</p>
+    <p>Each column lists everything tested, including failed rotations. Select an input or pool to see the combinations and results.</p>
+    <h3>Connection configuration</h3>
+    <table class="api-table" aria-label="Implicit input"><thead><tr>
+      <th scope="col">Implicit input</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=tcl-nsdbpg&amp;category=connection-configuration&amp;channel=file%3A%20~%2F.pgpass"><code>~/.pgpass</code></a></td>
 
-  <dl class="choices"><dt>Data source<small>Environment</small></dt><dd><div>By reference · <a href="#pooled-nav-cert">Cert + key paths</a>, <a href="#pooled-nav-pass">PGPASSFILE</a>, <a href="#pooled-nav-service">Service + pgpass</a>, <a href="#pooled-nav-trust">Root CA path</a>, <a href="#pooled-nav-service-user">Service user</a></div><div>By value · <a href="#pooled-nav-pass-user">PGUSER</a></div></dd><dt>ns/db/pool settings<small>Application code</small></dt><dd><div>By reference · <a href="#attempt-nav-cert">Startup settings</a></div><div>By value · <a href="#attempt-nav-password">Startup settings</a></div></dd></dl>
-  <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
+        <td><a href="../../matrix/?driver=tcl-nsdbpg&amp;category=connection-configuration&amp;channel=file%3A%20~%2F.pgpass&amp;mode=naviserver-nsdb">NaviServer nsdb</a></td>
+        <td class="tested-credentials">Password</td></tr><tr><td><a href="../../matrix/?driver=tcl-nsdbpg&amp;category=connection-configuration&amp;channel=file%3A%20~%2F.postgresql%2Fpostgresql.crt"><code>~/.postgresql/postgresql.crt</code></a></td>
+
+        <td><a href="../../matrix/?driver=tcl-nsdbpg&amp;category=connection-configuration&amp;channel=file%3A%20~%2F.postgresql%2Fpostgresql.crt&amp;mode=naviserver-nsdb">NaviServer nsdb</a></td>
+        <td class="tested-credentials">Client cert</td></tr><tr><td><a href="../../matrix/?driver=tcl-nsdbpg&amp;category=connection-configuration&amp;channel=file%3A%20~%2F.postgresql%2Froot.crt"><code>~/.postgresql/root.crt</code></a></td>
+
+        <td><a href="../../matrix/?driver=tcl-nsdbpg&amp;category=connection-configuration&amp;channel=file%3A%20~%2F.postgresql%2Froot.crt&amp;mode=naviserver-nsdb">NaviServer nsdb</a></td>
+        <td class="tested-credentials">Server CA</td></tr><tr><td><a href="../../matrix/?driver=tcl-nsdbpg&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.pgpass"><code>$HOME/.pgpass</code></a></td>
+
+        <td><a href="../../matrix/?driver=tcl-nsdbpg&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.pgpass&amp;mode=naviserver-nsdb">NaviServer nsdb</a></td>
+        <td class="tested-credentials">Password</td></tr><tr><td><a href="../../matrix/?driver=tcl-nsdbpg&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Fpostgresql.crt"><code>$HOME/.postgresql/postgresql.crt</code></a></td>
+
+        <td><a href="../../matrix/?driver=tcl-nsdbpg&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Fpostgresql.crt&amp;mode=naviserver-nsdb">NaviServer nsdb</a></td>
+        <td class="tested-credentials">Client cert</td></tr><tr><td><a href="../../matrix/?driver=tcl-nsdbpg&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Froot.crt"><code>$HOME/.postgresql/root.crt</code></a></td>
+
+        <td><a href="../../matrix/?driver=tcl-nsdbpg&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Froot.crt&amp;mode=naviserver-nsdb">NaviServer nsdb</a></td>
+        <td class="tested-credentials">Server CA</td></tr><tr><td><a href="../../matrix/?driver=tcl-nsdbpg&amp;category=connection-configuration&amp;channel=env%3A%20%24PGPASSFILE"><code>$PGPASSFILE</code></a></td>
+
+        <td><a href="../../matrix/?driver=tcl-nsdbpg&amp;category=connection-configuration&amp;channel=env%3A%20%24PGPASSFILE&amp;mode=naviserver-nsdb">NaviServer nsdb</a></td>
+        <td class="tested-credentials">Password</td></tr><tr><td><a href="../../matrix/?driver=tcl-nsdbpg&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSERVICE"><code>$PGSERVICE</code></a></td>
+
+        <td><a href="../../matrix/?driver=tcl-nsdbpg&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSERVICE&amp;mode=naviserver-nsdb">NaviServer nsdb</a></td>
+        <td class="tested-credentials">Username, Password</td></tr><tr><td><a href="../../matrix/?driver=tcl-nsdbpg&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSSLCERT"><code>$PGSSLCERT</code></a></td>
+
+        <td><a href="../../matrix/?driver=tcl-nsdbpg&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSSLCERT&amp;mode=naviserver-nsdb">NaviServer nsdb</a></td>
+        <td class="tested-credentials">Client cert</td></tr><tr><td><a href="../../matrix/?driver=tcl-nsdbpg&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSSLROOTCERT"><code>$PGSSLROOTCERT</code></a></td>
+
+        <td><a href="../../matrix/?driver=tcl-nsdbpg&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSSLROOTCERT&amp;mode=naviserver-nsdb">NaviServer nsdb</a></td>
+        <td class="tested-credentials">Server CA</td></tr><tr><td><a href="../../matrix/?driver=tcl-nsdbpg&amp;category=connection-configuration&amp;channel=env%3A%20%24SSL_CERT_DIR"><code>$SSL_CERT_DIR</code></a></td>
+
+        <td><a href="../../matrix/?driver=tcl-nsdbpg&amp;category=connection-configuration&amp;channel=env%3A%20%24SSL_CERT_DIR&amp;mode=naviserver-nsdb">NaviServer nsdb</a></td>
+        <td class="tested-credentials">Server CA</td></tr><tr><td><a href="../../matrix/?driver=tcl-nsdbpg&amp;category=connection-configuration&amp;channel=env%3A%20%24SSL_CERT_FILE"><code>$SSL_CERT_FILE</code></a></td>
+
+        <td><a href="../../matrix/?driver=tcl-nsdbpg&amp;category=connection-configuration&amp;channel=env%3A%20%24SSL_CERT_FILE&amp;mode=naviserver-nsdb">NaviServer nsdb</a></td>
+        <td class="tested-credentials">Server CA</td></tr></tbody></table>
+    <table class="api-table" aria-label="Function or property"><thead><tr>
+      <th scope="col">Function or property</th><th scope="col">Input types</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=tcl-nsdbpg&amp;category=connection-configuration&amp;channel=func%3A%20ns_db%20gethandle()"><code>ns_db gethandle()</code></a></td>
+        <td>Key-value, URL</td>
+        <td><a href="../../matrix/?driver=tcl-nsdbpg&amp;category=connection-configuration&amp;channel=func%3A%20ns_db%20gethandle()&amp;mode=naviserver-nsdb">NaviServer nsdb</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr></tbody></table><div class="callback-list" id="app-credentials"></div>
+
+    <p id="direct-inputs"><strong>Direct connections with application code.</strong>
+      The app opens a connection when it needs one and closes it when done.
+      Each time, it can supply the current username and password and build a fresh TLS context
+      with the current client certificate, private key and server CA.
+      We don’t test each combination individually.</p>
+    <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
+          <p><code>ns_db gethandle</code></p>
+
           <div class="record"><details id="attempt-nav-cert" class="observation" data-mode="naviserver-nsdb">
    <summary><span>Startup settings<small><span class="trial-mode">NaviServer nsdb</span>ns/db/pool settings</small></span></summary>
    <div class="record">
@@ -151,140 +202,25 @@ PGPASSFILE=/run/postgres/pgpass
     <div class="replay"><code>CASES=&quot;fixed&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></details>
-  <h2 id="rotation">Rotation results</h2>
-  <div id="observations">
 
-    <section class="result-field"><h3 id="certificate">Certificate</h3><div class="trial-group" data-label="NaviServer nsdb"><details id="pooled-nav-cert" class="observation" data-mode="naviserver-nsdb">
-   <summary><span>Cert + key paths<small><span class="trial-mode">NaviServer nsdb</span>Data source</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. </p>
-
-    <pre><code>PGHOST=127.0.0.1
-PGPORT=5432
-PGDATABASE=postgres
-PGSSLMODE=verify-full
-PGSSLROOTCERT=root.crt
-PGUSER=reader
-PGSSLCERT=client.crt
-PGSSLKEY=client.key</code></pre>
-    <div class="proof-links"><a href="#pooled-nav-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/naviserver.tcl">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1355-L1365">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-nav-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div><p><a id="fixed-nav-cert" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/fixed/check.py">Repeated test ↗</a> · <code>CASES=&quot;fixed&quot; docker buildx bake extensions</code></p>
-   </div>
-  </details></div></section><section class="result-field"><h3 id="password">Password</h3><div class="trial-group" data-label="NaviServer nsdb"><details id="pooled-nav-pass" class="observation" data-mode="naviserver-nsdb">
-   <summary><span>PGPASSFILE<small><span class="trial-mode">NaviServer nsdb</span>Data source</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Omit the inline password. Match the host, port, database and role in the password file.</p>
-
-    <pre><code>PGHOST=127.0.0.1
-PGPORT=5432
-PGDATABASE=postgres
-PGSSLMODE=verify-full
-PGSSLROOTCERT=root.crt
-PGUSER=app
-PGPASSFILE=/run/postgres/pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-nav-pass">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/naviserver.tcl">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1366-L1376">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-nav-pass&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="NaviServer nsdb"><details id="pooled-nav-service" class="observation" data-mode="naviserver-nsdb">
-   <summary><span>Service + pgpass<small><span class="trial-mode">NaviServer nsdb</span>Data source</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together.</p>
-
-    <pre><code>PGHOST=127.0.0.1
-PGPORT=5432
-PGDATABASE=postgres
-PGSSLMODE=verify-full
-PGSSLROOTCERT=root.crt
-PGPASSFILE=/run/postgres/pgpass
-PGSERVICEFILE=/run/postgres/pg_service.conf
-PGSERVICE=rotation
-
-# pg_service.conf
-[rotation]
-user=app
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-nav-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/naviserver.tcl">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1377-L1389">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-nav-service&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></section><section class="result-field"><h3 id="username">Username</h3><div class="trial-group" data-label="NaviServer nsdb"><details id="pooled-nav-service-user" class="observation" data-mode="naviserver-nsdb">
-   <summary><span>Service user<small><span class="trial-mode">NaviServer nsdb</span>Data source</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate OpenBao and Vault trials with two new login pairs used the replacement role.</p>
-
-    <pre><code>PGHOST=127.0.0.1
-PGPORT=5432
-PGDATABASE=postgres
-PGSSLMODE=verify-full
-PGSSLROOTCERT=root.crt
-PGPASSFILE=/run/postgres/pgpass
-PGSERVICEFILE=/run/postgres/pg_service.conf
-PGSERVICE=rotation
-
-# pg_service.conf
-[rotation]
-user=app
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-nav-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/naviserver.tcl">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1377-L1389">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-nav-service-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></section><section class="result-field"><h3 id="server-ca">Server CA</h3><div class="trial-group" data-label="NaviServer nsdb"><details id="pooled-nav-trust" class="observation" data-mode="naviserver-nsdb">
-   <summary><span>Root CA path<small><span class="trial-mode">NaviServer nsdb</span>Data source</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
-
-    <pre><code>PGHOST=127.0.0.1
-PGPORT=5432
-PGDATABASE=postgres
-PGSSLMODE=verify-full
-PGSSLROOTCERT=root.crt
-PGUSER=reader
-PGSSLCERT=client.crt
-PGSSLKEY=client.key</code></pre>
-    <div class="proof-links"><a href="#pooled-nav-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/naviserver.tcl">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1355-L1365">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-nav-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></section>
-  </div>
-
-  <section class="precedence"><h2 id="precedence">How the driver selects the role</h2><dl class="choices"><dt>Role selection</dt><dd>The password file matches the requested role. Adding a password for a second role left the original username in use. Omit the explicit username and PGUSER to let a named service choose the role.<div class="rule-links"><a href="#pooled-nav-pass-user">PGUSER · NaviServer nsdb</a> · <a href="#pooled-nav-service-user">Service user · NaviServer nsdb</a></div></dd></dl></section>
+  </section>
+  <section class="precedence"><h2 id="precedence">Credential precedence</h2><dl class="choices"><dt>Role selection</dt><dd>The password file matches the requested role. Adding a password for a second role left the original username in use. Omit the explicit username and PGUSER to let a named service choose the role.<div class="rule-links"><a href="#pooled-nav-pass-user">PGUSER · NaviServer nsdb</a> · <a href="../../matrix/?driver=tcl-nsdbpg#pooled-nav-service-user">Service user · NaviServer nsdb</a></div></dd></dl></section>
   <section class="escaping">
     <h2 id="escaping">Quoting and escaping</h2>
-    <p>In the <a href="#pooled-nav-pass">password file</a>, have the helper escape each
+    <p>In the <a href="../../matrix/?driver=tcl-nsdbpg#pooled-nav-pass">password file</a>, have the helper escape each
       colon and backslash with a backslash. For <code>a:b\c</code>, write <code>a\:b\\c</code> in the last field
       without quotes. This is the <a href="https://www.postgresql.org/docs/current/libpq-pgpass.html">libpq format</a>.</p>
 <p>In a <a href="https://www.postgresql.org/docs/current/libpq-pgservice.html">service file</a>,
       write <code>user=orders@shop</code> without quotes.</p>
   </section>
   <h2 id="lengths">Password length at first login</h2>
-  <div class="sizes"><div class="limit-group"><strong>≥ 1,048,576 bytes</strong><dl><dt>Password file</dt><dd><a data-measurement="pooled-nav-pass" href="#pooled-nav-pass">NaviServer nsdb</a></dd><dt>Service file and password file</dt><dd><a data-measurement="pooled-nav-service" href="#pooled-nav-service">NaviServer nsdb</a></dd></dl></div>
-    <p class="size-note">≥ marks the largest size tested successfully. <a href="../../about/#lengths">How I measured length</a></p>
+  <div class="sizes"><div class="limit-group"><strong>1,012 bytes</strong> · Service file reader rejected the line at 1,013 password bytes<ul><li>Password in service file — <span data-measurement="size-nav-pooled-service">NaviServer nsdb</span></li></ul></div><div class="limit-group"><strong>≥ 1,048,576 bytes</strong><ul><li>Password file — <span data-measurement="pooled-nav-pass">NaviServer nsdb</span></li><li>Service file and password file — <span data-measurement="pooled-nav-service">NaviServer nsdb</span></li><li>Inline password · URL — <span data-measurement="size-nav-pooled-url">NaviServer nsdb</span></li><li>Inline password · Key-value — <span data-measurement="size-nav-pooled-keywords">NaviServer nsdb</span></li><li>Pool password setting — <span data-measurement="size-nav-pooled-settings">NaviServer nsdb</span></li><li>Password file selected by service — <span data-measurement="size-nav-pooled-nested">NaviServer nsdb</span></li></ul></div>
+    <p class="size-note">≥ marks the largest size tested successfully. The libpq service file limit applies to the whole line, including <code>password=</code> and the newline. <a href="../../about/#lengths">How I measured length</a></p>
     <details class="length-replay"><summary>Measurements and test commands</summary>
-      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-28</a></div>
-        <div class="replay"><code>CASES=&quot;pooled-nav-pass pooled-nav-service&quot; docker buildx bake lengths</code><button class="copy">Copy command</button></div>
+      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-28</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/input_lengths/driver.json">Driver inputs · 2026-12-29</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/input_lengths/hooks.json">Application APIs · 2026-12-29</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/input_lengths/nested.json">Service-selected password files · 2026-12-29</a></div>
+        <div class="replay"><code>CASES=&quot;pooled-nav-pass pooled-nav-service&quot; docker buildx bake lengths</code><button class="copy">Copy command</button></div><div class="replay"><code>docker buildx bake driver-lengths</code><button class="copy">Copy command</button></div><div class="replay"><code>docker buildx bake hooks-lengths</code><button class="copy">Copy command</button></div><div class="replay"><code>docker buildx bake nested-lengths</code><button class="copy">Copy command</button></div>
       </div>
     </details></div>
-
-  <section class="app-providers">
-    <h2 id="app-credentials">Rotating credentials in application code</h2>
-    <div class="callback-list">
-    <p><a class="api-docs" href="https://github.com/naviserver-project/nsdbpg#readme">Driver API documentation ↗</a> ·
-    <a href="../../guide/#callbacks">How these APIs work</a></p>
-    <p>We haven’t verified a credential rotation API for this driver. See the <a href='#interfaces'>tested connection interfaces</a>.</p>
-  </div>
-
-    <p id="direct-inputs"><strong>Direct connections with application code.</strong>
-      The app opens a connection when it needs one and closes it when done.
-      Each time, it can supply the current username and password and build a fresh TLS context
-      with the current client certificate, private key and server CA.
-      Blue checks indicate assumed support. We don’t test each combination individually.</p>
-  </section>
   <div class="proof-links">
     <a href="../../guide/#live-reload">Restart or reload</a>
     <a href="../../helpers/#delivery">Helper design requirements</a>

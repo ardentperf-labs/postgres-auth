@@ -17,7 +17,7 @@ with sync_playwright() as p:
         )
         page.touchscreen.tap(width - 2, 698)
         page.locator("nav").get_by_role("link", name="Matrix").click()
-        page.wait_for_selector(".table table")
+        page.wait_for_selector('tbody[data-ready="true"]')
         page.evaluate("document.fonts.ready")
         page.select_option("#sort", "rotation")
         page.select_option("#sort", "driver")
@@ -31,7 +31,7 @@ with sync_playwright() as p:
         assert offset > 180
         assert page.evaluate("""() => {
           const left = scroller.getBoundingClientRect().left;
-          return [...scroller.querySelectorAll('tr:not([hidden]) td:nth-child(7)')].every(tag =>
+          return [...scroller.querySelectorAll('tr:not([hidden]) td:nth-child(8)')].every(tag =>
             tag.getBoundingClientRect().left >= left &&
             tag.getBoundingClientRect().right <= scroller.getBoundingClientRect().right + 1
           );
@@ -51,19 +51,19 @@ with sync_playwright() as p:
                 "Math.abs(document.querySelector('thead').getBoundingClientRect().top)<2"
             )
         link = page.evaluate("""() => {
-            const el=Array.from(document.querySelectorAll('.setup a')).find(a=>{
+            const el=Array.from(document.querySelectorAll('tbody td:last-child')).find(a=>{
               const rect=a.getBoundingClientRect()
-              return rect.top>100 && rect.bottom<innerHeight
+              return rect.top>100 && rect.bottom<innerHeight/2
             })
-            const r=el.getClientRects()[0]
+            const r=el.getBoundingClientRect()
             return [r.x+r.width/2,r.y+r.height/2]
         }""")
         top = page.evaluate("scrollY")
         page.touchscreen.tap(*link)
-        page.wait_for_selector("details:target[open], .app-field:target")
-        assert "/drivers/" in page.url
-        page.go_back()
-        page.wait_for_selector(".table")
+        page.wait_for_selector(".test-detail")
+        assert page.locator(".test-detail .test-command").first.is_visible()
+        page.touchscreen.tap(*link)
+        assert not page.locator(".test-detail").count()
         page.evaluate("document.fonts.ready")
         page.wait_for_function(
             "pos => document.querySelector('.table').scrollLeft===pos[0] && Math.abs(scrollY-pos[1])<3",

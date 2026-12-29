@@ -48,6 +48,39 @@ USER ubuntu
 COPY --chown=ubuntu:ubuntu tests/java/deps.sh tests/java/sha256sums tests/java/
 RUN bash tests/java/deps.sh
 
+FROM jdbc AS managed-clients
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    dotnet-sdk-10.0 kotlin scala groovy clojure && rm -rf /var/lib/apt/lists/*
+USER ubuntu
+ENV OUT=/home/ubuntu/managed-build DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+COPY --chown=ubuntu:ubuntu tests/extensions/java/ tests/extensions/java/
+RUN bash tests/extensions/java/deps.sh
+COPY --chown=ubuntu:ubuntu tests/extensions/bindings/Bridge.java tests/extensions/bindings/
+COPY --chown=ubuntu:ubuntu tests/java/Rotation.java tests/java/
+COPY --chown=ubuntu:ubuntu tests/discovery/managed/expanded/ tests/discovery/managed/expanded/
+RUN bash tests/discovery/managed/expanded/prepare.sh
+COPY --chown=ubuntu:ubuntu tests/ tests/
+
+FROM managed-clients AS jvm-check
+RUN bash tests/discovery/managed/jvm/compile.sh
+RUN --network=none --mount=type=tmpfs,target=/dev/shm,size=1g \
+    exec tini -s -- python tests/discovery/managed/jvm/check.py
+
+FROM managed-clients AS managed-check
+ARG TEST_JOBS
+ARG CASES
+RUN --network=none --mount=type=tmpfs,target=/dev/shm,size=1g \
+    exec tini -s -- python tests/discovery/managed/expanded/check.py $CASES
+
+FROM managed-clients AS wrapper-clients
+RUN bash tests/discovery/managed/wrappers/prepare.sh
+
+FROM wrapper-clients AS wrapper-check
+ARG TEST_JOBS
+RUN --network=none --mount=type=tmpfs,target=/dev/shm,size=1g \
+    exec tini -s -- python tests/discovery/managed/wrappers/check.py
+
 FROM jdbc AS go-sdk
 USER root
 COPY --chown=ubuntu:ubuntu tests/go/sdk.toml tests/go/
@@ -64,7 +97,19 @@ RUN cd tests/native/workload && export CGO_ENABLED=0 GOMAXPROCS=2 && \
 COPY --chown=ubuntu:ubuntu tests/native/go/probe.go tests/native/go/
 RUN cd tests/go && CGO_ENABLED=0 go build -p 2 -mod=readonly -o /tmp/agents/native ../native/go/probe.go
 
-FROM jdbc AS native-tests
+FROM jdbc AS native-odbc
+USER root
+COPY tests/native/odbc/packages.txt /tmp/odbc-packages
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential unixodbc-dev npm libnode-dev $(cat /tmp/odbc-packages) && rm -rf /var/lib/apt/lists/*
+USER ubuntu
+COPY --chown=ubuntu:ubuntu tests/pools/setup.sh tests/pools/sources tests/pools/
+COPY --chown=ubuntu:ubuntu tests/native/odbc/package*.json tests/native/odbc/install.sh tests/native/odbc/
+RUN bash tests/native/odbc/install.sh
+COPY --chown=ubuntu:ubuntu tests/native/odbc/probe.c tests/native/odbc/
+RUN gcc -Wall -Wextra -Werror tests/native/odbc/probe.c -lodbc -o /tmp/odbc-probe
+
+FROM native-odbc AS native-tests
 COPY --from=native-go --chown=ubuntu:ubuntu /tmp/agents/ tests/go/bin/
 COPY --chown=ubuntu:ubuntu tests/ tests/
 ENV PREBUILT=1
@@ -120,13 +165,24 @@ RUN --network=none XDG_CACHE_HOME="$PWD/tests/extra/bin/cache" sbcl --non-intera
     >/tmp/load.log 2>&1 && rm /tmp/load.log || { tail -100 /tmp/load.log; exit 1; }
 
 FROM clients AS runner
+USER root
+COPY tests/native/odbc/packages.txt /tmp/odbc-packages
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    $(cat /tmp/odbc-packages) && rm -rf /var/lib/apt/lists/*
+USER ubuntu
+COPY --from=native-odbc /home/ubuntu/postgres-auth/tests/native/odbc/node_modules/ tests/native/odbc/node_modules/
+COPY --from=native-odbc /home/ubuntu/postgres-auth/tests/extra/bin/rlib/odbc/ tests/extra/bin/rlib/odbc/
+COPY --from=native-odbc /tmp/odbc-probe /tmp/odbc-probe
+COPY --chown=ubuntu:ubuntu tests/pq_lengths/ tests/pq_lengths/
+COPY --chown=ubuntu:ubuntu tests/discovery/ tests/discovery/
+COPY --chown=ubuntu:ubuntu tests/references/ tests/references/
 COPY --chown=ubuntu:ubuntu docs/assets/*.svg docs/assets/
 COPY --from=native-go --chown=ubuntu:ubuntu /tmp/agents/ tests/go/bin/
 COPY --chown=ubuntu:ubuntu tests/native/ tests/native/
 COPY --chown=ubuntu:ubuntu tests/extensions/ tests/extensions/
 COPY --chown=ubuntu:ubuntu tests/spring/ tests/spring/
 COPY --chown=ubuntu:ubuntu tests/live/ tests/live/
-COPY --chown=ubuntu:ubuntu tests/*.py tests/cases.json tests/*.sh tests/
+COPY --chown=ubuntu:ubuntu tests/*.py tests/cases.json tests/api_channels.json tests/*.sh tests/
 COPY --chown=ubuntu:ubuntu docs/CNAME docs/
 COPY --chown=ubuntu:ubuntu site/ site/
 ENV PREBUILT=1
@@ -227,13 +283,216 @@ COPY --from=coverage-report /tmp/credentials.txt /credentials.txt
 
 # Bake reruns this stage offline, then exports only successfully staged files.
 FROM ${RUNNER} AS check
+COPY --chown=ubuntu:ubuntu tests/input_lengths/ tests/input_lengths/
 ARG SUITE
 ARG CASES
 ARG TEST_JOBS
 RUN --network=none --mount=type=tmpfs,target=/dev/shm,size=1g \
     ulimit -c 0 && exec tini -s -- python tests/check.py
 
+# Include the matrix data only when this suite exported the corresponding page.
+RUN if [ -f out/docs/matrix/index.html ]; then cp docs/matrix/tests.json out/docs/matrix/; fi
+
 FROM scratch AS results
 COPY --from=check /home/ubuntu/postgres-auth/out/ /
+
+# File references share the pinned clients, but each variant builds in isolation.
+FROM go-tests AS reference-go
+COPY --chown=ubuntu:ubuntu tests/references/independent/client.go tests/go/reference/main.go
+RUN --network=none cd tests/go && CGO_ENABLED=0 go build -mod=readonly -p 2 -o /tmp/reference ./reference
+
+FROM runner AS reference-clients
+COPY --chown=ubuntu:ubuntu tests/references/ /probe/
+COPY --from=reference-go /tmp/reference /probe/independent/go-test
+ARG TEST_JOBS
+ARG CASES
+
+FROM reference-clients AS reference-base
+RUN --network=none --mount=type=tmpfs,target=/dev/shm,size=1g \
+    mkdir observations && \
+    if [ -z "$CASES" ] || [ "$CASES" = "base" ]; then exec tini -s -- bash /probe/run.sh base; fi
+
+FROM reference-clients AS reference-services
+RUN --network=none --mount=type=tmpfs,target=/dev/shm,size=1g \
+    mkdir observations && \
+    if [ -z "$CASES" ] || [ "$CASES" = "services" ]; then exec tini -s -- bash /probe/run.sh services; fi
+
+FROM reference-clients AS reference-login
+RUN --network=none --mount=type=tmpfs,target=/dev/shm,size=1g \
+    mkdir observations && \
+    if [ -z "$CASES" ] || [ "$CASES" = "login" ]; then exec tini -s -- bash /probe/run.sh login; fi
+
+FROM reference-clients AS reference-formats
+RUN --network=none --mount=type=tmpfs,target=/dev/shm,size=1g \
+    mkdir observations && \
+    if [ -z "$CASES" ] || [ "$CASES" = "formats" ]; then exec tini -s -- bash /probe/run.sh formats; fi
+
+FROM reference-clients AS reference-adapters
+RUN --network=none --mount=type=tmpfs,target=/dev/shm,size=1g \
+    mkdir observations && \
+    if [ -z "$CASES" ] || [ "$CASES" = "adapters" ]; then exec tini -s -- bash /probe/run.sh adapters; fi
+
+FROM scratch AS reference-data
+COPY --from=reference-base /home/ubuntu/postgres-auth/observations/ /
+COPY --from=reference-services /home/ubuntu/postgres-auth/observations/ /
+COPY --from=reference-login /home/ubuntu/postgres-auth/observations/ /
+COPY --from=reference-formats /home/ubuntu/postgres-auth/observations/ /
+COPY --from=reference-adapters /home/ubuntu/postgres-auth/observations/ /
+
+FROM site-tests AS reference-report
+COPY --from=reference-data / /observations/
+ARG CASES
+RUN --network=none python tests/reference_matrix.py
+
+FROM scratch AS reference-results
+COPY --from=reference-report /home/ubuntu/postgres-auth/out/ /
+
+FROM site-tests AS local-matrix
+RUN --network=none python tests/build.py --matrix > /tmp/matrix.json && \
+    python tests/test_reference_matrix.py /tmp/matrix.json
+
+FROM scratch AS matrix-results
+COPY --from=local-matrix /tmp/matrix.json /matrix.json
+
+FROM go-tests AS lookup-go
+COPY --chown=ubuntu:ubuntu tests/discovery/async/client.go tests/go/discovery/main.go
+RUN --network=none cd tests/go && CGO_ENABLED=0 go build -mod=readonly -p 2 -o /tmp/client ./discovery
+
+FROM runner AS lookup-clients
+ARG TEST_JOBS
+ARG CASES
+COPY --chown=ubuntu:ubuntu tests/discovery/ tests/discovery/
+COPY --from=lookup-go /tmp/client tests/discovery/async/client
+COPY --chown=ubuntu:ubuntu tests/discovery/other/ /other/
+COPY --chown=ubuntu:ubuntu tests/discovery/libpq/ /audit/
+COPY --chown=ubuntu:ubuntu tests/references/probe.py /audit/
+USER root
+RUN mkdir -p /etc/postgresql-common && ln -s /proc/self/cwd/use-system-service /etc/postgresql-common/pg_service.conf
+USER ubuntu
+FROM lookup-clients AS lookup-libpq
+RUN --network=none --mount=type=tmpfs,target=/dev/shm,size=1g \
+    exec tini -s -- bash tests/discovery/replay.sh libpq
+
+FROM lookup-clients AS lookup-async
+RUN --network=none --mount=type=tmpfs,target=/dev/shm,size=1g \
+    exec tini -s -- bash tests/discovery/replay.sh async
+
+FROM lookup-clients AS lookup-other
+RUN --network=none --mount=type=tmpfs,target=/dev/shm,size=1g \
+    exec tini -s -- bash tests/discovery/replay.sh other
+
+FROM lookup-clients AS lookup-managed
+RUN --network=none --mount=type=tmpfs,target=/dev/shm,size=1g \
+    exec tini -s -- bash tests/discovery/replay.sh managed
+
+FROM site-tests AS lookup-report
+COPY --from=lookup-libpq /home/ubuntu/postgres-auth/observations/ /observations/
+COPY --from=lookup-async /home/ubuntu/postgres-auth/observations/ /observations/
+COPY --from=lookup-other /home/ubuntu/postgres-auth/observations/ /observations/
+COPY --from=lookup-managed /home/ubuntu/postgres-auth/observations/ /observations/
+ARG CASES
+RUN --network=none python tests/discovery_matrix.py
+
+FROM scratch AS lookup-results
+COPY --from=lookup-report /home/ubuntu/postgres-auth/out/ /
+
+FROM go-tests AS pq-length-clients
+COPY --chown=ubuntu:ubuntu tests/pq_lengths/client.go tests/pq_lengths/
+COPY --chown=ubuntu:ubuntu tests/extensions/go/provider.go tests/extensions/go/
+RUN --network=none cd tests/go && export CGO_ENABLED=0 && \
+    go build -mod=readonly -p 2 -o /tmp/pq-login ../pq_lengths/client.go && \
+    go build -mod=readonly -p 2 -o /tmp/pq-factory ../extensions/go/provider.go
+
+FROM smoke-tests AS pq-length-check
+COPY --from=pq-length-clients /tmp/pq-login /tmp/pq-factory tests/pq_lengths/bin/
+ARG CASES
+ARG TEST_JOBS
+RUN --network=none exec tini -s -- python tests/pq_lengths/check.py
+
+FROM scratch AS pq-length-results
+COPY --from=pq-length-check /home/ubuntu/postgres-auth/out/ /
+
+FROM go-tests AS length-go
+COPY --chown=ubuntu:ubuntu tests/input_lengths/pgx.go tests/input_lengths/
+RUN --network=none cd tests/go && CGO_ENABLED=0 go build -mod=readonly -o /tmp/pgx-length ../input_lengths/pgx.go
+
+FROM runner AS length-compiled
+RUN --network=none PYTHONPATH=tests python -c "import evidence;print(evidence.fingerprint())" > /tmp/length-original
+COPY --chown=ubuntu:ubuntu tests/input_lengths/build.sh tests/input_lengths/
+RUN --network=none bash tests/input_lengths/build.sh
+COPY --from=length-go /tmp/pgx-length /tmp/pgx-length
+
+FROM length-compiled AS driver-length-clients
+ENV LENGTH_VARIANTS=1
+COPY --chown=ubuntu:ubuntu tests/input_lengths/ tests/input_lengths/
+
+FROM driver-length-clients AS driver-length-check
+ARG CASES
+ARG TEST_JOBS
+RUN --network=none ulimit -c 0 && exec tini -s -- python tests/input_lengths/check.py driver
+
+FROM scratch AS driver-length-results
+COPY --from=driver-length-check /home/ubuntu/postgres-auth/out/ /
+
+FROM native-odbc AS odbc-length-build
+COPY --chown=ubuntu:ubuntu tests/input_lengths/odbc.c tests/input_lengths/
+RUN --network=none cc tests/input_lengths/odbc.c -lodbc -o /tmp/odbc-length
+
+FROM runner AS odbc-length-clients
+COPY --from=odbc-length-build /tmp/odbc-length /tmp/odbc-length
+COPY --chown=ubuntu:ubuntu tests/input_lengths/ tests/input_lengths/
+
+FROM odbc-length-clients AS odbc-length-check
+ARG CASES
+ARG TEST_JOBS
+RUN --network=none ulimit -c 0 && exec tini -s -- python tests/input_lengths/check.py odbc
+
+FROM scratch AS odbc-length-results
+COPY --from=odbc-length-check /home/ubuntu/postgres-auth/out/ /
+
+FROM managed-clients AS managed-length-clients
+COPY --chown=ubuntu:ubuntu tests/input_lengths/ tests/input_lengths/
+RUN --network=none java -cp "$(cat "$OUT/compiler/cp")" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -jvm-target 17 -no-stdlib -no-reflect -cp "$(cat "$OUT/jasync/cp")" -d "$OUT/jasync" tests/input_lengths/Password.kt
+
+FROM managed-length-clients AS managed-length-check
+ARG CASES
+ARG TEST_JOBS
+RUN --network=none ulimit -c 0 && exec tini -s -- python tests/input_lengths/check.py managed
+
+FROM scratch AS managed-length-results
+COPY --from=managed-length-check /home/ubuntu/postgres-auth/out/ /
+
+FROM extensions-tests AS hooks-length-clients
+COPY --chown=ubuntu:ubuntu tests/input_lengths/hooks.sh tests/input_lengths/params.c tests/input_lengths/
+RUN --network=none bash tests/input_lengths/hooks.sh
+COPY --chown=ubuntu:ubuntu tests/input_lengths/ tests/input_lengths/
+
+FROM hooks-length-clients AS hooks-length-check
+ARG CASES
+ARG TEST_JOBS
+RUN --network=none ulimit -c 0 && exec tini -s -- python tests/input_lengths/check.py hooks
+
+FROM scratch AS hooks-length-results
+COPY --from=hooks-length-check /home/ubuntu/postgres-auth/out/ /
+
+FROM wrapper-clients AS bindings-length-clients
+COPY --chown=ubuntu:ubuntu tests/input_lengths/ tests/input_lengths/
+RUN --network=none bash tests/input_lengths/bindings.sh
+
+FROM bindings-length-clients AS bindings-length-check
+ARG CASES
+ARG TEST_JOBS
+RUN --network=none ulimit -c 0 && exec tini -s -- python tests/input_lengths/check.py bindings
+
+FROM scratch AS bindings-length-results
+COPY --from=bindings-length-check /home/ubuntu/postgres-auth/out/ /
+
+FROM driver-length-clients AS nested-length-check
+ARG CASES
+ARG TEST_JOBS
+RUN --network=none ulimit -c 0 && exec tini -s -- python tests/input_lengths/nested.py
+
+FROM scratch AS nested-length-results
+COPY --from=nested-length-check /home/ubuntu/postgres-auth/out/ /
 
 FROM runner AS default

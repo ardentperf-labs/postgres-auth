@@ -1,0 +1,875 @@
+{
+  "date": "2026-12-29",
+  "fingerprint": "aa5b63db0e69bd17231fb75548ec9b18f287b2461e758224b7f76211e7f33d68",
+  "results": [
+    {
+      "key": "exposed",
+      "route": "factory",
+      "case": "cert-explicit",
+      "postgres": "19.0",
+      "first": "reader",
+      "second": "202"
+    },
+    {
+      "key": "exposed",
+      "route": "factory",
+      "case": "pass-env",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "exposed",
+      "route": "factory",
+      "case": "pass-service",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "exposed",
+      "route": "factory",
+      "case": "trust-explicit",
+      "postgres": "19.0",
+      "oldRoot": "untrusted",
+      "first": "reader",
+      "second": "reader"
+    },
+    {
+      "key": "exposed",
+      "route": "factory",
+      "case": "user-default",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "next_app"
+    },
+    {
+      "key": "exposed",
+      "route": "url",
+      "case": "cert-explicit",
+      "postgres": "19.0",
+      "first": "reader",
+      "second": "202"
+    },
+    {
+      "key": "exposed",
+      "route": "url",
+      "case": "pass-env",
+      "postgres": "19.0",
+      "initial": "password is an empty string"
+    },
+    {
+      "key": "exposed",
+      "route": "url",
+      "case": "pass-service",
+      "postgres": "19.0",
+      "initial": "password is an empty string"
+    },
+    {
+      "key": "exposed",
+      "route": "url",
+      "case": "trust-explicit",
+      "postgres": "19.0",
+      "oldRoot": "untrusted",
+      "first": "reader",
+      "second": "reader"
+    },
+    {
+      "key": "exposed",
+      "route": "url",
+      "case": "user-default",
+      "postgres": "19.0",
+      "initial": "no postgresql user name specified"
+    },
+    {
+      "key": "exposed-pool",
+      "route": "ds",
+      "case": "cert-explicit",
+      "postgres": "19.0",
+      "first": "reader",
+      "second": "202"
+    },
+    {
+      "key": "exposed-pool",
+      "route": "ds",
+      "case": "pass-env",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "exposed-pool",
+      "route": "ds",
+      "case": "pass-service",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "exposed-pool",
+      "route": "ds",
+      "case": "trust-explicit",
+      "postgres": "19.0",
+      "oldRoot": "untrusted",
+      "first": "reader",
+      "second": "reader"
+    },
+    {
+      "key": "exposed-pool",
+      "route": "ds",
+      "case": "user-default",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "next_app"
+    },
+    {
+      "key": "fsharp",
+      "route": "source",
+      "case": "cert-env",
+      "postgres": "19.0",
+      "first": "reader",
+      "second": "202"
+    },
+    {
+      "key": "fsharp",
+      "route": "source",
+      "case": "cert-explicit",
+      "postgres": "19.0",
+      "first": "reader",
+      "second": "202"
+    },
+    {
+      "key": "fsharp",
+      "route": "source",
+      "case": "pass-env",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "fsharp",
+      "route": "source",
+      "case": "pass-path",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "fsharp",
+      "route": "source",
+      "case": "trust-env",
+      "postgres": "19.0",
+      "oldRoot": "untrusted",
+      "first": "reader",
+      "second": "reader"
+    },
+    {
+      "key": "fsharp",
+      "route": "source",
+      "case": "trust-explicit",
+      "postgres": "19.0",
+      "oldRoot": "untrusted",
+      "first": "reader",
+      "second": "reader"
+    },
+    {
+      "key": "fsharp",
+      "route": "string",
+      "case": "cert-env",
+      "postgres": "19.0",
+      "first": "reader",
+      "second": "202"
+    },
+    {
+      "key": "fsharp",
+      "route": "string",
+      "case": "cert-explicit",
+      "postgres": "19.0",
+      "first": "reader",
+      "second": "202"
+    },
+    {
+      "key": "fsharp",
+      "route": "string",
+      "case": "pass-env",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "fsharp",
+      "route": "string",
+      "case": "pass-path",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "fsharp",
+      "route": "string",
+      "case": "trust-env",
+      "postgres": "19.0",
+      "oldRoot": "untrusted",
+      "first": "reader",
+      "second": "reader"
+    },
+    {
+      "key": "fsharp",
+      "route": "string",
+      "case": "trust-explicit",
+      "postgres": "19.0",
+      "oldRoot": "untrusted",
+      "first": "reader",
+      "second": "reader"
+    },
+    {
+      "key": "fsharp-pool",
+      "route": "hyphen",
+      "case": "pass-env",
+      "postgres": "19.0",
+      "initial": "requested value 'verify-full' was not found"
+    },
+    {
+      "key": "fsharp-pool",
+      "route": "source",
+      "case": "cert-env",
+      "postgres": "19.0",
+      "first": "reader",
+      "second": "202"
+    },
+    {
+      "key": "fsharp-pool",
+      "route": "source",
+      "case": "cert-explicit",
+      "postgres": "19.0",
+      "first": "reader",
+      "second": "202"
+    },
+    {
+      "key": "fsharp-pool",
+      "route": "source",
+      "case": "pass-env",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "fsharp-pool",
+      "route": "source",
+      "case": "pass-path",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "fsharp-pool",
+      "route": "source",
+      "case": "trust-env",
+      "postgres": "19.0",
+      "oldRoot": "untrusted",
+      "first": "reader",
+      "second": "reader"
+    },
+    {
+      "key": "fsharp-pool",
+      "route": "source",
+      "case": "trust-explicit",
+      "postgres": "19.0",
+      "oldRoot": "untrusted",
+      "first": "reader",
+      "second": "reader"
+    },
+    {
+      "key": "fsharp-pool",
+      "route": "string",
+      "case": "cert-env",
+      "postgres": "19.0",
+      "first": "reader",
+      "second": "202"
+    },
+    {
+      "key": "fsharp-pool",
+      "route": "string",
+      "case": "cert-explicit",
+      "postgres": "19.0",
+      "first": "reader",
+      "second": "202"
+    },
+    {
+      "key": "fsharp-pool",
+      "route": "string",
+      "case": "pass-env",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "fsharp-pool",
+      "route": "string",
+      "case": "pass-path",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "fsharp-pool",
+      "route": "string",
+      "case": "trust-env",
+      "postgres": "19.0",
+      "oldRoot": "untrusted",
+      "first": "reader",
+      "second": "reader"
+    },
+    {
+      "key": "fsharp-pool",
+      "route": "string",
+      "case": "trust-explicit",
+      "postgres": "19.0",
+      "oldRoot": "untrusted",
+      "first": "reader",
+      "second": "reader"
+    },
+    {
+      "key": "fsharp-pool",
+      "route": "uri",
+      "case": "cert-env",
+      "postgres": "19.0",
+      "first": "reader",
+      "second": "202"
+    },
+    {
+      "key": "fsharp-pool",
+      "route": "uri",
+      "case": "cert-explicit",
+      "postgres": "19.0",
+      "initial": "requires a valid client certificate"
+    },
+    {
+      "key": "fsharp-pool",
+      "route": "uri",
+      "case": "pass-env",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "fsharp-pool",
+      "route": "uri",
+      "case": "pass-path",
+      "postgres": "19.0",
+      "initial": "no password has been provided"
+    },
+    {
+      "key": "fsharp-pool",
+      "route": "uri",
+      "case": "trust-env",
+      "postgres": "19.0",
+      "oldRoot": "untrusted",
+      "first": "reader",
+      "second": "reader"
+    },
+    {
+      "key": "fsharp-pool",
+      "route": "uri",
+      "case": "trust-explicit",
+      "postgres": "19.0",
+      "initial": "remote certificate was rejected"
+    },
+    {
+      "key": "groovy",
+      "route": "new",
+      "case": "cert-explicit",
+      "postgres": "19.0",
+      "first": "reader",
+      "second": "202"
+    },
+    {
+      "key": "groovy",
+      "route": "new",
+      "case": "pass-env",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "groovy",
+      "route": "new",
+      "case": "pass-service",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "groovy",
+      "route": "new",
+      "case": "trust-explicit",
+      "postgres": "19.0",
+      "oldRoot": "untrusted",
+      "first": "reader",
+      "second": "reader"
+    },
+    {
+      "key": "groovy",
+      "route": "new",
+      "case": "user-default",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "next_app"
+    },
+    {
+      "key": "groovy-pool",
+      "route": "cache",
+      "case": "cert-explicit",
+      "postgres": "19.0",
+      "first": "reader",
+      "second": "202"
+    },
+    {
+      "key": "groovy-pool",
+      "route": "cache",
+      "case": "pass-env",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "groovy-pool",
+      "route": "cache",
+      "case": "pass-service",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "groovy-pool",
+      "route": "cache",
+      "case": "trust-explicit",
+      "postgres": "19.0",
+      "oldRoot": "untrusted",
+      "first": "reader",
+      "second": "reader"
+    },
+    {
+      "key": "groovy-pool",
+      "route": "cache",
+      "case": "user-default",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "next_app"
+    },
+    {
+      "key": "hikari-cp",
+      "route": "conf",
+      "case": "cert-explicit",
+      "postgres": "19.0",
+      "first": "reader",
+      "second": "202"
+    },
+    {
+      "key": "hikari-cp",
+      "route": "conf",
+      "case": "pass-env",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "hikari-cp",
+      "route": "conf",
+      "case": "pass-service",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "hikari-cp",
+      "route": "conf",
+      "case": "trust-explicit",
+      "postgres": "19.0",
+      "oldRoot": "untrusted",
+      "first": "reader",
+      "second": "reader"
+    },
+    {
+      "key": "hikari-cp",
+      "route": "conf",
+      "case": "user-default",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "next_app"
+    },
+    {
+      "key": "hikari-cp",
+      "route": "hook",
+      "case": "password",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "hikari-cp",
+      "route": "hook",
+      "case": "username",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "next_app"
+    },
+    {
+      "key": "next",
+      "route": "map",
+      "case": "cert-explicit",
+      "postgres": "19.0",
+      "first": "reader",
+      "second": "202"
+    },
+    {
+      "key": "next",
+      "route": "map",
+      "case": "pass-env",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "next",
+      "route": "map",
+      "case": "pass-service",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "next",
+      "route": "map",
+      "case": "trust-explicit",
+      "postgres": "19.0",
+      "oldRoot": "untrusted",
+      "first": "reader",
+      "second": "reader"
+    },
+    {
+      "key": "next",
+      "route": "map",
+      "case": "user-default",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "next_app"
+    },
+    {
+      "key": "next",
+      "route": "url",
+      "case": "cert-explicit",
+      "postgres": "19.0",
+      "first": "reader",
+      "second": "202"
+    },
+    {
+      "key": "next",
+      "route": "url",
+      "case": "pass-env",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "next",
+      "route": "url",
+      "case": "pass-service",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "next",
+      "route": "url",
+      "case": "trust-explicit",
+      "postgres": "19.0",
+      "oldRoot": "untrusted",
+      "first": "reader",
+      "second": "reader"
+    },
+    {
+      "key": "next",
+      "route": "url",
+      "case": "user-default",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "next_app"
+    },
+    {
+      "key": "next-c3p0",
+      "route": "c3p0",
+      "case": "password",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app",
+      "userPools": 2
+    },
+    {
+      "key": "next-c3p0",
+      "route": "c3p0",
+      "case": "username",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "next_app",
+      "userPools": 2
+    },
+    {
+      "key": "next-hikari",
+      "route": "hikari",
+      "case": "password",
+      "postgres": "19.0",
+      "initial": "unsupported checkout overload"
+    },
+    {
+      "key": "next-hikari",
+      "route": "hikari",
+      "case": "username",
+      "postgres": "19.0",
+      "initial": "unsupported checkout overload"
+    },
+    {
+      "key": "next-hikari",
+      "route": "partial",
+      "case": "password",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "next-hikari",
+      "route": "partial",
+      "case": "username",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "next_app"
+    },
+    {
+      "key": "next-tomcat",
+      "route": "tomcat",
+      "case": "password",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "next-tomcat",
+      "route": "tomcat",
+      "case": "username",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "next_app"
+    },
+    {
+      "key": "scalike",
+      "route": "auth",
+      "case": "pass-env",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "second: password authentication failed"
+    },
+    {
+      "key": "scalike",
+      "route": "plain",
+      "case": "cert-explicit",
+      "postgres": "19.0",
+      "first": "reader",
+      "second": "202"
+    },
+    {
+      "key": "scalike",
+      "route": "plain",
+      "case": "pass-env",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "scalike",
+      "route": "plain",
+      "case": "pass-service",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "scalike",
+      "route": "plain",
+      "case": "trust-explicit",
+      "postgres": "19.0",
+      "oldRoot": "untrusted",
+      "first": "reader",
+      "second": "reader"
+    },
+    {
+      "key": "scalike",
+      "route": "plain",
+      "case": "user-default",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "next_app"
+    },
+    {
+      "key": "slick",
+      "route": "alias",
+      "case": "cert-explicit",
+      "postgres": "19.0",
+      "first": "reader",
+      "second": "202"
+    },
+    {
+      "key": "slick",
+      "route": "alias",
+      "case": "pass-env",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "slick",
+      "route": "alias",
+      "case": "pass-service",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "slick",
+      "route": "alias",
+      "case": "trust-explicit",
+      "postgres": "19.0",
+      "oldRoot": "untrusted",
+      "first": "reader",
+      "second": "reader"
+    },
+    {
+      "key": "slick",
+      "route": "alias",
+      "case": "user-default",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "next_app"
+    },
+    {
+      "key": "slick",
+      "route": "dsurl",
+      "case": "cert-explicit",
+      "postgres": "19.0",
+      "first": "reader",
+      "second": "202"
+    },
+    {
+      "key": "slick",
+      "route": "dsurl",
+      "case": "pass-env",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "second: password authentication failed"
+    },
+    {
+      "key": "slick",
+      "route": "dsurl",
+      "case": "pass-service",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "second: password authentication failed"
+    },
+    {
+      "key": "slick",
+      "route": "dsurl",
+      "case": "trust-explicit",
+      "postgres": "19.0",
+      "oldRoot": "untrusted",
+      "first": "reader",
+      "second": "reader"
+    },
+    {
+      "key": "slick",
+      "route": "dsurl",
+      "case": "user-default",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "slick",
+      "route": "props",
+      "case": "cert-explicit",
+      "postgres": "19.0",
+      "first": "reader",
+      "second": "202"
+    },
+    {
+      "key": "slick",
+      "route": "props",
+      "case": "pass-env",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "slick",
+      "route": "props",
+      "case": "pass-service",
+      "postgres": "19.0",
+      "initial": "property service does not exist"
+    },
+    {
+      "key": "slick",
+      "route": "props",
+      "case": "trust-explicit",
+      "postgres": "19.0",
+      "oldRoot": "untrusted",
+      "first": "reader",
+      "second": "reader"
+    },
+    {
+      "key": "slick",
+      "route": "props",
+      "case": "user-default",
+      "postgres": "19.0",
+      "initial": "property service does not exist"
+    },
+    {
+      "key": "slick",
+      "route": "url",
+      "case": "cert-explicit",
+      "postgres": "19.0",
+      "first": "reader",
+      "second": "202"
+    },
+    {
+      "key": "slick",
+      "route": "url",
+      "case": "pass-env",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "slick",
+      "route": "url",
+      "case": "pass-service",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "app"
+    },
+    {
+      "key": "slick",
+      "route": "url",
+      "case": "trust-explicit",
+      "postgres": "19.0",
+      "oldRoot": "untrusted",
+      "first": "reader",
+      "second": "reader"
+    },
+    {
+      "key": "slick",
+      "route": "url",
+      "case": "user-default",
+      "postgres": "19.0",
+      "first": "app",
+      "second": "next_app"
+    }
+  ]
+}

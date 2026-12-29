@@ -24,7 +24,7 @@ module.exports = function renderEscaping(rows, initial, client, repo, ruleTests)
       Crystal splits the line at every colon, including <code>\:</code>, and keeps doubled
       backslashes. Both ${example} and the libpq form ${escaped} failed at first login.
       For a password containing a colon, pass the original value in
-      <a href="#live-reload"><code>PQ::ConnInfo</code></a>.`
+      <a href="#provider-crystal-password"><code>PQ::ConnInfo</code></a>.`
       : `Write ${example} unchanged in the last field of the password file.
       The libpq form ${escaped} failed at first login (<code>28P01</code>) because this
       driver kept the extra backslashes. The same escaped file worked with libpq.`;

@@ -13,7 +13,7 @@ First identify the connection interface and settings exposed by the product. Che
 
 See the measured precedence rules for [Java pgJDBC](https://pgauth.org/drivers/java-pgjdbc/#precedence), [Go pgx](https://pgauth.org/drivers/go-pgx/#precedence), [Go lib/pq](https://pgauth.org/drivers/go-lib-pq/#precedence) and [Python psycopg](https://pgauth.org/drivers/python-psycopg/#precedence). Each rule links to the inputs that competed. Other pages document role selection where tested.
 
-In the matrix, choose your pool under **All modes**. Under **All app inputs**, select [Settings only](https://pgauth.org/matrix/?controls=settings) for an existing application or [Application code](https://pgauth.org/matrix/?controls=application-code) to see what you can change in code. The **Interface** column names the setting or function. Choose [Callbacks only](https://pgauth.org/matrix/?interface=callbacks) to see where a pool can ask the app for credentials before login.
+In the matrix, choose a pool under **All pool modes**. For an existing app, select [Connection configuration](https://pgauth.org/matrix/?category=connection-configuration). Add [Implicit input](https://pgauth.org/matrix/?category=connection-configuration&input=implicit-input) to see files and environment variables the driver checks on its own. [Application code](https://pgauth.org/matrix/?q=application-code) groups the five rotation API categories. Each row tracks the rotating field. Search for a function, property, variable or path in **Input channel**.
 
 The matrix shows two possible outcomes after a successful first login.
 
@@ -24,7 +24,7 @@ The matrix shows two possible outcomes after a successful first login.
 
 Borrowing an existing connection proves nothing about a new login. An invalid file or a stale inline override can still prevent login after a restart. Driver pages link first-login tests from the [precedence](https://pgauth.org/drivers/java-pgjdbc/#precedence) and [escaping](https://pgauth.org/drivers/python-asyncpg/#escaping) rules they demonstrate. Untested combinations receive no verdict.
 
-Driver pages cover live reload where application code can help, including [refreshing cached pgx settings](https://pgauth.org/drivers/go-pgx/#live-reload) and [updating an existing HikariCP pool](https://pgauth.org/drivers/java-pgjdbc/#live-reload). The [reload tests](https://pgauth.org/about/#live-reload) stay separate from native rotation. Run `docker buildx bake live` to check the [login and TLS examples](tests/live/results.json) and `docker buildx bake replace` to check pool replacement with Vault and OpenBao.
+Driver pages cover live reload where application code can help, including [refreshing cached pgx settings](https://pgauth.org/drivers/go-pgx/#live-pgx-pooled-password) and [updating an existing HikariCP pool](https://pgauth.org/matrix/?driver=java-pgjdbc#pooled-hikari-update-user). The [reload tests](https://pgauth.org/about/#live-reload) stay separate from native rotation. Run `docker buildx bake live` to check the [login and TLS examples](tests/live/results.json) and `docker buildx bake replace` to check pool replacement with Vault and OpenBao.
 
 ## Two starting points
 
@@ -50,13 +50,17 @@ docker buildx bake smoke
 Docker downloads the dependencies during setup. Tests run as an unprivileged user with loopback networking. Docker provides Postgres, the credential issuers, language toolchains and browsers. No host database, cloud account or language packages are needed. Allow roughly 20 GB plus build cache for the full driver catalog. The native, Spring, site and UI targets skip the full toolchain build.
 
 ```sh
-# Regenerate the base reports and site using recorded supplemental results
+# Run the base, reference and discovery suites and rebuild the site
 docker buildx bake
 
 # Replay individual checks without changing any reports
 CASES=go docker buildx bake native
+CASES=odbc docker buildx bake native
 CASES=pooled-hikari-service-user docker buildx bake test
 CASES=pooled-pgx-pass docker buildx bake lengths
+CASES=size-odbc-direct-dsn docker buildx bake odbc-lengths
+CASES=size-c-direct-service docker buildx bake driver-lengths
+CASES=lookup-async-pq-sql-uri-service-password docker buildx bake pq-lengths
 CASES="direct-crystal-pass pooled-crystal-pass pooled-crystal-login" docker buildx bake lengths
 ```
 
@@ -66,15 +70,23 @@ For less concurrency, prefix a command with `TEST_JOBS=1`. The [catalog](tests/s
 
 | Command | What it runs | Files refreshed |
 | --- | --- | --- |
-| `docker buildx bake native` | Go, pgJDBC, psycopg and [Python pools](tests/native/pools/check.py) | [Native results](tests/native-results.json) |
-| `docker buildx bake lengths` | First-login password sizes | [Length results](tests/length-results.json) |
+| `docker buildx bake native` | Go, pgJDBC, [psqlODBC](tests/native/odbc/check.py), psycopg and [Python pools](tests/native/pools/check.py) | [Native results](tests/native-results.json) |
+| `docker buildx bake references` | [Connection strings and external credential files](tests/references/README.md) | [Reference evidence](tests/references/results.json) and raw observations |
+| `docker buildx bake discovery` | [Opening functions, default files and environment inputs](tests/discovery/README.md) | [Verified replay receipt](tests/discovery/results.json) |
+| `docker buildx bake managed` | [JVM pools, Npgsql, EF Core, jasync-sql, Skunk and PG2](tests/discovery/managed/expanded/README.md) | [Additional measurements](tests/discovery/managed/expanded/results.jsonl) |
+| `docker buildx bake jvm` | [Independent JVM drivers, TLS and password lengths](tests/discovery/managed/jvm/README.md) | [TLS and length results](tests/discovery/managed/jvm/results.json) |
+| `docker buildx bake wrappers` | [JVM and F# frameworks and wrappers](tests/discovery/managed/expanded/wrappers.md) | [Wrapper measurements](tests/discovery/managed/wrappers/results.json) |
+| `docker buildx bake matrix` | Validate the combined local matrix without rendering the site | `coverage/matrix.json` |
+| `docker buildx bake lengths` | First-login password sizes | [Catalog](tests/length-results.json), [Go lib/pq](tests/pq_lengths/results.json) and [additional input tests](tests/input_lengths/) |
+| `docker buildx bake input-lengths` | [Service files, connection strings, password fields, pool APIs and wrappers](tests/input_lengths/check.py) | [Driver inputs](tests/input_lengths/driver.json), [service-selected password files](tests/input_lengths/nested.json), [ODBC](tests/input_lengths/odbc.json), [JDBC and .NET](tests/input_lengths/managed.json), [application APIs](tests/input_lengths/hooks.json), [bindings](tests/input_lengths/bindings.json) |
+| `docker buildx bake pq-lengths` | [Go lib/pq file, connection string, field and factory tests](tests/pq_lengths/check.py) | [Go lib/pq results](tests/pq_lengths/results.json) |
 | `docker buildx bake combined` | Password and certificate combinations | None |
 | `docker buildx bake replace` | Pool replacement with Vault and OpenBao | None |
 | `docker buildx bake live` | Login and TLS reloads | [Live results](tests/live/results.json) |
 | `docker buildx bake extensions` | Additional pools and credential providers | Each [extension suite](tests/extensions/README.md) report |
 | `docker buildx bake spring` | [Spring Boot](tests/spring/application.properties) with and without Actuator refresh scope | [Spring results](tests/spring/results.json) |
 
-The base run includes native checks, password sizes, rotation, combined inputs and credential handoff. To refresh the supplemental evidence too, run `live`, `extensions` and `spring` before the base run. Existing `bash tests/docker.sh` and `bash tests/check.sh` commands forward to Bake.
+The standard `docker buildx bake test` runs `base`, `references`, `discovery`, `managed`, `wrappers` and `jvm` together. A catalog case selector runs only the selected base test. To replay the original managed discovery suite, use `CASES=managed docker buildx bake discovery`. To check just the additional EF Core cases, use `CASES=cs docker buildx bake managed`. The base run includes native checks, password sizes, rotation, combined inputs and credential handoff. To refresh the supplemental evidence too, run `live`, `extensions` and `spring` before the base run. Existing `bash tests/docker.sh` and `bash tests/check.sh` commands forward to Bake.
 
 The [portability workflow](.github/workflows/portability.yml) skips changes limited to Markdown files and the root license. Changes limited to `site/`, `docs/`, `assets/` and `tests/ui/` run only the site build and browser checks on AMD64 Linux. Other changes and manual runs use the full suite.
 
@@ -82,9 +94,17 @@ The full suite runs the smoke, native, Spring, site and UI suites on AMD64 and A
 
 A measured incompatibility passes a regression check when it matches the expected observation. The Python pool tests cover SQLAlchemy’s synchronous and asynchronous pools, psycopg’s AsyncConnectionPool and psycopg2’s SimpleConnectionPool. The Spring test posts to the local Actuator refresh endpoint with and without `spring.cloud.refresh.extra-refreshable=dataSource`. It checks the role on a new backend while both logins remain valid.
 
-The broader [catalog](tests/cases.json) and raw reports retain historical experiments for reproducibility. The [inventory](tests/inventory.py) describes settings and application calls. [Review each comparison](MATRIX.md) before including it in the [selection](tests/publication.py). A startup value that never changed, a password-only hook tested for a new username or a replacement written to an unrelated path cannot earn a rotation verdict. The driver pages retain setup evidence and replay commands. Settings-only tests exclude application rereads and pool changes. Pool replacement is an [anti-pattern](docs/guide/index.html#pool-replacement). The historical experiments remain available for reproduction.
+The Linux psqlODBC tests use one named DSN. Each binding has its own driver page with direct and pooled results. The [C client](tests/native/odbc/probe.c) calls `SQLConnect` with unixODBC pooling off and on. The [R client](tests/native/odbc/probe.R) compares `DBI::dbConnect` with `pool::dbPool`. The [Node.js client](tests/native/odbc/probe.js) compares `odbc.connect` with `odbc.pool`. The R and Node.js tests disable unixODBC pooling.
+
+The probes release a connection and reconnect to check backend reuse. They then hold a session open across rotation to force a new physical login. The username checks compare changing `Username` in `odbc.ini` with changing `user` in a libpq service file. The other checks replace the password file, client certificate and key, or server CA.
+
+The broader [catalog](tests/cases.json) and raw reports retain historical experiments for reproducibility. The [inventory](tests/inventory.py) describes settings and application calls. [Review each comparison](MATRIX.md) before including it in the [selection](tests/publication.py). A startup value that never changed, a password-only hook tested for a new username or a replacement written to an unrelated path cannot earn a rotation verdict. Expand a matrix row for test sources, results and replay commands. Expand **Test details** for the observed behavior and settings. Driver pages retain supporting checks and first-login evidence. Settings-only tests exclude application rereads and pool changes. Pool replacement is an [anti-pattern](docs/guide/index.html#pool-replacement). The historical experiments remain available for reproduction.
 
 The test harness uses `DATABASE_URL_FILE` to point URL-based fixtures at a connection string they read once. This variable belongs to the fixtures. The driver receives the resulting string, so an inline username still counts as a value. A callback that sets a value inside the running app must supply it on the first connection and on each new connection.
+
+The [password length audit](PASSWORD-LENGTH-AUDIT.md) lists the inputs tested and measured limits for each driver. A password stored in a service section and a password file selected by that service exercise different readers. The site build checks for a service-password measurement in each driver and connection mode that has a published service-password rotation result.
+
+The [ODBC length probes](tests/input_lengths/odbc.py) cover C, JavaScript and R in direct and pooled modes. They compare passwords stored in `odbc.ini`, passwords in service files, service-selected password files and inline connection strings. C and R also accept a separate password argument.
 
 The [catalog size tests](tests/length-results.json) supply the password through the tested driver or pool interface from the first connection. The harness keeps it out of command-line arguments and the launch environment. **Below 1 MiB** means at least one tested input has a confirmed lower limit, even when another input accepts 1 MiB. A timeout establishes only a lower bound.
 
@@ -96,7 +116,7 @@ docker buildx bake coverage
 
 ## Rebuild and test the site
 
-Run these commands in order after changing a report or template. The first runs the [publication regression tests](tests/test_publication.py), validates the recorded measurements and source fingerprints, then renders [the templates](site/) into [docs](docs/). The second tests the files in `docs/` with Chromium and WebKit. GitHub Pages serves that directory directly. The renderer and UI tests read the domain from [docs/CNAME](docs/CNAME). Keep the generated pages and sitemap with your changes.
+Run these commands in order after changing a report or template. The first runs the [publication](tests/test_publication.py) and [password length](tests/test_input_lengths.py) regression tests, validates the recorded measurements and source fingerprints, then renders [the templates](site/) into [docs](docs/). The second tests the files in `docs/` with Chromium and WebKit. GitHub Pages serves that directory directly. The renderer and UI tests read the domain from [docs/CNAME](docs/CNAME). Keep the generated pages, sitemap and [matrix test data](docs/matrix/tests.json) together. The grouped matrix is static HTML. Filters and expandable rows use the matching JSON file.
 
 ```sh
 docker buildx bake site

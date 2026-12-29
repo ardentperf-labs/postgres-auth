@@ -27,9 +27,9 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../../style.css?v=42">
+<link rel="stylesheet" href="../../style.css?v=58">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../../app.js?v=29"></script>
+<script defer src="../../app.js?v=42"></script>
 </head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
@@ -67,33 +67,135 @@
     <a class="back" href="../../matrix/?driver=scala-pgjdbc">Filter the matrix →</a>
   </div>
   <h1><img src="../../assets/scala.svg" alt="Scala" aria-hidden="true"><em>Scala</em> · pgJDBC</h1>
-  <figure class="capabilities">
+  <p class="lead">For username changes, leave the username out of the app’s settings and let the <a href="../../matrix/?driver=scala-pgjdbc#lookup-managed-scala-direct-user-default">service file</a> supply it.</p>
+  <figure class="capabilities" id="rotation">
     <table aria-label="Credential rotation by connection mode">
       <colgroup><col></colgroup><colgroup span="4"></colgroup><colgroup span="4"></colgroup>
       <thead><tr><th rowspan="2" scope="col">Mode</th>
         <th colspan="4" scope="colgroup">Settings only</th><th colspan="4" scope="colgroup">Application code</th>
       </tr><tr><th scope="col"><span>Username</span></th><th scope="col"><span>Password</span></th><th scope="col"><span>Certificate</span></th><th scope="col"><span>Server CA</span></th><th scope="col"><span>Username</span></th><th scope="col"><span>Password</span></th><th scope="col"><span>Certificate</span></th><th scope="col"><span>Server CA</span></th></tr></thead>
-      <tbody><tr data-group="scala" data-connection="direct"><th scope="row" title="Direct">Direct</th><td title="Direct · Settings only · Username · Working example"><a href="#direct-scala-service-user" aria-label="Direct · Settings only · Username · Working example">✓</a></td><td title="Direct · Settings only · Password · Working example"><a href="#direct-scala-password" aria-label="Direct · Settings only · Password · Working example">✓</a></td><td title="Direct · Settings only · Certificate · Working example"><a href="#direct-scala-cert" aria-label="Direct · Settings only · Certificate · Working example">✓</a></td><td title="Direct · Settings only · Server CA · Working example"><a href="#direct-scala-trust" aria-label="Direct · Settings only · Server CA · Working example">✓</a></td><td title="Direct · Application code · Username · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Username · Assumed support">✓</a></td><td title="Direct · Application code · Password · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Password · Assumed support">✓</a></td><td title="Direct · Application code · Certificate · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Certificate · Assumed support">✓</a></td><td title="Direct · Application code · Server CA · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Server CA · Assumed support">✓</a></td></tr><tr data-group="scala" data-connection="pooled"><th scope="row" title="HikariCP">Hikari<wbr>CP</th><td title="HikariCP · Settings only · Username · Working example"><a href="#pooled-scala-service-user" aria-label="HikariCP · Settings only · Username · Working example">✓</a></td><td title="HikariCP · Settings only · Password · Working example"><a href="#pooled-scala-password" aria-label="HikariCP · Settings only · Password · Working example">✓</a></td><td title="HikariCP · Settings only · Certificate · Working example"><a href="#pooled-scala-cert" aria-label="HikariCP · Settings only · Certificate · Working example">✓</a></td><td title="HikariCP · Settings only · Server CA · Working example"><a href="#pooled-scala-trust" aria-label="HikariCP · Settings only · Server CA · Working example">✓</a></td><td title="HikariCP · Application code · Username · Working example"><a href="#update-scala-username" aria-label="HikariCP · Application code · Username · Working example">✓</a></td><td title="HikariCP · Application code · Password · Working example"><a href="#update-scala-password" aria-label="HikariCP · Application code · Password · Working example">✓</a></td><td title="HikariCP · Application code · Certificate · Working example"><a href="#provider-scala-cert" aria-label="HikariCP · Application code · Certificate · Working example">✓</a></td><td title="HikariCP · Application code · Server CA · No working example in the matrix"><span role="img" aria-label="HikariCP · Application code · Server CA · No working example in the matrix">✕</span></td></tr></tbody>
+      <tbody><tr data-group="scala" data-connection="direct"><th scope="row" title="Direct">Direct</th><td title="Direct · Settings only · Username · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=direct&amp;rotation=username&amp;category=connection-configuration" aria-label="Direct · Settings only · Username · All passed">✓</a></td><td title="Direct · Settings only · Password · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=direct&amp;rotation=password&amp;category=connection-configuration" aria-label="Direct · Settings only · Password · All passed">✓</a></td><td title="Direct · Settings only · Certificate · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=direct&amp;rotation=certificate&amp;category=connection-configuration" aria-label="Direct · Settings only · Certificate · All passed">✓</a></td><td title="Direct · Settings only · Server CA · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=direct&amp;rotation=server-ca&amp;category=connection-configuration" aria-label="Direct · Settings only · Server CA · All passed">✓</a></td><td title="Direct · Application code · Username · No qualifying test"><span class="untested" role="img" aria-label="Direct · Application code · Username · No qualifying test">—</span></td><td title="Direct · Application code · Password · No qualifying test"><span class="untested" role="img" aria-label="Direct · Application code · Password · No qualifying test">—</span></td><td title="Direct · Application code · Certificate · No qualifying test"><span class="untested" role="img" aria-label="Direct · Application code · Certificate · No qualifying test">—</span></td><td title="Direct · Application code · Server CA · No qualifying test"><span class="untested" role="img" aria-label="Direct · Application code · Server CA · No qualifying test">—</span></td></tr><tr data-group="scala" data-connection="pooled"><th scope="row" title="Agroal">Agroal</th><td title="Agroal · Settings only · Username · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=agroal&amp;rotation=username&amp;category=connection-configuration" aria-label="Agroal · Settings only · Username · All passed">✓</a></td><td title="Agroal · Settings only · Password · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=agroal&amp;rotation=password&amp;category=connection-configuration" aria-label="Agroal · Settings only · Password · All passed">✓</a></td><td title="Agroal · Settings only · Certificate · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=agroal&amp;rotation=certificate&amp;category=connection-configuration" aria-label="Agroal · Settings only · Certificate · All passed">✓</a></td><td title="Agroal · Settings only · Server CA · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=agroal&amp;rotation=server-ca&amp;category=connection-configuration" aria-label="Agroal · Settings only · Server CA · All passed">✓</a></td><td title="Agroal · Application code · Username · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=agroal&amp;rotation=username&amp;q=application-code" aria-label="Agroal · Application code · Username · All passed">✓</a></td><td title="Agroal · Application code · Password · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=agroal&amp;rotation=password&amp;q=application-code" aria-label="Agroal · Application code · Password · All passed">✓</a></td><td title="Agroal · Application code · Certificate · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=agroal&amp;rotation=certificate&amp;q=application-code" aria-label="Agroal · Application code · Certificate · All passed">✓</a></td><td title="Agroal · Application code · Server CA · No qualifying test"><span class="untested" role="img" aria-label="Agroal · Application code · Server CA · No qualifying test">—</span></td></tr><tr data-group="scala" data-connection="pooled"><th scope="row" title="c3p0">c3p0</th><td title="c3p0 · Settings only · Username · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=c3p0&amp;rotation=username&amp;category=connection-configuration" aria-label="c3p0 · Settings only · Username · All passed">✓</a></td><td title="c3p0 · Settings only · Password · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=c3p0&amp;rotation=password&amp;category=connection-configuration" aria-label="c3p0 · Settings only · Password · All passed">✓</a></td><td title="c3p0 · Settings only · Certificate · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=c3p0&amp;rotation=certificate&amp;category=connection-configuration" aria-label="c3p0 · Settings only · Certificate · All passed">✓</a></td><td title="c3p0 · Settings only · Server CA · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=c3p0&amp;rotation=server-ca&amp;category=connection-configuration" aria-label="c3p0 · Settings only · Server CA · All passed">✓</a></td><td title="c3p0 · Application code · Username · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=c3p0&amp;rotation=username&amp;q=application-code" aria-label="c3p0 · Application code · Username · All passed">✓</a></td><td title="c3p0 · Application code · Password · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=c3p0&amp;rotation=password&amp;q=application-code" aria-label="c3p0 · Application code · Password · All passed">✓</a></td><td title="c3p0 · Application code · Certificate · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=c3p0&amp;rotation=certificate&amp;q=application-code" aria-label="c3p0 · Application code · Certificate · All passed">✓</a></td><td title="c3p0 · Application code · Server CA · No qualifying test"><span class="untested" role="img" aria-label="c3p0 · Application code · Server CA · No qualifying test">—</span></td></tr><tr data-group="scala" data-connection="pooled"><th scope="row" title="Commons DBCP 2">Commons DBCP 2</th><td title="Commons DBCP 2 · Settings only · Username · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=commons-dbcp-2&amp;rotation=username&amp;category=connection-configuration" aria-label="Commons DBCP 2 · Settings only · Username · All passed">✓</a></td><td title="Commons DBCP 2 · Settings only · Password · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=commons-dbcp-2&amp;rotation=password&amp;category=connection-configuration" aria-label="Commons DBCP 2 · Settings only · Password · All passed">✓</a></td><td title="Commons DBCP 2 · Settings only · Certificate · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=commons-dbcp-2&amp;rotation=certificate&amp;category=connection-configuration" aria-label="Commons DBCP 2 · Settings only · Certificate · All passed">✓</a></td><td title="Commons DBCP 2 · Settings only · Server CA · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=commons-dbcp-2&amp;rotation=server-ca&amp;category=connection-configuration" aria-label="Commons DBCP 2 · Settings only · Server CA · All passed">✓</a></td><td title="Commons DBCP 2 · Application code · Username · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=commons-dbcp-2&amp;rotation=username&amp;q=application-code" aria-label="Commons DBCP 2 · Application code · Username · All passed">✓</a></td><td title="Commons DBCP 2 · Application code · Password · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=commons-dbcp-2&amp;rotation=password&amp;q=application-code" aria-label="Commons DBCP 2 · Application code · Password · All passed">✓</a></td><td title="Commons DBCP 2 · Application code · Certificate · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=commons-dbcp-2&amp;rotation=certificate&amp;q=application-code" aria-label="Commons DBCP 2 · Application code · Certificate · All passed">✓</a></td><td title="Commons DBCP 2 · Application code · Server CA · No qualifying test"><span class="untested" role="img" aria-label="Commons DBCP 2 · Application code · Server CA · No qualifying test">—</span></td></tr><tr data-group="scala" data-connection="pooled"><th scope="row" title="HikariCP">Hikari<wbr>CP</th><td title="HikariCP · Settings only · Username · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=hikaricp&amp;rotation=username&amp;category=connection-configuration" aria-label="HikariCP · Settings only · Username · All passed">✓</a></td><td title="HikariCP · Settings only · Password · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=hikaricp&amp;rotation=password&amp;category=connection-configuration" aria-label="HikariCP · Settings only · Password · All passed">✓</a></td><td title="HikariCP · Settings only · Certificate · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=hikaricp&amp;rotation=certificate&amp;category=connection-configuration" aria-label="HikariCP · Settings only · Certificate · All passed">✓</a></td><td title="HikariCP · Settings only · Server CA · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=hikaricp&amp;rotation=server-ca&amp;category=connection-configuration" aria-label="HikariCP · Settings only · Server CA · All passed">✓</a></td><td title="HikariCP · Application code · Username · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=hikaricp&amp;rotation=username&amp;q=application-code" aria-label="HikariCP · Application code · Username · All passed">✓</a></td><td title="HikariCP · Application code · Password · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=hikaricp&amp;rotation=password&amp;q=application-code" aria-label="HikariCP · Application code · Password · All passed">✓</a></td><td title="HikariCP · Application code · Certificate · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=hikaricp&amp;rotation=certificate&amp;q=application-code" aria-label="HikariCP · Application code · Certificate · All passed">✓</a></td><td title="HikariCP · Application code · Server CA · No qualifying test"><span class="untested" role="img" aria-label="HikariCP · Application code · Server CA · No qualifying test">—</span></td></tr><tr data-group="scala" data-connection="pooled"><th scope="row" title="HikariCP (Slick)">Hikari<wbr>CP (Slick)</th><td title="HikariCP (Slick) · Settings only · Username · Mixed results"><a class="mixed" href="../../matrix/?driver=scala-pgjdbc&amp;mode=hikaricp-slick&amp;rotation=username&amp;category=connection-configuration" aria-label="HikariCP (Slick) · Settings only · Username · Mixed results">●</a></td><td title="HikariCP (Slick) · Settings only · Password · Mixed results"><a class="mixed" href="../../matrix/?driver=scala-pgjdbc&amp;mode=hikaricp-slick&amp;rotation=password&amp;category=connection-configuration" aria-label="HikariCP (Slick) · Settings only · Password · Mixed results">●</a></td><td title="HikariCP (Slick) · Settings only · Certificate · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=hikaricp-slick&amp;rotation=certificate&amp;category=connection-configuration" aria-label="HikariCP (Slick) · Settings only · Certificate · All passed">✓</a></td><td title="HikariCP (Slick) · Settings only · Server CA · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=hikaricp-slick&amp;rotation=server-ca&amp;category=connection-configuration" aria-label="HikariCP (Slick) · Settings only · Server CA · All passed">✓</a></td><td title="HikariCP (Slick) · Application code · Username · No qualifying test"><span class="untested" role="img" aria-label="HikariCP (Slick) · Application code · Username · No qualifying test">—</span></td><td title="HikariCP (Slick) · Application code · Password · No qualifying test"><span class="untested" role="img" aria-label="HikariCP (Slick) · Application code · Password · No qualifying test">—</span></td><td title="HikariCP (Slick) · Application code · Certificate · No qualifying test"><span class="untested" role="img" aria-label="HikariCP (Slick) · Application code · Certificate · No qualifying test">—</span></td><td title="HikariCP (Slick) · Application code · Server CA · No qualifying test"><span class="untested" role="img" aria-label="HikariCP (Slick) · Application code · Server CA · No qualifying test">—</span></td></tr><tr data-group="scala" data-connection="pooled"><th scope="row" title="PGPoolingDataSource">PGPooling<wbr>Data<wbr>Source</th><td title="PGPoolingDataSource · Settings only · Username · All failed"><a class="fails" href="../../matrix/?driver=scala-pgjdbc&amp;mode=pgpoolingdatasource&amp;rotation=username&amp;category=connection-configuration" aria-label="PGPoolingDataSource · Settings only · Username · All failed">✕</a></td><td title="PGPoolingDataSource · Settings only · Password · Mixed results"><a class="mixed" href="../../matrix/?driver=scala-pgjdbc&amp;mode=pgpoolingdatasource&amp;rotation=password&amp;category=connection-configuration" aria-label="PGPoolingDataSource · Settings only · Password · Mixed results">●</a></td><td title="PGPoolingDataSource · Settings only · Certificate · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=pgpoolingdatasource&amp;rotation=certificate&amp;category=connection-configuration" aria-label="PGPoolingDataSource · Settings only · Certificate · All passed">✓</a></td><td title="PGPoolingDataSource · Settings only · Server CA · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=pgpoolingdatasource&amp;rotation=server-ca&amp;category=connection-configuration" aria-label="PGPoolingDataSource · Settings only · Server CA · All passed">✓</a></td><td title="PGPoolingDataSource · Application code · Username · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=pgpoolingdatasource&amp;rotation=username&amp;q=application-code" aria-label="PGPoolingDataSource · Application code · Username · All passed">✓</a></td><td title="PGPoolingDataSource · Application code · Password · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=pgpoolingdatasource&amp;rotation=password&amp;q=application-code" aria-label="PGPoolingDataSource · Application code · Password · All passed">✓</a></td><td title="PGPoolingDataSource · Application code · Certificate · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=pgpoolingdatasource&amp;rotation=certificate&amp;q=application-code" aria-label="PGPoolingDataSource · Application code · Certificate · All passed">✓</a></td><td title="PGPoolingDataSource · Application code · Server CA · No qualifying test"><span class="untested" role="img" aria-label="PGPoolingDataSource · Application code · Server CA · No qualifying test">—</span></td></tr><tr data-group="scala" data-connection="pooled"><th scope="row" title="Tomcat JDBC Pool">Tomcat JDBC Pool</th><td title="Tomcat JDBC Pool · Settings only · Username · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=tomcat-jdbc-pool&amp;rotation=username&amp;category=connection-configuration" aria-label="Tomcat JDBC Pool · Settings only · Username · All passed">✓</a></td><td title="Tomcat JDBC Pool · Settings only · Password · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=tomcat-jdbc-pool&amp;rotation=password&amp;category=connection-configuration" aria-label="Tomcat JDBC Pool · Settings only · Password · All passed">✓</a></td><td title="Tomcat JDBC Pool · Settings only · Certificate · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=tomcat-jdbc-pool&amp;rotation=certificate&amp;category=connection-configuration" aria-label="Tomcat JDBC Pool · Settings only · Certificate · All passed">✓</a></td><td title="Tomcat JDBC Pool · Settings only · Server CA · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=tomcat-jdbc-pool&amp;rotation=server-ca&amp;category=connection-configuration" aria-label="Tomcat JDBC Pool · Settings only · Server CA · All passed">✓</a></td><td title="Tomcat JDBC Pool · Application code · Username · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=tomcat-jdbc-pool&amp;rotation=username&amp;q=application-code" aria-label="Tomcat JDBC Pool · Application code · Username · All passed">✓</a></td><td title="Tomcat JDBC Pool · Application code · Password · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=tomcat-jdbc-pool&amp;rotation=password&amp;q=application-code" aria-label="Tomcat JDBC Pool · Application code · Password · All passed">✓</a></td><td title="Tomcat JDBC Pool · Application code · Certificate · All passed"><a class="works" href="../../matrix/?driver=scala-pgjdbc&amp;mode=tomcat-jdbc-pool&amp;rotation=certificate&amp;q=application-code" aria-label="Tomcat JDBC Pool · Application code · Certificate · All passed">✓</a></td><td title="Tomcat JDBC Pool · Application code · Server CA · No qualifying test"><span class="untested" role="img" aria-label="Tomcat JDBC Pool · Application code · Server CA · No qualifying test">—</span></td></tr></tbody>
     </table>
-    <figcaption>Settings only assumes the app loads its settings once at startup. The driver must pick up the change through the original reference on a new connection.<br>
-      <span class="tested">✓</span> Working example in the matrix.
-      <span class="assumed">✓</span> Assumed for direct connections with application code.
-      <span class="unproven">✕</span> No working example in the matrix, including untested cases.</figcaption>
+    <figcaption><span><b class="works">✓</b> All passed</span> <span><b class="mixed">●</b> Mixed results</span> <span><b class="fails">✕</b> All failed</span> <span><b class="untested">—</b> No qualifying test</span><br>
+      Select a result to see the tests. Settings only assumes the app loads its settings once at startup. <a href="#direct-inputs">Direct connections with application code</a> are assumed to work and aren’t tested separately.</figcaption>
   </figure>
-  <p class="lead">HikariCP 7.0.2 · pgJDBC 42.7.15</p>
+  <p class="driver-note">Slick reread login files with jdbcUrl or url. PGSimpleDataSource captured the original login with properties.url. ScalikeJDBC’s authenticated checkout supplied a fixed password that overrode the password file. <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/discovery/managed/wrappers/results.json">Test results</a></p>
   <div class="contents">
     <nav aria-labelledby="contents-title">
       <strong id="contents-title">On this page</strong>
-      <ol><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#rotation">Rotation results</a></li><li><a href="#precedence">How the driver selects the role</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#app-credentials">Rotating credentials in application code</a></li></ol>
+      <ol><li><a href="#interfaces">API test coverage</a></li><li><a href="#precedence">Credential precedence</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li></ol>
     </nav>
   </div>
 
-  <h2 id="interfaces">Connection interfaces</h2>
-  <p>A connection interface is how an app asks a driver or pool for a connection to Postgres.</p>
-  <p><code>DriverManager.getConnection / DataSource.getConnection</code></p>
+  <section class="api-coverage app-providers">
+    <h2 id="interfaces">API test coverage</h2>
+    <p><a class="api-docs" href="https://jdbc.postgresql.org/documentation/publicapi/index.html">Driver API documentation ↗</a> ·
+      <a href="../../guide/#callbacks">How these APIs work</a></p>
+    <p class="versions">HikariCP 7.0.2 · pgJDBC 42.7.15 · Agroal 3.3 · c3p0 0.15.1 · Commons DBCP 2.14.0 · Slick 3.6.1 · Tomcat JDBC Pool 11.0.30</p>
+    <p>Each column lists everything tested, including failed rotations. Select an input or pool to see the combinations and results.</p>
+    <h3>Connection configuration</h3>
+    <table class="api-table" aria-label="Implicit input"><thead><tr>
+      <th scope="col">Implicit input</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.pgpass"><code>$HOME/.pgpass</code></a></td>
 
-  <dl class="choices"><dt>JDBC URL<small>String / String + env</small></dt><dd><div>By reference · <a href="#direct-scala-cert">Cert + key paths</a>, <a href="#direct-scala-password">PGPASSFILE</a>, <a href="#direct-scala-service">Service + pgpass</a>, <a href="#direct-scala-trust">Root CA path</a>, <a href="#direct-scala-service-user">Service user</a></div><div>By value · <a href="#direct-scala-password-user">Inline user + PGPASSFILE</a></div></dd></dl>
-  <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
+        <td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.pgpass&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.pgpass&amp;mode=agroal">Agroal</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.pgpass&amp;mode=c3p0">c3p0</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.pgpass&amp;mode=commons-dbcp-2">Commons DBCP 2</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.pgpass&amp;mode=hikaricp">HikariCP</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.pgpass&amp;mode=pgpoolingdatasource">PGPoolingDataSource</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.pgpass&amp;mode=tomcat-jdbc-pool">Tomcat JDBC Pool</a></td>
+        <td class="tested-credentials">Password</td></tr><tr><td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Fpostgresql.crt"><code>$HOME/.postgresql/postgresql.crt</code></a></td>
+
+        <td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Fpostgresql.crt&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Fpostgresql.crt&amp;mode=agroal">Agroal</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Fpostgresql.crt&amp;mode=c3p0">c3p0</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Fpostgresql.crt&amp;mode=commons-dbcp-2">Commons DBCP 2</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Fpostgresql.crt&amp;mode=hikaricp">HikariCP</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Fpostgresql.crt&amp;mode=pgpoolingdatasource">PGPoolingDataSource</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Fpostgresql.crt&amp;mode=tomcat-jdbc-pool">Tomcat JDBC Pool</a></td>
+        <td class="tested-credentials">Client cert</td></tr><tr><td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Froot.crt"><code>$HOME/.postgresql/root.crt</code></a></td>
+
+        <td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Froot.crt&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Froot.crt&amp;mode=agroal">Agroal</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Froot.crt&amp;mode=c3p0">c3p0</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Froot.crt&amp;mode=commons-dbcp-2">Commons DBCP 2</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Froot.crt&amp;mode=hikaricp">HikariCP</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Froot.crt&amp;mode=pgpoolingdatasource">PGPoolingDataSource</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Froot.crt&amp;mode=tomcat-jdbc-pool">Tomcat JDBC Pool</a></td>
+        <td class="tested-credentials">Server CA</td></tr><tr><td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=env%3A%20%24PGPASSFILE"><code>$PGPASSFILE</code></a></td>
+
+        <td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=env%3A%20%24PGPASSFILE&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=env%3A%20%24PGPASSFILE&amp;mode=agroal">Agroal</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=env%3A%20%24PGPASSFILE&amp;mode=c3p0">c3p0</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=env%3A%20%24PGPASSFILE&amp;mode=commons-dbcp-2">Commons DBCP 2</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=env%3A%20%24PGPASSFILE&amp;mode=hikaricp">HikariCP</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=env%3A%20%24PGPASSFILE&amp;mode=hikaricp-slick">HikariCP (Slick)</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=env%3A%20%24PGPASSFILE&amp;mode=pgpoolingdatasource">PGPoolingDataSource</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=env%3A%20%24PGPASSFILE&amp;mode=tomcat-jdbc-pool">Tomcat JDBC Pool</a></td>
+        <td class="tested-credentials">Password</td></tr><tr><td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSYSCONFDIR"><code>$PGSYSCONFDIR</code></a></td>
+
+        <td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSYSCONFDIR&amp;mode=agroal">Agroal</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSYSCONFDIR&amp;mode=c3p0">c3p0</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSYSCONFDIR&amp;mode=commons-dbcp-2">Commons DBCP 2</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSYSCONFDIR&amp;mode=hikaricp">HikariCP</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSYSCONFDIR&amp;mode=pgpoolingdatasource">PGPoolingDataSource</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSYSCONFDIR&amp;mode=tomcat-jdbc-pool">Tomcat JDBC Pool</a></td>
+        <td class="tested-credentials">Username</td></tr><tr><td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=prop%3A%20org.postgresql.pgpassfile"><code>org.postgresql.pgpassfile</code></a></td>
+
+        <td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=prop%3A%20org.postgresql.pgpassfile&amp;mode=agroal">Agroal</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=prop%3A%20org.postgresql.pgpassfile&amp;mode=c3p0">c3p0</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=prop%3A%20org.postgresql.pgpassfile&amp;mode=commons-dbcp-2">Commons DBCP 2</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=prop%3A%20org.postgresql.pgpassfile&amp;mode=hikaricp">HikariCP</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=prop%3A%20org.postgresql.pgpassfile&amp;mode=pgpoolingdatasource">PGPoolingDataSource</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=prop%3A%20org.postgresql.pgpassfile&amp;mode=tomcat-jdbc-pool">Tomcat JDBC Pool</a></td>
+        <td class="tested-credentials">Password</td></tr><tr><td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=prop%3A%20org.postgresql.pgservicefile"><code>org.postgresql.pgservicefile</code></a></td>
+
+        <td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=prop%3A%20org.postgresql.pgservicefile&amp;mode=agroal">Agroal</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=prop%3A%20org.postgresql.pgservicefile&amp;mode=c3p0">c3p0</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=prop%3A%20org.postgresql.pgservicefile&amp;mode=commons-dbcp-2">Commons DBCP 2</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=prop%3A%20org.postgresql.pgservicefile&amp;mode=hikaricp">HikariCP</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=prop%3A%20org.postgresql.pgservicefile&amp;mode=pgpoolingdatasource">PGPoolingDataSource</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=prop%3A%20org.postgresql.pgservicefile&amp;mode=tomcat-jdbc-pool">Tomcat JDBC Pool</a></td>
+        <td class="tested-credentials">Username</td></tr></tbody></table>
+    <table class="api-table" aria-label="Function or property"><thead><tr>
+      <th scope="col">Function or property</th><th scope="col">Input types</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20AgroalConnectionFactoryConfigurationSupplier.jdbcUrl()"><code>AgroalConnectionFactoryConfigurationSupplier.jdbcUrl()</code></a></td>
+        <td>URL</td>
+        <td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20AgroalConnectionFactoryConfigurationSupplier.jdbcUrl()&amp;mode=agroal">Agroal</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20BasicDataSource.setUrl()"><code>BasicDataSource.setUrl()</code></a></td>
+        <td>URL</td>
+        <td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20BasicDataSource.setUrl()&amp;mode=commons-dbcp-2">Commons DBCP 2</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20ComboPooledDataSource.setJdbcUrl()"><code>ComboPooledDataSource.setJdbcUrl()</code></a></td>
+        <td>URL</td>
+        <td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20ComboPooledDataSource.setJdbcUrl()&amp;mode=c3p0">c3p0</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20Database.forConfig()"><code>Database.forConfig()</code></a></td>
+        <td>Options object, URL</td>
+        <td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20Database.forConfig()&amp;mode=hikaricp-slick">HikariCP (Slick)</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20DataSource.setUrl()"><code>DataSource.setUrl()</code></a></td>
+        <td>URL</td>
+        <td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20DataSource.setUrl()&amp;mode=tomcat-jdbc-pool">Tomcat JDBC Pool</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20DriverManager.getConnection()"><code>DriverManager.getConnection()</code></a></td>
+        <td>URL</td>
+        <td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20DriverManager.getConnection()&amp;mode=direct">Direct</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20HikariConfig.setJdbcUrl()"><code>HikariConfig.setJdbcUrl()</code></a></td>
+        <td>URL</td>
+        <td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20HikariConfig.setJdbcUrl()&amp;mode=hikaricp">HikariCP</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20PGPoolingDataSource.setURL()"><code>PGPoolingDataSource.setURL()</code></a></td>
+        <td>URL</td>
+        <td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-configuration&amp;channel=func%3A%20PGPoolingDataSource.setURL()&amp;mode=pgpoolingdatasource">PGPoolingDataSource</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr></tbody></table><div class="callback-list" id="app-credentials"><h3 data-kind="supply"><svg class="api-symbol" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><title>Credential callback</title><path d="M11 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0h10v4m-4-4v3"/></svg> Credential callback</h3>
+      <table class="api-table" aria-label="Function or property"><thead><tr>
+      <th scope="col">Function or property</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=credential-callback&amp;channel=func%3A%20AgroalSecurityProvider()"><code>AgroalSecurityProvider()</code></a></td>
+
+        <td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=credential-callback&amp;channel=func%3A%20AgroalSecurityProvider()&amp;mode=agroal">Agroal</a></td>
+        <td class="tested-credentials">Username, Password, Client cert</td></tr><tr><td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=credential-callback&amp;channel=func%3A%20AuthenticationPlugin.getPassword()"><code>AuthenticationPlugin.getPassword()</code></a></td>
+
+        <td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=credential-callback&amp;channel=func%3A%20AuthenticationPlugin.getPassword()&amp;mode=hikaricp">HikariCP</a></td>
+        <td class="tested-credentials">Password</td></tr><tr><td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=credential-callback&amp;channel=func%3A%20setCredentialsProvider()"><code>setCredentialsProvider()</code></a></td>
+
+        <td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=credential-callback&amp;channel=func%3A%20setCredentialsProvider()&amp;mode=hikaricp">HikariCP</a></td>
+        <td class="tested-credentials">Username, Password</td></tr></tbody></table><h3 data-kind="factory"><svg class="api-symbol" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><title>Connection factory</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 6.5h7M17.5 3v7"/></svg> Connection factory</h3>
+      <table class="api-table" aria-label="Function or property"><thead><tr>
+      <th scope="col">Function or property</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-factory&amp;channel=func%3A%20BasicDataSource.createConnectionFactory()"><code>BasicDataSource.createConnectionFactory()</code></a></td>
+
+        <td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-factory&amp;channel=func%3A%20BasicDataSource.createConnectionFactory()&amp;mode=commons-dbcp-2">Commons DBCP 2</a></td>
+        <td class="tested-credentials">Username, Password, Client cert</td></tr><tr><td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-factory&amp;channel=func%3A%20DataSource.setDataSource()"><code>DataSource.setDataSource()</code></a></td>
+
+        <td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-factory&amp;channel=func%3A%20DataSource.setDataSource()&amp;mode=tomcat-jdbc-pool">Tomcat JDBC Pool</a></td>
+        <td class="tested-credentials">Username, Password, Client cert</td></tr><tr><td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-factory&amp;channel=func%3A%20DataSources.pooledDataSource()"><code>DataSources.pooledDataSource()</code></a></td>
+
+        <td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-factory&amp;channel=func%3A%20DataSources.pooledDataSource()&amp;mode=c3p0">c3p0</a></td>
+        <td class="tested-credentials">Username, Password, Client cert</td></tr><tr><td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-factory&amp;channel=func%3A%20HikariConfig.setDataSource()"><code>HikariConfig.setDataSource()</code></a></td>
+
+        <td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-factory&amp;channel=func%3A%20HikariConfig.setDataSource()&amp;mode=hikaricp">HikariCP</a></td>
+        <td class="tested-credentials">Username, Password, Client cert</td></tr><tr><td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-factory&amp;channel=func%3A%20PGPoolingDataSource.createConnectionPool()"><code>PGPoolingDataSource.createConnectionPool()</code></a></td>
+
+        <td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-factory&amp;channel=func%3A%20PGPoolingDataSource.createConnectionPool()&amp;mode=pgpoolingdatasource">PGPoolingDataSource</a></td>
+        <td class="tested-credentials">Username, Password, Client cert</td></tr></tbody></table><h3 data-kind="update"><svg class="api-symbol" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><title>Runtime credential update</title><path d="M4 15 16 3l5 5-12 12-6 1zM13 6l5 5"/></svg> Runtime credential update</h3>
+      <table class="api-table" aria-label="Function or property"><thead><tr>
+      <th scope="col">Function or property</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=runtime-credential-update&amp;channel=func%3A%20HikariConfigMXBean.setCredentials()"><code>HikariConfigMXBean.setCredentials()</code></a></td>
+
+        <td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=runtime-credential-update&amp;channel=func%3A%20HikariConfigMXBean.setCredentials()&amp;mode=hikaricp">HikariCP</a></td>
+        <td class="tested-credentials">Username, Password</td></tr></tbody></table><h3 data-kind="checkout"><svg class="api-symbol" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><title>Connection pool checkout arguments</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 10l8.5-8.5H15M22.5 1.5V9"/></svg> Connection pool checkout arguments</h3>
+      <table class="api-table" aria-label="Function or property"><thead><tr>
+      <th scope="col">Function or property</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-pool-checkout-arguments&amp;channel=func%3A%20getConnection()"><code>getConnection()</code></a></td>
+
+        <td><a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-pool-checkout-arguments&amp;channel=func%3A%20getConnection()&amp;mode=c3p0">c3p0</a> · <a href="../../matrix/?driver=scala-pgjdbc&amp;category=connection-pool-checkout-arguments&amp;channel=func%3A%20getConnection()&amp;mode=tomcat-jdbc-pool">Tomcat JDBC Pool</a></td>
+        <td class="tested-credentials">Username, Password</td></tr></tbody></table></div>
+    <p><a href="../../matrix/?q=application-code&amp;driver=scala-pgjdbc">Compare application code tests →</a></p>
+    <p id="direct-inputs"><strong>Direct connections with application code.</strong>
+      The app opens a connection when it needs one and closes it when done.
+      Each time, it can supply the current username and password and build a fresh TLS context
+      with the current client certificate, private key and server CA.
+      We don’t test each combination individually.</p>
+    <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
+          <p><code>DriverManager.getConnection / DataSource.getConnection</code></p>
+
           <div class="record"><details id="direct-scala-password-user" class="observation" data-mode="direct">
    <summary><span>Inline user + PGPASSFILE<small><span class="trial-mode">Direct</span>JDBC URL</small></span></summary>
    <div class="record">
@@ -121,154 +223,12 @@ PGPASSFILE=/run/postgres/pgpass
     <div class="replay"><code>CASES=&quot;pooled-scala-password-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></details>
-  <h2 id="rotation">Rotation results</h2>
-  <div id="observations">
-    <div class="mode-picker" role="group" aria-label="Connection mode" hidden>
-      <label><select aria-label="Connection mode"><option value="">All connection modes</option><option value="direct">Direct</option><option value="hikaricp">HikariCP</option></select></label>
-      <button type="button" value="" aria-pressed="true">All</button>
-      <button type="button" value="direct" aria-pressed="false">Direct</button><button type="button" value="hikaricp" aria-pressed="false">HikariCP</button>
-    </div>
-    <section class="result-field"><h3 id="certificate">Certificate</h3><div class="trial-group" data-label="All modes"><details id="direct-scala-cert" class="observation" data-mode="direct">
-   <summary><span>Cert + key paths<small><span class="trial-mode">Direct</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. The client certificate is PEM. The private key is unencrypted PKCS#8 in DER format.</p>
 
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8</code></pre>
-    <div class="proof-links"><a href="#direct-scala-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.scala">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2294-L2307">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-scala-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-scala-cert" class="observation" data-mode="hikaricp">
-   <summary><span>Cert + key paths<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. The client certificate is PEM. The private key is unencrypted PKCS#8 in DER format.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8</code></pre>
-    <div class="proof-links"><a href="#pooled-scala-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.scala">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2294-L2307">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-scala-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></section><section class="result-field"><h3 id="password">Password</h3><div class="trial-group" data-label="All modes"><details id="direct-scala-password" class="observation" data-mode="direct">
-   <summary><span>PGPASSFILE<small><span class="trial-mode">Direct</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Omit the inline password. Match the host, port, database and role in the password file.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-PGPASSFILE=/run/postgres/pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-scala-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.scala">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2308-L2323">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-scala-password&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-scala-password" class="observation" data-mode="hikaricp">
-   <summary><span>PGPASSFILE<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Omit the inline password. Match the host, port, database and role in the password file.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=app&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-PGPASSFILE=/run/postgres/pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-scala-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.scala">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2308-L2323">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-scala-password&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="All modes"><details id="direct-scala-service" class="observation" data-mode="direct">
-   <summary><span>Service + pgpass<small><span class="trial-mode">Direct</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-PGSERVICEFILE=/run/postgres/pg_service.conf
-PGPASSFILE=/run/postgres/pgpass
-
-# pg_service.conf
-[rotation]
-user=app
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-scala-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.scala">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2324-L2339">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-scala-service&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-scala-service" class="observation" data-mode="hikaricp">
-   <summary><span>Service + pgpass<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-PGSERVICEFILE=/run/postgres/pg_service.conf
-PGPASSFILE=/run/postgres/pgpass
-
-# pg_service.conf
-[rotation]
-user=app
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-scala-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.scala">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2324-L2339">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-scala-service&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></section><section class="result-field"><h3 id="username">Username</h3><div class="trial-group" data-label="All modes"><details id="direct-scala-service-user" class="observation" data-mode="direct">
-   <summary><span>Service user<small><span class="trial-mode">Direct</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate OpenBao and Vault trials with two new login pairs used the replacement role.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-PGSERVICEFILE=/run/postgres/pg_service.conf
-PGPASSFILE=/run/postgres/pgpass
-
-# pg_service.conf
-[rotation]
-user=app
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-scala-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.scala">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2324-L2339">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-scala-service-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-scala-service-user" class="observation" data-mode="hikaricp">
-   <summary><span>Service user<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate OpenBao and Vault trials with two new login pairs used the replacement role.</p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-PGSERVICEFILE=/run/postgres/pg_service.conf
-PGPASSFILE=/run/postgres/pgpass
-
-# pg_service.conf
-[rotation]
-user=app
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-scala-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.scala">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2324-L2339">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-scala-service-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></section><section class="result-field"><h3 id="server-ca">Server CA</h3><div class="trial-group" data-label="All modes"><details id="direct-scala-trust" class="observation" data-mode="direct">
-   <summary><span>Root CA path<small><span class="trial-mode">Direct</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8</code></pre>
-    <div class="proof-links"><a href="#direct-scala-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.scala">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2294-L2307">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-scala-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-scala-trust" class="observation" data-mode="hikaricp">
-   <summary><span>Root CA path<small><span class="trial-mode">HikariCP</span>JDBC URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
-
-    <pre><code>jdbc:postgresql://127.0.0.1:5432/postgres?user=reader&amp;sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.pk8</code></pre>
-    <div class="proof-links"><a href="#pooled-scala-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/Rotation.scala">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2294-L2307">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-scala-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></section>
-  </div>
-
-  <section class="precedence"><h2 id="precedence">How the driver selects the role</h2><dl class="choices"><dt>Role selection</dt><dd>The password file matches the requested role. Adding a password for a second role left the original username in use. Omit the explicit username and PGUSER to let a named service choose the role.<div class="rule-links"><a href="#direct-scala-password-user">Explicit user · Direct</a> · <a href="#pooled-scala-password-user">Explicit user · HikariCP</a> · <a href="#direct-scala-service-user">Service user · Direct</a> · <a href="#pooled-scala-service-user">Service user · HikariCP</a></div></dd></dl></section>
+  </section>
+  <section class="precedence"><h2 id="precedence">Credential precedence</h2><dl class="choices"><dt>Role selection</dt><dd>The password file matches the requested role. Adding a password for a second role left the original username in use. Omit the explicit username and PGUSER to let a named service choose the role.<div class="rule-links"><a href="#direct-scala-password-user">Explicit user · Direct</a> · <a href="#pooled-scala-password-user">Explicit user · HikariCP</a> · <a href="../../matrix/?driver=scala-pgjdbc#direct-scala-service-user">Service user · Direct</a> · <a href="../../matrix/?driver=scala-pgjdbc#pooled-scala-service-user">Service user · HikariCP</a></div></dd></dl></section>
   <section class="escaping">
     <h2 id="escaping">Quoting and escaping</h2>
-    <p>In the <a href="#direct-scala-password">password file</a>, have the helper escape each
+    <p>In the <a href="../../matrix/?driver=scala-pgjdbc#direct-scala-password">password file</a>, have the helper escape each
       colon and backslash with a backslash. For <code>a:b\c</code>, write <code>a\:b\\c</code> in the last field
       without quotes. This is the <a href="https://www.postgresql.org/docs/current/libpq-pgpass.html">libpq format</a>.</p>
 <p>In a <a href="https://jdbc.postgresql.org/documentation/use/">JDBC URL</a>,
@@ -276,51 +236,13 @@ user=app
       <code>password=a%26b%2B</code>. A separate password property takes the original value.</p>
   </section>
   <h2 id="lengths">Password length at first login</h2>
-  <div class="sizes"><div class="limit-group"><strong>≥ 1,048,576 bytes</strong><dl><dt>Password file via PGPASSFILE</dt><dd><a data-measurement="direct-scala-password" href="#direct-scala-password">Direct</a> · <a data-measurement="pooled-scala-password" href="#pooled-scala-password">HikariCP</a></dd><dt>Service file and PGPASSFILE</dt><dd><a data-measurement="direct-scala-service" href="#direct-scala-service">Direct</a> · <a data-measurement="pooled-scala-service" href="#pooled-scala-service">HikariCP</a></dd></dl></div>
+  <div class="sizes"><div class="limit-group"><strong>≥ 1,048,576 bytes</strong><ul><li>Password file via PGPASSFILE — <span data-measurement="direct-scala-password">Direct</span>, <span data-measurement="pooled-scala-password">HikariCP</span></li><li>Service file and PGPASSFILE — <span data-measurement="direct-scala-service">Direct</span>, <span data-measurement="pooled-scala-service">HikariCP</span></li><li>Password in service file — <span data-measurement="size-scala-direct-service">Direct</span>, <span data-measurement="size-scala-pooled-service">HikariCP</span>, <span data-measurement="size-scala-pooled-dbcp-service">Commons DBCP 2</span>, <span data-measurement="size-scala-pooled-tomcat-service">Tomcat JDBC Pool</span>, <span data-measurement="size-scala-pooled-c3p0-service">c3p0</span>, <span data-measurement="size-scala-pooled-pgpool-service">PGPoolingDataSource</span>, <span data-measurement="size-scala-pooled-agroal-service">Agroal</span>, <span data-measurement="size-scala-pooled-slick-service">HikariCP (Slick)</span></li><li>Password in JDBC URL — <span data-measurement="size-scala-direct-jdbc">Direct</span>, <span data-measurement="size-scala-pooled-jdbc">HikariCP</span>, <span data-measurement="size-scala-pooled-dbcp-jdbc">Commons DBCP 2</span>, <span data-measurement="size-scala-pooled-tomcat-jdbc">Tomcat JDBC Pool</span>, <span data-measurement="size-scala-pooled-c3p0-jdbc">c3p0</span>, <span data-measurement="size-scala-pooled-pgpool-jdbc">PGPoolingDataSource</span>, <span data-measurement="size-scala-pooled-agroal-jdbc">Agroal</span></li><li>Connection factory · Properties — <span data-measurement="size-scala-pooled-hikari-app">HikariCP</span>, <span data-measurement="size-scala-pooled-dbcp-app">Commons DBCP 2</span>, <span data-measurement="size-scala-pooled-tomcat-app">Tomcat JDBC Pool</span>, <span data-measurement="size-scala-pooled-c3p0-app">c3p0</span>, <span data-measurement="size-scala-pooled-pgpool-app">PGPoolingDataSource</span></li><li>Authentication plugin — <span data-measurement="size-scala-pooled-hikari-plugin">HikariCP</span>, <span data-measurement="size-scala-pooled-dbcp-plugin">Commons DBCP 2</span>, <span data-measurement="size-scala-pooled-tomcat-plugin">Tomcat JDBC Pool</span>, <span data-measurement="size-scala-pooled-c3p0-plugin">c3p0</span>, <span data-measurement="size-scala-pooled-pgpool-plugin">PGPoolingDataSource</span>, <span data-measurement="size-scala-pooled-agroal-plugin">Agroal</span></li><li>Credentials provider — <span data-measurement="size-scala-pooled-hikari-provider">HikariCP</span></li><li>Checkout password — <span data-measurement="size-scala-pooled-tomcat-checkout">Tomcat JDBC Pool</span>, <span data-measurement="size-scala-pooled-c3p0-checkout">c3p0</span></li><li>Agroal security provider — <span data-measurement="size-scala-pooled-agroal-app">Agroal</span></li><li>HikariConfig.setCredentials — <span data-measurement="size-scala-pooled-set-credentials">HikariCP</span></li><li>Slick · JDBC URL — <span data-measurement="size-scala-pooled-slick-url">HikariCP</span></li><li>Slick · JDBC URL · alias — <span data-measurement="size-scala-pooled-slick-alias">HikariCP</span></li><li>Slick · Data source properties — <span data-measurement="size-scala-pooled-slick-props">HikariCP</span></li><li>Slick · Data source URL — <span data-measurement="size-scala-pooled-slick-dsurl">HikariCP</span></li><li>ScalikeJDBC · Data source properties — <span data-measurement="size-scala-direct-scalike-plain">Direct</span></li><li>ScalikeJDBC · Password argument — <span data-measurement="size-scala-direct-scalike-auth">Direct</span></li></ul></div>
     <p class="size-note">≥ marks the largest size tested successfully. <a href="../../about/#lengths">How I measured length</a></p>
     <details class="length-replay"><summary>Measurements and test commands</summary>
-      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-28</a></div>
-        <div class="replay"><code>CASES=&quot;direct-scala-password pooled-scala-password direct-scala-service pooled-scala-service&quot; docker buildx bake lengths</code><button class="copy">Copy command</button></div>
+      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-28</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/input_lengths/driver.json">Driver inputs · 2026-12-29</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/input_lengths/managed.json">JDBC pools and .NET · 2026-12-29</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/input_lengths/bindings.json">Frameworks and bindings · 2026-12-29</a></div>
+        <div class="replay"><code>CASES=&quot;direct-scala-password pooled-scala-password direct-scala-service pooled-scala-service&quot; docker buildx bake lengths</code><button class="copy">Copy command</button></div><div class="replay"><code>docker buildx bake driver-lengths</code><button class="copy">Copy command</button></div><div class="replay"><code>docker buildx bake managed-lengths</code><button class="copy">Copy command</button></div><div class="replay"><code>docker buildx bake bindings-lengths</code><button class="copy">Copy command</button></div>
       </div>
     </details></div>
-
-  <section class="app-providers">
-    <h2 id="app-credentials">Rotating credentials in application code</h2>
-    <div class="callback-list">
-    <p><a class="api-docs" href="https://jdbc.postgresql.org/documentation/publicapi/index.html">Driver API documentation ↗</a> ·
-    <a href="../../guide/#callbacks">How these APIs work</a></p>
-    <p>Select a function or setting to see the tested configuration or source code.</p><strong>Connection factory</strong><ul data-kind="factory"><li><svg class="api-symbol" role="img" aria-label="Connection factory" viewBox="0 0 24 24" width="18" height="18"><title>Connection factory</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 6.5h7M17.5 3v7"/></svg> <a href="#provider-scala-username"><code>setDataSource → getConnection()</code></a> · HikariCP</li></ul><strong>Runtime credential update</strong><ul data-kind="update"><li><svg class="api-symbol" role="img" aria-label="Runtime credential update" viewBox="0 0 24 24" width="18" height="18"><title>Runtime credential update</title><path d="M4 15 16 3l5 5-12 12-6 1zM13 6l5 5"/></svg> <a href="#update-scala-username"><code>HikariConfigMXBean.setCredentials</code></a> · HikariCP</li></ul>
-  </div>
-    <p>These tests show how your code can supply a new login, client identity or server CA
-      when a pool opens a new connection.
-      <a href="../../matrix/?controls=application-code&amp;driver=scala-pgjdbc">Compare results</a></p>
-    <section class="app-pool"><h3>HikariCP</h3><div class="app-config">
-        <code>Hikari<wbr>Config<wbr>MXBean.set<wbr>Credentials</code>
-        <div class="app-fields"><a id="update-scala-username" href="#update-scala-username" data-outcome="fresh" class="app-field fresh" aria-label="HikariCP · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="update-scala-password" href="#update-scala-password" data-outcome="fresh" class="app-field fresh" aria-label="HikariCP · Password · Refreshed">✓ Password<small>Refreshed</small></a></div>
-        <p>Omit both login fields from the JDBC URL. Call setCredentials on the config at startup and on the running pool’s configuration bean after the login changes.</p>
-        <details class="length-replay"><summary>Example and evidence</summary>
-        <pre><code>pool.getHikariConfigMXBean().setCredentials(Bridge.currentLogin())</code></pre>
-        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/bindings/ScalaBindings.scala">Tested code ↗</a>
-          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/bindings/results.json">Results · 2026-12-28</a>
-        </div>
-        <div class="replay"><code>CASES=&quot;bindings&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
-      </div><div class="app-config">
-        <code>Hikari<wbr>Config.set<wbr>Data<wbr>Source</code>
-        <div class="app-fields"><a id="provider-scala-username" href="#provider-scala-username" data-outcome="fresh" class="app-field fresh" aria-label="HikariCP · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="provider-scala-password" href="#provider-scala-password" data-outcome="fresh" class="app-field fresh" aria-label="HikariCP · Password · Refreshed">✓ Password<small>Refreshed</small></a><a id="provider-scala-cert" href="#provider-scala-cert" data-outcome="fresh" class="app-field fresh" aria-label="HikariCP · Certificate · Refreshed">✓ Certificate<small>Refreshed</small></a></div>
-        <p>Hikari calls the injected DataSource to fetch credentials for a new physical connection.</p>
-        <details class="length-replay"><summary>Example and evidence</summary>
-        <pre><code>config.setDataSource(Bridge.credentials(method))</code></pre>
-        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/bindings/ScalaBindings.scala">Tested code ↗</a>
-          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/bindings/results.json">Results · 2026-12-28</a>
-        </div>
-        <div class="replay"><code>CASES=&quot;bindings&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
-      </div></section>
-    <p id="direct-inputs"><strong>Direct connections with application code.</strong>
-      The app opens a connection when it needs one and closes it when done.
-      Each time, it can supply the current username and password and build a fresh TLS context
-      with the current client certificate, private key and server CA.
-      Blue checks indicate assumed support. We don’t test each combination individually.</p>
-  </section>
   <div class="proof-links">
     <a href="../../guide/#live-reload">Restart or reload</a>
     <a href="../../helpers/#delivery">Helper design requirements</a>

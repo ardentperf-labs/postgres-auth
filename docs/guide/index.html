@@ -27,9 +27,9 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../style.css?v=42">
+<link rel="stylesheet" href="../style.css?v=58">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../app.js?v=29"></script>
+<script defer src="../app.js?v=42"></script>
 </head><body data-route="guide"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
@@ -66,7 +66,7 @@
   <div class="contents">
     <nav aria-labelledby="contents-title">
       <strong id="contents-title">On this page</strong>
-      <ol><li><a href="#overview">How credentials reach your app</a></li><li class="subheading"><a href="#setup">Passing credentials by value versus reference</a></li><li class="subheading"><a href="#decision">Credential rotation and application restarts</a></li><li><a href="#existing-apps">Configuring an existing application</a></li><li class="subheading"><a href="#identify-driver">Step 1 · Identify the driver</a></li><li class="subheading"><a href="#connection-settings">Step 2 · Identify the available connection settings</a></li><li class="subheading"><a href="#compatibility">Step 3 · Test for automatic rotation</a></li><li class="subheading"><a href="#restarts">Step 4 · Plan for scheduled restarts</a></li><li class="subheading"><a href="#examples">Configuration examples for existing applications</a></li><li><a href="#developers">Writing Applications that Support Credential Rotation</a></li><li class="subheading"><a href="#one-provider">Building for one credential provider</a></li><li class="subheading"><a href="#multiple-providers">Building for multiple credential providers</a></li><li class="subheading"><a href="#refresh">Periodically refreshing credentials</a></li><li class="subheading"><a href="#callbacks">Driver APIs for credential rotation</a></li><li class="subheading"><a href="#customer-rotation">Testing credential rotation</a></li><li class="subheading"><a href="#pool-replacement">Anti-pattern: Replacing the pool on every rotation</a></li></ol>
+      <ol><li><a href="#overview">How credentials reach your app</a></li><li class="subheading"><a href="#setup">Passing credentials by value versus reference</a></li><li class="subheading"><a href="#decision">Credential rotation and application restarts</a></li><li><a href="#existing-apps">Configuring an existing application</a></li><li class="subheading"><a href="#identify-driver">Step 1 · Identify the driver</a></li><li class="subheading"><a href="#connection-settings">Step 2 · Identify the available connection settings</a></li><li class="subheading"><a href="#compatibility">Step 3 · Test for automatic rotation</a></li><li class="subheading"><a href="#restarts">Step 4 · Plan for scheduled restarts</a></li><li class="subheading"><a href="#examples">Configuration examples for existing applications</a></li><li><a href="#developers">Writing Applications that Support Credential Rotation</a></li><li class="subheading"><a href="#one-provider">Building for one credential provider</a></li><li class="subheading"><a href="#multiple-providers">Building for multiple credential providers</a></li><li class="subheading"><a href="#refresh">Periodically refreshing credentials</a></li><li class="subheading"><a href="#exposing-connection-settings">Exposing database connection settings</a></li><li class="subheading"><a href="#callbacks">Driver APIs for credential rotation</a></li><li class="subheading"><a href="#customer-rotation">Testing credential rotation</a></li><li class="subheading"><a href="#pool-replacement">Anti-pattern: Replacing the pool on every rotation</a></li></ol>
     </nav>
   </div>
   <aside class="provider-notes" role="note" aria-labelledby="human-identity">
@@ -601,7 +601,7 @@ password={{ .Data.password }}
 {{ end }}
 EOF
 }</code></pre>
-      <p>In our <a href="../drivers/java-pgjdbc/#jdbc-native-hikari-service-user">HikariCP test</a>,
+      <p>In our <a href="../matrix/?driver=java-pgjdbc#jdbc-native-hikari-service-user">HikariCP test</a>,
         the next physical connection used the new username and password.</p>
     </div>
   </details>
@@ -643,7 +643,7 @@ done</code></pre>
       <p>The sidecar’s startup probe waits for the first token before the app starts.</p>
       <p><a href="../guide/spire-pgpass.yaml.txt">View the full Grafana example for Kubernetes (YAML) →</a></p>
       <p>In our tests, Grafana 13.4.1 and Gitea 29.0.0 both reconnected without restarting
-        after we replaced the file. As in our <a href="../drivers/go-lib-pq/#go-pq-jwt">lib/pq test</a>,
+        after we replaced the file. As in our <a href="../matrix/?driver=go-lib-pq#go-pq-jwt">lib/pq test</a>,
         we used SCRAM to check token delivery.</p>
       <p id="grafana-file"><small>* Grafana’s <code>$__file{}</code> works at startup but passes
         the password <strong>by value</strong>. Restarting Grafana for every short-lived SPIFFE
@@ -693,6 +693,22 @@ done</code></pre>
   <p>The <a href="../helpers/">credential helper</a> pattern accomplishes much the same
     thing using local files.</p>
 
+  <h3 id="exposing-connection-settings">Exposing database connection settings</h3>
+  <p>Instead of limiting users to individual settings for hostname, port, database,
+    username and password, <strong>allow them to configure a complete connection string in your
+    application’s settings file.</strong> This gives users access to driver capabilities
+    without requiring you to anticipate every possible configuration.</p>
+  <p><strong>Allow passwords to be stored separately from the connection string.</strong>
+    The connection string itself should not be treated as a secret.
+    If your driver supports password files, service files or another mechanism for
+    supplying passwords separately, this may already be sufficient.</p>
+  <p>You may also want to offer individual settings for hostname, port, database,
+    username and password. Document which settings take precedence when both are supplied.</p>
+  <p>Of the 46 driver entries that supported connection strings, 36 demonstrated
+    automatic password rotation in at least one configuration using a password file
+    or service named in the connection string. Many also supported automatic rotation
+    of client certificates and server CAs.</p>
+
   <h3 id="callbacks">Driver APIs for credential rotation</h3>
   <p><strong>If a helper writes credentials to local files</strong>, let the driver do as much
     of the heavy lifting as possible. Review your driver’s documentation and the
@@ -702,28 +718,32 @@ done</code></pre>
     you’ll typically need a driver or connection pool API to supply updated credentials.</p>
   <p>On your driver’s page, review the <strong>credential rotation APIs</strong> listed for
     your driver and connection pool. Check the <strong>Application code</strong> results
-    to see which configurations we tested. Most APIs fall into one of five categories.</p>
+    to see which configurations we tested. The matrix groups driver APIs into six categories.</p>
   <dl class="choices">
+    <dt>Connection configuration</dt>
+    <dd>Supply credentials or file references through ordinary connection settings,
+      environment variables or default files. The driver may pick up replacement credentials
+      automatically when it opens new connections.</dd>
     <dt><svg class="api-symbol" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><title>Credential callback</title><path d="M11 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0h10v4m-4-4v3"/></svg> Credential callback</dt>
     <dd>Supply a current value or file path through a callback. The driver can call it
       before login or on a timer, as with Npgsql’s <code>UsePeriodicPasswordProvider</code>.
-      For example, <a href="../drivers/java-pgjdbc/#pooled-hikari-provider">HikariCP</a> can ask for the
+      For example, <a href="../matrix/?driver=java-pgjdbc#pooled-hikari-provider">HikariCP</a> can ask for the
       username and password together.</dd>
     <dt><svg class="api-symbol" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><title>Credential cache refresh</title><path d="M20 9a8.5 8.5 0 0 0-14-3L3 9m0-6v6h6m-5 6a8.5 8.5 0 0 0 14 3l3-3m0 6v-6h-6"/></svg> Credential cache refresh</dt>
     <dd>Tell the pool when its settings expire or make it read the files again.
-      Our <a href="../drivers/javascript-node-postgres/#provider-knex-username">Knex test</a> detected a file replacement
+      Our <a href="../matrix/?driver=javascript-node-postgres#provider-knex-username">Knex test</a> detected a file replacement
       and refreshed the cached settings.</dd>
     <dt><svg class="api-symbol" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><title>Connection factory</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 6.5h7M17.5 3v7"/></svg> Connection factory</dt>
     <dd>Give the pool a function that opens a connection with current credentials.
-      <a href="../drivers/python-psycopg/#provider-psysa-password">SQLAlchemy</a> calls it when it needs a new
+      <a href="../matrix/?driver=python-psycopg#provider-psysa-password">SQLAlchemy</a> calls it when it needs a new
       physical connection. The pool still manages reuse and connection limits.</dd>
     <dt><svg class="api-symbol" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><title>Runtime credential update</title><path d="M4 15 16 3l5 5-12 12-6 1zM13 6l5 5"/></svg> Runtime credential update</dt>
     <dd>Update credentials in the running pool. For example, call
-      <a href="../drivers/python-asyncpg/#pooled-async-login"><code>set_connect_args</code></a> on an asyncpg
+      <a href="../matrix/?driver=python-asyncpg#pooled-async-login"><code>set_connect_args</code></a> on an asyncpg
       pool after a helper publishes a new login.</dd>
     <dt><svg class="api-symbol" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><title>Connection pool checkout arguments</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 10l8.5-8.5H15M22.5 1.5V9"/></svg> Connection pool checkout arguments</dt>
     <dd>Pass credentials when borrowing a connection. With
-      <a href="../drivers/java-pgjdbc/#checkout-tomcat-username">Tomcat JDBC Pool</a>, enable
+      <a href="../matrix/?driver=java-pgjdbc#checkout-tomcat-username">Tomcat JDBC Pool</a>, enable
       <code>alternateUsernameAllowed=true</code> and call <code>getConnection(user, password)</code>.</dd>
   </dl>
 
@@ -759,7 +779,7 @@ done</code></pre>
       rotates only the fields your driver can refresh. For example,
       <a href="../drivers/csharp-npgsql/#runtime-limits-username">Npgsql for .NET</a> fixes
       the username when you build the data source, but it can
-      <a href="../drivers/csharp-npgsql/#provider-net-password">refresh the password</a>.
+      <a href="../matrix/?driver=csharp-npgsql#provider-net-password">refresh the password</a>.
       With a fixed username, you can rotate short-lived passwords without replacing the pool.</p>
     <p>The built-in pools in <a href="../drivers/swift-postgresnio/#runtime-limits">Swift’s PostgresNIO</a>
       and <a href="../drivers/zig-pg-zig/#runtime-limits">Zig’s pg.zig</a> can’t change either

@@ -1,0 +1,977 @@
+{
+  "date": "2026-12-29",
+  "postgres": "19.0",
+  "fingerprint": "477f016b19a7b882874f18293970bca21de713f7480a30b16d5a8ad0a98f8d33",
+  "results": {
+    "size-amp-direct-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-amp-direct-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-amp-direct-system": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-amp-pooled-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-amp-pooled-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-amp-pooled-system": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-async-direct-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-async-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-async-pooled-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-async-pooled-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-c-direct-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-c-direct-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-c-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-c-pooled-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-c-pooled-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-c-pooled-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-c3p0-pooled-jdbc": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-c3p0-pooled-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-clojure-direct-jdbc": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-clojure-direct-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-clojure-pooled-jdbc": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-clojure-pooled-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-cpp-direct-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-cpp-direct-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-cpp-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-crystal-direct-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-crystal-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-crystal-pooled-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-crystal-pooled-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-d-direct-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-d-direct-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-d-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-dbcp-pooled-jdbc": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-dbcp-pooled-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-dead-direct-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-dead-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-dead-pooled-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-dead-pooled-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-diesel-direct-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-diesel-direct-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-diesel-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-diesel-pooled-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-diesel-pooled-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-diesel-pooled-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-elisp-direct-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-elisp-direct-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-elisp-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-erl-direct-callback": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-erl-direct-map": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-erl-pooled-callback": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-erl-pooled-map": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-fortran-direct-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-fortran-direct-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-fortran-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-groovy-direct-jdbc": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-groovy-direct-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-groovy-pooled-jdbc": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-groovy-pooled-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-haskell-direct-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-haskell-direct-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-haskell-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-haskell-pooled-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-haskell-pooled-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-haskell-pooled-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-hikari-pooled-jdbc": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-hikari-pooled-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-jdbc-direct-jdbc": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-jdbc-direct-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-julia-direct-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-julia-direct-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-julia-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-kotlin-direct-jdbc": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-kotlin-direct-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-kotlin-pooled-jdbc": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-kotlin-pooled-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-lua-direct-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-lua-direct-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-lua-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-lwt-pooled-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-lwt-pooled-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-lwt-pooled-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-nav-pooled-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-nav-pooled-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-nav-pooled-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-net-direct-ado": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-net-pooled-ado": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-nim-direct-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-nim-direct-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-nim-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-node-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-node-pooled-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-norm-direct-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-norm-direct-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-norm-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-norm-pooled-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-norm-pooled-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-norm-pooled-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-ocaml-direct-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-ocaml-direct-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-ocaml-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-pascal-direct-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-pascal-direct-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-pascal-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-perl-direct-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-perl-direct-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-perl-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-perl-pooled-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-perl-pooled-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-perl-pooled-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-pgd-direct-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-pgd-direct-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-pgd-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-pgd-pooled-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-pgd-pooled-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-pgd-pooled-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-pgjl-direct-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-pgjl-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-pgjl-pooled-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-pgjl-pooled-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-pgx-direct-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-pgx-direct-service": {
+      "128": "accepted",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "size-pgx-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-pgx-pooled-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-pgx-pooled-service": {
+      "128": "accepted",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "size-pgx-pooled-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-pgxsql-pooled-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-pgxsql-pooled-service": {
+      "128": "accepted",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "size-pgxsql-pooled-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-pgzig-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-pgzig-pooled-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-php-direct-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-php-direct-persistent-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-php-direct-persistent-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-php-direct-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-php-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-psy-direct-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-psy-direct-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-psy-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-psy-pooled-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-psy-pooled-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-psy-pooled-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-psy2-direct-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-psy2-direct-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-psy2-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-psy2-pooled-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-psy2-pooled-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-psy2-pooled-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-r-direct-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-r-direct-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "client-crash"
+    },
+    "size-r-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-rpool-pooled-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-rpool-pooled-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "client-crash"
+    },
+    "size-rpool-pooled-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-ruby-direct-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-ruby-direct-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-ruby-direct-sync-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-ruby-direct-sync-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-ruby-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-ruby-pooled-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-ruby-pooled-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-ruby-pooled-sync-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-ruby-pooled-sync-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-ruby-pooled-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-scala-direct-jdbc": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-scala-direct-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-scala-pooled-jdbc": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-scala-pooled-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-sqlx-direct-option": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-sqlx-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-sqlx-pooled-option": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-sqlx-pooled-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-swift-direct-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-swift-direct-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-swift-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-tao-direct-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-tao-direct-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-tao-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-tao-pooled-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-tao-pooled-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-tao-pooled-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-tcl-direct-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-tcl-direct-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-tcl-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-tomcat-pooled-jdbc": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-tomcat-pooled-service": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-ts-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-ts-pooled-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-zeos-direct-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-zeos-direct-system": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-zeos-pooled-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-zeos-pooled-system": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-zig-direct-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-zig-direct-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
+    },
+    "size-zig-direct-url": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    }
+  }
+}

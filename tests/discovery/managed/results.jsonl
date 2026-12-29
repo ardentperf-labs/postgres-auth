@@ -1,0 +1,506 @@
+{"api": "build", "pooled": false, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "build", "pooled": false, "case": "cert-env", "first": "reader", "second": "202"}
+{"api": "build", "pooled": false, "case": "cert-explicit", "first": "reader", "second": "202"}
+{"api": "build", "pooled": false, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "build", "pooled": false, "case": "pass-env", "first": "app", "second": "app"}
+{"api": "build", "pooled": false, "case": "pass-explicit", "first": "app", "second": "second: password authentication failed"}
+{"api": "build", "pooled": false, "case": "pass-inline", "first": null, "second": "first: password authentication failed"}
+{"api": "build", "pooled": false, "case": "pass-path", "first": "app", "second": "app"}
+{"api": "build", "pooled": false, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "build", "pooled": false, "case": "trust-env", "first": "reader", "second": "reader"}
+{"api": "build", "pooled": false, "case": "trust-envold", "first": "reader", "second": "second: certificate"}
+{"api": "build", "pooled": false, "case": "trust-explicit", "first": "reader", "second": "reader"}
+{"api": "build", "pooled": false, "case": "trust-explicitold", "first": "reader", "second": "second: certificate"}
+{"api": "build", "pooled": false, "case": "trust-old", "first": "reader", "second": "second: certificate"}
+{"api": "build", "pooled": false, "case": "user-env", "first": "next_app", "second": "next_app"}
+{"api": "build", "pooled": false, "case": "user-explicit", "first": "app", "second": "app"}
+{"api": "build", "pooled": true, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "build", "pooled": true, "case": "cert-env", "first": "reader", "second": "202"}
+{"api": "build", "pooled": true, "case": "cert-explicit", "first": "reader", "second": "202"}
+{"api": "build", "pooled": true, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "build", "pooled": true, "case": "pass-env", "first": "app", "second": "app"}
+{"api": "build", "pooled": true, "case": "pass-explicit", "first": "app", "second": "second: password authentication failed"}
+{"api": "build", "pooled": true, "case": "pass-inline", "first": null, "second": "first: password authentication failed"}
+{"api": "build", "pooled": true, "case": "pass-path", "first": "app", "second": "app"}
+{"api": "build", "pooled": true, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "build", "pooled": true, "case": "trust-env", "first": "reader", "second": "reader"}
+{"api": "build", "pooled": true, "case": "trust-envold", "first": "reader", "second": "second: certificate"}
+{"api": "build", "pooled": true, "case": "trust-explicit", "first": "reader", "second": "reader"}
+{"api": "build", "pooled": true, "case": "trust-explicitold", "first": "reader", "second": "second: certificate"}
+{"api": "build", "pooled": true, "case": "trust-old", "first": "reader", "second": "second: certificate"}
+{"api": "build", "pooled": true, "case": "user-env", "first": "next_app", "second": "next_app"}
+{"api": "build", "pooled": true, "case": "user-explicit", "first": "app", "second": "app"}
+{"api": "builder", "pooled": false, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "builder", "pooled": false, "case": "cert-env", "first": "reader", "second": "202"}
+{"api": "builder", "pooled": false, "case": "cert-explicit", "first": "reader", "second": "202"}
+{"api": "builder", "pooled": false, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "builder", "pooled": false, "case": "pass-env", "first": "app", "second": "app"}
+{"api": "builder", "pooled": false, "case": "pass-explicit", "first": "app", "second": "second: password authentication failed"}
+{"api": "builder", "pooled": false, "case": "pass-inline", "first": null, "second": "first: password authentication failed"}
+{"api": "builder", "pooled": false, "case": "pass-path", "first": "app", "second": "app"}
+{"api": "builder", "pooled": false, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "builder", "pooled": false, "case": "trust-env", "first": "reader", "second": "reader"}
+{"api": "builder", "pooled": false, "case": "trust-envold", "first": "reader", "second": "second: certificate"}
+{"api": "builder", "pooled": false, "case": "trust-explicit", "first": "reader", "second": "reader"}
+{"api": "builder", "pooled": false, "case": "trust-explicitold", "first": "reader", "second": "second: certificate"}
+{"api": "builder", "pooled": false, "case": "trust-old", "first": "reader", "second": "second: certificate"}
+{"api": "builder", "pooled": false, "case": "user-env", "first": "next_app", "second": "next_app"}
+{"api": "builder", "pooled": false, "case": "user-explicit", "first": "app", "second": "app"}
+{"api": "builder", "pooled": true, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "builder", "pooled": true, "case": "cert-env", "first": "reader", "second": "202"}
+{"api": "builder", "pooled": true, "case": "cert-explicit", "first": "reader", "second": "202"}
+{"api": "builder", "pooled": true, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "builder", "pooled": true, "case": "pass-env", "first": "app", "second": "app"}
+{"api": "builder", "pooled": true, "case": "pass-explicit", "first": "app", "second": "second: password authentication failed"}
+{"api": "builder", "pooled": true, "case": "pass-inline", "first": null, "second": "first: password authentication failed"}
+{"api": "builder", "pooled": true, "case": "pass-path", "first": "app", "second": "app"}
+{"api": "builder", "pooled": true, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "builder", "pooled": true, "case": "trust-env", "first": "reader", "second": "reader"}
+{"api": "builder", "pooled": true, "case": "trust-envold", "first": "reader", "second": "second: certificate"}
+{"api": "builder", "pooled": true, "case": "trust-explicit", "first": "reader", "second": "reader"}
+{"api": "builder", "pooled": true, "case": "trust-explicitold", "first": "reader", "second": "second: certificate"}
+{"api": "builder", "pooled": true, "case": "trust-old", "first": "reader", "second": "second: certificate"}
+{"api": "builder", "pooled": true, "case": "user-env", "first": "next_app", "second": "next_app"}
+{"api": "builder", "pooled": true, "case": "user-explicit", "first": "app", "second": "app"}
+{"api": "clojure", "pooled": false, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "clojure", "pooled": false, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "clojure", "pooled": false, "case": "pass-service", "first": "app", "second": "app"}
+{"api": "clojure", "pooled": false, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "clojure", "pooled": false, "case": "trust-old", "first": "reader", "second": "second: TLS alert"}
+{"api": "clojure", "pooled": false, "case": "user-default", "first": "app", "second": "next_app"}
+{"api": "clojure", "pooled": true, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "clojure", "pooled": true, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "clojure", "pooled": true, "case": "pass-service", "first": "app", "second": "app"}
+{"api": "clojure", "pooled": true, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "clojure", "pooled": true, "case": "trust-old", "first": "reader", "second": "second: TLS alert"}
+{"api": "clojure", "pooled": true, "case": "user-default", "first": "app", "second": "next_app"}
+{"api": "connection", "pooled": false, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "connection", "pooled": false, "case": "cert-env", "first": "reader", "second": "202"}
+{"api": "connection", "pooled": false, "case": "cert-explicit", "first": "reader", "second": "202"}
+{"api": "connection", "pooled": false, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "connection", "pooled": false, "case": "pass-env", "first": "app", "second": "app"}
+{"api": "connection", "pooled": false, "case": "pass-explicit", "first": "app", "second": "second: password authentication failed"}
+{"api": "connection", "pooled": false, "case": "pass-inline", "first": null, "second": "first: password authentication failed"}
+{"api": "connection", "pooled": false, "case": "pass-path", "first": "app", "second": "app"}
+{"api": "connection", "pooled": false, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "connection", "pooled": false, "case": "trust-env", "first": "reader", "second": "reader"}
+{"api": "connection", "pooled": false, "case": "trust-envold", "first": "reader", "second": "second: certificate"}
+{"api": "connection", "pooled": false, "case": "trust-explicit", "first": "reader", "second": "reader"}
+{"api": "connection", "pooled": false, "case": "trust-explicitold", "first": "reader", "second": "second: certificate"}
+{"api": "connection", "pooled": false, "case": "trust-old", "first": "reader", "second": "second: certificate"}
+{"api": "connection", "pooled": false, "case": "user-env", "first": "next_app", "second": "next_app"}
+{"api": "connection", "pooled": false, "case": "user-explicit", "first": "app", "second": "app"}
+{"api": "connection", "pooled": true, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "connection", "pooled": true, "case": "cert-env", "first": "reader", "second": "202"}
+{"api": "connection", "pooled": true, "case": "cert-explicit", "first": "reader", "second": "202"}
+{"api": "connection", "pooled": true, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "connection", "pooled": true, "case": "pass-env", "first": "app", "second": "app"}
+{"api": "connection", "pooled": true, "case": "pass-explicit", "first": "app", "second": "second: password authentication failed"}
+{"api": "connection", "pooled": true, "case": "pass-inline", "first": null, "second": "first: password authentication failed"}
+{"api": "connection", "pooled": true, "case": "pass-path", "first": "app", "second": "app"}
+{"api": "connection", "pooled": true, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "connection", "pooled": true, "case": "trust-env", "first": "reader", "second": "reader"}
+{"api": "connection", "pooled": true, "case": "trust-envold", "first": "reader", "second": "second: certificate"}
+{"api": "connection", "pooled": true, "case": "trust-explicit", "first": "reader", "second": "reader"}
+{"api": "connection", "pooled": true, "case": "trust-explicitold", "first": "reader", "second": "second: certificate"}
+{"api": "connection", "pooled": true, "case": "trust-old", "first": "reader", "second": "second: certificate"}
+{"api": "connection", "pooled": true, "case": "user-env", "first": "next_app", "second": "next_app"}
+{"api": "connection", "pooled": true, "case": "user-explicit", "first": "app", "second": "app"}
+{"api": "cpds", "pooled": false, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "cpds", "pooled": false, "case": "cert-env", "first": null, "second": "first: certificate"}
+{"api": "cpds", "pooled": false, "case": "cert-explicit", "first": "reader", "second": "202"}
+{"api": "cpds", "pooled": false, "case": "cert-service", "first": "reader", "second": "202"}
+{"api": "cpds", "pooled": false, "case": "pass-default", "first": "app", "second": "second: password authentication failed"}
+{"api": "cpds", "pooled": false, "case": "pass-env", "first": "app", "second": "second: password authentication failed"}
+{"api": "cpds", "pooled": false, "case": "pass-explicit", "first": "app", "second": "second: password authentication failed"}
+{"api": "cpds", "pooled": false, "case": "pass-inline", "first": "app", "second": "second: password authentication failed"}
+{"api": "cpds", "pooled": false, "case": "pass-property", "first": "app", "second": "second: password authentication failed"}
+{"api": "cpds", "pooled": false, "case": "pass-service", "first": "app", "second": "second: password authentication failed"}
+{"api": "cpds", "pooled": false, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "cpds", "pooled": false, "case": "trust-env", "first": null, "second": "first: certificate"}
+{"api": "cpds", "pooled": false, "case": "trust-explicit", "first": "reader", "second": "reader"}
+{"api": "cpds", "pooled": false, "case": "trust-explicitold", "first": "reader", "second": "second: TLS alert"}
+{"api": "cpds", "pooled": false, "case": "trust-old", "first": "reader", "second": "second: TLS alert"}
+{"api": "cpds", "pooled": false, "case": "trust-service", "first": "reader", "second": "reader"}
+{"api": "cpds", "pooled": false, "case": "trust-serviceold", "first": "reader", "second": "second: TLS alert"}
+{"api": "cpds", "pooled": false, "case": "user-default", "first": "app", "second": "app"}
+{"api": "cpds", "pooled": false, "case": "user-env", "first": "next_app", "second": "next_app"}
+{"api": "cpds", "pooled": false, "case": "user-explicit", "first": "app", "second": "app"}
+{"api": "cpds", "pooled": false, "case": "user-property", "first": "app", "second": "app"}
+{"api": "cpds", "pooled": false, "case": "user-system", "first": "app", "second": "app"}
+{"api": "cpdsset", "pooled": false, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "cpdsset", "pooled": false, "case": "cert-env", "first": null, "second": "first: certificate"}
+{"api": "cpdsset", "pooled": false, "case": "cert-explicit", "first": "reader", "second": "202"}
+{"api": "cpdsset", "pooled": false, "case": "cert-service", "first": "reader", "second": "202"}
+{"api": "cpdsset", "pooled": false, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "cpdsset", "pooled": false, "case": "pass-env", "first": "app", "second": "app"}
+{"api": "cpdsset", "pooled": false, "case": "pass-explicit", "first": "app", "second": "second: password authentication failed"}
+{"api": "cpdsset", "pooled": false, "case": "pass-inline", "first": "app", "second": "app"}
+{"api": "cpdsset", "pooled": false, "case": "pass-property", "first": "app", "second": "app"}
+{"api": "cpdsset", "pooled": false, "case": "pass-service", "first": "app", "second": "app"}
+{"api": "cpdsset", "pooled": false, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "cpdsset", "pooled": false, "case": "trust-env", "first": null, "second": "first: certificate"}
+{"api": "cpdsset", "pooled": false, "case": "trust-explicit", "first": "reader", "second": "reader"}
+{"api": "cpdsset", "pooled": false, "case": "trust-explicitold", "first": "reader", "second": "second: TLS alert"}
+{"api": "cpdsset", "pooled": false, "case": "trust-old", "first": "reader", "second": "second: TLS alert"}
+{"api": "cpdsset", "pooled": false, "case": "trust-service", "first": "reader", "second": "reader"}
+{"api": "cpdsset", "pooled": false, "case": "trust-serviceold", "first": "reader", "second": "second: TLS alert"}
+{"api": "cpdsset", "pooled": false, "case": "user-default", "first": "app", "second": "next_app"}
+{"api": "cpdsset", "pooled": false, "case": "user-env", "first": "next_app", "second": "next_app"}
+{"api": "cpdsset", "pooled": false, "case": "user-explicit", "first": "app", "second": "app"}
+{"api": "cpdsset", "pooled": false, "case": "user-property", "first": "app", "second": "next_app"}
+{"api": "cpdsset", "pooled": false, "case": "user-system", "first": "app", "second": "next_app"}
+{"api": "data", "pooled": false, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "data", "pooled": false, "case": "cert-env", "first": "reader", "second": "202"}
+{"api": "data", "pooled": false, "case": "cert-explicit", "first": "reader", "second": "202"}
+{"api": "data", "pooled": false, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "data", "pooled": false, "case": "pass-env", "first": "app", "second": "app"}
+{"api": "data", "pooled": false, "case": "pass-explicit", "first": "app", "second": "second: password authentication failed"}
+{"api": "data", "pooled": false, "case": "pass-inline", "first": null, "second": "first: password authentication failed"}
+{"api": "data", "pooled": false, "case": "pass-path", "first": "app", "second": "app"}
+{"api": "data", "pooled": false, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "data", "pooled": false, "case": "trust-env", "first": "reader", "second": "reader"}
+{"api": "data", "pooled": false, "case": "trust-envold", "first": "reader", "second": "second: certificate"}
+{"api": "data", "pooled": false, "case": "trust-explicit", "first": "reader", "second": "reader"}
+{"api": "data", "pooled": false, "case": "trust-explicitold", "first": "reader", "second": "second: certificate"}
+{"api": "data", "pooled": false, "case": "trust-old", "first": "reader", "second": "second: certificate"}
+{"api": "data", "pooled": false, "case": "user-env", "first": "next_app", "second": "next_app"}
+{"api": "data", "pooled": false, "case": "user-explicit", "first": "app", "second": "app"}
+{"api": "data", "pooled": true, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "data", "pooled": true, "case": "cert-env", "first": "reader", "second": "202"}
+{"api": "data", "pooled": true, "case": "cert-explicit", "first": "reader", "second": "202"}
+{"api": "data", "pooled": true, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "data", "pooled": true, "case": "pass-env", "first": "app", "second": "app"}
+{"api": "data", "pooled": true, "case": "pass-explicit", "first": "app", "second": "second: password authentication failed"}
+{"api": "data", "pooled": true, "case": "pass-inline", "first": null, "second": "first: password authentication failed"}
+{"api": "data", "pooled": true, "case": "pass-path", "first": "app", "second": "app"}
+{"api": "data", "pooled": true, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "data", "pooled": true, "case": "trust-env", "first": "reader", "second": "reader"}
+{"api": "data", "pooled": true, "case": "trust-envold", "first": "reader", "second": "second: certificate"}
+{"api": "data", "pooled": true, "case": "trust-explicit", "first": "reader", "second": "reader"}
+{"api": "data", "pooled": true, "case": "trust-explicitold", "first": "reader", "second": "second: certificate"}
+{"api": "data", "pooled": true, "case": "trust-old", "first": "reader", "second": "second: certificate"}
+{"api": "data", "pooled": true, "case": "user-env", "first": "next_app", "second": "next_app"}
+{"api": "data", "pooled": true, "case": "user-explicit", "first": "app", "second": "app"}
+{"api": "driver", "pooled": false, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "driver", "pooled": false, "case": "cert-env", "first": null, "second": "first: certificate"}
+{"api": "driver", "pooled": false, "case": "cert-explicit", "first": "reader", "second": "202"}
+{"api": "driver", "pooled": false, "case": "cert-service", "first": "reader", "second": "202"}
+{"api": "driver", "pooled": false, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "driver", "pooled": false, "case": "pass-env", "first": "app", "second": "app"}
+{"api": "driver", "pooled": false, "case": "pass-explicit", "first": "app", "second": "second: password authentication failed"}
+{"api": "driver", "pooled": false, "case": "pass-inline", "first": "app", "second": "app"}
+{"api": "driver", "pooled": false, "case": "pass-property", "first": "app", "second": "app"}
+{"api": "driver", "pooled": false, "case": "pass-service", "first": "app", "second": "app"}
+{"api": "driver", "pooled": false, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "driver", "pooled": false, "case": "trust-env", "first": null, "second": "first: certificate"}
+{"api": "driver", "pooled": false, "case": "trust-explicit", "first": "reader", "second": "reader"}
+{"api": "driver", "pooled": false, "case": "trust-explicitold", "first": "reader", "second": "second: TLS alert"}
+{"api": "driver", "pooled": false, "case": "trust-old", "first": "reader", "second": "second: TLS alert"}
+{"api": "driver", "pooled": false, "case": "trust-service", "first": "reader", "second": "reader"}
+{"api": "driver", "pooled": false, "case": "trust-serviceold", "first": "reader", "second": "second: TLS alert"}
+{"api": "driver", "pooled": false, "case": "user-default", "first": "app", "second": "next_app"}
+{"api": "driver", "pooled": false, "case": "user-env", "first": "next_app", "second": "next_app"}
+{"api": "driver", "pooled": false, "case": "user-explicit", "first": "app", "second": "app"}
+{"api": "driver", "pooled": false, "case": "user-property", "first": "app", "second": "next_app"}
+{"api": "driver", "pooled": false, "case": "user-system", "first": "app", "second": "next_app"}
+{"api": "factory", "pooled": false, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "factory", "pooled": false, "case": "cert-env", "first": "reader", "second": "202"}
+{"api": "factory", "pooled": false, "case": "cert-explicit", "first": "reader", "second": "202"}
+{"api": "factory", "pooled": false, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "factory", "pooled": false, "case": "pass-env", "first": "app", "second": "app"}
+{"api": "factory", "pooled": false, "case": "pass-explicit", "first": "app", "second": "second: password authentication failed"}
+{"api": "factory", "pooled": false, "case": "pass-inline", "first": null, "second": "first: password authentication failed"}
+{"api": "factory", "pooled": false, "case": "pass-path", "first": "app", "second": "app"}
+{"api": "factory", "pooled": false, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "factory", "pooled": false, "case": "trust-env", "first": "reader", "second": "reader"}
+{"api": "factory", "pooled": false, "case": "trust-envold", "first": "reader", "second": "second: certificate"}
+{"api": "factory", "pooled": false, "case": "trust-explicit", "first": "reader", "second": "reader"}
+{"api": "factory", "pooled": false, "case": "trust-explicitold", "first": "reader", "second": "second: certificate"}
+{"api": "factory", "pooled": false, "case": "trust-old", "first": "reader", "second": "second: certificate"}
+{"api": "factory", "pooled": false, "case": "user-env", "first": "next_app", "second": "next_app"}
+{"api": "factory", "pooled": false, "case": "user-explicit", "first": "app", "second": "app"}
+{"api": "factory", "pooled": true, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "factory", "pooled": true, "case": "cert-env", "first": "reader", "second": "202"}
+{"api": "factory", "pooled": true, "case": "cert-explicit", "first": "reader", "second": "202"}
+{"api": "factory", "pooled": true, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "factory", "pooled": true, "case": "pass-env", "first": "app", "second": "app"}
+{"api": "factory", "pooled": true, "case": "pass-explicit", "first": "app", "second": "second: password authentication failed"}
+{"api": "factory", "pooled": true, "case": "pass-inline", "first": null, "second": "first: password authentication failed"}
+{"api": "factory", "pooled": true, "case": "pass-path", "first": "app", "second": "app"}
+{"api": "factory", "pooled": true, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "factory", "pooled": true, "case": "trust-env", "first": "reader", "second": "reader"}
+{"api": "factory", "pooled": true, "case": "trust-envold", "first": "reader", "second": "second: certificate"}
+{"api": "factory", "pooled": true, "case": "trust-explicit", "first": "reader", "second": "reader"}
+{"api": "factory", "pooled": true, "case": "trust-explicitold", "first": "reader", "second": "second: certificate"}
+{"api": "factory", "pooled": true, "case": "trust-old", "first": "reader", "second": "second: certificate"}
+{"api": "factory", "pooled": true, "case": "user-env", "first": "next_app", "second": "next_app"}
+{"api": "factory", "pooled": true, "case": "user-explicit", "first": "app", "second": "app"}
+{"api": "fs", "pooled": false, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "fs", "pooled": false, "case": "cert-env", "first": "reader", "second": "202"}
+{"api": "fs", "pooled": false, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "fs", "pooled": false, "case": "pass-env", "first": "app", "second": "app"}
+{"api": "fs", "pooled": false, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "fs", "pooled": false, "case": "trust-env", "first": "reader", "second": "reader"}
+{"api": "fs", "pooled": false, "case": "trust-envold", "first": "reader", "second": "second: certificate"}
+{"api": "fs", "pooled": false, "case": "trust-old", "first": "reader", "second": "second: certificate"}
+{"api": "fs", "pooled": false, "case": "user-env", "first": "next_app", "second": "next_app"}
+{"api": "fs", "pooled": true, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "fs", "pooled": true, "case": "cert-env", "first": "reader", "second": "202"}
+{"api": "fs", "pooled": true, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "fs", "pooled": true, "case": "pass-env", "first": "app", "second": "app"}
+{"api": "fs", "pooled": true, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "fs", "pooled": true, "case": "trust-env", "first": "reader", "second": "reader"}
+{"api": "fs", "pooled": true, "case": "trust-envold", "first": "reader", "second": "second: certificate"}
+{"api": "fs", "pooled": true, "case": "trust-old", "first": "reader", "second": "second: certificate"}
+{"api": "fs", "pooled": true, "case": "user-env", "first": "next_app", "second": "next_app"}
+{"api": "groovy", "pooled": false, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "groovy", "pooled": false, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "groovy", "pooled": false, "case": "pass-service", "first": "app", "second": "app"}
+{"api": "groovy", "pooled": false, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "groovy", "pooled": false, "case": "trust-old", "first": "reader", "second": "second: TLS alert"}
+{"api": "groovy", "pooled": false, "case": "user-default", "first": "app", "second": "next_app"}
+{"api": "groovy", "pooled": true, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "groovy", "pooled": true, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "groovy", "pooled": true, "case": "pass-service", "first": "app", "second": "app"}
+{"api": "groovy", "pooled": true, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "groovy", "pooled": true, "case": "trust-old", "first": "reader", "second": "second: TLS alert"}
+{"api": "groovy", "pooled": true, "case": "user-default", "first": "app", "second": "next_app"}
+{"api": "hikari", "pooled": true, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "hikari", "pooled": true, "case": "cert-env", "first": null, "second": "first: certificate"}
+{"api": "hikari", "pooled": true, "case": "cert-explicit", "first": "reader", "second": "202"}
+{"api": "hikari", "pooled": true, "case": "cert-service", "first": "reader", "second": "202"}
+{"api": "hikari", "pooled": true, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "hikari", "pooled": true, "case": "pass-env", "first": "app", "second": "app"}
+{"api": "hikari", "pooled": true, "case": "pass-explicit", "first": "app", "second": "second: password authentication failed"}
+{"api": "hikari", "pooled": true, "case": "pass-inline", "first": "app", "second": "app"}
+{"api": "hikari", "pooled": true, "case": "pass-property", "first": "app", "second": "app"}
+{"api": "hikari", "pooled": true, "case": "pass-service", "first": "app", "second": "app"}
+{"api": "hikari", "pooled": true, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "hikari", "pooled": true, "case": "trust-env", "first": null, "second": "first: certificate"}
+{"api": "hikari", "pooled": true, "case": "trust-explicit", "first": "reader", "second": "reader"}
+{"api": "hikari", "pooled": true, "case": "trust-explicitold", "first": "reader", "second": "second: TLS alert"}
+{"api": "hikari", "pooled": true, "case": "trust-old", "first": "reader", "second": "second: TLS alert"}
+{"api": "hikari", "pooled": true, "case": "trust-service", "first": "reader", "second": "reader"}
+{"api": "hikari", "pooled": true, "case": "trust-serviceold", "first": "reader", "second": "second: TLS alert"}
+{"api": "hikari", "pooled": true, "case": "user-default", "first": "app", "second": "next_app"}
+{"api": "hikari", "pooled": true, "case": "user-env", "first": "next_app", "second": "next_app"}
+{"api": "hikari", "pooled": true, "case": "user-explicit", "first": "app", "second": "app"}
+{"api": "hikari", "pooled": true, "case": "user-property", "first": "app", "second": "next_app"}
+{"api": "hikari", "pooled": true, "case": "user-system", "first": "app", "second": "next_app"}
+{"api": "kotlin", "pooled": false, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "kotlin", "pooled": false, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "kotlin", "pooled": false, "case": "pass-service", "first": "app", "second": "app"}
+{"api": "kotlin", "pooled": false, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "kotlin", "pooled": false, "case": "trust-old", "first": "reader", "second": "second: TLS alert"}
+{"api": "kotlin", "pooled": false, "case": "user-default", "first": "app", "second": "next_app"}
+{"api": "kotlin", "pooled": true, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "kotlin", "pooled": true, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "kotlin", "pooled": true, "case": "pass-service", "first": "app", "second": "app"}
+{"api": "kotlin", "pooled": true, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "kotlin", "pooled": true, "case": "trust-old", "first": "reader", "second": "second: TLS alert"}
+{"api": "kotlin", "pooled": true, "case": "user-default", "first": "app", "second": "next_app"}
+{"api": "manager", "pooled": false, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "manager", "pooled": false, "case": "cert-env", "first": null, "second": "first: certificate"}
+{"api": "manager", "pooled": false, "case": "cert-explicit", "first": "reader", "second": "202"}
+{"api": "manager", "pooled": false, "case": "cert-service", "first": "reader", "second": "202"}
+{"api": "manager", "pooled": false, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "manager", "pooled": false, "case": "pass-env", "first": "app", "second": "app"}
+{"api": "manager", "pooled": false, "case": "pass-explicit", "first": "app", "second": "second: password authentication failed"}
+{"api": "manager", "pooled": false, "case": "pass-inline", "first": "app", "second": "app"}
+{"api": "manager", "pooled": false, "case": "pass-property", "first": "app", "second": "app"}
+{"api": "manager", "pooled": false, "case": "pass-service", "first": "app", "second": "app"}
+{"api": "manager", "pooled": false, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "manager", "pooled": false, "case": "trust-env", "first": null, "second": "first: certificate"}
+{"api": "manager", "pooled": false, "case": "trust-explicit", "first": "reader", "second": "reader"}
+{"api": "manager", "pooled": false, "case": "trust-explicitold", "first": "reader", "second": "second: TLS alert"}
+{"api": "manager", "pooled": false, "case": "trust-old", "first": "reader", "second": "second: TLS alert"}
+{"api": "manager", "pooled": false, "case": "trust-service", "first": "reader", "second": "reader"}
+{"api": "manager", "pooled": false, "case": "trust-serviceold", "first": "reader", "second": "second: TLS alert"}
+{"api": "manager", "pooled": false, "case": "user-default", "first": "app", "second": "next_app"}
+{"api": "manager", "pooled": false, "case": "user-env", "first": "next_app", "second": "next_app"}
+{"api": "manager", "pooled": false, "case": "user-explicit", "first": "app", "second": "app"}
+{"api": "manager", "pooled": false, "case": "user-property", "first": "app", "second": "next_app"}
+{"api": "manager", "pooled": false, "case": "user-system", "first": "app", "second": "next_app"}
+{"api": "multi", "pooled": false, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "multi", "pooled": false, "case": "cert-env", "first": "reader", "second": "202"}
+{"api": "multi", "pooled": false, "case": "cert-explicit", "first": "reader", "second": "202"}
+{"api": "multi", "pooled": false, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "multi", "pooled": false, "case": "pass-env", "first": "app", "second": "app"}
+{"api": "multi", "pooled": false, "case": "pass-explicit", "first": "app", "second": "second: password authentication failed"}
+{"api": "multi", "pooled": false, "case": "pass-inline", "first": null, "second": "first: password authentication failed"}
+{"api": "multi", "pooled": false, "case": "pass-path", "first": "app", "second": "app"}
+{"api": "multi", "pooled": false, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "multi", "pooled": false, "case": "trust-env", "first": "reader", "second": "reader"}
+{"api": "multi", "pooled": false, "case": "trust-envold", "first": "reader", "second": "second: certificate"}
+{"api": "multi", "pooled": false, "case": "trust-explicit", "first": "reader", "second": "reader"}
+{"api": "multi", "pooled": false, "case": "trust-explicitold", "first": "reader", "second": "second: certificate"}
+{"api": "multi", "pooled": false, "case": "trust-old", "first": "reader", "second": "second: certificate"}
+{"api": "multi", "pooled": false, "case": "user-env", "first": "next_app", "second": "next_app"}
+{"api": "multi", "pooled": false, "case": "user-explicit", "first": "app", "second": "app"}
+{"api": "multi", "pooled": true, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "multi", "pooled": true, "case": "cert-env", "first": "reader", "second": "202"}
+{"api": "multi", "pooled": true, "case": "cert-explicit", "first": "reader", "second": "202"}
+{"api": "multi", "pooled": true, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "multi", "pooled": true, "case": "pass-env", "first": "app", "second": "app"}
+{"api": "multi", "pooled": true, "case": "pass-explicit", "first": "app", "second": "second: password authentication failed"}
+{"api": "multi", "pooled": true, "case": "pass-inline", "first": null, "second": "first: password authentication failed"}
+{"api": "multi", "pooled": true, "case": "pass-path", "first": "app", "second": "app"}
+{"api": "multi", "pooled": true, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "multi", "pooled": true, "case": "trust-env", "first": "reader", "second": "reader"}
+{"api": "multi", "pooled": true, "case": "trust-envold", "first": "reader", "second": "second: certificate"}
+{"api": "multi", "pooled": true, "case": "trust-explicit", "first": "reader", "second": "reader"}
+{"api": "multi", "pooled": true, "case": "trust-explicitold", "first": "reader", "second": "second: certificate"}
+{"api": "multi", "pooled": true, "case": "trust-old", "first": "reader", "second": "second: certificate"}
+{"api": "multi", "pooled": true, "case": "user-env", "first": "next_app", "second": "next_app"}
+{"api": "multi", "pooled": true, "case": "user-explicit", "first": "app", "second": "app"}
+{"api": "scala", "pooled": false, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "scala", "pooled": false, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "scala", "pooled": false, "case": "pass-service", "first": "app", "second": "app"}
+{"api": "scala", "pooled": false, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "scala", "pooled": false, "case": "trust-old", "first": "reader", "second": "second: TLS alert"}
+{"api": "scala", "pooled": false, "case": "user-default", "first": "app", "second": "next_app"}
+{"api": "scala", "pooled": true, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "scala", "pooled": true, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "scala", "pooled": true, "case": "pass-service", "first": "app", "second": "app"}
+{"api": "scala", "pooled": true, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "scala", "pooled": true, "case": "trust-old", "first": "reader", "second": "second: TLS alert"}
+{"api": "scala", "pooled": true, "case": "user-default", "first": "app", "second": "next_app"}
+{"api": "setters", "pooled": false, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "setters", "pooled": false, "case": "cert-env", "first": null, "second": "first: certificate"}
+{"api": "setters", "pooled": false, "case": "cert-explicit", "first": "reader", "second": "202"}
+{"api": "setters", "pooled": false, "case": "cert-service", "first": "reader", "second": "202"}
+{"api": "setters", "pooled": false, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "setters", "pooled": false, "case": "pass-env", "first": "app", "second": "app"}
+{"api": "setters", "pooled": false, "case": "pass-explicit", "first": "app", "second": "second: password authentication failed"}
+{"api": "setters", "pooled": false, "case": "pass-inline", "first": "app", "second": "app"}
+{"api": "setters", "pooled": false, "case": "pass-property", "first": "app", "second": "app"}
+{"api": "setters", "pooled": false, "case": "pass-service", "first": "app", "second": "app"}
+{"api": "setters", "pooled": false, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "setters", "pooled": false, "case": "trust-env", "first": null, "second": "first: certificate"}
+{"api": "setters", "pooled": false, "case": "trust-explicit", "first": "reader", "second": "reader"}
+{"api": "setters", "pooled": false, "case": "trust-explicitold", "first": "reader", "second": "second: TLS alert"}
+{"api": "setters", "pooled": false, "case": "trust-old", "first": "reader", "second": "second: TLS alert"}
+{"api": "setters", "pooled": false, "case": "trust-service", "first": "reader", "second": "reader"}
+{"api": "setters", "pooled": false, "case": "trust-serviceold", "first": "reader", "second": "second: TLS alert"}
+{"api": "setters", "pooled": false, "case": "user-default", "first": "app", "second": "next_app"}
+{"api": "setters", "pooled": false, "case": "user-env", "first": "next_app", "second": "next_app"}
+{"api": "setters", "pooled": false, "case": "user-explicit", "first": "app", "second": "app"}
+{"api": "setters", "pooled": false, "case": "user-property", "first": "app", "second": "next_app"}
+{"api": "setters", "pooled": false, "case": "user-system", "first": "app", "second": "next_app"}
+{"api": "simple", "pooled": false, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "simple", "pooled": false, "case": "cert-env", "first": null, "second": "first: certificate"}
+{"api": "simple", "pooled": false, "case": "cert-explicit", "first": "reader", "second": "202"}
+{"api": "simple", "pooled": false, "case": "cert-service", "first": "reader", "second": "202"}
+{"api": "simple", "pooled": false, "case": "pass-default", "first": "app", "second": "second: password authentication failed"}
+{"api": "simple", "pooled": false, "case": "pass-env", "first": "app", "second": "second: password authentication failed"}
+{"api": "simple", "pooled": false, "case": "pass-explicit", "first": "app", "second": "second: password authentication failed"}
+{"api": "simple", "pooled": false, "case": "pass-inline", "first": "app", "second": "second: password authentication failed"}
+{"api": "simple", "pooled": false, "case": "pass-property", "first": "app", "second": "second: password authentication failed"}
+{"api": "simple", "pooled": false, "case": "pass-service", "first": "app", "second": "second: password authentication failed"}
+{"api": "simple", "pooled": false, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "simple", "pooled": false, "case": "trust-env", "first": null, "second": "first: certificate"}
+{"api": "simple", "pooled": false, "case": "trust-explicit", "first": "reader", "second": "reader"}
+{"api": "simple", "pooled": false, "case": "trust-explicitold", "first": "reader", "second": "second: TLS alert"}
+{"api": "simple", "pooled": false, "case": "trust-old", "first": "reader", "second": "second: TLS alert"}
+{"api": "simple", "pooled": false, "case": "trust-service", "first": "reader", "second": "reader"}
+{"api": "simple", "pooled": false, "case": "trust-serviceold", "first": "reader", "second": "second: TLS alert"}
+{"api": "simple", "pooled": false, "case": "user-default", "first": "app", "second": "app"}
+{"api": "simple", "pooled": false, "case": "user-env", "first": "next_app", "second": "next_app"}
+{"api": "simple", "pooled": false, "case": "user-explicit", "first": "app", "second": "app"}
+{"api": "simple", "pooled": false, "case": "user-property", "first": "app", "second": "app"}
+{"api": "simple", "pooled": false, "case": "user-system", "first": "app", "second": "app"}
+{"api": "slim", "pooled": false, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "slim", "pooled": false, "case": "cert-env", "first": "reader", "second": "202"}
+{"api": "slim", "pooled": false, "case": "cert-explicit", "first": "reader", "second": "202"}
+{"api": "slim", "pooled": false, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "slim", "pooled": false, "case": "pass-env", "first": "app", "second": "app"}
+{"api": "slim", "pooled": false, "case": "pass-explicit", "first": "app", "second": "second: password authentication failed"}
+{"api": "slim", "pooled": false, "case": "pass-inline", "first": null, "second": "first: password authentication failed"}
+{"api": "slim", "pooled": false, "case": "pass-path", "first": "app", "second": "app"}
+{"api": "slim", "pooled": false, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "slim", "pooled": false, "case": "trust-env", "first": "reader", "second": "reader"}
+{"api": "slim", "pooled": false, "case": "trust-envold", "first": "reader", "second": "second: certificate"}
+{"api": "slim", "pooled": false, "case": "trust-explicit", "first": "reader", "second": "reader"}
+{"api": "slim", "pooled": false, "case": "trust-explicitold", "first": "reader", "second": "second: certificate"}
+{"api": "slim", "pooled": false, "case": "trust-old", "first": "reader", "second": "second: certificate"}
+{"api": "slim", "pooled": false, "case": "user-env", "first": "next_app", "second": "next_app"}
+{"api": "slim", "pooled": false, "case": "user-explicit", "first": "app", "second": "app"}
+{"api": "slim", "pooled": true, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "slim", "pooled": true, "case": "cert-env", "first": "reader", "second": "202"}
+{"api": "slim", "pooled": true, "case": "cert-explicit", "first": "reader", "second": "202"}
+{"api": "slim", "pooled": true, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "slim", "pooled": true, "case": "pass-env", "first": "app", "second": "app"}
+{"api": "slim", "pooled": true, "case": "pass-explicit", "first": "app", "second": "second: password authentication failed"}
+{"api": "slim", "pooled": true, "case": "pass-inline", "first": null, "second": "first: password authentication failed"}
+{"api": "slim", "pooled": true, "case": "pass-path", "first": "app", "second": "app"}
+{"api": "slim", "pooled": true, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "slim", "pooled": true, "case": "trust-env", "first": "reader", "second": "reader"}
+{"api": "slim", "pooled": true, "case": "trust-envold", "first": "reader", "second": "second: certificate"}
+{"api": "slim", "pooled": true, "case": "trust-explicit", "first": "reader", "second": "reader"}
+{"api": "slim", "pooled": true, "case": "trust-explicitold", "first": "reader", "second": "second: certificate"}
+{"api": "slim", "pooled": true, "case": "trust-old", "first": "reader", "second": "second: certificate"}
+{"api": "slim", "pooled": true, "case": "user-env", "first": "next_app", "second": "next_app"}
+{"api": "slim", "pooled": true, "case": "user-explicit", "first": "app", "second": "app"}
+{"api": "vb", "pooled": false, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "vb", "pooled": false, "case": "cert-env", "first": "reader", "second": "202"}
+{"api": "vb", "pooled": false, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "vb", "pooled": false, "case": "pass-env", "first": "app", "second": "app"}
+{"api": "vb", "pooled": false, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "vb", "pooled": false, "case": "trust-env", "first": "reader", "second": "reader"}
+{"api": "vb", "pooled": false, "case": "trust-envold", "first": "reader", "second": "second: certificate"}
+{"api": "vb", "pooled": false, "case": "trust-old", "first": "reader", "second": "second: certificate"}
+{"api": "vb", "pooled": false, "case": "user-env", "first": "next_app", "second": "next_app"}
+{"api": "vb", "pooled": true, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "vb", "pooled": true, "case": "cert-env", "first": "reader", "second": "202"}
+{"api": "vb", "pooled": true, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "vb", "pooled": true, "case": "pass-env", "first": "app", "second": "app"}
+{"api": "vb", "pooled": true, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "vb", "pooled": true, "case": "trust-env", "first": "reader", "second": "reader"}
+{"api": "vb", "pooled": true, "case": "trust-envold", "first": "reader", "second": "second: certificate"}
+{"api": "vb", "pooled": true, "case": "trust-old", "first": "reader", "second": "second: certificate"}
+{"api": "vb", "pooled": true, "case": "user-env", "first": "next_app", "second": "next_app"}
+{"api": "xa", "pooled": false, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "xa", "pooled": false, "case": "cert-env", "first": null, "second": "first: certificate"}
+{"api": "xa", "pooled": false, "case": "cert-explicit", "first": "reader", "second": "202"}
+{"api": "xa", "pooled": false, "case": "cert-service", "first": "reader", "second": "202"}
+{"api": "xa", "pooled": false, "case": "pass-default", "first": "app", "second": "second: password authentication failed"}
+{"api": "xa", "pooled": false, "case": "pass-env", "first": "app", "second": "second: password authentication failed"}
+{"api": "xa", "pooled": false, "case": "pass-explicit", "first": "app", "second": "second: password authentication failed"}
+{"api": "xa", "pooled": false, "case": "pass-inline", "first": "app", "second": "second: password authentication failed"}
+{"api": "xa", "pooled": false, "case": "pass-property", "first": "app", "second": "second: password authentication failed"}
+{"api": "xa", "pooled": false, "case": "pass-service", "first": "app", "second": "second: password authentication failed"}
+{"api": "xa", "pooled": false, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "xa", "pooled": false, "case": "trust-env", "first": null, "second": "first: certificate"}
+{"api": "xa", "pooled": false, "case": "trust-explicit", "first": "reader", "second": "reader"}
+{"api": "xa", "pooled": false, "case": "trust-explicitold", "first": "reader", "second": "second: TLS alert"}
+{"api": "xa", "pooled": false, "case": "trust-old", "first": "reader", "second": "second: TLS alert"}
+{"api": "xa", "pooled": false, "case": "trust-service", "first": "reader", "second": "reader"}
+{"api": "xa", "pooled": false, "case": "trust-serviceold", "first": "reader", "second": "second: TLS alert"}
+{"api": "xa", "pooled": false, "case": "user-default", "first": "app", "second": "app"}
+{"api": "xa", "pooled": false, "case": "user-env", "first": "next_app", "second": "next_app"}
+{"api": "xa", "pooled": false, "case": "user-explicit", "first": "app", "second": "app"}
+{"api": "xa", "pooled": false, "case": "user-property", "first": "app", "second": "app"}
+{"api": "xa", "pooled": false, "case": "user-system", "first": "app", "second": "app"}
+{"api": "xaset", "pooled": false, "case": "cert-default", "first": "reader", "second": "202"}
+{"api": "xaset", "pooled": false, "case": "cert-env", "first": null, "second": "first: certificate"}
+{"api": "xaset", "pooled": false, "case": "cert-explicit", "first": "reader", "second": "202"}
+{"api": "xaset", "pooled": false, "case": "cert-service", "first": "reader", "second": "202"}
+{"api": "xaset", "pooled": false, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "xaset", "pooled": false, "case": "pass-env", "first": "app", "second": "app"}
+{"api": "xaset", "pooled": false, "case": "pass-explicit", "first": "app", "second": "second: password authentication failed"}
+{"api": "xaset", "pooled": false, "case": "pass-inline", "first": "app", "second": "app"}
+{"api": "xaset", "pooled": false, "case": "pass-property", "first": "app", "second": "app"}
+{"api": "xaset", "pooled": false, "case": "pass-service", "first": "app", "second": "app"}
+{"api": "xaset", "pooled": false, "case": "trust-default", "first": "reader", "second": "reader"}
+{"api": "xaset", "pooled": false, "case": "trust-env", "first": null, "second": "first: certificate"}
+{"api": "xaset", "pooled": false, "case": "trust-explicit", "first": "reader", "second": "reader"}
+{"api": "xaset", "pooled": false, "case": "trust-explicitold", "first": "reader", "second": "second: TLS alert"}
+{"api": "xaset", "pooled": false, "case": "trust-old", "first": "reader", "second": "second: TLS alert"}
+{"api": "xaset", "pooled": false, "case": "trust-service", "first": "reader", "second": "reader"}
+{"api": "xaset", "pooled": false, "case": "trust-serviceold", "first": "reader", "second": "second: TLS alert"}
+{"api": "xaset", "pooled": false, "case": "user-default", "first": "app", "second": "next_app"}
+{"api": "xaset", "pooled": false, "case": "user-env", "first": "next_app", "second": "next_app"}
+{"api": "xaset", "pooled": false, "case": "user-explicit", "first": "app", "second": "app"}
+{"api": "xaset", "pooled": false, "case": "user-property", "first": "app", "second": "next_app"}
+{"api": "xaset", "pooled": false, "case": "user-system", "first": "app", "second": "next_app"}

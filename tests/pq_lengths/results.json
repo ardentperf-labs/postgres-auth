@@ -1,0 +1,582 @@
+{
+  "date": "2026-12-29",
+  "postgres": "19.0",
+  "fingerprint": "9f9e79bdffcf38a095381033a27258b7ff5a29e13760768de8d8bfe0537ba70c",
+  "results": {
+    "length-pq-config-field": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "length-pq-config-inline-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "length-pq-config-inline-uri": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "length-pq-config-nested-keywords": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "length-pq-config-nested-uri": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "length-pq-configdb-field": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "length-pq-configdb-inline-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "length-pq-configdb-inline-uri": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "length-pq-configdb-nested-keywords": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "length-pq-configdb-nested-uri": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "length-pq-connector-inline-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "length-pq-connector-inline-uri": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "length-pq-connector-nested-keywords": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "length-pq-connector-nested-uri": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "length-pq-dial-inline-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "length-pq-dial-inline-uri": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "length-pq-dial-nested-keywords": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "length-pq-dial-nested-uri": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "length-pq-driver-inline-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "length-pq-driver-inline-uri": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "length-pq-driver-nested-keywords": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "length-pq-open-inline-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "length-pq-open-inline-uri": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "length-pq-open-nested-keywords": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "length-pq-open-nested-uri": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "length-pq-opendb-inline-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "length-pq-opendb-inline-uri": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "length-pq-opendb-nested-keywords": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "length-pq-opendb-nested-uri": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "length-pq-sql-inline-keywords": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "length-pq-sql-inline-uri": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "length-pq-sql-nested-keywords": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-config-default-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-config-default-service-password": {
+      "8192": "accepted",
+      "65536": "line-too-long",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "lookup-async-pq-config-env-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-config-env-service-password": {
+      "8192": "accepted",
+      "65536": "line-too-long",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "lookup-async-pq-config-keywords-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-config-keywords-service-password": {
+      "8192": "accepted",
+      "65536": "line-too-long",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "lookup-async-pq-config-uri-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-config-uri-service-password": {
+      "8192": "accepted",
+      "65536": "line-too-long",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "lookup-async-pq-configdb-default-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-configdb-default-service-password": {
+      "8192": "accepted",
+      "65536": "line-too-long",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "lookup-async-pq-configdb-env-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-configdb-env-service-password": {
+      "8192": "accepted",
+      "65536": "line-too-long",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "lookup-async-pq-configdb-keywords-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-configdb-keywords-service-password": {
+      "8192": "accepted",
+      "65536": "line-too-long",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "lookup-async-pq-configdb-uri-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-configdb-uri-service-password": {
+      "8192": "accepted",
+      "65536": "line-too-long",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "lookup-async-pq-connector-default-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-connector-default-service-password": {
+      "8192": "accepted",
+      "65536": "line-too-long",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "lookup-async-pq-connector-env-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-connector-env-service-password": {
+      "8192": "accepted",
+      "65536": "line-too-long",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "lookup-async-pq-connector-keywords-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-connector-keywords-service-password": {
+      "8192": "accepted",
+      "65536": "line-too-long",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "lookup-async-pq-connector-uri-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-connector-uri-service-password": {
+      "8192": "accepted",
+      "65536": "line-too-long",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "lookup-async-pq-dial-default-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-dial-default-service-password": {
+      "8192": "accepted",
+      "65536": "line-too-long",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "lookup-async-pq-dial-env-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-dial-env-service-password": {
+      "8192": "accepted",
+      "65536": "line-too-long",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "lookup-async-pq-dial-keywords-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-dial-keywords-service-password": {
+      "8192": "accepted",
+      "65536": "line-too-long",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "lookup-async-pq-dial-uri-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-dial-uri-service-password": {
+      "8192": "accepted",
+      "65536": "line-too-long",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "lookup-async-pq-driver-default-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-driver-default-service-password": {
+      "8192": "accepted",
+      "65536": "line-too-long",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "lookup-async-pq-driver-env-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-driver-env-service-password": {
+      "8192": "accepted",
+      "65536": "line-too-long",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "lookup-async-pq-driver-keywords-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-driver-keywords-service-password": {
+      "8192": "accepted",
+      "65536": "line-too-long",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "lookup-async-pq-driver-uri-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-driver-uri-service-password": {
+      "8192": "accepted",
+      "65536": "line-too-long",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "lookup-async-pq-open-default-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-open-default-service-password": {
+      "8192": "accepted",
+      "65536": "line-too-long",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "lookup-async-pq-open-env-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-open-env-service-password": {
+      "8192": "accepted",
+      "65536": "line-too-long",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "lookup-async-pq-open-keywords-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-open-keywords-service-password": {
+      "8192": "accepted",
+      "65536": "line-too-long",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "lookup-async-pq-open-uri-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-open-uri-service-password": {
+      "8192": "accepted",
+      "65536": "line-too-long",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "lookup-async-pq-opendb-default-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-opendb-default-service-password": {
+      "8192": "accepted",
+      "65536": "line-too-long",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "lookup-async-pq-opendb-env-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-opendb-env-service-password": {
+      "8192": "accepted",
+      "65536": "line-too-long",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "lookup-async-pq-opendb-keywords-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-opendb-keywords-service-password": {
+      "8192": "accepted",
+      "65536": "line-too-long",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "lookup-async-pq-opendb-uri-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-opendb-uri-service-password": {
+      "8192": "accepted",
+      "65536": "line-too-long",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "lookup-async-pq-sql-default-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-sql-default-service-password": {
+      "8192": "accepted",
+      "65536": "line-too-long",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "lookup-async-pq-sql-env-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-sql-env-service-password": {
+      "8192": "accepted",
+      "65536": "line-too-long",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "lookup-async-pq-sql-keywords-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-sql-keywords-service-password": {
+      "8192": "accepted",
+      "65536": "line-too-long",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "lookup-async-pq-sql-uri-passfile": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "lookup-async-pq-sql-uri-service-password": {
+      "8192": "accepted",
+      "65536": "line-too-long",
+      "65526": "accepted",
+      "65527": "line-too-long"
+    },
+    "provider-pq-password": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "ref-pq-pq-uri-nested-password": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    },
+    "ref-pq-pqdirect-uri-nested-password": {
+      "8192": "accepted",
+      "65536": "authentication",
+      "65506": "accepted",
+      "65507": "authentication"
+    }
+  }
+}

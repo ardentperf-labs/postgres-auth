@@ -1,0 +1,7 @@
+
+FROM runner AS native-api-review
+COPY --from=inputs --chown=ubuntu:ubuntu /interfaces.sh /pg8000_check.py /audit/
+RUN --network=none bash /audit/interfaces.sh >/tmp/inputs.log 2>&1 || { tail -25 /tmp/inputs.log; exit 1; }
+
+FROM scratch AS native-api-log
+COPY --from=native-api-review /tmp/inputs.log /inputs.log

@@ -20,7 +20,7 @@ The area and path labels are navigation aids. Paths are relative to the project 
 | [MD-008](#md-008) Existing applications and SPIFFE Helper | `delivery` `spiffe` `driver-pages` | `tests/inventory.py` `tests/native/go/` `tests/native/workload/` `site/driver.html` |
 | [MD-009](#md-009) Precedence and escaping | `driver-pages` `precedence` | `site/precedence.cjs` `site/escaping.cjs` `tests/native/` |
 | [MD-010](#md-010) Password limit labels | `lengths` `passwords` `driver-pages` | `tests/lengths.py` `site/drivers.html` `site/build.cjs` `tests/ui/check.py` |
-| [MD-011](#md-011) Live reload examples | `live-reload` `driver-pages` | `site/reload.cjs` `tests/live/` `tests/spring/` |
+| [MD-011](#md-011) Live reload examples | `live-reload` `driver-pages` | `site/runtime.cjs` `tests/live/` `tests/spring/` |
 | [MD-012](#md-012) Pool names and the psql CLI | `pooling` `matrix` | `tests/clients.py` `tests/build.py` `site/matrix.html` `site/build.cjs` |
 | [MD-013](#md-013) App-supplied credentials | `pooling` `driver-pages` `callbacks` `matrix` | `tests/extensions/` `site/driver.html` `site/build.cjs` `site/matrix.html` |
 | [MD-014](#md-014) Values and references | `delivery` `matrix` | `tests/inventory.py` `site/guide.html` |
@@ -31,10 +31,10 @@ The area and path labels are navigation aids. Paths are relative to the project 
 | [MD-019](#md-019) Postmodern checkout and idle sessions | `postmodern` `pooling` `driver-pages` | `tests/extensions/other/lisp.lisp` `tests/extensions/other/check.py` `site/build.cjs` |
 | [MD-020](#md-020) Publication and build validation | `validation` `matrix` `pooling` | `tests/build.py` `tests/extensions/reports.py` `tests/ui/check.py` `MATRIX.md` `MATRIX-DECISIONS.md` |
 | [MD-021](#md-021) Ways to supply a replacement credential | `testing` `matrix` `delivery` `pooling` `callbacks` `tls` `driver-pages` | `RESEARCH.md` `MATRIX.md` `tests/` `site/driver.html` `site/build.cjs` |
-| [MD-022](#md-022) Leverage features of existing poolers | `testing` `matrix` `pooling` `callbacks` `live-reload` `driver-pages` | `RESEARCH.md` `MATRIX.md` `tests/pools/` `tests/extensions/` `tests/live/` `tests/reload/` `site/driver.html` `site/reload.cjs` |
+| [MD-022](#md-022) Leverage features of existing poolers | `testing` `matrix` `pooling` `callbacks` `live-reload` `driver-pages` | `RESEARCH.md` `MATRIX.md` `tests/pools/` `tests/extensions/` `tests/live/` `tests/reload/` `site/driver.html` `site/runtime.cjs` |
 | [MD-023](#md-023) Demonstrate the working configuration | `testing` `matrix` `pooling` `driver-pages` | `RESEARCH.md` `MATRIX.md` `tests/` `tests/extensions/java/` `site/driver.html` `site/build.cjs` |
 | [MD-024](#md-024) Implement the local matrix review | `testing` `matrix` `validation` `pooling` `driver-pages` | `MATRIX.md` `tests/` `tests/extensions/` `tests/publication.py` `tests/runtime_limits.py` `site/` `site/build.cjs` |
-| [MD-025](#md-025) Exclude pool replacement strategies | `pooling` `testing` `driver-pages` | `RESEARCH.md` `MATRIX.md` `site/guide.html` `site/reload.cjs` `tests/runtime_limits.py` |
+| [MD-025](#md-025) Exclude pool replacement strategies | `pooling` `testing` `driver-pages` | `RESEARCH.md` `MATRIX.md` `site/guide.html` `site/runtime.cjs` `tests/runtime_limits.py` |
 | [MD-026](#md-026) Label five credential rotation mechanisms | `pooling` `driver-pages` | `site/build.cjs` `site/callbacks.cjs` `site/driver.html` `site/drivers.html` `site/guide.html` |
 | [MD-027](#md-027) Group rotation APIs with application examples and use simple SVG icons | `driver-pages` `callbacks` | `site/driver.html` `site/build.cjs` `site/callbacks.cjs` `docs/style.css` |
 | [MD-028](#md-028) Use the unoutlined factory and checkout icons | `driver-pages` `callbacks` | `site/callbacks.cjs` |
@@ -44,6 +44,7 @@ The area and path labels are navigation aids. Paths are relative to the project 
 | [MD-032](#md-032) Explain the Reload label | `driver-pages` `live-reload` | `site/drivers.html` |
 | [MD-033](#md-033) Shorten the Below 1 MiB explanation | `driver-pages` `lengths` | `site/drivers.html` |
 | [MD-034](#md-034) Clarify three rotation API labels and allow wrapping | `driver-pages` `callbacks` | `site/callbacks.cjs` `site/drivers.html` `tests/ui/check.py` `RESEARCH.md` |
+| [MD-035](#md-035) Frameworks and wrappers in Pool config | `matrix` `pooling` `testing` `driver-pages` | `MATRIX.md` `tests/discovery/managed/wrappers/` `tests/wrapper_matrix.py` `site/build.cjs` |
 
 ### MD-001
 
@@ -508,3 +509,21 @@ The proposal at position 321 (2026-12-28 22:08:10 UTC) covered the [API category
 > Make all three changes. I'm okay if the line wrap
 
 The approved proposal (2026-12-28 22:35:02 UTC, position 415) added “Runtime credential update” to the two suggested labels. The legend may wrap, updating [MD-029](#md-029).
+
+### MD-035
+
+**Framework inclusion and naming**
+
+**Maintainer** · 2026-12-29 11:06:23 UTC · position 2367
+
+> I think the inclusion principle looks good. Within the taxonomy, I think frameworks can be treated the same as pool configs. thoughts?
+
+**Maintainer** · 2026-12-29 11:10:34 UTC · position 2376
+
+> Agreed. I like putting the framework in parentheses after the pool and then keeping pool config as the title.
+
+**Maintainer** · 2026-12-29 11:12:26 UTC · position 2382
+
+> Go ahead and record this inclusion principle. Add all of these recommended test cases. And follow the naming convention that we discussed.
+
+The approved proposal (2026-12-29 11:11:19 UTC, position 2380) was to include frameworks and wrappers when they introduce a distinct credential input, change credential precedence, or materially affect rotation behavior. It covered Slick, Exposed, Npgsql.FSharp, next.jdbc and hikari-cp for the matrix and regression tests, with ScalikeJDBC and Groovy Sql for regression tests only. The naming examples (11:10:38 UTC, position 2377) included `Direct (Exposed)` and `HikariCP (Slick)`.

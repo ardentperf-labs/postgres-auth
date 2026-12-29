@@ -127,6 +127,29 @@ class PublicationTests(unittest.TestCase):
             self.assertEqual(case["placement"], "review")
             self.assertIn(case["id"], warnings.getvalue())
 
+    def test_odbc_requires_the_measured_binding_and_mode(self):
+        for group, call in (("r-odbc", "pool::dbPool"), ("node-odbc", "odbc.pool")):
+            row = fixture(
+                f"{group}-pooled-service",
+                group=group,
+                suite="odbc",
+                method="username",
+                call=call,
+                provider=False,
+                controls="DSN + env",
+                delivery="reference",
+            )
+            del row["extension"]
+            select([row], {group: "ODBC"})
+            self.assertEqual((row["placement"], row["call"]), ("matrix", call))
+            for change in (
+                {"group": "odbc"},
+                {"connection": "direct"},
+                {"method": "password"},
+            ):
+                with self.assertRaisesRegex(AssertionError, "Unsupported claim"):
+                    check_claim(dict(row, **change))
+
     def test_call_and_intervention_survive_display_label_changes(self):
         rows = []
         for route in ("direct", "parsed"):

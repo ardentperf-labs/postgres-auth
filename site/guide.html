@@ -276,6 +276,22 @@ done</code></pre>
   <p>The <a href="@/helpers/">credential helper</a> pattern accomplishes much the same
     thing using local files.</p>
 
+  <h3 id="exposing-connection-settings">Exposing database connection settings</h3>
+  <p>Instead of limiting users to individual settings for hostname, port, database,
+    username and password, <strong>allow them to configure a complete connection string in your
+    application’s settings file.</strong> This gives users access to driver capabilities
+    without requiring you to anticipate every possible configuration.</p>
+  <p><strong>Allow passwords to be stored separately from the connection string.</strong>
+    The connection string itself should not be treated as a secret.
+    If your driver supports password files, service files or another mechanism for
+    supplying passwords separately, this may already be sufficient.</p>
+  <p>You may also want to offer individual settings for hostname, port, database,
+    username and password. Document which settings take precedence when both are supplied.</p>
+  <p>Of the 46 driver entries that supported connection strings, 36 demonstrated
+    automatic password rotation in at least one configuration using a password file
+    or service named in the connection string. Many also supported automatic rotation
+    of client certificates and server CAs.</p>
+
   <h3 id="callbacks">Driver APIs for credential rotation</h3>
   <p><strong>If a helper writes credentials to local files</strong>, let the driver do as much
     of the heavy lifting as possible. Review your driver’s documentation and the
@@ -285,8 +301,12 @@ done</code></pre>
     you’ll typically need a driver or connection pool API to supply updated credentials.</p>
   <p>On your driver’s page, review the <strong>credential rotation APIs</strong> listed for
     your driver and connection pool. Check the <strong>Application code</strong> results
-    to see which configurations we tested. Most APIs fall into one of five categories.</p>
+    to see which configurations we tested. The matrix groups driver APIs into six categories.</p>
   <dl class="choices">
+    <dt>Connection configuration</dt>
+    <dd>Supply credentials or file references through ordinary connection settings,
+      environment variables or default files. The driver may pick up replacement credentials
+      automatically when it opens new connections.</dd>
     <dt>{{supply}}</dt>
     <dd>Supply a current value or file path through a callback. The driver can call it
       before login or on a timer, as with Npgsql’s <code>UsePeriodicPasswordProvider</code>.

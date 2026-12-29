@@ -5,6 +5,7 @@ import re
 import subprocess
 import sys
 from textwrap import indent
+from urllib.parse import parse_qs, urlsplit
 import xml.etree.ElementTree as ET
 
 from local_site import DOCS, HERE, INDEX, local_site
@@ -25,6 +26,14 @@ def check_static_pages(browser):
     page.wait_for_url(INDEX + "about/")
     results = json.loads((HERE.parent / "results.json").read_text())["results"]
     sizes = json.loads((HERE.parent / "length-results.json").read_text())["results"]
+    pq_sizes = json.loads((HERE.parent / "pq_lengths/results.json").read_text())["results"]
+    assert len(pq_sizes) == 99 and sizes.keys().isdisjoint(pq_sizes)
+    sizes.update(pq_sizes)
+    for part in ("driver", "managed", "hooks", "bindings", "odbc", "nested"):
+        path = HERE.parent / "input_lengths" / (part + ".json")
+        added = json.loads(path.read_text())["results"]
+        assert added and sizes.keys().isdisjoint(added)
+        sizes.update(added)
     selected = json.loads(
         subprocess.check_output(
             [sys.executable, HERE.parent / "build.py", "--selection"], text=True
@@ -38,7 +47,7 @@ def check_static_pages(browser):
     matrix_ids = {k for k, r in reviewed.items() if r["placement"] == "matrix"}
     fixed = {k for k, r in reviewed.items() if r["placement"] == "support"}
     provider_ids = {k for k in matrix_ids if reviewed[k]["action"] != "reference"}
-    callback_ids = {k for k in matrix_ids if reviewed[k]["action"] == "callback"}
+    callback_ids = {k for k in matrix_ids if reviewed[k]["apiCode"] == "supply"}
     # Verify actual outcomes against raw reports, independently of the selection.
     expected = dict(results)
     additions = json.loads((HERE.parent / "native-results.json").read_text())["cases"]
@@ -49,6 +58,31 @@ def check_static_pages(browser):
         expected[row["id"]] = row["result"]
         if "sizes" in row:
             sizes[row["id"]] = row["sizes"]
+    sys.path.insert(0, str(HERE.parent))
+    import discovery_matrix
+    import reference_matrix
+    import wrapper_matrix
+    import expanded_matrix
+    import jvm_matrix
+    version = json.loads((HERE.parent / "results.json").read_text())["postgres"]
+    for row in [*reference_matrix.load(version), *discovery_matrix.load(version), *wrapper_matrix.load(version)]:
+        assert row["id"] not in expected
+        expected[row["id"]] = row["result"]
+    for key, _, _, result, _ in expanded_matrix.evidence(version):
+        assert key not in expected and key in matrix_ids, key
+        expected[key] = result
+    direct_checks = {}
+    for trial in jvm_matrix.load(version):
+        key = trial["id"]
+        assert key not in expected and key in reviewed, key
+        expected[key] = trial["result"]
+        if trial["action"] == "direct":
+            direct_checks[trial["group"], trial["connection"], trial["method"]] = key
+        if trial["method"] == "password":
+            group_mode = trial["group"] + "-" + trial["connection"]
+            sizes[key] = jvm_matrix.report(version)["sizes"][group_mode]
+    assert len([k for k in matrix_ids if k.startswith("jvm-")]) == 20
+    assert len([k for k in fixed if k.startswith("jvm-")]) == 10
     rotations = {key: value for key, value in expected.items() if value != "initial"}
     ids, evidence, links, titles, listed = {}, {}, [], set(), set()
     cited = set()
@@ -67,14 +101,16 @@ def check_static_pages(browser):
     callback_labels, directory_labels = {}, {}
     live = json.loads((HERE.parent / "live/results.json").read_text())["results"]
     trials = {r["id"]: r for r in selected}
+    api_coverage, matrix_coverage = {}, {}
     additional = set()
-    successful_inputs = {
-        (r["group"], r["connection"], r["controls"] == "Application code", r["method"])
-        for r in reviewed.values()
-        if r["placement"] == "matrix"
-        and expected[r["id"]] == "fresh"
-        and (r["controls"] == "Application code" or r["delivery"] == "reference")
-    }
+    cell_outcomes = {}
+    pool_names = {(r["group"], r["poolConfig"]) for r in reviewed.values() if "poolConfig" in r}
+    wrapper_names = {r["poolConfig"] for r in reviewed.values() if "framework" in r}
+    for case_id in matrix_ids:
+        r = reviewed[case_id]
+        cell = ((r["group"], r["poolConfig"]) if "poolConfig" in r else r["group"], r["connection"], r["controls"] == "Application code", r["method"])
+        cell_outcomes.setdefault(cell, set()).add(expected[case_id] == "fresh")
+    successful_inputs = {cell for cell, states in cell_outcomes.items() if True in states}
     summarized = set()
     measured = set()
     for url in urls:
@@ -157,31 +193,47 @@ def check_static_pages(browser):
             assert entries == headings, url
         if url.startswith(directory) and url != directory:
             headings = page.locator(".driver-page h2").evaluate_all("els => els.map(e => e.id)")
-            assert headings.index("interfaces") < headings.index("rotation")
-            assert headings[-1] == "app-credentials"
+            assert "interfaces" in headings and "rotation" not in headings
+            assert page.inner_text("#interfaces") == "API test coverage"
+            assert headings.index("interfaces") < headings.index("escaping")
+            if "runtime-limits" in headings:
+                assert headings.index("runtime-limits") + 1 == headings.index("interfaces")
+            tables = page.locator(".api-table").evaluate_all(
+                "els => els.map(el => el.getAttribute('aria-label'))"
+            )
+            assert page.locator(".api-table th:last-child").all_text_contents() == ["Rotates"] * len(tables)
+            for link, labels in page.locator(".api-table tbody tr").evaluate_all(
+                "rows => rows.map(r => [r.querySelector('a').href, r.querySelector('.tested-credentials').textContent])"
+            ):
+                params = parse_qs(urlsplit(link).query)
+                route = tuple(params[k][0] for k in ("driver", "category", "channel"))
+                assert route[0] == url.rstrip("/").split("/")[-1] and route not in api_coverage
+                api_coverage[route] = set(labels.split(", "))
+            if "Implicit input" in tables:
+                assert tables[0] == "Implicit input", url
             driver_id = url.rstrip("/").split("/")[-1]
             assert page.locator(".driver-page .row a").evaluate_all(
                 "links => links.map(a => a.href)"
             ) == [directory, INDEX + "matrix/?driver=" + driver_id]
             assert page.locator(".app-providers .callback-list").count() == 1
             assert page.locator(".api-docs").get_attribute("href").startswith("https://")
-            symbols = page.locator(".callback-list li svg[role=img]").evaluate_all(
-                "els => els.map(el => el.getAttribute('aria-label'))"
+            symbols = page.locator(".callback-list h3 svg title").evaluate_all(
+                "els => els.map(el => el.textContent)"
             )
-            assert len(symbols) == page.locator(".callback-list li a").count()
+            assert len(symbols) == len(set(symbols)) == page.locator(".callback-list h3").count()
             callback_labels[url] = set(symbols)
             assert not page.locator('a[href*="/tests/reload/Replace"], a[href*="/Handoff.java"]').count()
-            assert not page.locator('[data-kind="live"][data-connection="pooled"]:not([data-group="lisp"])').count()
+            assert not page.locator('[data-kind="live"][data-connection="pooled"]:not([data-group="lisp"], #live-pgx-pooled-password)').count()
             if url.endswith(("/java-pgjdbc/", "/common-lisp-cl-postgres/")):
                 warning = page.locator("#idle-connections.pool-warning")
                 assert warning.evaluate(
-                    "e=>!!(e.compareDocumentPosition(document.querySelector('#rotation')) & 4)"
+                    "e=>!!(e.compareDocumentPosition(document.querySelector('#interfaces')) & 4)"
                 )
                 checkout = "checkout-c3p0" if url.endswith("/java-pgjdbc/") else "provider-lisp"
                 for field in ("username", "password"):
-                    assert warning.locator(f'a[href="#{checkout}-{field}"]').count() == 1
+                    assert warning.locator(f'a[href$="#{checkout}-{field}"]').count() == 1
                 assert page.locator('#idle-connections a[href$="/guide/#pool-replacement"]').count()
-            table = page.locator("h1 + .capabilities table")
+            table = page.locator("h1 + .lead + .capabilities table")
             assert table.locator("th[scope=colgroup]").all_text_contents() == [
                 "Settings only",
                 "Application code",
@@ -192,7 +244,7 @@ def check_static_pages(browser):
             )
             summaries = table.locator("tbody tr").evaluate_all(
                 """rows => rows.map(row => [row.dataset.group, row.dataset.connection, row.cells[0].title,
-                [...row.querySelectorAll("td")].map(td => [td.textContent, td.querySelector('a')?.hash])])"""
+                [...row.querySelectorAll("td")].map(td => [td.textContent, td.querySelector('a')?.href])])"""
             )
             assert (
                 summaries
@@ -205,33 +257,30 @@ def check_static_pages(browser):
                 assert len(marks) == 8
                 for i, (mark, link) in enumerate(marks):
                     field = ("username", "password", "cert", "trust")[i % 4]
-                    if i < 4 and mark == "✕":
-                        rotation_labels[url]["Reload"].add(field)
-                        if marks[i + 4][0] == "✕":
-                            rotation_labels[url]["Restart"].add(field)
-                    cell = (group, connection, i >= 4, field)
+                    pool_key = (group, name) if (group, name) in pool_names else group
+                    cell = (pool_key, connection, i >= 4, field)
                     assert cell not in summarized
                     summarized.add(cell)
-                    if connection == "direct" and i >= 4:
-                        assert mark == "✓" and link == "#direct-inputs", cell
-                        assert cell not in successful_inputs, cell
+                    if name not in wrapper_names and i < 4 and cell not in successful_inputs:
+                        rotation_labels[url]["Reload"].add(field)
+                        if connection != "direct" and (pool_key, connection, True, field) not in successful_inputs:
+                            rotation_labels[url]["Restart"].add(field)
+                    states = cell_outcomes.get(cell)
+                    if not states:
+                        assert mark == "—" and not link, cell
                         continue
-                    assert mark == ("✓" if cell in successful_inputs else "✕"), cell
-                    if link:
-                        proof = reviewed[link[1:]]
-                        assert mark == "✓" and proof["result"] == "fresh"
-                        if i < 4:
-                            assert (
-                                proof["delivery"] == proof["action"] == "reference"
-                            ), cell
-                        assert (
-                            proof["group"],
-                            proof["connection"],
-                            proof["controls"] == "Application code",
-                            proof["method"],
-                        ) == cell
+                    assert mark == ("●" if len(states) > 1 else "✓" if True in states else "✕"), cell
+                    assert link and link.split("?")[0] == INDEX + "matrix/", (cell, link)
+                    filters = {
+                        "driver": [driver_id],
+                        "mode": [re.sub("[^a-z0-9]+", "-", name.lower()).rstrip("-")],
+                        "rotation": [{"cert": "certificate", "trust": "server-ca"}.get(field, field)],
+                    }
+                    if i < 4:
+                        filters["category"] = ["connection-configuration"]
                     else:
-                        assert mark == "✕"
+                        filters["q"] = ["application-code"]
+                    assert parse_qs(urlsplit(link).query) == filters, (cell, link)
             page.set_viewport_size({"width": 320, "height": 720})
             assert table.evaluate(
                 """t => t.getBoundingClientRect().right <= innerWidth &&
@@ -266,15 +315,21 @@ def check_static_pages(browser):
                     assert command == trial["replay"] and href.endswith(
                         "/tests/" + trial["file"]
                     )
-            for group, connection, _, _ in summaries:
+            for group, connection, name, _ in summaries:
+                if (group, name) in pool_names:
+                    continue
                 for field in ("username", "password", "cert", "trust"):
                     if any(
                         (group, connection, app, field) in successful_inputs
                         for app in (True, False)
                     ):
                         continue
+                    if (group, connection, field) in direct_checks:
+                        proof = direct_checks[group, connection, field]
+                        assert expected[proof] == "fresh" and page.locator(f".input-checks #{proof}").count()
+                        continue
                     if (group, connection, field) == ("pgzig", "direct", "cert"):
-                        assert "Conn.openWithContext" in page.inner_text(".reload")
+                        assert page.locator('#runtime-limits-cert a[href$="fixed/README.md#zig-pgzig-6655fd9"]').count()
                         continue
                     if (group, connection, field) not in additional:
                         assert page.locator(f"#runtime-limits-{field}").count(), (
@@ -292,41 +347,18 @@ def check_static_pages(browser):
                 "app-credentials",
                 "direct-inputs",
             } <= ids[url]
-            provider_fields = page.locator(".app-field").evaluate_all(
-                """els=>els.map(el=>{
-                const config=el.closest(".app-config")
-                return [el.id,el.dataset.outcome,config.querySelector("pre").textContent,
-                    [...config.querySelectorAll(".replay code")].map(c=>c.textContent),
-                    el.classList.contains("fresh"),config.querySelector(".proof-links a").href]
-            })"""
-            )
-            for key, result, setting, commands, green, source in provider_fields:
-                assert (
-                    key in provider_ids
-                    and key not in evidence
-                    and expected[key] == result
-                ), key
-                assert green == (result == "fresh"), key
-                assert (
-                    reviewed[key]["setting"] == setting
-                    and reviewed[key]["replay"] in commands
-                ), key
-                assert source.endswith("/tests/" + reviewed[key]["clientFile"]), key
-                evidence[key] = url + "#" + key
-            assert page.locator(".app-pool").evaluate_all(
-                "els=>els.every(e=>e.querySelector('.app-field'))"
-            )
+            assert not page.locator("#observations, .app-config, .app-field").count()
             if "runtime-limits" in ids[url]:
                 assert page.inner_text("#runtime-limits") == "API limitations"
-                assert page.locator(".runtime li").evaluate_all(
-                    """items => items.length && items.every(i => i.querySelector('a[href*="README.md"]'))"""
+                assert not page.locator(".runtime h3, .runtime ul, .runtime small").count()
+                assert page.locator(".runtime > p").evaluate_all(
+                    """items => items.length && items.every(i =>
+                        i.id.startsWith("runtime-limits-") && i.firstElementChild.matches("strong") &&
+                        i.querySelector('a[href*="#"]') && i.querySelector('a[href*="README.md"]'))"""
                 )
             assert not page.locator('[id^="rotation-failed-"]').count()
             if url.endswith("/go-pgx/"):
                 assert "runtime-limits" not in ids[url]
-                assert page.locator(
-                    '#go-parsed-service-username a[href="#go-direct-service-username"]'
-                ).count()
             if url.endswith("/zig-pg-zig/"):
                 assert "pg.Pool" in page.inner_text("#runtime-limits-cert")
                 assert page.locator(
@@ -336,16 +368,16 @@ def check_static_pages(browser):
             if url.endswith("/swift-postgresnio/"):
                 assert table.evaluate("""table => {
                     const root = document.documentElement.classList
-                    const assumed = table.querySelector("a.assumed")
-                    const tested = table.querySelector("a:not(.assumed)")
+                    const untested = table.querySelector("span.untested")
+                    const tested = table.querySelector("a.works")
                     const original = root.contains("dark")
                     const matches = [false, true].every(dark => {
                         root.toggle("dark", dark)
-                        const blue = getComputedStyle(assumed)
+                        const gray = getComputedStyle(untested)
                         const green = getComputedStyle(tested)
-                        return blue.font === green.font && blue.color !== green.color &&
-                            blue.color === getComputedStyle(document.querySelector("figcaption .assumed")).color &&
-                            green.color === getComputedStyle(document.querySelector("figcaption .tested")).color
+                        return gray.font === green.font && gray.color !== green.color &&
+                            gray.color === getComputedStyle(document.querySelector("figcaption .untested")).color &&
+                            green.color === getComputedStyle(document.querySelector("figcaption .works")).color
                     })
                     root.toggle("dark", original)
                     return matches
@@ -359,7 +391,7 @@ def check_static_pages(browser):
                 )
             if url.endswith("/ruby-ruby-pg/"):
                 assert "App kept the startup value" in page.text_content("#rails-erb")
-                assert page.locator('#rails-erb a[href="#rails-passfile"]').count()
+                assert page.locator('#rails-erb a[href$="#rails-passfile"]').count()
                 assert not page.locator("#rotation-failed-username").count()
             formatting = page.locator("#escaping + p").inner_text()
             if "password file" in formatting:
@@ -368,41 +400,19 @@ def check_static_pages(browser):
                     url.split("/")[-2]
                     in ("python-asyncpg", "rust-sqlx", "crystal-crystal-pg")
                 ), url
-            reload = "live-reload" in ids[url]
-            if reload:
-                assert (
-                    page.locator(".reload ~ .app-providers #app-credentials").count()
-                    == 1
-                ), url
-                assert page.locator(".sizes ~ .reload #live-reload").count() == 1, url
-                assert page.locator('.reload a[href*="/blob/main/tests/"]').count(), url
-                assert "Approach to test" not in page.locator(".reload").inner_text()
-                references = page.locator('.reload a[href^="#"]').evaluate_all(
-                    "links => links.map(a => a.hash.slice(1))"
-                )
-                assert any(
-                    key in rotations and rotations[key] != "fresh" for key in references
-                ), url
-            name = url.split("/")[-2]
-            if name in (
-                "csharp-npgsql",
-                "java-pgjdbc",
-                "go-pgx",
-                "python-asyncpg",
-                "rust-sqlx",
-                "d-postgresql-native",
-                "common-lisp-cl-postgres",
-                "swift-postgresnio",
-                "lua-pgmoon",
-                "zig-pg-zig",
-            ):
-                assert reload, name
-            if name in ("c-libpq", "python-psycopg"):
-                assert not reload, name
+            assert "live-reload" not in ids[url], url
+            if driver_id == "go-pgx":
+                note = page.inner_text(".driver-note")
+                assert "5.13.0" in note and "5.0.0–5.12.0" in note and "BeforeConnect" in note
+            if driver_id == "java-pgjdbc":
+                assert "leave the username and password out of the JDBC URL" in page.inner_text(".driver-note")
+            if driver_id == "d-postgresql-native":
+                assert "fromEnvironment()" in page.inner_text(".lead")
+            assert not page.locator(".limit-group a").count(), url
             limits = page.locator(".sizes [data-measurement]").evaluate_all(
-                """links=>links.map(a=>[a.dataset.measurement,
-                   a.closest('.limit-group').querySelector('strong').textContent,
-                   a.closest('.limit-group').textContent])"""
+                """labels=>labels.map(label=>[label.dataset.measurement,
+                   label.closest('.limit-group').querySelector('strong').textContent,
+                   label.closest('.limit-group').textContent])"""
             )
             assert limits
             limited_rows = set()
@@ -412,7 +422,12 @@ def check_static_pages(browser):
                 values = sizes[key]
                 maximum = max(int(k) for k, v in values.items() if v == "accepted")
                 assert not {"file", "environment"} & set(values.values())
-                hard = values.get(str(maximum + 1)) == "authentication"
+                failure = values.get(str(maximum + 1))
+                hard = failure in ("authentication", "line-too-long", "client-crash")
+                if failure == "line-too-long":
+                    assert "Service file reader rejected" in group and maximum in (1012, 65526)
+                if failure == "client-crash":
+                    assert "Client crashed at 1,013" in group and maximum == 1012
                 bound = "" if hard else "≥ "
                 assert text == f"{bound}{maximum:,} bytes", (key, text)
                 if maximum < 1024 * 1024 and hard:
@@ -428,13 +443,13 @@ def check_static_pages(browser):
                 "python-psycopg",
                 "ruby-ruby-pg",
             ):
-                assert (
-                    page.locator("#precedence").inner_text() == "Credential precedence"
-                )
+                assert "precedence" in ids[url], url
+            if "precedence" in ids[url]:
+                assert page.inner_text("#precedence") == "Credential precedence", url
             for link in page.locator(".rule-links a").evaluate_all(
                 "els=>els.map(a=>a.hash.slice(1))"
             ):
-                assert link in expected and link in ids[url], (url, link)
+                assert link in expected and (link in ids[url] or link in matrix_ids), (url, link)
                 cited.add(link)
             details = page.locator(".observation").evaluate_all("""els=>els.map(d=>[
                 d.id, d.querySelector(".state")?.textContent, d.querySelector("pre").textContent,
@@ -498,6 +513,7 @@ def check_static_pages(browser):
                 "Building for one credential provider",
                 "Building for multiple credential providers",
                 "Periodically refreshing credentials",
+                "Exposing database connection settings",
                 "Driver APIs for credential rotation",
                 "Testing credential rotation",
                 "Anti-pattern: Replacing the pool on every rotation",
@@ -699,29 +715,79 @@ def check_static_pages(browser):
                 == INDEX + "about/#methodology"
             )
             assert (
-                page.locator('[data-outcome="fails"]').text_content().strip()
+                page.locator('[data-outcome="fails"]').text_content().rsplit(" ", 1)[0]
                 == "Restart/reload required"
             )
             assert page.locator("th").all_text_contents() == [
                 "Auto",
                 "Rotating",
                 "Driver",
-                "Mode",
-                "Interface",
-                "Delivery",
-                "Source",
+                "Pool config",
+                "Input channel",
+                "Input source",
+                "Input type",
+                "API category",
             ]
-            rows = page.locator("tbody tr").evaluate_all("""els=>els.map(r=>{
-                const a = r.querySelector('.result')
-                return [a.dataset.case, a.href, a.textContent, a.getAttribute('aria-label'),
-                    r.querySelector('.setup a').href, r.querySelector('.language').href,
-                    r.dataset.delivery, r.dataset.connection, r.dataset.controls, r.hasAttribute("data-callback")]
-            })""")
+            for driver, category, channel, field in page.locator("tr.summary").evaluate_all(
+                """rows => rows.map(row => {
+                    const d = row.dataset
+                    return [d.driver, d.category, row.querySelector(".channel").textContent,
+                            d.rotation]
+                })"""
+            ):
+                tested_fields = matrix_coverage.setdefault((driver, category, channel), set())
+                tested_fields.add({"certificate": "Client cert", "server-ca": "Server CA"}.get(field, field.title()))
+            # Verify the static summary first, then all evidence links from JSON.
+            assert page.locator("tbody tr.summary").count() > 0
+            assert sum(int(n.split()[0]) for n in page.locator(".test-count").all_text_contents()) == len(matrix_ids)
+            details = browser.new_page()
+            local_site(details)
+            details.goto(url)
+            details.wait_for_selector('tbody[data-ready="true"]')
+            # Expand every group without forcing a table layout after each click.
+            details.locator(".table table").evaluate("""table => {
+                table.style.display = "none"
+                for (const button of table.querySelectorAll(".summary button")) button.click()
+            }""")
+            rows = details.locator("tbody tr").evaluate_all("""els=>{
+                let parent
+                const output = []
+                for (const r of els) {
+                    if (r.matches(".summary")) { parent = r; continue }
+                    const a = r.querySelector(".result")
+                    const d = parent.dataset
+                    output.push([a.dataset.case, r.querySelector(".permalink").href, a.textContent,
+                        a.getAttribute("aria-label"), r.querySelector(".test-links a").href,
+                        parent.querySelector(".language").href, d.delivery, d.connection, d.category, d.input,
+                        parent.querySelector(".setup span").textContent, r.querySelector("code").textContent,
+                        r.querySelector("time").textContent])
+                }
+                return output
+            }""")
+            ids[url].update(matrix_ids)
+            payload = json.loads((DOCS / "matrix/tests.json").read_text())
+            variations = details.locator(".test-detail").evaluate_all(
+                "rows => Object.fromEntries(rows.map(r => [r.id, r.querySelector('.variation').textContent]))"
+            )
+            for test in payload["tests"]:
+                key = test["id"]
+                assert variations[key] == (test["qualifier"] or "—"), key
+                assert key in matrix_ids and key not in evidence
+                assert test["setting"] == reviewed[key]["setting"] and test["explanation"]
+                assert test["result"] == expected[key]
+                if key in provider_ids:
+                    assert test["client"] == reviewed[key]["clientFile"]
+                for field in ("source", "report", "client", "definition"):
+                    if test.get(field):
+                        assert (HERE.parent / test[field].split("#")[0]).is_file(), test[field]
+                evidence[key] = url + "#" + key
+            details.close()
+    assert api_coverage == matrix_coverage
     assert listed == {
         url for url in urls if url.startswith(directory) and url != directory
     }
     assert summarized == {
-        (r["group"], r["connection"], app, field)
+        ((r["group"], r["poolConfig"]) if "poolConfig" in r else r["group"], r["connection"], app, field)
         for r in selected
         for app in (True, False)
         for field in ("username", "password", "cert", "trust")
@@ -780,7 +846,6 @@ def check_static_pages(browser):
         "checkout-tomcat-username",
         "pooled-hikari-update",
         "update-async-trust",
-        "periodic-net-password",
         "update-perl-username",
         "update-perl-trust",
     } <= provider_ids - callback_ids
@@ -788,10 +853,11 @@ def check_static_pages(browser):
         "provider-psy-kwargs-trust",
         "provider-psy-conninfo-trust",
         "pooled-hikari-provider",
-        "pooled-pgx-trust-refresh",
+        "periodic-net-password",
         "provider-nio-cert",
-        "provider-tao-password",
     } <= callback_ids
+    assert reviewed["pooled-pgx-trust-refresh"]["apiCode"] == "refresh"
+    assert reviewed["provider-tao-password"]["apiCode"] == "factory"
     assert {
         "go-pool-service-username",
         "go-opendb-service-username",
@@ -839,11 +905,16 @@ def check_static_pages(browser):
         delivery,
         mode,
         inputs,
-        callback,
+        input_type,
+        credential_source, replay, date,
     ) in rows:
-        assert (inputs == "application-code") == (key in provider_ids)
-        assert callback == (key in callback_ids)
-        assert href == source == evidence[key] == driver + "#" + key
+        assert credential_source == reviewed[key]["credentialSource"], key
+        assert (inputs != "connection-configuration") == (key in provider_ids)
+        assert (inputs == "credential-callback") == (key in callback_ids)
+        assert input_type == re.sub(r"[^a-z0-9]+","-",reviewed[key]["input"].lower()).strip("-")
+        assert href == INDEX + "matrix/?driver=" + driver.rstrip("/").split("/")[-1] + "#" + key
+        assert source.endswith("/tests/" + reviewed[key]["file"])
+        assert replay == reviewed[key]["replay"] and date == reviewed[key]["date"]
         assert mode in ("direct", "pooled") and delivery in ("reference", "value")
         assert (mode, delivery) == (
             reviewed[key]["connection"],
@@ -1006,7 +1077,7 @@ def check_mobile_scroll(browser):
     page.evaluate("document.fonts.ready")
     page.touchscreen.tap(3, 3)
     page.locator("nav").get_by_role("link", name="Matrix").click()
-    page.wait_for_selector(".table table")
+    page.wait_for_selector('tbody[data-ready="true"]')
     page.evaluate(
         "window.matrixScroller=document.querySelector('.table'); matrixScroller.scrollIntoView()"
     )
@@ -1043,22 +1114,22 @@ def check_mobile_scroll(browser):
     page.evaluate("matrixScroller.scrollLeft=matrixScroller.scrollWidth")
     offset = page.evaluate("matrixScroller.scrollLeft")
     assert page.evaluate(
-        "matrixScroller.querySelector('th:nth-child(6)').getBoundingClientRect().left>=matrixScroller.getBoundingClientRect().left"
+        "matrixScroller.querySelector('th:nth-child(7)').getBoundingClientRect().left>=matrixScroller.getBoundingClientRect().left"
     )
     link = page.evaluate("""() => {
-            const el=Array.from(document.querySelectorAll('.setup a')).find(a=>{
+            const el=Array.from(document.querySelectorAll('tbody td:last-child')).find(a=>{
               const rect=a.getBoundingClientRect()
-              return rect.top>100 && rect.bottom<innerHeight
+              return rect.top>100 && rect.bottom<innerHeight/2
             })
-            const r=el.getClientRects()[0]
+            const r=el.getBoundingClientRect()
             return [r.x+r.width/2,r.y+r.height/2]
         }""")
     top = page.evaluate("scrollY")
     page.touchscreen.tap(*link)
-    page.wait_for_selector("article.driver-page")
-    assert "/drivers/" in page.url
-    page.go_back()
-    page.wait_for_selector(".table")
+    page.wait_for_selector(".test-detail")
+    assert page.locator(".test-detail .test-command").first.is_visible()
+    page.touchscreen.tap(*link)
+    assert not page.locator(".test-detail").count()
     page.evaluate("document.fonts.ready")
     page.wait_for_function(
         "pos => document.querySelector('.table').scrollLeft===pos[0] && Math.abs(scrollY-pos[1])<3",
@@ -1094,44 +1165,36 @@ def check_contents(page):
     assert contents.bounding_box()["y"] >= 0
 
 
-def check_pool_modes(page):
-    page.set_viewport_size({"width": 320, "height": 720})
-    picker = ".mode-picker select"
-    pressed = page.locator('.mode-picker button[aria-pressed="true"]')
-    visible = page.locator("#observations .observation:visible")
-    page.goto(INDEX + "drivers/go-pgx/")
-    page.select_option(picker, "database-sql")
-    assert page.url.endswith("?mode=database-sql#rotation")
-    page.reload()
-    assert page.input_value(picker) == "database-sql"
-    assert pressed.get_attribute("value") == "database-sql"
-    assert visible.count() == 10
-    assert visible.evaluate_all("els=>els.every(e=>e.dataset.mode==='database-sql')")
-    assert page.inner_text("#go-sql-jwt .state") == "Automatic rotation"
-    assert page.inner_text("#go-opendb-jwt .state") == "Restart/reload required"
-    page.evaluate("document.fonts.ready")
-    for width in (1280, 320):
-        page.set_viewport_size({"width": width, "height": 720})
-        for key in ("go-sql-jwt", "go-opendb-jwt"):
-            assert page.locator(f"#{key} summary").evaluate("""row => {
-                const flag = row.querySelector('.length-flag').getBoundingClientRect()
-                const state = row.querySelector('.state').getBoundingClientRect()
-                const right = row.getBoundingClientRect().right - parseFloat(getComputedStyle(row).paddingRight)
-                return Math.abs(state.right - right) < 1 && Math.abs(flag.top - state.top) < 1
-                    && flag.right < state.left && state.left - flag.right <= 10
-            }"""), (key, width)
-    page.click("#go-sql-jwt .length-flag")
-    assert "65,506 bytes" in page.inner_text("#go-sql-jwt .record")
-    page.click('#go-sql-jwt a[href="#lengths"]')
-    page.wait_for_selector("#lengths:target")
-    assert page.input_value(picker) == "database-sql"
+def check_test_links(page):
+    page.goto(INDEX + "drivers/go-pgx/#interfaces")
+    page.locator(".api-table").get_by_text("pgx.Connect()", exact=True).click()
+    page.wait_for_selector("#channel-filter")
+    rows = page.locator("tr.summary:visible")
+    assert set(rows.locator(".channel").all_text_contents()) == {"func: pgx.Connect()"}
+    assert set(rows.evaluate_all("rs => rs.map(r => r.dataset.input)")) == {
+        "connection-string-url", "connection-string-key-value"
+    }
+    page.click("#channel-filter")
+    assert page.input_value("#driver") == "go-pgx" and "channel=" not in page.url
+    page.go_back()
+    page.locator('.api-table tr:has-text("$PGPASSFILE")').get_by_text("pgxpool", exact=True).click()
+    page.wait_for_selector("#channel-filter")
+    assert page.input_value("#mode") == "pgxpool"
+    assert set(rows.locator(".channel").all_text_contents()) == {"env: $PGPASSFILE"}
+    page.click("#clear")
+    assert "channel=" not in page.url and not page.is_visible("#channel-filter")
+
+    page.goto(INDEX + "drivers/go-pgx/#go-sql-jwt")
+    page.wait_for_selector(".test-detail.linked-test")
+    page.click("#go-sql-jwt .result")
+    assert "65,506 bytes" in page.inner_text(".test-info:not([hidden])")
+    assert page.locator('.test-info:not([hidden]) a[href$="/drivers/go-pgx/#lengths"]').count() == 1
+    page.goto(INDEX + "drivers/go-pgx/#precedence")
     page.click('.rule-links a[href="#go-sql-environment"]')
     page.wait_for_selector(".input-checks[open] #go-sql-environment[open] pre")
-    assert page.input_value(picker) == "database-sql"
     check_width(page)
     page.click('.rule-links a[href="#go-direct-override"]')
     page.wait_for_selector("#go-direct-override[open]")
-    assert page.input_value(picker) == "database-sql"
     assert page.locator(".rule-tests .observation:visible").count() == 1
     page.click('.rule-links a[href="#go-opendb-override"]')
     page.wait_for_selector("#go-opendb-override[open] pre")
@@ -1155,67 +1218,65 @@ def check_pool_modes(page):
     )
     check_width(page)
     page.goto(INDEX + "drivers/julia-postgres-jl/#provider-pgjl-cert")
-    page.wait_for_selector("#pooled-pgjl-cert[open] #provider-pgjl-cert")
+    page.wait_for_selector("#pooled-pgjl-cert.linked-test")
+    page.click("#pooled-pgjl-cert .result")
+    assert page.locator(".test-info:not([hidden]) a").last.get_attribute("href").endswith("/extensions/other/check.py")
     check_width(page)
 
     page.goto(INDEX + "drivers/ruby-ruby-pg/#rails-trust")
-    page.wait_for_selector("#rails-trust[open] pre")
-    assert "sslrootcert: root.crt" in page.inner_text("#rails-trust pre")
-    assert (
-        page.inner_text("#rails-trust .replay code")
-        == 'CASES="web" docker buildx bake extensions'
-    )
+    page.wait_for_selector(".test-detail.linked-test")
+    page.click("#rails-trust .result")
+    assert "sslrootcert: root.crt" in page.inner_text(".test-info:not([hidden]) pre")
+    assert page.inner_text("#rails-trust code") == 'CASES="web" docker buildx bake extensions'
+    page.goto(INDEX + "drivers/ruby-ruby-pg/#precedence")
     page.click('.rule-links a[href="#rails-erb"]')
     page.wait_for_selector(".input-checks[open] #rails-erb[open] pre")
     check_width(page)
 
     page.goto(INDEX + "drivers/python-psycopg/")
-    page.select_option(picker, "sqlalchemy-asyncadaptedqueuepool")
-    assert visible.count() == 4
-    check_width(page)
     page.click('.rule-links a[href="#psy-native-service-dsn-direct"]')
     page.wait_for_selector(".input-checks[open] #psy-native-service-dsn-direct[open]")
-    assert page.input_value(picker) == "sqlalchemy-asyncadaptedqueuepool"
     page.reload()
     page.wait_for_selector("#psy-native-service-dsn-direct[open] pre")
     check_width(page)
     page.set_viewport_size({"width": 1100, "height": 800})
     page.goto(INDEX + "drivers/java-pgjdbc/")
-    assert pressed.get_attribute("value") == ""
-    page.click('.mode-picker button[value="pgpoolingdatasource"]')
-    assert pressed.get_attribute("value") == "pgpoolingdatasource"
-    for scheme in ("dark", "light"):
-        page.emulate_media(color_scheme=scheme)
-        assert pressed.evaluate("""button => {
-            const all = button.parentElement.querySelector('button[value=""]')
-            return getComputedStyle(button).backgroundColor !== getComputedStyle(all).backgroundColor
-        }""")
-    assert visible.count() == 6
-    assert (
-        page.inner_text("#jdbc-native-pgpool-fields-path .state")
-        == "Automatic rotation"
-    )
-    assert (
-        page.inner_text("#jdbc-native-pgpool-path .state") == "Restart/reload required"
-    )
-    page.click('.mode-picker button[value=""]')
-    assert pressed.get_attribute("value") == ""
-    page.click("#direct-jdbc-cert summary")
-    count = visible.count()
-    page.click('.trial-links a[href="#pooled-hikari-cert"]')
-    page.wait_for_selector("#pooled-hikari-cert[open]")
-    assert not page.is_visible("#direct-jdbc-cert")
-    assert visible.count() == count
-    assert (
-        page.locator("details:target .trial-links [aria-current=true]").inner_text()
-        == "HikariCP"
-    )
-    assert "pooled-hikari-cert" in page.inner_text("details:target .replay")
+    page.click('.capabilities tr:has(th[title="PGPoolingDataSource"]) a.mixed')
+    page.wait_for_selector('tbody[data-ready="true"]')
+    assert page.input_value("#mode") == "pgpoolingdatasource"
+    assert page.input_value("#rotation") == "password"
 
 
 def check(browser):
     count, app_count, callback_count = check_static_pages(browser)
     check_mobile_scroll(browser)
+    # Hold the single background request open while interacting with summaries.
+    delayed = browser.new_page()
+    local_site(delayed)
+    pending = []
+    delayed.route("**/matrix/tests.json*", pending.append)
+    delayed.goto(INDEX + "matrix/")
+    delayed.wait_for_selector(".tools:not([hidden])")
+    delayed.select_option("#driver", "java-pgjdbc")
+    delayed.select_option("#sort", "rotation")
+    assert delayed.locator("tbody tr").evaluate_all("rs=>rs.length && rs.every(r=>r.dataset.driver==='java-pgjdbc')")
+    delayed.locator("tr.summary.mixed button").first.click()
+    delayed.fill("#search", "lookup-managed-simple-direct-pass-env")
+    assert len(pending) == 1 and delayed.locator("#matrix-status").is_visible()
+    pending[0].fulfill(path=DOCS / "matrix/tests.json")
+    delayed.wait_for_selector("#lookup-managed-simple-direct-pass-env")
+    assert delayed.locator("tr.summary").count() == 1 and len(pending) == 1
+    delayed.close()
+    offline = browser.new_page()
+    local_site(offline)
+    offline.route("**/matrix/tests.json*", lambda route: route.abort())
+    offline.goto(INDEX + "matrix/")
+    offline.wait_for_selector("#matrix-status:not([hidden])")
+    assert offline.locator("tbody tr.summary a.language").first.is_visible()
+    assert offline.locator("#driver").is_enabled()
+    offline.select_option("#driver", "go-pgx")
+    assert offline.locator("tbody tr.summary").evaluate_all("rs=>rs.length && rs.every(r=>r.dataset.driver==='go-pgx')")
+    offline.close()
     page = browser.new_page(
         permissions=["clipboard-read", "clipboard-write"], color_scheme="light"
     )
@@ -1294,14 +1355,69 @@ def check(browser):
         page.wait_for_selector("#home")
     page.click(".poster")
     page.get_by_role("navigation", name="Primary").get_by_role("link", name="Matrix").click()
-    page.wait_for_selector(".table table")
-    rows = page.locator(".table tbody tr:visible")
-    assert rows.count() == count
+    page.wait_for_selector('tbody[data-ready="true"]')
+    rows = page.locator(".table tbody tr.summary:visible")
+
+    def test_count():
+        return sum(int(n.split()[0]) for n in rows.locator(".test-count").all_text_contents())
+
+    group_count = rows.count()
+    assert 0 < group_count < count
+    assert rows.evaluate_all("rs=>rs.every(r=>r.querySelector('button[aria-expanded=false]'))")
+    assert rows.count() == int(page.locator('[data-outcome="all"] span').inner_text())
+    assert test_count() == count
+    assert page.locator('[data-outcome="mixed"]').evaluate(
+        "button => getComputedStyle(button, '::before').backgroundColor"
+    ) == "rgb(226, 161, 27)"
+    mixed = int(page.locator('[data-outcome="mixed"] span').inner_text())
+    page.click('[data-outcome="mixed"]')
+    assert rows.count() == mixed > 0
+    assert page.url == INDEX + "matrix/?result=mixed"
+    page.select_option("#driver", "java-pgjdbc")
+    page.fill("#search", "PGPASSFILE")
+    first = page.locator(".summary.mixed").first
+    button = first.locator("button")
+    button.focus()
+    page.keyboard.press("Enter")
+    assert button.get_attribute("aria-expanded") == "true"
+    children = page.locator("tbody tr:not(.summary)")
+    assert children.count() == int(first.locator(".test-count").inner_text().split()[0])
+    assert set(children.locator(".result").all_text_contents()) == {"✅", "❌"}
+    assert children.evaluate_all("rs=>rs.every(r=>r.cells.length===2 && r.cells[1].colSpan===7)")
+    toggle = children.first.locator(".test-links .show-details")
+    toggle.hover()
+    assert children.first.locator(".test-info").is_hidden()
+    toggle.click()
+    assert children.first.locator(".test-info pre").first.is_visible()
+    assert toggle.get_attribute("aria-expanded") == "true"
+    children.nth(1).locator(".show-details").press("Enter")
+    assert children.locator(".test-info:visible").count() == 2
+    toggle.click()
+    assert children.first.locator(".test-info").is_hidden()
+    assert children.nth(1).locator(".test-info").is_visible()
+    assert not children.locator(".test-position, .collapse-group").count()
+    assert children.locator(".test-line > a.permalink:last-child[aria-label] svg").count() == children.count()
+    button.focus()
+    page.keyboard.press("Enter")
+    assert not children.count() and button.get_attribute("aria-expanded") == "false"
+    assert button.evaluate("el => el === document.activeElement")
+    page.keyboard.press("Enter")
+    assert children.count() > 1
+    first.locator("td:nth-child(5)").click()
+    assert not children.count()
+    page.click("#clear")
+    # Audit the shared row template in both themes on a real filtered view.
+    # Full-table axe traversal consumes several GB per browser process.
+    page.select_option("#driver", "java-pgjdbc")
+    assert 0 < rows.count() < group_count
+    rows.first.locator("button").click()
     audit(page)
     page.select_option("#theme", "dark")
     page.wait_for_selector("html.dark")
     audit(page)
     page.select_option("#theme", "system")
+    page.click("#clear")
+    assert rows.count() == group_count and test_count() == count
     for width in (320, 390, 768, 1280):
         page.set_viewport_size({"width": width, "height": 800})
         check_width(page)
@@ -1315,28 +1431,51 @@ def check(browser):
     page.fill("#search", "does-not-exist")
     assert not rows.count() and page.locator("#empty").is_visible()
     page.click("#empty button")
-    assert rows.count() == count
-    for name in ("mode", "rotation", "interface", "delivery", "source", "driver"):
+    assert rows.count() == group_count and test_count() == count
+    for name, title in {"mode":"Pool config","rotation":"Rotating","category":"API category","input":"Input type","channel":"Input channel","source":"Input source","driver":"Driver"}.items():
         page.select_option("#sort", name)
-        assert page.locator("th[aria-sort]").inner_text().lower().startswith(name[:4])
+        assert page.locator("th[aria-sort]").text_content() == title
     assert not page.locator("#credentials, .table td:nth-child(4) small").count()
     assert page.locator("#filters option:checked").all_text_contents() == [
-        "All drivers",
-        "All modes",
         "All rotations",
-        "All interfaces",
-        "All app inputs",
-        "All delivery",
+        "All drivers",
+        "All pool modes",
+        "All credential sources",
+        "All input types",
+        "All API categories",
     ]
-    assert page.locator("#interface option").nth(1).inner_text() == "Callbacks only"
-    for name in ("driver", "mode", "rotation", "interface", "controls", "delivery"):
+    assert page.locator("#category option").nth(1).inner_text() == "Connection configuration"
+    assert not page.locator('#category option[value="application-code"]').count()
+    source_count = page.locator("#delivery option").count()
+    page.select_option("#rotation", "password")
+    assert 1 < page.locator("#delivery option").count() < source_count
+    assert page.locator("#delivery option").first.inner_text() == "All credential sources"
+    assert not page.locator("#delivery option:disabled").count()
+    assert page.locator("#delivery option").evaluate_all("""options => {
+        const expected = new Set([""])
+        for (const row of document.querySelectorAll("tbody tr.summary")) {
+            expected.add(row.dataset.delivery)
+            expected.add(row.dataset.source)
+        }
+        return options.length === expected.size && options.every(o => expected.has(o.value))
+    }""")
+    page.select_option("#rotation", "")
+    assert page.locator("#delivery option").count() == source_count
+    page.select_option("#delivery", "by-reference-password-file")
+    assert rows.count() and rows.evaluate_all(
+        "rs=>rs.every(r=>r.querySelector('.setup span').textContent==='By reference (password file)')"
+    )
+    assert page.locator("#rotation option").all_text_contents() == ["All rotations", "Password"]
+    assert page.locator("#delivery option").count() == source_count
+    page.click("#clear")
+    for name in ("driver", "mode", "rotation", "category", "input", "delivery"):
         selected = (
             page.locator("#" + name + " option")
-            .nth(2 if name in ("interface", "controls") else 1)
+            .nth(1)
             .get_attribute("value")
         )
         page.select_option("#" + name, selected)
-        assert 0 < rows.count() < count
+        assert 0 < rows.count() < group_count
         assert rows.evaluate_all(
             "(rs,key)=>rs.every(r=>r.dataset[key]===document.getElementById(key).value)",
             name,
@@ -1344,61 +1483,71 @@ def check(browser):
         page.click("#clear")
     assert page.evaluate("""() => {
         const names = new Set([...document.querySelectorAll("tbody tr")].map(r => r.dataset.mode))
-        const options = [...document.querySelector("#mode").options].filter(o=>o.value && o.value!=="pooled")
+        const options = [...document.querySelector("#mode").options].filter(o=>o.value)
         return options.length===names.size && options.every(o=>names.has(o.value))
     }""")
-    page.select_option("#controls", "settings")
-    assert rows.count() == count - app_count
-    assert rows.evaluate_all("rs=>rs.every(r=>r.dataset.controls!=='application-code')")
+    for mode, connection in (("direct-exposed", "direct"), ("tomcat-jdbc-pool-next-jdbc", "pooled")):
+        page.select_option("#mode", mode)
+        assert rows.count() and rows.evaluate_all(
+            "(rs, pair) => rs.every(r => r.dataset.mode === pair[0] && r.dataset.connection === pair[1])",
+            [mode, connection],
+        )
+        page.click("#clear")
+    page.select_option("#category", "connection-configuration")
+    assert test_count() == count - app_count
+    assert rows.evaluate_all("rs=>rs.every(r=>r.dataset.category==='connection-configuration')")
     page.click("#clear")
-    page.select_option("#interface", "callbacks")
-    assert page.url == INDEX + "matrix/?interface=callbacks"
+    page.select_option("#category", "credential-callback")
+    assert page.url == INDEX + "matrix/?category=credential-callback"
     page.reload()
-    assert rows.count() == callback_count and 0 < callback_count < app_count
+    page.wait_for_selector('tbody[data-ready="true"]')
+    assert test_count() == callback_count and 0 < callback_count < app_count
     assert rows.evaluate_all(
-        "rs=>rs.every(r=>r.dataset.controls==='application-code' && r.hasAttribute('data-callback'))"
+        "rs=>rs.every(r=>r.dataset.category==='credential-callback')"
     )
-    page.select_option("#controls", "application-code")
-    assert rows.count() == callback_count
+    page.select_option("#category", "connection-configuration")
+    page.select_option("#input", "implicit-input")
+    page.select_option("#delivery", "reference")
+    assert rows.count() and rows.evaluate_all("rs=>rs.every(r=>r.dataset.input==='implicit-input' && r.dataset.delivery==='reference' && r.dataset.category==='connection-configuration')")
     page.click("#clear")
-    page.select_option("#mode", "pooled")
+    page.select_option("#mode", "active-record")
     assert rows.evaluate_all("rs=>rs.every(r=>r.dataset.connection==='pooled')")
     page.fill("#search", "Rails")
+    rows.evaluate_all("rs => rs.forEach(r => r.querySelector('button').click())")
     assert set(
-        rows.locator(".result").evaluate_all("els => els.map(a => a.dataset.case)")
+        children.locator(".result").evaluate_all("els => els.map(a => a.dataset.case)")
     ) == {"rails-passfile", "rails-service", "rails-cert", "rails-trust"}
     assert rows.evaluate_all(
         "rs=>rs.every(r=>r.dataset.mode==='active-record' && r.dataset.delivery==='reference' && !r.classList.contains('unsupported'))"
     )
     page.fill("#search", "")
     page.select_option("#mode", "active-record")
-    assert rows.count() == 12
-    page.select_option("#controls", "application-code")
+    assert test_count() == 12
+    page.select_option("#category", "connection-factory")
     page.reload()
-    assert rows.count() == 4 and rows.evaluate_all(
-        "rs=>rs.every(r=>r.dataset.mode==='active-record' && r.dataset.controls==='application-code')"
+    page.wait_for_selector('tbody[data-ready="true"]')
+    assert test_count() == 4 and rows.evaluate_all(
+        "rs=>rs.every(r=>r.dataset.mode==='active-record' && r.dataset.category!=='connection-configuration')"
     )
-    assert "Direct Credential Provider" in rows.first.inner_text()
-    assert (
-        page.locator('[data-case="provider-ar-cert"]')
-        .locator("xpath=../..")
-        .get_attribute("data-delivery")
-        == "reference"
-    )
-    rows.first.locator(".result").click()
-    page.wait_for_selector(".app-field:target")
-    assert page.locator(".app-field:target").get_attribute("data-outcome") == "fresh"
-    page.click(".app-providers a[href*=matrix]")
-    assert rows.count() == 8 and page.input_value("#controls") == "application-code"
+    assert "Connection factory" in rows.first.inner_text()
+    rows.evaluate_all("rs => rs.forEach(r => r.querySelector('button').click())")
+    assert page.locator("#provider-ar-cert .result").text_content() == "✅"
+    rows.first.locator(".language").click()
+    page.click('.app-providers a[href*="q=application-code"]')
+    page.wait_for_selector('tbody[data-ready="true"]')
+    assert test_count() == 8 and page.input_value("#search") == "application-code"
     page.select_option("#driver", "")
-    assert rows.count() == app_count
+    assert test_count() == app_count
     page.select_option("#mode", "npgsql")
-    assert rows.count() == 8
+    # Four application-code cases each for C#, F# and Visual Basic.
+    assert test_count() == 12
     assert rows.evaluate_all("rs=>rs.every(r=>r.dataset.delivery==='value')")
-    page.select_option("#rotation", "username")
+    assert not page.locator('#rotation option[value="username"]').count()
+    assert page.locator('#rotation option[value=""]').count() == 1
+    page.fill("#search", "no-such-input")
     assert not rows.count() and page.locator("#empty").is_visible()
     page.click("#clear")
-    assert rows.count() == count
+    assert rows.count() == group_count and test_count() == count
     page.select_option("#driver", "go-pgx")
     page.select_option("#delivery", "reference")
     page.fill("#search", "spiffe")
@@ -1412,24 +1561,25 @@ def check(browser):
     page.click("[data-share]")
     assert page.evaluate("navigator.clipboard.readText()") == filtered
     page.reload()
+    page.wait_for_selector('tbody[data-ready="true"]')
     assert (
         rows.all_text_contents() == expected and page.input_value("#sort") == "source"
     )
-    target = rows.first.locator(".setup a").evaluate("a=>a.href")
-    rows.first.locator(".result").click()
+    rows.first.locator("button").click()
+    target = children.first.locator(".permalink").evaluate("a=>a.href")
+    children.first.locator(".permalink").click()
     page.wait_for_url(target)
-    detail = page.locator("details:target[open]")
-    assert detail.locator(".state").inner_text() == "Restart/reload required"
+    detail = page.locator(".test-detail.linked-test")
+    assert detail.locator(".result").inner_text() == "❌"
     detail.locator(".copy").click()
-    assert (
-        page.evaluate("navigator.clipboard.readText()")
-        == 'CASES="go" docker buildx bake native'
-    )
+    assert page.evaluate("navigator.clipboard.readText()") == 'CASES="go" docker buildx bake native'
     page.go_back()
+    page.wait_for_selector('tbody[data-ready="true"]')
     assert page.url == filtered and rows.all_text_contents() == expected
-    rows.first.locator("td:nth-child(4)").click()
-    page.wait_for_url(target)
+    assert children.count()
+    rows.first.locator(".language").click()
     page.click(".driver-page .row a:last-child")
+    page.wait_for_selector('tbody[data-ready="true"]')
     assert page.url == INDEX + "matrix/?driver=go-pgx"
     assert rows.count() > len(expected)
     rows.first.locator(".language").click()
@@ -1442,7 +1592,7 @@ def check(browser):
     page.wait_for_selector("details:target[open] pre")
     assert "PGPASSWORD" in page.locator("details:target[open] pre").inner_text()
     check_contents(page)
-    check_pool_modes(page)
+    check_test_links(page)
     page.set_viewport_size({"width": 320, "height": 800})
     page.goto(INDEX + "guide/")
     page.get_by_role("navigation", name="On this page").get_by_role(
@@ -1467,17 +1617,17 @@ def check(browser):
         "helpers/",
         "drivers/",
         "about/",
-        "drivers/go-pgx/#go-direct-cert",
+        "drivers/go-pgx/#app-credentials",
         "drivers/go-lib-pq/#precedence",
         "drivers/java-pgjdbc/#jdbc-native-blank",
-        "drivers/java-pgjdbc/#live-reload",
-        "drivers/csharp-npgsql/#live-reload",
-        "drivers/python-pg8000/#live-reload",
+        "drivers/go-pgx/#live-pgx-pooled-password",
+        "drivers/go-lib-pq/#live-pq-direct-username",
+        "drivers/python-pg8000/#interfaces",
         "drivers/python-psycopg/#lengths",
-        "drivers/ruby-ruby-pg/#provider-ar-password",
-        "drivers/csharp-npgsql/#provider-net-username",
-        "drivers/java-pgjdbc/#provider-agroal-cert",
-        "drivers/swift-postgresnio/#provider-nio-cert",
+        "drivers/ruby-ruby-pg/#app-credentials",
+        "drivers/csharp-npgsql/#app-credentials",
+        "drivers/java-pgjdbc/#app-credentials",
+        "drivers/swift-postgresnio/#app-credentials",
     ):
         page.goto(INDEX + path)
         page.evaluate("document.fonts.ready")

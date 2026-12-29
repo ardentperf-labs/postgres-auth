@@ -1,0 +1,49 @@
+bd3cd474541f430a4760374393d2a8c5849039aa332f80958d0655a6b03844a2  tests/run.py
+postgres 19.0
+zdbc direct-zeos-cert pid=58 serial=101 pid=58 serial=101 pid=59 serial=202 => fresh
+zdbc pooled-zeos-cert pid=61 serial=101 pid=61 serial=101 pid=62 serial=202 => fresh
+zdbc direct-zeos-trust wrong-root pid=64 serial=101 => untrusted
+zdbc direct-zeos-trust pid=69 serial=101 pid=69 serial=101 pid=71 serial=101 => fresh
+zdbc pooled-zeos-trust wrong-root pid=74 serial=101 => untrusted
+zdbc pooled-zeos-trust pid=79 serial=101 pid=79 serial=101 pid=81 serial=101 => fresh
+postgres 19.0
+uri direct-pgjl-cert pid=130 serial=101 pid=130 serial=101 pid=131 serial=202 => fresh
+uri pooled-pgjl-cert pid=140 serial=101 pid=140 serial=101 pid=141 serial=202 => fresh
+uri direct-pgjl-trust wrong-root pid=150 serial=101 => untrusted
+uri direct-pgjl-trust pid=162 serial=101 pid=162 serial=101 pid=164 serial=101 => fresh
+uri pooled-pgjl-trust wrong-root pid=174 serial=101 => untrusted
+uri pooled-pgjl-trust pid=186 serial=101 pid=186 serial=101 pid=188 serial=101 => fresh
+postgres 19.0
+keyword direct-pgjl-cert pid=237 serial=101 pid=237 serial=101 pid=238 serial=202 => fresh
+keyword pooled-pgjl-cert pid=247 serial=101 pid=247 serial=101 pid=248 serial=202 => fresh
+keyword direct-pgjl-trust wrong-root pid=257 serial=101 => untrusted
+keyword direct-pgjl-trust pid=269 serial=101 pid=269 serial=101 pid=271 serial=101 => fresh
+keyword pooled-pgjl-trust wrong-root pid=281 serial=101 => untrusted
+keyword pooled-pgjl-trust pid=293 serial=101 pid=293 serial=101 pid=295 serial=101 => fresh
+PostgreSQL 19.0
+direct passfile libpq file+service controls OK first login: no password supplied
+direct service libpq file+service controls OK first login: no password supplied
+direct servicefile libpq file+service controls OK first login: no password supplied
+direct control libpq file+service controls OK fresh 356 359
+pooled passfile libpq file+service controls OK first login: no password supplied
+pooled service libpq file+service controls OK first login: no password supplied
+pooled servicefile libpq file+service controls OK first login: no password supplied
+pooled control libpq file+service controls OK fresh 379 382
+PostgresConfig::fromString passfile omitted by getConnectionString()
+PostgresConfig::fromString sslcert omitted by getConnectionString()
+PostgresConfig::fromString sslkey omitted by getConnectionString()
+PostgresConfig::fromString sslrootcert omitted by getConnectionString()
+PostgresConfig::fromString service omitted by getConnectionString()
+PostgresConfig::fromString servicefile omitted by getConnectionString()
+tokio-postgres URI passfile: Error { kind: ConfigParse, cause: Some(UnknownOption("passfile")) }
+tokio-postgres URI sslrootcert: Error { kind: ConfigParse, cause: Some(UnknownOption("sslrootcert")) }
+tokio-postgres URI sslcert: Error { kind: ConfigParse, cause: Some(UnknownOption("sslcert")) }
+tokio-postgres URI sslkey: Error { kind: ConfigParse, cause: Some(UnknownOption("sslkey")) }
+tokio-postgres URI service: Error { kind: ConfigParse, cause: Some(UnknownOption("service")) }
+tokio-postgres URI servicefile: Error { kind: ConfigParse, cause: Some(UnknownOption("servicefile")) }
+tokio-postgres DSN passfile: Error { kind: ConfigParse, cause: Some(UnknownOption("passfile")) }
+tokio-postgres DSN sslrootcert: Error { kind: ConfigParse, cause: Some(UnknownOption("sslrootcert")) }
+tokio-postgres DSN sslcert: Error { kind: ConfigParse, cause: Some(UnknownOption("sslcert")) }
+tokio-postgres DSN sslkey: Error { kind: ConfigParse, cause: Some(UnknownOption("sslkey")) }
+tokio-postgres DSN service: Error { kind: ConfigParse, cause: Some(UnknownOption("service")) }
+tokio-postgres DSN servicefile: Error { kind: ConfigParse, cause: Some(UnknownOption("servicefile")) }

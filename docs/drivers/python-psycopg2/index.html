@@ -27,9 +27,9 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../../style.css?v=42">
+<link rel="stylesheet" href="../../style.css?v=58">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../../app.js?v=29"></script>
+<script defer src="../../app.js?v=42"></script>
 </head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
@@ -67,33 +67,105 @@
     <a class="back" href="../../matrix/?driver=python-psycopg2">Filter the matrix →</a>
   </div>
   <h1><img src="../../assets/python.svg" alt="Python" aria-hidden="true"><em>Python</em> · psycopg2</h1>
-  <figure class="capabilities">
+  <p class="lead">SimpleConnectionPool, ThreadedConnectionPool and SQLAlchemy picked up the new service user when the app omitted the username.</p>
+  <figure class="capabilities" id="rotation">
     <table aria-label="Credential rotation by connection mode">
       <colgroup><col></colgroup><colgroup span="4"></colgroup><colgroup span="4"></colgroup>
       <thead><tr><th rowspan="2" scope="col">Mode</th>
         <th colspan="4" scope="colgroup">Settings only</th><th colspan="4" scope="colgroup">Application code</th>
       </tr><tr><th scope="col"><span>Username</span></th><th scope="col"><span>Password</span></th><th scope="col"><span>Certificate</span></th><th scope="col"><span>Server CA</span></th><th scope="col"><span>Username</span></th><th scope="col"><span>Password</span></th><th scope="col"><span>Certificate</span></th><th scope="col"><span>Server CA</span></th></tr></thead>
-      <tbody><tr data-group="psy2" data-connection="direct"><th scope="row" title="Direct">Direct</th><td title="Direct · Settings only · Username · Working example"><a href="#direct-psy2-service-user" aria-label="Direct · Settings only · Username · Working example">✓</a></td><td title="Direct · Settings only · Password · Working example"><a href="#direct-psy2-password" aria-label="Direct · Settings only · Password · Working example">✓</a></td><td title="Direct · Settings only · Certificate · Working example"><a href="#direct-psy2-cert" aria-label="Direct · Settings only · Certificate · Working example">✓</a></td><td title="Direct · Settings only · Server CA · Working example"><a href="#direct-psy2-trust" aria-label="Direct · Settings only · Server CA · Working example">✓</a></td><td title="Direct · Application code · Username · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Username · Assumed support">✓</a></td><td title="Direct · Application code · Password · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Password · Assumed support">✓</a></td><td title="Direct · Application code · Certificate · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Certificate · Assumed support">✓</a></td><td title="Direct · Application code · Server CA · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Server CA · Assumed support">✓</a></td></tr><tr data-group="psy2simple" data-connection="pooled"><th scope="row" title="SimpleConnectionPool">Simple<wbr>Connection<wbr>Pool</th><td title="SimpleConnectionPool · Settings only · Username · Working example"><a href="#python-psy2simple-service" aria-label="SimpleConnectionPool · Settings only · Username · Working example">✓</a></td><td title="SimpleConnectionPool · Settings only · Password · Working example"><a href="#python-psy2simple-password" aria-label="SimpleConnectionPool · Settings only · Password · Working example">✓</a></td><td title="SimpleConnectionPool · Settings only · Certificate · Working example"><a href="#python-psy2simple-cert" aria-label="SimpleConnectionPool · Settings only · Certificate · Working example">✓</a></td><td title="SimpleConnectionPool · Settings only · Server CA · Working example"><a href="#python-psy2simple-trust" aria-label="SimpleConnectionPool · Settings only · Server CA · Working example">✓</a></td><td title="SimpleConnectionPool · Application code · Username · Working example"><a href="#provider-psy2simple-username" aria-label="SimpleConnectionPool · Application code · Username · Working example">✓</a></td><td title="SimpleConnectionPool · Application code · Password · Working example"><a href="#provider-psy2simple-password" aria-label="SimpleConnectionPool · Application code · Password · Working example">✓</a></td><td title="SimpleConnectionPool · Application code · Certificate · Working example"><a href="#provider-psy2simple-cert" aria-label="SimpleConnectionPool · Application code · Certificate · Working example">✓</a></td><td title="SimpleConnectionPool · Application code · Server CA · Working example"><a href="#provider-psy2simple-trust" aria-label="SimpleConnectionPool · Application code · Server CA · Working example">✓</a></td></tr><tr data-group="psy2sa" data-connection="pooled"><th scope="row" title="SQLAlchemy QueuePool">SQLAlchemy (sync)</th><td title="SQLAlchemy QueuePool · Settings only · Username · Working example"><a href="#python-psy2sa-service" aria-label="SQLAlchemy QueuePool · Settings only · Username · Working example">✓</a></td><td title="SQLAlchemy QueuePool · Settings only · Password · Working example"><a href="#python-psy2sa-password" aria-label="SQLAlchemy QueuePool · Settings only · Password · Working example">✓</a></td><td title="SQLAlchemy QueuePool · Settings only · Certificate · Working example"><a href="#python-psy2sa-cert" aria-label="SQLAlchemy QueuePool · Settings only · Certificate · Working example">✓</a></td><td title="SQLAlchemy QueuePool · Settings only · Server CA · Working example"><a href="#python-psy2sa-trust" aria-label="SQLAlchemy QueuePool · Settings only · Server CA · Working example">✓</a></td><td title="SQLAlchemy QueuePool · Application code · Username · Working example"><a href="#provider-psy2sa-username" aria-label="SQLAlchemy QueuePool · Application code · Username · Working example">✓</a></td><td title="SQLAlchemy QueuePool · Application code · Password · Working example"><a href="#provider-psy2sa-password" aria-label="SQLAlchemy QueuePool · Application code · Password · Working example">✓</a></td><td title="SQLAlchemy QueuePool · Application code · Certificate · Working example"><a href="#provider-psy2sa-cert" aria-label="SQLAlchemy QueuePool · Application code · Certificate · Working example">✓</a></td><td title="SQLAlchemy QueuePool · Application code · Server CA · Working example"><a href="#provider-psy2sa-trust" aria-label="SQLAlchemy QueuePool · Application code · Server CA · Working example">✓</a></td></tr><tr data-group="psy2" data-connection="pooled"><th scope="row" title="ThreadedConnectionPool">Threaded<wbr>Connection<wbr>Pool</th><td title="ThreadedConnectionPool · Settings only · Username · Working example"><a href="#pooled-psy2-service-user" aria-label="ThreadedConnectionPool · Settings only · Username · Working example">✓</a></td><td title="ThreadedConnectionPool · Settings only · Password · Working example"><a href="#pooled-psy2-password" aria-label="ThreadedConnectionPool · Settings only · Password · Working example">✓</a></td><td title="ThreadedConnectionPool · Settings only · Certificate · Working example"><a href="#pooled-psy2-cert" aria-label="ThreadedConnectionPool · Settings only · Certificate · Working example">✓</a></td><td title="ThreadedConnectionPool · Settings only · Server CA · Working example"><a href="#pooled-psy2-trust" aria-label="ThreadedConnectionPool · Settings only · Server CA · Working example">✓</a></td><td title="ThreadedConnectionPool · Application code · Username · Working example"><a href="#provider-psy2-username" aria-label="ThreadedConnectionPool · Application code · Username · Working example">✓</a></td><td title="ThreadedConnectionPool · Application code · Password · Working example"><a href="#provider-psy2-password" aria-label="ThreadedConnectionPool · Application code · Password · Working example">✓</a></td><td title="ThreadedConnectionPool · Application code · Certificate · Working example"><a href="#provider-psy2-cert" aria-label="ThreadedConnectionPool · Application code · Certificate · Working example">✓</a></td><td title="ThreadedConnectionPool · Application code · Server CA · Working example"><a href="#provider-psy2-trust" aria-label="ThreadedConnectionPool · Application code · Server CA · Working example">✓</a></td></tr></tbody>
+      <tbody><tr data-group="psy2" data-connection="direct"><th scope="row" title="Direct">Direct</th><td title="Direct · Settings only · Username · All passed"><a class="works" href="../../matrix/?driver=python-psycopg2&amp;mode=direct&amp;rotation=username&amp;category=connection-configuration" aria-label="Direct · Settings only · Username · All passed">✓</a></td><td title="Direct · Settings only · Password · All passed"><a class="works" href="../../matrix/?driver=python-psycopg2&amp;mode=direct&amp;rotation=password&amp;category=connection-configuration" aria-label="Direct · Settings only · Password · All passed">✓</a></td><td title="Direct · Settings only · Certificate · All passed"><a class="works" href="../../matrix/?driver=python-psycopg2&amp;mode=direct&amp;rotation=certificate&amp;category=connection-configuration" aria-label="Direct · Settings only · Certificate · All passed">✓</a></td><td title="Direct · Settings only · Server CA · All passed"><a class="works" href="../../matrix/?driver=python-psycopg2&amp;mode=direct&amp;rotation=server-ca&amp;category=connection-configuration" aria-label="Direct · Settings only · Server CA · All passed">✓</a></td><td title="Direct · Application code · Username · No qualifying test"><span class="untested" role="img" aria-label="Direct · Application code · Username · No qualifying test">—</span></td><td title="Direct · Application code · Password · No qualifying test"><span class="untested" role="img" aria-label="Direct · Application code · Password · No qualifying test">—</span></td><td title="Direct · Application code · Certificate · No qualifying test"><span class="untested" role="img" aria-label="Direct · Application code · Certificate · No qualifying test">—</span></td><td title="Direct · Application code · Server CA · No qualifying test"><span class="untested" role="img" aria-label="Direct · Application code · Server CA · No qualifying test">—</span></td></tr><tr data-group="psy2simple" data-connection="pooled"><th scope="row" title="SimpleConnectionPool">Simple<wbr>Connection<wbr>Pool</th><td title="SimpleConnectionPool · Settings only · Username · All passed"><a class="works" href="../../matrix/?driver=python-psycopg2&amp;mode=simpleconnectionpool&amp;rotation=username&amp;category=connection-configuration" aria-label="SimpleConnectionPool · Settings only · Username · All passed">✓</a></td><td title="SimpleConnectionPool · Settings only · Password · All passed"><a class="works" href="../../matrix/?driver=python-psycopg2&amp;mode=simpleconnectionpool&amp;rotation=password&amp;category=connection-configuration" aria-label="SimpleConnectionPool · Settings only · Password · All passed">✓</a></td><td title="SimpleConnectionPool · Settings only · Certificate · All passed"><a class="works" href="../../matrix/?driver=python-psycopg2&amp;mode=simpleconnectionpool&amp;rotation=certificate&amp;category=connection-configuration" aria-label="SimpleConnectionPool · Settings only · Certificate · All passed">✓</a></td><td title="SimpleConnectionPool · Settings only · Server CA · All passed"><a class="works" href="../../matrix/?driver=python-psycopg2&amp;mode=simpleconnectionpool&amp;rotation=server-ca&amp;category=connection-configuration" aria-label="SimpleConnectionPool · Settings only · Server CA · All passed">✓</a></td><td title="SimpleConnectionPool · Application code · Username · All passed"><a class="works" href="../../matrix/?driver=python-psycopg2&amp;mode=simpleconnectionpool&amp;rotation=username&amp;q=application-code" aria-label="SimpleConnectionPool · Application code · Username · All passed">✓</a></td><td title="SimpleConnectionPool · Application code · Password · All passed"><a class="works" href="../../matrix/?driver=python-psycopg2&amp;mode=simpleconnectionpool&amp;rotation=password&amp;q=application-code" aria-label="SimpleConnectionPool · Application code · Password · All passed">✓</a></td><td title="SimpleConnectionPool · Application code · Certificate · All passed"><a class="works" href="../../matrix/?driver=python-psycopg2&amp;mode=simpleconnectionpool&amp;rotation=certificate&amp;q=application-code" aria-label="SimpleConnectionPool · Application code · Certificate · All passed">✓</a></td><td title="SimpleConnectionPool · Application code · Server CA · All passed"><a class="works" href="../../matrix/?driver=python-psycopg2&amp;mode=simpleconnectionpool&amp;rotation=server-ca&amp;q=application-code" aria-label="SimpleConnectionPool · Application code · Server CA · All passed">✓</a></td></tr><tr data-group="psy2sa" data-connection="pooled"><th scope="row" title="SQLAlchemy QueuePool">SQLAlchemy (sync)</th><td title="SQLAlchemy QueuePool · Settings only · Username · All passed"><a class="works" href="../../matrix/?driver=python-psycopg2&amp;mode=sqlalchemy-queuepool&amp;rotation=username&amp;category=connection-configuration" aria-label="SQLAlchemy QueuePool · Settings only · Username · All passed">✓</a></td><td title="SQLAlchemy QueuePool · Settings only · Password · All passed"><a class="works" href="../../matrix/?driver=python-psycopg2&amp;mode=sqlalchemy-queuepool&amp;rotation=password&amp;category=connection-configuration" aria-label="SQLAlchemy QueuePool · Settings only · Password · All passed">✓</a></td><td title="SQLAlchemy QueuePool · Settings only · Certificate · All passed"><a class="works" href="../../matrix/?driver=python-psycopg2&amp;mode=sqlalchemy-queuepool&amp;rotation=certificate&amp;category=connection-configuration" aria-label="SQLAlchemy QueuePool · Settings only · Certificate · All passed">✓</a></td><td title="SQLAlchemy QueuePool · Settings only · Server CA · All passed"><a class="works" href="../../matrix/?driver=python-psycopg2&amp;mode=sqlalchemy-queuepool&amp;rotation=server-ca&amp;category=connection-configuration" aria-label="SQLAlchemy QueuePool · Settings only · Server CA · All passed">✓</a></td><td title="SQLAlchemy QueuePool · Application code · Username · All passed"><a class="works" href="../../matrix/?driver=python-psycopg2&amp;mode=sqlalchemy-queuepool&amp;rotation=username&amp;q=application-code" aria-label="SQLAlchemy QueuePool · Application code · Username · All passed">✓</a></td><td title="SQLAlchemy QueuePool · Application code · Password · All passed"><a class="works" href="../../matrix/?driver=python-psycopg2&amp;mode=sqlalchemy-queuepool&amp;rotation=password&amp;q=application-code" aria-label="SQLAlchemy QueuePool · Application code · Password · All passed">✓</a></td><td title="SQLAlchemy QueuePool · Application code · Certificate · All passed"><a class="works" href="../../matrix/?driver=python-psycopg2&amp;mode=sqlalchemy-queuepool&amp;rotation=certificate&amp;q=application-code" aria-label="SQLAlchemy QueuePool · Application code · Certificate · All passed">✓</a></td><td title="SQLAlchemy QueuePool · Application code · Server CA · All passed"><a class="works" href="../../matrix/?driver=python-psycopg2&amp;mode=sqlalchemy-queuepool&amp;rotation=server-ca&amp;q=application-code" aria-label="SQLAlchemy QueuePool · Application code · Server CA · All passed">✓</a></td></tr><tr data-group="psy2" data-connection="pooled"><th scope="row" title="ThreadedConnectionPool">Threaded<wbr>Connection<wbr>Pool</th><td title="ThreadedConnectionPool · Settings only · Username · All passed"><a class="works" href="../../matrix/?driver=python-psycopg2&amp;mode=threadedconnectionpool&amp;rotation=username&amp;category=connection-configuration" aria-label="ThreadedConnectionPool · Settings only · Username · All passed">✓</a></td><td title="ThreadedConnectionPool · Settings only · Password · All passed"><a class="works" href="../../matrix/?driver=python-psycopg2&amp;mode=threadedconnectionpool&amp;rotation=password&amp;category=connection-configuration" aria-label="ThreadedConnectionPool · Settings only · Password · All passed">✓</a></td><td title="ThreadedConnectionPool · Settings only · Certificate · All passed"><a class="works" href="../../matrix/?driver=python-psycopg2&amp;mode=threadedconnectionpool&amp;rotation=certificate&amp;category=connection-configuration" aria-label="ThreadedConnectionPool · Settings only · Certificate · All passed">✓</a></td><td title="ThreadedConnectionPool · Settings only · Server CA · All passed"><a class="works" href="../../matrix/?driver=python-psycopg2&amp;mode=threadedconnectionpool&amp;rotation=server-ca&amp;category=connection-configuration" aria-label="ThreadedConnectionPool · Settings only · Server CA · All passed">✓</a></td><td title="ThreadedConnectionPool · Application code · Username · All passed"><a class="works" href="../../matrix/?driver=python-psycopg2&amp;mode=threadedconnectionpool&amp;rotation=username&amp;q=application-code" aria-label="ThreadedConnectionPool · Application code · Username · All passed">✓</a></td><td title="ThreadedConnectionPool · Application code · Password · All passed"><a class="works" href="../../matrix/?driver=python-psycopg2&amp;mode=threadedconnectionpool&amp;rotation=password&amp;q=application-code" aria-label="ThreadedConnectionPool · Application code · Password · All passed">✓</a></td><td title="ThreadedConnectionPool · Application code · Certificate · All passed"><a class="works" href="../../matrix/?driver=python-psycopg2&amp;mode=threadedconnectionpool&amp;rotation=certificate&amp;q=application-code" aria-label="ThreadedConnectionPool · Application code · Certificate · All passed">✓</a></td><td title="ThreadedConnectionPool · Application code · Server CA · All passed"><a class="works" href="../../matrix/?driver=python-psycopg2&amp;mode=threadedconnectionpool&amp;rotation=server-ca&amp;q=application-code" aria-label="ThreadedConnectionPool · Application code · Server CA · All passed">✓</a></td></tr></tbody>
     </table>
-    <figcaption>Settings only assumes the app loads its settings once at startup. The driver must pick up the change through the original reference on a new connection.<br>
-      <span class="tested">✓</span> Working example in the matrix.
-      <span class="assumed">✓</span> Assumed for direct connections with application code.
-      <span class="unproven">✕</span> No working example in the matrix, including untested cases.</figcaption>
+    <figcaption><span><b class="works">✓</b> All passed</span> <span><b class="mixed">●</b> Mixed results</span> <span><b class="fails">✕</b> All failed</span> <span><b class="untested">—</b> No qualifying test</span><br>
+      Select a result to see the tests. Settings only assumes the app loads its settings once at startup. <a href="#direct-inputs">Direct connections with application code</a> are assumed to work and aren’t tested separately.</figcaption>
   </figure>
-  <p class="lead">SimpleConnectionPool, ThreadedConnectionPool and SQLAlchemy picked up the new service user when the app omitted the username.</p>
+
   <div class="contents">
     <nav aria-labelledby="contents-title">
       <strong id="contents-title">On this page</strong>
-      <ol><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#rotation">Rotation results</a></li><li><a href="#precedence">How the driver selects the role</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#app-credentials">Rotating credentials in application code</a></li></ol>
+      <ol><li><a href="#interfaces">API test coverage</a></li><li><a href="#precedence">Credential precedence</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li></ol>
     </nav>
   </div>
 
-  <h2 id="interfaces">Connection interfaces</h2>
-  <p>A connection interface is how an app asks a driver or pool for a connection to Postgres.</p>
-  <p><code>psycopg2.connect / ThreadedConnectionPool</code> · <code>SimpleConnectionPool</code> · <code>create_engine</code></p>
-  <p class="versions">psycopg2-binary 2.9.13 · libpq 17.11 · SQLAlchemy 2.1.10</p>
-  <dl class="choices"><dt>URI<small>String / String + env</small></dt><dd><div>By reference · <a href="#direct-psy2-cert">Cert + key paths</a>, <a href="#direct-psy2-password">Passfile path</a>, <a href="#direct-psy2-service">Service + pgpass</a>, <a href="#direct-psy2-trust">Root CA path</a>, <a href="#direct-psy2-service-user">Service user</a></div><div>By value · <a href="#direct-psy2-password-user">Inline user</a></div></dd><dt>SQLAlchemy URL<small>String / String + env</small></dt><dd><div>By reference · <a href="#python-psy2sa-cert">Cert + key paths</a>, <a href="#python-psy2sa-password">Passfile path</a>, <a href="#python-psy2sa-trust">Root CA path</a>, <a href="#python-psy2sa-service">Service user</a></div><div>By value · <a href="#python-psy2sa-fixed">Inline user</a></div></dd></dl>
-  <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
+  <section class="api-coverage app-providers">
+    <h2 id="interfaces">API test coverage</h2>
+    <p><a class="api-docs" href="https://www.psycopg.org/docs/module.html">Driver API documentation ↗</a> ·
+      <a href="../../guide/#callbacks">How these APIs work</a></p>
+    <p class="versions">psycopg2-binary 2.9.13 · libpq 17.11 · SQLAlchemy 2.1.10</p>
+    <p>Each column lists everything tested, including failed rotations. Select an input or pool to see the combinations and results.</p>
+    <h3>Connection configuration</h3>
+    <table class="api-table" aria-label="Implicit input"><thead><tr>
+      <th scope="col">Implicit input</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=file%3A%20~%2F.pgpass"><code>~/.pgpass</code></a></td>
+
+        <td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=file%3A%20~%2F.pgpass&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=file%3A%20~%2F.pgpass&amp;mode=simpleconnectionpool">SimpleConnectionPool</a> · <a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=file%3A%20~%2F.pgpass&amp;mode=threadedconnectionpool">ThreadedConnectionPool</a></td>
+        <td class="tested-credentials">Password</td></tr><tr><td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=file%3A%20~%2F.postgresql%2Fpostgresql.crt"><code>~/.postgresql/postgresql.crt</code></a></td>
+
+        <td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=file%3A%20~%2F.postgresql%2Fpostgresql.crt&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=file%3A%20~%2F.postgresql%2Fpostgresql.crt&amp;mode=simpleconnectionpool">SimpleConnectionPool</a> · <a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=file%3A%20~%2F.postgresql%2Fpostgresql.crt&amp;mode=threadedconnectionpool">ThreadedConnectionPool</a></td>
+        <td class="tested-credentials">Client cert</td></tr><tr><td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=file%3A%20~%2F.postgresql%2Froot.crt"><code>~/.postgresql/root.crt</code></a></td>
+
+        <td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=file%3A%20~%2F.postgresql%2Froot.crt&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=file%3A%20~%2F.postgresql%2Froot.crt&amp;mode=simpleconnectionpool">SimpleConnectionPool</a> · <a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=file%3A%20~%2F.postgresql%2Froot.crt&amp;mode=threadedconnectionpool">ThreadedConnectionPool</a></td>
+        <td class="tested-credentials">Server CA</td></tr><tr><td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.pgpass"><code>$HOME/.pgpass</code></a></td>
+
+        <td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.pgpass&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.pgpass&amp;mode=simpleconnectionpool">SimpleConnectionPool</a> · <a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.pgpass&amp;mode=threadedconnectionpool">ThreadedConnectionPool</a></td>
+        <td class="tested-credentials">Password</td></tr><tr><td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Fpostgresql.crt"><code>$HOME/.postgresql/postgresql.crt</code></a></td>
+
+        <td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Fpostgresql.crt&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Fpostgresql.crt&amp;mode=simpleconnectionpool">SimpleConnectionPool</a> · <a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Fpostgresql.crt&amp;mode=threadedconnectionpool">ThreadedConnectionPool</a></td>
+        <td class="tested-credentials">Client cert</td></tr><tr><td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Froot.crt"><code>$HOME/.postgresql/root.crt</code></a></td>
+
+        <td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Froot.crt&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Froot.crt&amp;mode=simpleconnectionpool">SimpleConnectionPool</a> · <a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Froot.crt&amp;mode=threadedconnectionpool">ThreadedConnectionPool</a></td>
+        <td class="tested-credentials">Server CA</td></tr><tr><td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=env%3A%20%24PGPASSFILE"><code>$PGPASSFILE</code></a></td>
+
+        <td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=env%3A%20%24PGPASSFILE&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=env%3A%20%24PGPASSFILE&amp;mode=simpleconnectionpool">SimpleConnectionPool</a> · <a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=env%3A%20%24PGPASSFILE&amp;mode=threadedconnectionpool">ThreadedConnectionPool</a></td>
+        <td class="tested-credentials">Password</td></tr><tr><td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSERVICE"><code>$PGSERVICE</code></a></td>
+
+        <td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSERVICE&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSERVICE&amp;mode=simpleconnectionpool">SimpleConnectionPool</a> · <a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSERVICE&amp;mode=threadedconnectionpool">ThreadedConnectionPool</a></td>
+        <td class="tested-credentials">Username, Password</td></tr><tr><td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSSLCERT"><code>$PGSSLCERT</code></a></td>
+
+        <td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSSLCERT&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSSLCERT&amp;mode=simpleconnectionpool">SimpleConnectionPool</a> · <a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSSLCERT&amp;mode=threadedconnectionpool">ThreadedConnectionPool</a></td>
+        <td class="tested-credentials">Client cert</td></tr><tr><td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSSLROOTCERT"><code>$PGSSLROOTCERT</code></a></td>
+
+        <td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSSLROOTCERT&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSSLROOTCERT&amp;mode=simpleconnectionpool">SimpleConnectionPool</a> · <a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSSLROOTCERT&amp;mode=threadedconnectionpool">ThreadedConnectionPool</a></td>
+        <td class="tested-credentials">Server CA</td></tr><tr><td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=env%3A%20%24SSL_CERT_DIR"><code>$SSL_CERT_DIR</code></a></td>
+
+        <td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=env%3A%20%24SSL_CERT_DIR&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=env%3A%20%24SSL_CERT_DIR&amp;mode=simpleconnectionpool">SimpleConnectionPool</a> · <a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=env%3A%20%24SSL_CERT_DIR&amp;mode=threadedconnectionpool">ThreadedConnectionPool</a></td>
+        <td class="tested-credentials">Server CA</td></tr><tr><td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=env%3A%20%24SSL_CERT_FILE"><code>$SSL_CERT_FILE</code></a></td>
+
+        <td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=env%3A%20%24SSL_CERT_FILE&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=env%3A%20%24SSL_CERT_FILE&amp;mode=simpleconnectionpool">SimpleConnectionPool</a> · <a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=env%3A%20%24SSL_CERT_FILE&amp;mode=threadedconnectionpool">ThreadedConnectionPool</a></td>
+        <td class="tested-credentials">Server CA</td></tr></tbody></table>
+    <table class="api-table" aria-label="Function or property"><thead><tr>
+      <th scope="col">Function or property</th><th scope="col">Input types</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=func%3A%20create_engine()"><code>create_engine()</code></a></td>
+        <td>URL</td>
+        <td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=func%3A%20create_engine()&amp;mode=sqlalchemy-queuepool">SQLAlchemy QueuePool</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=func%3A%20psycopg2.connect()"><code>psycopg2.connect()</code></a></td>
+        <td>Individual value, Key-value, URL</td>
+        <td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=func%3A%20psycopg2.connect()&amp;mode=direct">Direct</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=func%3A%20SimpleConnectionPool()"><code>SimpleConnectionPool()</code></a></td>
+        <td>Individual value, Key-value, URL</td>
+        <td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=func%3A%20SimpleConnectionPool()&amp;mode=simpleconnectionpool">SimpleConnectionPool</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=func%3A%20ThreadedConnectionPool()"><code>ThreadedConnectionPool()</code></a></td>
+        <td>Individual value, Key-value, URL</td>
+        <td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-configuration&amp;channel=func%3A%20ThreadedConnectionPool()&amp;mode=threadedconnectionpool">ThreadedConnectionPool</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr></tbody></table><div class="callback-list" id="app-credentials"><h3 data-kind="factory"><svg class="api-symbol" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><title>Connection factory</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 6.5h7M17.5 3v7"/></svg> Connection factory</h3>
+      <table class="api-table" aria-label="Function or property"><thead><tr>
+      <th scope="col">Function or property</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-factory&amp;channel=func%3A%20connection_factory()"><code>connection_factory()</code></a></td>
+
+        <td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-factory&amp;channel=func%3A%20connection_factory()&amp;mode=simpleconnectionpool">SimpleConnectionPool</a> · <a href="../../matrix/?driver=python-psycopg2&amp;category=connection-factory&amp;channel=func%3A%20connection_factory()&amp;mode=threadedconnectionpool">ThreadedConnectionPool</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-factory&amp;channel=func%3A%20creator()"><code>creator()</code></a></td>
+
+        <td><a href="../../matrix/?driver=python-psycopg2&amp;category=connection-factory&amp;channel=func%3A%20creator()&amp;mode=sqlalchemy-queuepool">SQLAlchemy QueuePool</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr></tbody></table></div>
+    <p><a href="../../matrix/?q=application-code&amp;driver=python-psycopg2">Compare application code tests →</a></p>
+    <p id="direct-inputs"><strong>Direct connections with application code.</strong>
+      The app opens a connection when it needs one and closes it when done.
+      Each time, it can supply the current username and password and build a fresh TLS context
+      with the current client certificate, private key and server CA.
+      We don’t test each combination individually.</p>
+    <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
+          <p><code>psycopg2.connect / ThreadedConnectionPool</code> · <code>SimpleConnectionPool</code> · <code>create_engine</code></p>
+
           <div class="record"><details id="direct-psy2-password-user" class="observation" data-mode="direct">
    <summary><span>Inline user<small><span class="trial-mode">Direct</span>URI</small></span></summary>
    <div class="record">
@@ -114,7 +186,7 @@
     <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#python-psy2simple-fixed">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/pools/check.py">Test source ↗</a><time>2026-12-28</time></div>
+    <div class="proof-links"><a href="#python-psy2simple-fixed">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/pools/check.py">Test source ↗</a><time>2026-12-29</time></div>
     <div class="replay"><code>CASES=&quot;pools&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="python-psy2sa-fixed" class="observation" data-mode="sqlalchemy-queuepool">
@@ -125,7 +197,7 @@
     <pre><code>postgresql+psycopg2://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
 # pgpass
 127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#python-psy2sa-fixed">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/pools/check.py">Test source ↗</a><time>2026-12-28</time></div>
+    <div class="proof-links"><a href="#python-psy2sa-fixed">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/pools/check.py">Test source ↗</a><time>2026-12-29</time></div>
     <div class="replay"><code>CASES=&quot;pools&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
    </div>
   </details><details id="pooled-psy2-password-user" class="observation" data-mode="threadedconnectionpool">
@@ -141,240 +213,12 @@
     <div class="replay"><code>CASES=&quot;pooled-psy2-password-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></details>
-  <h2 id="rotation">Rotation results</h2>
-  <div id="observations">
-    <div class="mode-picker" role="group" aria-label="Connection mode" hidden>
-      <label><select aria-label="Connection mode"><option value="">All connection modes</option><option value="direct">Direct</option><option value="simpleconnectionpool">SimpleConnectionPool</option><option value="sqlalchemy-queuepool">SQLAlchemy (sync)</option><option value="threadedconnectionpool">ThreadedConnectionPool</option></select></label>
-      <button type="button" value="" aria-pressed="true">All</button>
-      <button type="button" value="direct" aria-pressed="false">Direct</button><button type="button" value="simpleconnectionpool" aria-pressed="false">SimpleConnectionPool</button><button type="button" value="sqlalchemy-queuepool" aria-pressed="false">SQLAlchemy QueuePool</button><button type="button" value="threadedconnectionpool" aria-pressed="false">ThreadedConnectionPool</button>
-    </div>
-    <section class="result-field"><h3 id="certificate">Certificate</h3><div class="trial-group" data-label="Direct · ThreadedConnectionPool"><details id="direct-psy2-cert" class="observation" data-mode="direct">
-   <summary><span>Cert + key paths<small><span class="trial-mode">Direct</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. </p>
 
-    <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
-    <div class="proof-links"><a href="#direct-psy2-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2133-L2146">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-psy2-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-psy2-cert" class="observation" data-mode="threadedconnectionpool">
-   <summary><span>Cert + key paths<small><span class="trial-mode">ThreadedConnectionPool</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. </p>
-
-    <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
-    <div class="proof-links"><a href="#pooled-psy2-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2133-L2146">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-psy2-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="SimpleConnectionPool"><details id="python-psy2simple-cert" class="observation" data-mode="simpleconnectionpool">
-   <summary><span>Cert + key paths<small><span class="trial-mode">SimpleConnectionPool</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. The pool kept the same certificate and key paths.</p>
-
-    <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
-    <div class="proof-links"><a href="#python-psy2simple-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/pools/check.py">Test source ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pools&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="SQLAlchemy QueuePool"><details id="python-psy2sa-cert" class="observation" data-mode="sqlalchemy-queuepool">
-   <summary><span>Cert + key paths<small><span class="trial-mode">SQLAlchemy QueuePool</span>SQLAlchemy URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. The pool kept the same certificate and key paths.</p>
-
-    <pre><code>postgresql+psycopg2://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
-    <div class="proof-links"><a href="#python-psy2sa-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/pools/check.py">Test source ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pools&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></section><section class="result-field"><h3 id="password">Password</h3><div class="trial-group" data-label="Direct · ThreadedConnectionPool"><details id="direct-psy2-password" class="observation" data-mode="direct">
-   <summary><span>Passfile path<small><span class="trial-mode">Direct</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Omit the inline password. Match the host, port, database and role in the password file.</p>
-
-    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-psy2-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2147-L2160">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-psy2-password&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-psy2-password" class="observation" data-mode="threadedconnectionpool">
-   <summary><span>Passfile path<small><span class="trial-mode">ThreadedConnectionPool</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Omit the inline password. Match the host, port, database and role in the password file.</p>
-
-    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-psy2-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2147-L2160">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-psy2-password&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="Direct · ThreadedConnectionPool"><details id="direct-psy2-service" class="observation" data-mode="direct">
-   <summary><span>Service + pgpass<small><span class="trial-mode">Direct</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together.</p>
-
-    <pre><code>postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-PGSERVICEFILE=/run/postgres/pg_service.conf
-PGPASSFILE=/run/postgres/pgpass
-
-# pg_service.conf
-[rotation]
-user=app
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-psy2-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2161-L2176">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-psy2-service&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-psy2-service" class="observation" data-mode="threadedconnectionpool">
-   <summary><span>Service + pgpass<small><span class="trial-mode">ThreadedConnectionPool</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together.</p>
-
-    <pre><code>postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-PGSERVICEFILE=/run/postgres/pg_service.conf
-PGPASSFILE=/run/postgres/pgpass
-
-# pg_service.conf
-[rotation]
-user=app
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-psy2-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2161-L2176">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-psy2-service&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="SimpleConnectionPool"><details id="python-psy2simple-password" class="observation" data-mode="simpleconnectionpool">
-   <summary><span>Passfile path<small><span class="trial-mode">SimpleConnectionPool</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Leave the password out of the connection settings.</p>
-
-    <pre><code>postgresql://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#python-psy2simple-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/pools/check.py">Test source ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pools&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="SQLAlchemy QueuePool"><details id="python-psy2sa-password" class="observation" data-mode="sqlalchemy-queuepool">
-   <summary><span>Passfile path<small><span class="trial-mode">SQLAlchemy QueuePool</span>SQLAlchemy URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Leave the password out of the connection settings.</p>
-
-    <pre><code>postgresql+psycopg2://app@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;passfile=pgpass
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#python-psy2sa-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/pools/check.py">Test source ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pools&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></section><section class="result-field"><h3 id="username">Username</h3><div class="trial-group" data-label="Direct · ThreadedConnectionPool"><details id="direct-psy2-service-user" class="observation" data-mode="direct">
-   <summary><span>Service user<small><span class="trial-mode">Direct</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate OpenBao and Vault trials with two new login pairs used the replacement role.</p>
-
-    <pre><code>postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-PGSERVICEFILE=/run/postgres/pg_service.conf
-PGPASSFILE=/run/postgres/pgpass
-
-# pg_service.conf
-[rotation]
-user=app
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-psy2-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2161-L2176">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-psy2-service-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-psy2-service-user" class="observation" data-mode="threadedconnectionpool">
-   <summary><span>Service user<small><span class="trial-mode">ThreadedConnectionPool</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate OpenBao and Vault trials with two new login pairs used the replacement role.</p>
-
-    <pre><code>postgresql://127.0.0.1:5432/postgres?service=rotation&amp;sslmode=verify-full&amp;sslrootcert=root.crt
-PGSERVICEFILE=/run/postgres/pg_service.conf
-PGPASSFILE=/run/postgres/pgpass
-
-# pg_service.conf
-[rotation]
-user=app
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-psy2-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2161-L2176">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-psy2-service-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="SimpleConnectionPool"><details id="python-psy2simple-service" class="observation" data-mode="simpleconnectionpool">
-   <summary><span>Service user<small><span class="trial-mode">SimpleConnectionPool</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. The service selected the role. Both password entries stayed valid.</p>
-
-    <pre><code>postgresql://127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;service=rotation&amp;passfile=pgpass
-PGSERVICEFILE=/run/db/pg_service.conf
-# pg_service.conf
-[rotation]
-user=app
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#python-psy2simple-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/pools/check.py">Test source ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pools&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="SQLAlchemy QueuePool"><details id="python-psy2sa-service" class="observation" data-mode="sqlalchemy-queuepool">
-   <summary><span>Service user<small><span class="trial-mode">SQLAlchemy QueuePool</span>SQLAlchemy URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. The service selected the role. Both password entries stayed valid.</p>
-
-    <pre><code>postgresql+psycopg2://127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;service=rotation&amp;passfile=pgpass
-PGSERVICEFILE=/run/db/pg_service.conf
-# pg_service.conf
-[rotation]
-user=app
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#python-psy2sa-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/pools/check.py">Test source ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pools&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></section><section class="result-field"><h3 id="server-ca">Server CA</h3><div class="trial-group" data-label="Direct · ThreadedConnectionPool"><details id="direct-psy2-trust" class="observation" data-mode="direct">
-   <summary><span>Root CA path<small><span class="trial-mode">Direct</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
-
-    <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
-    <div class="proof-links"><a href="#direct-psy2-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2133-L2146">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-psy2-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-psy2-trust" class="observation" data-mode="threadedconnectionpool">
-   <summary><span>Root CA path<small><span class="trial-mode">ThreadedConnectionPool</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
-
-    <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
-    <div class="proof-links"><a href="#pooled-psy2-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.py">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L2133-L2146">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-psy2-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="SimpleConnectionPool"><details id="python-psy2simple-trust" class="observation" data-mode="simpleconnectionpool">
-   <summary><span>Root CA path<small><span class="trial-mode">SimpleConnectionPool</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new session verified the server using the replacement root. Keeping the old CA failed verification in the control run.</p>
-
-    <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
-    <div class="proof-links"><a href="#python-psy2simple-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/pools/check.py">Test source ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pools&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="SQLAlchemy QueuePool"><details id="python-psy2sa-trust" class="observation" data-mode="sqlalchemy-queuepool">
-   <summary><span>Root CA path<small><span class="trial-mode">SQLAlchemy QueuePool</span>SQLAlchemy URL</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new session verified the server using the replacement root. Keeping the old CA failed verification in the control run.</p>
-
-    <pre><code>postgresql+psycopg2://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
-    <div class="proof-links"><a href="#python-psy2sa-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native/pools/check.py">Test source ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pools&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></section>
-  </div>
-
-  <section class="precedence"><h2 id="precedence">How the driver selects the role</h2><dl class="choices"><dt>Role selection</dt><dd>The password file matches the requested role. Adding a password for a second role left the original username in use. Omit the explicit username and PGUSER to let a named service choose the role.<div class="rule-links"><a href="#direct-psy2-password-user">Explicit user · Direct</a> · <a href="#pooled-psy2-password-user">Explicit user · ThreadedConnectionPool</a> · <a href="#python-psy2sa-fixed">Explicit user · SQLAlchemy QueuePool</a> · <a href="#python-psy2simple-fixed">Explicit user · SimpleConnectionPool</a> · <a href="#direct-psy2-service-user">Service user · Direct</a> · <a href="#pooled-psy2-service-user">Service user · ThreadedConnectionPool</a> · <a href="#python-psy2sa-service">Service user · SQLAlchemy QueuePool</a> · <a href="#python-psy2simple-service">Service user · SimpleConnectionPool</a></div></dd></dl></section>
+  </section>
+  <section class="precedence"><h2 id="precedence">Credential precedence</h2><dl class="choices"><dt>Role selection</dt><dd>The password file matches the requested role. Adding a password for a second role left the original username in use. Omit the explicit username and PGUSER to let a named service choose the role.<div class="rule-links"><a href="#direct-psy2-password-user">Explicit user · Direct</a> · <a href="#pooled-psy2-password-user">Explicit user · ThreadedConnectionPool</a> · <a href="#python-psy2sa-fixed">Explicit user · SQLAlchemy QueuePool</a> · <a href="#python-psy2simple-fixed">Explicit user · SimpleConnectionPool</a> · <a href="../../matrix/?driver=python-psycopg2#direct-psy2-service-user">Service user · Direct</a> · <a href="../../matrix/?driver=python-psycopg2#pooled-psy2-service-user">Service user · ThreadedConnectionPool</a> · <a href="../../matrix/?driver=python-psycopg2#python-psy2sa-service">Service user · SQLAlchemy QueuePool</a> · <a href="../../matrix/?driver=python-psycopg2#python-psy2simple-service">Service user · SimpleConnectionPool</a></div></dd></dl></section>
   <section class="escaping">
     <h2 id="escaping">Quoting and escaping</h2>
-    <p>In the <a href="#direct-psy2-password">password file</a>, have the helper escape each
+    <p>In the <a href="../../matrix/?driver=python-psycopg2#direct-psy2-service">password file</a>, have the helper escape each
       colon and backslash with a backslash. For <code>a:b\c</code>, write <code>a\:b\\c</code> in the last field
       without quotes. This is the <a href="https://www.postgresql.org/docs/current/libpq-pgpass.html">libpq format</a>.</p>
 <p>In a <a href="https://www.postgresql.org/docs/current/libpq-pgservice.html">service file</a>,
@@ -384,61 +228,13 @@ user=app
       <code>orders@shop</code> becomes <code>orders%40shop</code> in the username.</p>
   </section>
   <h2 id="lengths">Password length at first login</h2>
-  <div class="sizes"><div class="limit-group"><strong>≥ 1,048,576 bytes</strong><dl><dt>Password file</dt><dd><a data-measurement="direct-psy2-password" href="#direct-psy2-password">Direct</a> · <a data-measurement="pooled-psy2-password" href="#pooled-psy2-password">ThreadedConnectionPool</a></dd><dt>Service file and PGPASSFILE</dt><dd><a data-measurement="direct-psy2-service" href="#direct-psy2-service">Direct</a> · <a data-measurement="pooled-psy2-service" href="#pooled-psy2-service">ThreadedConnectionPool</a></dd><dt>SQLAlchemy URL · passfile</dt><dd><a data-measurement="python-psy2sa-password" href="#python-psy2sa-password">SQLAlchemy QueuePool</a></dd><dt>URI · passfile</dt><dd><a data-measurement="python-psy2simple-password" href="#python-psy2simple-password">SimpleConnectionPool</a></dd></dl></div>
-    <p class="size-note">≥ marks the largest size tested successfully. <a href="../../about/#lengths">How I measured length</a></p>
+  <div class="sizes"><div class="limit-group"><strong>1,012 bytes</strong> · Service file reader rejected the line at 1,013 password bytes<ul><li>Password in service file — <span data-measurement="size-psy2-direct-service">Direct</span>, <span data-measurement="size-psy2-pooled-service">ThreadedConnectionPool</span></li><li>Password in system service file — <span data-measurement="size-psy2-pooled-system">SimpleConnectionPool</span></li></ul></div><div class="limit-group"><strong>≥ 1,048,576 bytes</strong><ul><li>Password file — <span data-measurement="direct-psy2-password">Direct</span>, <span data-measurement="pooled-psy2-password">ThreadedConnectionPool</span></li><li>Service file and PGPASSFILE — <span data-measurement="direct-psy2-service">Direct</span>, <span data-measurement="pooled-psy2-service">ThreadedConnectionPool</span></li><li>SQLAlchemy URL · passfile — <span data-measurement="python-psy2sa-password">SQLAlchemy QueuePool</span></li><li>URI · passfile — <span data-measurement="python-psy2simple-password">SimpleConnectionPool</span></li><li>Inline password · URL — <span data-measurement="size-psy2-direct-url">Direct</span>, <span data-measurement="size-psy2-pooled-url">ThreadedConnectionPool</span></li><li>Inline password · Key-value — <span data-measurement="size-psy2-direct-keywords">Direct</span>, <span data-measurement="size-psy2-pooled-keywords">ThreadedConnectionPool</span></li><li>Connection factory — <span data-measurement="size-psy2-pooled-factory">ThreadedConnectionPool</span>, <span data-measurement="size-psy2simple-pooled-factory">SimpleConnectionPool</span>, <span data-measurement="size-psy2sa-pooled-factory">SQLAlchemy QueuePool</span></li><li>SQLAlchemy URL — <span data-measurement="size-psy2sa-pooled-sa-url">SQLAlchemy QueuePool</span></li><li>Password file selected by service — <span data-measurement="size-psy2-direct-nested">Direct</span>, <span data-measurement="size-psy2-pooled-nested">ThreadedConnectionPool</span></li></ul></div>
+    <p class="size-note">≥ marks the largest size tested successfully. The libpq service file limit applies to the whole line, including <code>password=</code> and the newline. <a href="../../about/#lengths">How I measured length</a></p>
     <details class="length-replay"><summary>Measurements and test commands</summary>
-      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-28</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native-results.json">Native pools · 2026-12-28</a></div>
-        <div class="replay"><code>CASES=&quot;direct-psy2-password pooled-psy2-password direct-psy2-service pooled-psy2-service&quot; docker buildx bake lengths</code><button class="copy">Copy command</button></div><div class="replay"><code>CASES=&quot;pools&quot; docker buildx bake native</code><button class="copy">Copy command</button></div>
+      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-28</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/native-results.json">Native pools · 2026-12-29</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/input_lengths/driver.json">Driver inputs · 2026-12-29</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/input_lengths/hooks.json">Application APIs · 2026-12-29</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/input_lengths/bindings.json">Frameworks and bindings · 2026-12-29</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/input_lengths/nested.json">Service-selected password files · 2026-12-29</a></div>
+        <div class="replay"><code>CASES=&quot;direct-psy2-password pooled-psy2-password direct-psy2-service pooled-psy2-service&quot; docker buildx bake lengths</code><button class="copy">Copy command</button></div><div class="replay"><code>CASES=&quot;pools&quot; docker buildx bake native</code><button class="copy">Copy command</button></div><div class="replay"><code>docker buildx bake driver-lengths</code><button class="copy">Copy command</button></div><div class="replay"><code>docker buildx bake hooks-lengths</code><button class="copy">Copy command</button></div><div class="replay"><code>docker buildx bake bindings-lengths</code><button class="copy">Copy command</button></div><div class="replay"><code>docker buildx bake nested-lengths</code><button class="copy">Copy command</button></div>
       </div>
     </details></div>
-
-  <section class="app-providers">
-    <h2 id="app-credentials">Rotating credentials in application code</h2>
-    <div class="callback-list">
-    <p><a class="api-docs" href="https://www.psycopg.org/docs/module.html">Driver API documentation ↗</a> ·
-    <a href="../../guide/#callbacks">How these APIs work</a></p>
-    <p>Select a function or setting to see the tested configuration or source code.</p><strong>Connection factory</strong><ul data-kind="factory"><li><svg class="api-symbol" role="img" aria-label="Connection factory" viewBox="0 0 24 24" width="18" height="18"><title>Connection factory</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 6.5h7M17.5 3v7"/></svg> <a href="#provider-psy2-password"><code>connection_factory</code></a> · ThreadedConnectionPool</li><li><svg class="api-symbol" role="img" aria-label="Connection factory" viewBox="0 0 24 24" width="18" height="18"><title>Connection factory</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 6.5h7M17.5 3v7"/></svg> <a href="#provider-psy2simple-password"><code>connection_factory</code></a> · SimpleConnectionPool</li><li><svg class="api-symbol" role="img" aria-label="Connection factory" viewBox="0 0 24 24" width="18" height="18"><title>Connection factory</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 6.5h7M17.5 3v7"/></svg> <a href="#provider-psy2sa-password"><code>creator</code></a> · SQLAlchemy QueuePool</li></ul>
-  </div>
-    <p>These tests show how your code can supply a new login, client identity or server CA
-      when a pool opens a new connection.
-      <a href="../../matrix/?controls=application-code&amp;driver=python-psycopg2">Compare results</a></p>
-    <section class="app-pool"><h3>ThreadedConnectionPool</h3><div class="app-config">
-        <code>connection_factory</code>
-        <div class="app-fields"><a id="provider-psy2-username" href="#provider-psy2-username" data-outcome="fresh" class="app-field fresh" aria-label="ThreadedConnectionPool · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="provider-psy2-password" href="#provider-psy2-password" data-outcome="fresh" class="app-field fresh" aria-label="ThreadedConnectionPool · Password · Refreshed">✓ Password<small>Refreshed</small></a><a id="provider-psy2-cert" href="#provider-psy2-cert" data-outcome="fresh" class="app-field fresh" aria-label="ThreadedConnectionPool · Certificate · Refreshed">✓ Certificate<small>Refreshed</small></a><a id="provider-psy2-trust" href="#provider-psy2-trust" data-outcome="fresh" class="app-field fresh" aria-label="ThreadedConnectionPool · Server CA · Refreshed">✓ Server CA<small>Refreshed</small></a></div>
-        <p>Pass the factory to the pool and leave credentials out of the initial DSN.</p>
-        <details class="length-replay"><summary>Example and evidence</summary>
-        <pre><code>connection_factory=lambda dsn: psycopg2.connect(**current())</code></pre>
-        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/python/check.py">Tested code ↗</a>
-          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/python/results.json">Results · 2026-12-28</a>
-        </div>
-        <div class="replay"><code>CASES=&quot;python&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
-      </div></section><section class="app-pool"><h3>SimpleConnectionPool</h3><div class="app-config">
-        <code>connection_factory</code>
-        <div class="app-fields"><a id="provider-psy2simple-username" href="#provider-psy2simple-username" data-outcome="fresh" class="app-field fresh" aria-label="SimpleConnectionPool · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="provider-psy2simple-password" href="#provider-psy2simple-password" data-outcome="fresh" class="app-field fresh" aria-label="SimpleConnectionPool · Password · Refreshed">✓ Password<small>Refreshed</small></a><a id="provider-psy2simple-cert" href="#provider-psy2simple-cert" data-outcome="fresh" class="app-field fresh" aria-label="SimpleConnectionPool · Certificate · Refreshed">✓ Certificate<small>Refreshed</small></a><a id="provider-psy2simple-trust" href="#provider-psy2simple-trust" data-outcome="fresh" class="app-field fresh" aria-label="SimpleConnectionPool · Server CA · Refreshed">✓ Server CA<small>Refreshed</small></a></div>
-        <p>Pass the factory to the pool and leave credentials out of the initial DSN.</p>
-        <details class="length-replay"><summary>Example and evidence</summary>
-        <pre><code>connection_factory=lambda dsn: psycopg2.connect(**current())</code></pre>
-        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/python/check.py">Tested code ↗</a>
-          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/python/results.json">Results · 2026-12-28</a>
-        </div>
-        <div class="replay"><code>CASES=&quot;python&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
-      </div></section><section class="app-pool"><h3>SQLAlchemy QueuePool</h3><div class="app-config">
-        <code>creator</code>
-        <div class="app-fields"><a id="provider-psy2sa-username" href="#provider-psy2sa-username" data-outcome="fresh" class="app-field fresh" aria-label="SQLAlchemy QueuePool · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="provider-psy2sa-password" href="#provider-psy2sa-password" data-outcome="fresh" class="app-field fresh" aria-label="SQLAlchemy QueuePool · Password · Refreshed">✓ Password<small>Refreshed</small></a><a id="provider-psy2sa-cert" href="#provider-psy2sa-cert" data-outcome="fresh" class="app-field fresh" aria-label="SQLAlchemy QueuePool · Certificate · Refreshed">✓ Certificate<small>Refreshed</small></a><a id="provider-psy2sa-trust" href="#provider-psy2sa-trust" data-outcome="fresh" class="app-field fresh" aria-label="SQLAlchemy QueuePool · Server CA · Refreshed">✓ Server CA<small>Refreshed</small></a></div>
-        <p>Pass this factory to the SQLAlchemy engine. It opens the underlying driver connection with fresh settings.</p>
-        <details class="length-replay"><summary>Example and evidence</summary>
-        <pre><code>creator=lambda: psycopg2.connect(**current())</code></pre>
-        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/python/check.py">Tested code ↗</a>
-          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/python/results.json">Results · 2026-12-28</a>
-        </div>
-        <div class="replay"><code>CASES=&quot;python&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
-      </div></section>
-    <p id="direct-inputs"><strong>Direct connections with application code.</strong>
-      The app opens a connection when it needs one and closes it when done.
-      Each time, it can supply the current username and password and build a fresh TLS context
-      with the current client certificate, private key and server CA.
-      Blue checks indicate assumed support. We don’t test each combination individually.</p>
-  </section>
   <div class="proof-links">
     <a href="../../guide/#live-reload">Restart or reload</a>
     <a href="../../helpers/#delivery">Helper design requirements</a>

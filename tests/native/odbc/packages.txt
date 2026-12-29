@@ -1,0 +1,3 @@
+libodbc2 odbc-postgresql nodejs
+r-base-core r-cran-bit64 r-cran-blob r-cran-cli r-cran-dbi r-cran-hms r-cran-later
+r-cran-lifecycle r-cran-r6 r-cran-rcpp r-cran-rlang r-cran-vctrs

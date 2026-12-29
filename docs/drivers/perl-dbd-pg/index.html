@@ -27,9 +27,9 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../../style.css?v=42">
+<link rel="stylesheet" href="../../style.css?v=58">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../../app.js?v=29"></script>
+<script defer src="../../app.js?v=42"></script>
 </head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
@@ -67,33 +67,111 @@
     <a class="back" href="../../matrix/?driver=perl-dbd-pg">Filter the matrix →</a>
   </div>
   <h1><img src="../../assets/perl.svg" alt="Perl" aria-hidden="true"><em>Perl</em> · DBD::Pg</h1>
-  <figure class="capabilities">
+  <p class="lead">For username changes, leave the username out of the app’s settings and let the <a href="../../matrix/?driver=perl-dbd-pg#lookup-perl-direct-dbi-connect-keyword-pgservice-env-home-username">service file</a> supply it.</p>
+  <figure class="capabilities" id="rotation">
     <table aria-label="Credential rotation by connection mode">
       <colgroup><col></colgroup><colgroup span="4"></colgroup><colgroup span="4"></colgroup>
       <thead><tr><th rowspan="2" scope="col">Mode</th>
         <th colspan="4" scope="colgroup">Settings only</th><th colspan="4" scope="colgroup">Application code</th>
       </tr><tr><th scope="col"><span>Username</span></th><th scope="col"><span>Password</span></th><th scope="col"><span>Certificate</span></th><th scope="col"><span>Server CA</span></th><th scope="col"><span>Username</span></th><th scope="col"><span>Password</span></th><th scope="col"><span>Certificate</span></th><th scope="col"><span>Server CA</span></th></tr></thead>
-      <tbody><tr data-group="perl" data-connection="direct"><th scope="row" title="Direct">Direct</th><td title="Direct · Settings only · Username · Working example"><a href="#direct-perl-service-user" aria-label="Direct · Settings only · Username · Working example">✓</a></td><td title="Direct · Settings only · Password · Working example"><a href="#direct-perl-password" aria-label="Direct · Settings only · Password · Working example">✓</a></td><td title="Direct · Settings only · Certificate · Working example"><a href="#direct-perl-cert" aria-label="Direct · Settings only · Certificate · Working example">✓</a></td><td title="Direct · Settings only · Server CA · Working example"><a href="#direct-perl-trust" aria-label="Direct · Settings only · Server CA · Working example">✓</a></td><td title="Direct · Application code · Username · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Username · Assumed support">✓</a></td><td title="Direct · Application code · Password · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Password · Assumed support">✓</a></td><td title="Direct · Application code · Certificate · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Certificate · Assumed support">✓</a></td><td title="Direct · Application code · Server CA · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Server CA · Assumed support">✓</a></td></tr><tr data-group="perl" data-connection="pooled"><th scope="row" title="Mojo::Pg">Mojo::Pg</th><td title="Mojo::Pg · Settings only · Username · Working example"><a href="#pooled-perl-service-user" aria-label="Mojo::Pg · Settings only · Username · Working example">✓</a></td><td title="Mojo::Pg · Settings only · Password · Working example"><a href="#pooled-perl-password" aria-label="Mojo::Pg · Settings only · Password · Working example">✓</a></td><td title="Mojo::Pg · Settings only · Certificate · Working example"><a href="#pooled-perl-cert" aria-label="Mojo::Pg · Settings only · Certificate · Working example">✓</a></td><td title="Mojo::Pg · Settings only · Server CA · Working example"><a href="#pooled-perl-trust" aria-label="Mojo::Pg · Settings only · Server CA · Working example">✓</a></td><td title="Mojo::Pg · Application code · Username · Working example"><a href="#update-perl-username" aria-label="Mojo::Pg · Application code · Username · Working example">✓</a></td><td title="Mojo::Pg · Application code · Password · Working example"><a href="#update-perl-password" aria-label="Mojo::Pg · Application code · Password · Working example">✓</a></td><td title="Mojo::Pg · Application code · Certificate · Working example"><a href="#update-perl-cert" aria-label="Mojo::Pg · Application code · Certificate · Working example">✓</a></td><td title="Mojo::Pg · Application code · Server CA · Working example"><a href="#update-perl-trust" aria-label="Mojo::Pg · Application code · Server CA · Working example">✓</a></td></tr></tbody>
+      <tbody><tr data-group="perl" data-connection="direct"><th scope="row" title="Direct">Direct</th><td title="Direct · Settings only · Username · All passed"><a class="works" href="../../matrix/?driver=perl-dbd-pg&amp;mode=direct&amp;rotation=username&amp;category=connection-configuration" aria-label="Direct · Settings only · Username · All passed">✓</a></td><td title="Direct · Settings only · Password · All passed"><a class="works" href="../../matrix/?driver=perl-dbd-pg&amp;mode=direct&amp;rotation=password&amp;category=connection-configuration" aria-label="Direct · Settings only · Password · All passed">✓</a></td><td title="Direct · Settings only · Certificate · All passed"><a class="works" href="../../matrix/?driver=perl-dbd-pg&amp;mode=direct&amp;rotation=certificate&amp;category=connection-configuration" aria-label="Direct · Settings only · Certificate · All passed">✓</a></td><td title="Direct · Settings only · Server CA · All passed"><a class="works" href="../../matrix/?driver=perl-dbd-pg&amp;mode=direct&amp;rotation=server-ca&amp;category=connection-configuration" aria-label="Direct · Settings only · Server CA · All passed">✓</a></td><td title="Direct · Application code · Username · No qualifying test"><span class="untested" role="img" aria-label="Direct · Application code · Username · No qualifying test">—</span></td><td title="Direct · Application code · Password · No qualifying test"><span class="untested" role="img" aria-label="Direct · Application code · Password · No qualifying test">—</span></td><td title="Direct · Application code · Certificate · No qualifying test"><span class="untested" role="img" aria-label="Direct · Application code · Certificate · No qualifying test">—</span></td><td title="Direct · Application code · Server CA · No qualifying test"><span class="untested" role="img" aria-label="Direct · Application code · Server CA · No qualifying test">—</span></td></tr><tr data-group="perl" data-connection="pooled"><th scope="row" title="Mojo::Pg">Mojo::Pg</th><td title="Mojo::Pg · Settings only · Username · All passed"><a class="works" href="../../matrix/?driver=perl-dbd-pg&amp;mode=mojo-pg&amp;rotation=username&amp;category=connection-configuration" aria-label="Mojo::Pg · Settings only · Username · All passed">✓</a></td><td title="Mojo::Pg · Settings only · Password · All passed"><a class="works" href="../../matrix/?driver=perl-dbd-pg&amp;mode=mojo-pg&amp;rotation=password&amp;category=connection-configuration" aria-label="Mojo::Pg · Settings only · Password · All passed">✓</a></td><td title="Mojo::Pg · Settings only · Certificate · All passed"><a class="works" href="../../matrix/?driver=perl-dbd-pg&amp;mode=mojo-pg&amp;rotation=certificate&amp;category=connection-configuration" aria-label="Mojo::Pg · Settings only · Certificate · All passed">✓</a></td><td title="Mojo::Pg · Settings only · Server CA · All passed"><a class="works" href="../../matrix/?driver=perl-dbd-pg&amp;mode=mojo-pg&amp;rotation=server-ca&amp;category=connection-configuration" aria-label="Mojo::Pg · Settings only · Server CA · All passed">✓</a></td><td title="Mojo::Pg · Application code · Username · All passed"><a class="works" href="../../matrix/?driver=perl-dbd-pg&amp;mode=mojo-pg&amp;rotation=username&amp;q=application-code" aria-label="Mojo::Pg · Application code · Username · All passed">✓</a></td><td title="Mojo::Pg · Application code · Password · All passed"><a class="works" href="../../matrix/?driver=perl-dbd-pg&amp;mode=mojo-pg&amp;rotation=password&amp;q=application-code" aria-label="Mojo::Pg · Application code · Password · All passed">✓</a></td><td title="Mojo::Pg · Application code · Certificate · All passed"><a class="works" href="../../matrix/?driver=perl-dbd-pg&amp;mode=mojo-pg&amp;rotation=certificate&amp;q=application-code" aria-label="Mojo::Pg · Application code · Certificate · All passed">✓</a></td><td title="Mojo::Pg · Application code · Server CA · All passed"><a class="works" href="../../matrix/?driver=perl-dbd-pg&amp;mode=mojo-pg&amp;rotation=server-ca&amp;q=application-code" aria-label="Mojo::Pg · Application code · Server CA · All passed">✓</a></td></tr></tbody>
     </table>
-    <figcaption>Settings only assumes the app loads its settings once at startup. The driver must pick up the change through the original reference on a new connection.<br>
-      <span class="tested">✓</span> Working example in the matrix.
-      <span class="assumed">✓</span> Assumed for direct connections with application code.
-      <span class="unproven">✕</span> No working example in the matrix, including untested cases.</figcaption>
+    <figcaption><span><b class="works">✓</b> All passed</span> <span><b class="mixed">●</b> Mixed results</span> <span><b class="fails">✕</b> All failed</span> <span><b class="untested">—</b> No qualifying test</span><br>
+      Select a result to see the tests. Settings only assumes the app loads its settings once at startup. <a href="#direct-inputs">Direct connections with application code</a> are assumed to work and aren’t tested separately.</figcaption>
   </figure>
-  <p class="lead">Mojo::Pg 4.28 · DBD::Pg 3.18.0</p>
+
   <div class="contents">
     <nav aria-labelledby="contents-title">
       <strong id="contents-title">On this page</strong>
-      <ol><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#rotation">Rotation results</a></li><li><a href="#precedence">How the driver selects the role</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#app-credentials">Rotating credentials in application code</a></li></ol>
+      <ol><li><a href="#interfaces">API test coverage</a></li><li><a href="#precedence">Credential precedence</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li></ol>
     </nav>
   </div>
 
-  <h2 id="interfaces">Connection interfaces</h2>
-  <p>A connection interface is how an app asks a driver or pool for a connection to Postgres.</p>
-  <p><code>DBI-&gt;connect / Mojo::Pg</code></p>
+  <section class="api-coverage app-providers">
+    <h2 id="interfaces">API test coverage</h2>
+    <p><a class="api-docs" href="https://metacpan.org/pod/DBD::Pg">Driver API documentation ↗</a> ·
+      <a href="../../guide/#callbacks">How these APIs work</a></p>
+    <p class="versions">Mojo::Pg 4.28 · DBD::Pg 3.18.0</p>
+    <p>Each column lists everything tested, including failed rotations. Select an input or pool to see the combinations and results.</p>
+    <h3>Connection configuration</h3>
+    <table class="api-table" aria-label="Implicit input"><thead><tr>
+      <th scope="col">Implicit input</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=file%3A%20~%2F.pgpass"><code>~/.pgpass</code></a></td>
 
-  <dl class="choices"><dt>DBI DSN<small>Environment</small></dt><dd><div>By reference · <a href="#direct-perl-cert">Cert + key paths</a>, <a href="#direct-perl-password">PGPASSFILE</a>, <a href="#direct-perl-service">Service + pgpass</a>, <a href="#direct-perl-trust">Root CA path</a>, <a href="#direct-perl-service-user">Service user</a></div><div>By value · <a href="#direct-perl-password-user">PGUSER</a></div></dd></dl>
-  <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
+        <td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=file%3A%20~%2F.pgpass&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=file%3A%20~%2F.pgpass&amp;mode=mojo-pg">Mojo::Pg</a></td>
+        <td class="tested-credentials">Password</td></tr><tr><td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=file%3A%20~%2F.postgresql%2Fpostgresql.crt"><code>~/.postgresql/postgresql.crt</code></a></td>
+
+        <td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=file%3A%20~%2F.postgresql%2Fpostgresql.crt&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=file%3A%20~%2F.postgresql%2Fpostgresql.crt&amp;mode=mojo-pg">Mojo::Pg</a></td>
+        <td class="tested-credentials">Client cert</td></tr><tr><td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=file%3A%20~%2F.postgresql%2Froot.crt"><code>~/.postgresql/root.crt</code></a></td>
+
+        <td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=file%3A%20~%2F.postgresql%2Froot.crt&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=file%3A%20~%2F.postgresql%2Froot.crt&amp;mode=mojo-pg">Mojo::Pg</a></td>
+        <td class="tested-credentials">Server CA</td></tr><tr><td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.pgpass"><code>$HOME/.pgpass</code></a></td>
+
+        <td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.pgpass&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.pgpass&amp;mode=mojo-pg">Mojo::Pg</a></td>
+        <td class="tested-credentials">Password</td></tr><tr><td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Fpostgresql.crt"><code>$HOME/.postgresql/postgresql.crt</code></a></td>
+
+        <td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Fpostgresql.crt&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Fpostgresql.crt&amp;mode=mojo-pg">Mojo::Pg</a></td>
+        <td class="tested-credentials">Client cert</td></tr><tr><td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Froot.crt"><code>$HOME/.postgresql/root.crt</code></a></td>
+
+        <td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Froot.crt&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=file%3A%20%24HOME%2F.postgresql%2Froot.crt&amp;mode=mojo-pg">Mojo::Pg</a></td>
+        <td class="tested-credentials">Server CA</td></tr><tr><td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=env%3A%20%24PGPASSFILE"><code>$PGPASSFILE</code></a></td>
+
+        <td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=env%3A%20%24PGPASSFILE&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=env%3A%20%24PGPASSFILE&amp;mode=mojo-pg">Mojo::Pg</a></td>
+        <td class="tested-credentials">Password</td></tr><tr><td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSERVICE"><code>$PGSERVICE</code></a></td>
+
+        <td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSERVICE&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSERVICE&amp;mode=mojo-pg">Mojo::Pg</a></td>
+        <td class="tested-credentials">Username, Password</td></tr><tr><td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSSLCERT"><code>$PGSSLCERT</code></a></td>
+
+        <td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSSLCERT&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSSLCERT&amp;mode=mojo-pg">Mojo::Pg</a></td>
+        <td class="tested-credentials">Client cert</td></tr><tr><td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSSLROOTCERT"><code>$PGSSLROOTCERT</code></a></td>
+
+        <td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSSLROOTCERT&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=env%3A%20%24PGSSLROOTCERT&amp;mode=mojo-pg">Mojo::Pg</a></td>
+        <td class="tested-credentials">Server CA</td></tr><tr><td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=env%3A%20%24SSL_CERT_DIR"><code>$SSL_CERT_DIR</code></a></td>
+
+        <td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=env%3A%20%24SSL_CERT_DIR&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=env%3A%20%24SSL_CERT_DIR&amp;mode=mojo-pg">Mojo::Pg</a></td>
+        <td class="tested-credentials">Server CA</td></tr><tr><td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=env%3A%20%24SSL_CERT_FILE"><code>$SSL_CERT_FILE</code></a></td>
+
+        <td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=env%3A%20%24SSL_CERT_FILE&amp;mode=direct">Direct</a> · <a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=env%3A%20%24SSL_CERT_FILE&amp;mode=mojo-pg">Mojo::Pg</a></td>
+        <td class="tested-credentials">Server CA</td></tr></tbody></table>
+    <table class="api-table" aria-label="Function or property"><thead><tr>
+      <th scope="col">Function or property</th><th scope="col">Input types</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=func%3A%20DBI-%3Econnect()"><code>DBI-&gt;connect()</code></a></td>
+        <td>Key-value, URL</td>
+        <td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=func%3A%20DBI-%3Econnect()&amp;mode=direct">Direct</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=func%3A%20Mojo%3A%3APg-%3Edb()"><code>Mojo::Pg-&gt;db()</code></a></td>
+        <td>Key-value, URL</td>
+        <td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=func%3A%20Mojo%3A%3APg-%3Edb()&amp;mode=mojo-pg">Mojo::Pg</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=func%3A%20Mojo%3A%3APg-%3Edsn()"><code>Mojo::Pg-&gt;dsn()</code></a></td>
+        <td>Key-value, URL</td>
+        <td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=connection-configuration&amp;channel=func%3A%20Mojo%3A%3APg-%3Edsn()&amp;mode=mojo-pg">Mojo::Pg</a></td>
+        <td class="tested-credentials">Username, Password, Client cert, Server CA</td></tr></tbody></table><div class="callback-list" id="app-credentials"><h3 data-kind="supply"><svg class="api-symbol" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><title>Credential callback</title><path d="M11 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0h10v4m-4-4v3"/></svg> Credential callback</h3>
+      <table class="api-table" aria-label="Function or property"><thead><tr>
+      <th scope="col">Function or property</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=credential-callback&amp;channel=func%3A%20CredentialPool%3A%3Adsn()"><code>CredentialPool::dsn()</code></a></td>
+
+        <td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=credential-callback&amp;channel=func%3A%20CredentialPool%3A%3Adsn()&amp;mode=mojo-pg">Mojo::Pg</a></td>
+        <td class="tested-credentials">Username, Password, Client cert</td></tr></tbody></table><h3 data-kind="update"><svg class="api-symbol" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><title>Runtime credential update</title><path d="M4 15 16 3l5 5-12 12-6 1zM13 6l5 5"/></svg> Runtime credential update</h3>
+      <table class="api-table" aria-label="Function or property"><thead><tr>
+      <th scope="col">Function or property</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=runtime-credential-update&amp;channel=func%3A%20Mojo%3A%3APg%3A%3Adsn()"><code>Mojo::Pg::dsn()</code></a></td>
+
+        <td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=runtime-credential-update&amp;channel=func%3A%20Mojo%3A%3APg%3A%3Adsn()&amp;mode=mojo-pg">Mojo::Pg</a></td>
+        <td class="tested-credentials">Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=runtime-credential-update&amp;channel=func%3A%20Mojo%3A%3APg%3A%3Apassword()"><code>Mojo::Pg::password()</code></a></td>
+
+        <td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=runtime-credential-update&amp;channel=func%3A%20Mojo%3A%3APg%3A%3Apassword()&amp;mode=mojo-pg">Mojo::Pg</a></td>
+        <td class="tested-credentials">Password</td></tr><tr><td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=runtime-credential-update&amp;channel=func%3A%20Mojo%3A%3APg%3A%3Ausername()"><code>Mojo::Pg::username()</code></a></td>
+
+        <td><a href="../../matrix/?driver=perl-dbd-pg&amp;category=runtime-credential-update&amp;channel=func%3A%20Mojo%3A%3APg%3A%3Ausername()&amp;mode=mojo-pg">Mojo::Pg</a></td>
+        <td class="tested-credentials">Username</td></tr></tbody></table></div>
+    <p><a href="../../matrix/?q=application-code&amp;driver=perl-dbd-pg">Compare application code tests →</a></p>
+    <p id="direct-inputs"><strong>Direct connections with application code.</strong>
+      The app opens a connection when it needs one and closes it when done.
+      Each time, it can supply the current username and password and build a fresh TLS context
+      with the current client certificate, private key and server CA.
+      We don’t test each combination individually.</p>
+    <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
+          <p><code>DBI-&gt;connect / Mojo::Pg</code></p>
+
           <div class="record"><details id="direct-perl-password-user" class="observation" data-mode="direct">
    <summary><span>PGUSER<small><span class="trial-mode">Direct</span>DBI DSN</small></span></summary>
    <div class="record">
@@ -131,273 +209,28 @@ PGPASSFILE=/run/postgres/pgpass
     <div class="replay"><code>CASES=&quot;pooled-perl-password-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></details>
-  <h2 id="rotation">Rotation results</h2>
-  <div id="observations">
-    <div class="mode-picker" role="group" aria-label="Connection mode" hidden>
-      <label><select aria-label="Connection mode"><option value="">All connection modes</option><option value="direct">Direct</option><option value="mojo-pg">Mojo::Pg</option></select></label>
-      <button type="button" value="" aria-pressed="true">All</button>
-      <button type="button" value="direct" aria-pressed="false">Direct</button><button type="button" value="mojo-pg" aria-pressed="false">Mojo::Pg</button>
-    </div>
-    <section class="result-field"><h3 id="certificate">Certificate</h3><div class="trial-group" data-label="All modes"><details id="direct-perl-cert" class="observation" data-mode="direct">
-   <summary><span>Cert + key paths<small><span class="trial-mode">Direct</span>DBI DSN</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. </p>
 
-    <pre><code>PGHOST=127.0.0.1
-PGPORT=5432
-PGDATABASE=postgres
-PGSSLMODE=verify-full
-PGSSLROOTCERT=root.crt
-PGUSER=reader
-PGSSLCERT=client.crt
-PGSSLKEY=client.key</code></pre>
-    <div class="proof-links"><a href="#direct-perl-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.pl">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1706-L1721">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-perl-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-perl-cert" class="observation" data-mode="mojo-pg">
-   <summary><span>Cert + key paths<small><span class="trial-mode">Mojo::Pg</span>DBI DSN</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. </p>
-
-    <pre><code>PGHOST=127.0.0.1
-PGPORT=5432
-PGDATABASE=postgres
-PGSSLMODE=verify-full
-PGSSLROOTCERT=root.crt
-PGUSER=reader
-PGSSLCERT=client.crt
-PGSSLKEY=client.key</code></pre>
-    <div class="proof-links"><a href="#pooled-perl-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.pl">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1706-L1721">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-perl-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></section><section class="result-field"><h3 id="password">Password</h3><div class="trial-group" data-label="All modes"><details id="direct-perl-password" class="observation" data-mode="direct">
-   <summary><span>PGPASSFILE<small><span class="trial-mode">Direct</span>DBI DSN</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Omit the inline password. Match the host, port, database and role in the password file.</p>
-
-    <pre><code>PGHOST=127.0.0.1
-PGPORT=5432
-PGDATABASE=postgres
-PGSSLMODE=verify-full
-PGSSLROOTCERT=root.crt
-PGUSER=app
-PGPASSFILE=/run/postgres/pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-perl-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.pl">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1722-L1737">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-perl-password&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-perl-password" class="observation" data-mode="mojo-pg">
-   <summary><span>PGPASSFILE<small><span class="trial-mode">Mojo::Pg</span>DBI DSN</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Omit the inline password. Match the host, port, database and role in the password file.</p>
-
-    <pre><code>PGHOST=127.0.0.1
-PGPORT=5432
-PGDATABASE=postgres
-PGSSLMODE=verify-full
-PGSSLROOTCERT=root.crt
-PGUSER=app
-PGPASSFILE=/run/postgres/pgpass
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-perl-password">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.pl">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1722-L1737">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-perl-password&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="All modes"><details id="direct-perl-service" class="observation" data-mode="direct">
-   <summary><span>Service + pgpass<small><span class="trial-mode">Direct</span>DBI DSN</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together.</p>
-
-    <pre><code>PGHOST=127.0.0.1
-PGPORT=5432
-PGDATABASE=postgres
-PGSSLMODE=verify-full
-PGSSLROOTCERT=root.crt
-PGPASSFILE=/run/postgres/pgpass
-PGSERVICEFILE=/run/postgres/pg_service.conf
-PGSERVICE=rotation
-
-# pg_service.conf
-[rotation]
-user=app
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-perl-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.pl">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1738-L1753">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-perl-service&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-perl-service" class="observation" data-mode="mojo-pg">
-   <summary><span>Service + pgpass<small><span class="trial-mode">Mojo::Pg</span>DBI DSN</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated with the replacement password. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together.</p>
-
-    <pre><code>PGHOST=127.0.0.1
-PGPORT=5432
-PGDATABASE=postgres
-PGSSLMODE=verify-full
-PGSSLROOTCERT=root.crt
-PGPASSFILE=/run/postgres/pgpass
-PGSERVICEFILE=/run/postgres/pg_service.conf
-PGSERVICE=rotation
-
-# pg_service.conf
-[rotation]
-user=app
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-perl-service">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.pl">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1738-L1753">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-perl-service&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></section><section class="result-field"><h3 id="username">Username</h3><div class="trial-group" data-label="All modes"><details id="direct-perl-service-user" class="observation" data-mode="direct">
-   <summary><span>Service user<small><span class="trial-mode">Direct</span>DBI DSN</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate OpenBao and Vault trials with two new login pairs used the replacement role.</p>
-
-    <pre><code>PGHOST=127.0.0.1
-PGPORT=5432
-PGDATABASE=postgres
-PGSSLMODE=verify-full
-PGSSLROOTCERT=root.crt
-PGPASSFILE=/run/postgres/pgpass
-PGSERVICEFILE=/run/postgres/pg_service.conf
-PGSERVICE=rotation
-
-# pg_service.conf
-[rotation]
-user=app
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#direct-perl-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.pl">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1738-L1753">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-perl-service-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-perl-service-user" class="observation" data-mode="mojo-pg">
-   <summary><span>Service user<small><span class="trial-mode">Mojo::Pg</span>DBI DSN</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new connection authenticated as the replacement role. Leave the username and password out of the app settings. For a new role, update the service user and its matching password entry together. The separate OpenBao and Vault trials with two new login pairs used the replacement role.</p>
-
-    <pre><code>PGHOST=127.0.0.1
-PGPORT=5432
-PGDATABASE=postgres
-PGSSLMODE=verify-full
-PGSSLROOTCERT=root.crt
-PGPASSFILE=/run/postgres/pgpass
-PGSERVICEFILE=/run/postgres/pg_service.conf
-PGSERVICE=rotation
-
-# pg_service.conf
-[rotation]
-user=app
-
-# pgpass
-127.0.0.1:5432:postgres:app:VALUE</code></pre>
-    <div class="proof-links"><a href="#pooled-perl-service-user">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.pl">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1738-L1753">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-perl-service-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></section><section class="result-field"><h3 id="server-ca">Server CA</h3><div class="trial-group" data-label="All modes"><details id="direct-perl-trust" class="observation" data-mode="direct">
-   <summary><span>Root CA path<small><span class="trial-mode">Direct</span>DBI DSN</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
-
-    <pre><code>PGHOST=127.0.0.1
-PGPORT=5432
-PGDATABASE=postgres
-PGSSLMODE=verify-full
-PGSSLROOTCERT=root.crt
-PGUSER=reader
-PGSSLCERT=client.crt
-PGSSLKEY=client.key</code></pre>
-    <div class="proof-links"><a href="#direct-perl-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.pl">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1706-L1721">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-perl-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-perl-trust" class="observation" data-mode="mojo-pg">
-   <summary><span>Root CA path<small><span class="trial-mode">Mojo::Pg</span>DBI DSN</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
-
-    <pre><code>PGHOST=127.0.0.1
-PGPORT=5432
-PGDATABASE=postgres
-PGSSLMODE=verify-full
-PGSSLROOTCERT=root.crt
-PGUSER=reader
-PGSSLCERT=client.crt
-PGSSLKEY=client.key</code></pre>
-    <div class="proof-links"><a href="#pooled-perl-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.pl">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1706-L1721">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-perl-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></section>
-  </div>
-
-  <section class="precedence"><h2 id="precedence">How the driver selects the role</h2><dl class="choices"><dt>Role selection</dt><dd>The password file matches the requested role. Adding a password for a second role left the original username in use. Omit the explicit username and PGUSER to let a named service choose the role.<div class="rule-links"><a href="#direct-perl-password-user">PGUSER · Direct</a> · <a href="#pooled-perl-password-user">PGUSER · Mojo::Pg</a> · <a href="#direct-perl-service-user">Service user · Direct</a> · <a href="#pooled-perl-service-user">Service user · Mojo::Pg</a></div></dd></dl></section>
+  </section>
+  <section class="precedence"><h2 id="precedence">Credential precedence</h2><dl class="choices"><dt>Role selection</dt><dd>The password file matches the requested role. Adding a password for a second role left the original username in use. Omit the explicit username and PGUSER to let a named service choose the role.<div class="rule-links"><a href="#direct-perl-password-user">PGUSER · Direct</a> · <a href="#pooled-perl-password-user">PGUSER · Mojo::Pg</a> · <a href="../../matrix/?driver=perl-dbd-pg#direct-perl-service-user">Service user · Direct</a> · <a href="../../matrix/?driver=perl-dbd-pg#pooled-perl-service-user">Service user · Mojo::Pg</a></div></dd></dl></section>
   <section class="escaping">
     <h2 id="escaping">Quoting and escaping</h2>
-    <p>In the <a href="#direct-perl-password">password file</a>, have the helper escape each
+    <p>In the <a href="../../matrix/?driver=perl-dbd-pg#direct-perl-password">password file</a>, have the helper escape each
       colon and backslash with a backslash. For <code>a:b\c</code>, write <code>a\:b\\c</code> in the last field
       without quotes. This is the <a href="https://www.postgresql.org/docs/current/libpq-pgpass.html">libpq format</a>.</p>
 <p>In a <a href="https://www.postgresql.org/docs/current/libpq-pgservice.html">service file</a>,
       write <code>user=orders@shop</code> without quotes.</p>
+<p>In a <a href="https://www.postgresql.org/docs/current/libpq-connect.html#LIBPQ-CONNSTRING-URIS">libpq connection URI</a>,
+      percent-encode reserved characters in each value once. For example,
+      <code>orders@shop</code> becomes <code>orders%40shop</code> in the username.</p>
   </section>
   <h2 id="lengths">Password length at first login</h2>
-  <div class="sizes"><div class="limit-group"><strong>≥ 1,048,576 bytes</strong><dl><dt>Password file via libpq environment</dt><dd><a data-measurement="direct-perl-password" href="#direct-perl-password">Direct</a> · <a data-measurement="pooled-perl-password" href="#pooled-perl-password">Mojo::Pg</a></dd><dt>Service file and PGPASSFILE</dt><dd><a data-measurement="direct-perl-service" href="#direct-perl-service">Direct</a> · <a data-measurement="pooled-perl-service" href="#pooled-perl-service">Mojo::Pg</a></dd></dl></div>
-    <p class="size-note">≥ marks the largest size tested successfully. <a href="../../about/#lengths">How I measured length</a></p>
+  <div class="sizes"><div class="limit-group"><strong>1,012 bytes</strong> · Service file reader rejected the line at 1,013 password bytes<ul><li>Password in service file — <span data-measurement="size-perl-direct-service">Direct</span>, <span data-measurement="size-perl-pooled-service">Mojo::Pg</span></li></ul></div><div class="limit-group"><strong>≥ 1,048,576 bytes</strong><ul><li>Password file via libpq environment — <span data-measurement="direct-perl-password">Direct</span>, <span data-measurement="pooled-perl-password">Mojo::Pg</span></li><li>Service file and PGPASSFILE — <span data-measurement="direct-perl-service">Direct</span>, <span data-measurement="pooled-perl-service">Mojo::Pg</span></li><li>Inline password · URL — <span data-measurement="size-perl-direct-url">Direct</span>, <span data-measurement="size-perl-pooled-url">Mojo::Pg</span></li><li>Inline password · Key-value — <span data-measurement="size-perl-direct-keywords">Direct</span>, <span data-measurement="size-perl-pooled-keywords">Mojo::Pg</span></li><li>Connection factory — <span data-measurement="size-perl-pooled-factory">Mojo::Pg</span></li><li>Password setter — <span data-measurement="size-perl-pooled-setter">Mojo::Pg</span></li><li>Password file selected by service — <span data-measurement="size-perl-direct-nested">Direct</span>, <span data-measurement="size-perl-pooled-nested">Mojo::Pg</span></li></ul></div>
+    <p class="size-note">≥ marks the largest size tested successfully. The libpq service file limit applies to the whole line, including <code>password=</code> and the newline. <a href="../../about/#lengths">How I measured length</a></p>
     <details class="length-replay"><summary>Measurements and test commands</summary>
-      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-28</a></div>
-        <div class="replay"><code>CASES=&quot;direct-perl-password pooled-perl-password direct-perl-service pooled-perl-service&quot; docker buildx bake lengths</code><button class="copy">Copy command</button></div>
+      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-28</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/input_lengths/driver.json">Driver inputs · 2026-12-29</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/input_lengths/hooks.json">Application APIs · 2026-12-29</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/input_lengths/nested.json">Service-selected password files · 2026-12-29</a></div>
+        <div class="replay"><code>CASES=&quot;direct-perl-password pooled-perl-password direct-perl-service pooled-perl-service&quot; docker buildx bake lengths</code><button class="copy">Copy command</button></div><div class="replay"><code>docker buildx bake driver-lengths</code><button class="copy">Copy command</button></div><div class="replay"><code>docker buildx bake hooks-lengths</code><button class="copy">Copy command</button></div><div class="replay"><code>docker buildx bake nested-lengths</code><button class="copy">Copy command</button></div>
       </div>
     </details></div>
-
-  <section class="app-providers">
-    <h2 id="app-credentials">Rotating credentials in application code</h2>
-    <div class="callback-list">
-    <p><a class="api-docs" href="https://metacpan.org/pod/DBD::Pg">Driver API documentation ↗</a> ·
-    <a href="../../guide/#callbacks">How these APIs work</a></p>
-    <p>Select a function or setting to see the tested configuration or source code.</p><strong>Credential callback</strong><ul data-kind="supply"><li><svg class="api-symbol" role="img" aria-label="Credential callback" viewBox="0 0 24 24" width="18" height="18"><title>Credential callback</title><path d="M11 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0h10v4m-4-4v3"/></svg> <a href="#provider-perl-username"><code>Mojo::Pg dsn</code></a> · Mojo::Pg</li></ul><strong>Runtime credential update</strong><ul data-kind="update"><li><svg class="api-symbol" role="img" aria-label="Runtime credential update" viewBox="0 0 24 24" width="18" height="18"><title>Runtime credential update</title><path d="M4 15 16 3l5 5-12 12-6 1zM13 6l5 5"/></svg> <a href="#update-perl-username"><code>Mojo::Pg username / password</code></a> · Mojo::Pg</li><li><svg class="api-symbol" role="img" aria-label="Runtime credential update" viewBox="0 0 24 24" width="18" height="18"><title>Runtime credential update</title><path d="M4 15 16 3l5 5-12 12-6 1zM13 6l5 5"/></svg> <a href="#update-perl-cert"><code>Mojo::Pg dsn setter</code></a> · Mojo::Pg</li></ul>
-  </div>
-    <p>These tests show how your code can supply a new login, client identity or server CA
-      when a pool opens a new connection.
-      <a href="../../matrix/?controls=application-code&amp;driver=perl-dbd-pg">Compare results</a></p>
-    <section class="app-pool"><h3>Mojo::Pg</h3><div class="app-config">
-        <code>Mojo::Pg username and password setters</code>
-        <div class="app-fields"><a id="update-perl-username" href="#update-perl-username" data-outcome="fresh" class="app-field fresh" aria-label="Mojo::Pg · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="update-perl-password" href="#update-perl-password" data-outcome="fresh" class="app-field fresh" aria-label="Mojo::Pg · Password · Refreshed">✓ Password<small>Refreshed</small></a></div>
-        <p>Apply the current pair before checkout. Omit both login fields from the DBI DSN. The probe serialized updates and checkouts.</p>
-        <details class="length-replay"><summary>Example and evidence</summary>
-        <pre><code>$pool-&gt;username($user)-&gt;password($password);</code></pre>
-        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/libpq/mojo_update.pl">Tested code ↗</a>
-          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/libpq/results.json">Results · 2026-12-28</a>
-        </div>
-        <div class="replay"><code>CASES=&quot;libpq&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
-      </div><div class="app-config">
-        <code>Mojo::Pg dsn setter</code>
-        <div class="app-fields"><a id="update-perl-cert" href="#update-perl-cert" data-outcome="fresh" class="app-field fresh" aria-label="Mojo::Pg · Certificate · Refreshed">✓ Certificate<small>Refreshed</small></a><a id="update-perl-trust" href="#update-perl-trust" data-outcome="fresh" class="app-field fresh" aria-label="Mojo::Pg · Server CA · Refreshed">✓ Server CA<small>Refreshed</small></a></div>
-        <p>Keep sslmode=verify-full in the DBI DSN. Set the current file paths before checkout. Each test changed only the client pair or only the root.</p>
-        <details class="length-replay"><summary>Example and evidence</summary>
-        <pre><code>$pool-&gt;dsn(&quot;$base;sslrootcert=$root;sslcert=$pair.crt;sslkey=$pair.key&quot;);</code></pre>
-        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/libpq/mojo_update.pl">Tested code ↗</a>
-          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/libpq/results.json">Results · 2026-12-28</a>
-        </div>
-        <div class="replay"><code>CASES=&quot;libpq&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
-      </div><div class="app-config">
-        <code>Mojo::Pg dsn accessor</code>
-        <div class="app-fields"><a id="provider-perl-username" href="#provider-perl-username" data-outcome="fresh" class="app-field fresh" aria-label="Mojo::Pg · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="provider-perl-password" href="#provider-perl-password" data-outcome="fresh" class="app-field fresh" aria-label="Mojo::Pg · Password · Refreshed">✓ Password<small>Refreshed</small></a><a id="provider-perl-cert" href="#provider-perl-cert" data-outcome="fresh" class="app-field fresh" aria-label="Mojo::Pg · Certificate · Refreshed">✓ Certificate<small>Refreshed</small></a></div>
-        <p>The overridden dsn accessor supplied fresh DBI arguments when Mojo::Pg opened a physical connection.</p>
-        <details class="length-replay"><summary>Example and evidence</summary>
-        <pre><code>my $pool = CredentialPool-&gt;new-&gt;method($method)-&gt;max_connections(2);</code></pre>
-        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/libpq/mojo.pl">Tested code ↗</a>
-          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/libpq/results.json">Results · 2026-12-28</a>
-        </div>
-        <div class="replay"><code>CASES=&quot;libpq&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
-      </div></section>
-    <p id="direct-inputs"><strong>Direct connections with application code.</strong>
-      The app opens a connection when it needs one and closes it when done.
-      Each time, it can supply the current username and password and build a fresh TLS context
-      with the current client certificate, private key and server CA.
-      Blue checks indicate assumed support. We don’t test each combination individually.</p>
-  </section>
   <div class="proof-links">
     <a href="../../guide/#live-reload">Restart or reload</a>
     <a href="../../helpers/#delivery">Helper design requirements</a>

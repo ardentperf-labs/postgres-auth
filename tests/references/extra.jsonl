@@ -1,0 +1,15 @@
+{"id": "direct-pgx-cert", "group": "pgx", "postgres": "19.0", "field": "cert", "source": "uri-direct", "connection": "direct", "result": "fresh", "pids": [5446, 5452]}
+{"id": "pooled-pgx-cert", "group": "pgx", "postgres": "19.0", "field": "cert", "source": "uri-sql", "connection": "pooled", "result": "fresh", "pids": [5461, 5464]}
+{"id": "pooled-pgx-cert", "group": "pgx", "postgres": "19.0", "field": "cert", "source": "uri-pool", "connection": "pooled", "result": "fresh", "pids": [5486, 5490]}
+{"id": "direct-pgx-cert", "group": "pgx", "postgres": "19.0", "field": "cert", "source": "uri-parsed", "connection": "direct", "result": "fresh", "pids": [5505, 5507]}
+{"id": "pooled-pgx-cert", "group": "pgx", "postgres": "19.0", "field": "cert", "source": "uri-opendb", "connection": "pooled", "result": "fresh", "pids": [5520, 5528]}
+{"id": "direct-pgx-trust", "group": "pgx", "postgres": "19.0", "field": "trust", "source": "uri-parsed", "connection": "direct", "wrong_root": "rejected", "result": "untrusted", "pids": [5514]}
+{"id": "direct-pgx-trust", "group": "pgx", "postgres": "19.0", "field": "trust", "source": "uri-direct", "connection": "direct", "wrong_root": "rejected", "result": "fresh", "pids": [5527, 5539]}
+{"id": "pooled-pgx-trust", "group": "pgx", "postgres": "19.0", "field": "trust", "source": "uri-pool", "connection": "pooled", "wrong_root": "rejected", "result": "untrusted", "pids": [5562]}
+{"id": "pooled-pgx-trust", "group": "pgx", "postgres": "19.0", "field": "trust", "source": "uri-opendb", "connection": "pooled", "wrong_root": "rejected", "result": "untrusted", "pids": [5572]}
+{"id": "pooled-pgx-trust", "group": "pgx", "postgres": "19.0", "field": "trust", "source": "uri-sql", "connection": "pooled", "wrong_root": "rejected", "result": "fresh", "pids": [5585, 5589]}
+{"id": "direct-diesel-pass", "group": "diesel", "postgres": "19.0", "field": "password", "source": "keyword-passfile", "connection": "direct", "result": "fresh", "pids": [6026, 6029]}
+{"id": "direct-jdbc-service", "group": "jdbc", "postgres": "19.0", "field": "password", "source": "jdbc-passfile", "connection": "direct", "result": "inconclusive", "error": "RuntimeError", "line": 279, "pids": []}
+{"id": "direct-ruby-service", "group": "ruby", "postgres": "19.0", "field": "password", "source": "service-fixed-user", "connection": "direct", "result": "fresh", "pids": [6041, 6051]}
+{"id": "pooled-diesel-pass", "group": "diesel", "postgres": "19.0", "field": "password", "source": "keyword-passfile", "connection": "pooled", "result": "fresh", "pids": [6063, 6066]}
+{"id": "pooled-ruby-service", "group": "ruby", "postgres": "19.0", "field": "password", "source": "service-fixed-user", "connection": "pooled", "result": "fresh", "pids": [6071, 6077]}

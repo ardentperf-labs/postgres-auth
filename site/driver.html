@@ -4,22 +4,27 @@
     <a class="back" href="{{matrix}}">Filter the matrix →</a>
   </div>
   <h1>{{logo}}<em>{{language}}</em> · {{driver}}</h1>
+  <p class="lead">{{summary}}</p>
   {{capabilities}}
-  <p class="lead">{{summary}}</p>{{warning}}
+  {{warning}}
   <!-- contents -->
   {{runtime}}
-  <h2 id="interfaces">Connection interfaces</h2>
-  <p>A connection interface is how an app asks a driver or pool for a connection to Postgres.</p>
-  <p>{{calls}}</p>
-  {{versions}}
-  <dl class="choices">{{inputs}}</dl>
-  {{checks}}
-  <h2 id="rotation">Rotation results</h2>
-  <div id="observations">
-    {{modes}}
-    {{results}}
-  </div>
-  {{examples}}
+  <section class="api-coverage app-providers">
+    <h2 id="interfaces">API test coverage</h2>
+    <p><a class="api-docs" href="{{apiDocs}}">Driver API documentation ↗</a> ·
+      <a href="@/guide/#callbacks">How these APIs work</a></p>
+    {{versions}}
+    <p>Each column lists everything tested, including failed rotations. Select an input or pool to see the combinations and results.</p>
+    {{callbacks}}
+    {{providers}}
+    <p id="direct-inputs"><strong>Direct connections with application code.</strong>
+      The app opens a connection when it needs one and closes it when done.
+      Each time, it can supply the current username and password and build a fresh TLS context
+      with the current client certificate, private key and server CA.
+      We don’t test each combination individually.</p>
+    {{checks}}
+    {{examples}}
+  </section>
   {{precedence}}
   <section class="escaping">
     <h2 id="escaping">Quoting and escaping</h2>
@@ -27,17 +32,6 @@
   </section>
   <h2 id="lengths">Password length at first login</h2>
   {{lengths}}
-  {{reload}}
-  <section class="app-providers">
-    <h2 id="app-credentials">Rotating credentials in application code</h2>
-    {{callbacks}}
-    {{providers}}
-    <p id="direct-inputs"><strong>Direct connections with application code.</strong>
-      The app opens a connection when it needs one and closes it when done.
-      Each time, it can supply the current username and password and build a fresh TLS context
-      with the current client certificate, private key and server CA.
-      Blue checks indicate assumed support. We don’t test each combination individually.</p>
-  </section>
   <div class="proof-links">
     <a href="@/guide/#live-reload">Restart or reload</a>
     <a href="@/helpers/#delivery">Helper design requirements</a>

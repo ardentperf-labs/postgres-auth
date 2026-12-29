@@ -1,0 +1,35 @@
+{"id": "direct-cpp-password", "group": "cpp", "postgres": "19.0", "field": "password", "source": "keyword-passfile", "connection": "direct", "result": "fresh", "pids": [4931, 4943]}
+{"id": "direct-fortran-password", "group": "fortran", "postgres": "19.0", "field": "password", "source": "keyword-passfile", "connection": "direct", "result": "fresh", "pids": [4962, 4970]}
+{"id": "pooled-c-password", "group": "c", "postgres": "19.0", "field": "password", "source": "keyword-passfile", "connection": "pooled", "result": "fresh", "pids": [4963, 4973]}
+{"id": "direct-c-password", "group": "c", "postgres": "19.0", "field": "password", "source": "keyword-passfile", "connection": "direct", "result": "fresh", "pids": [4967, 4979]}
+{"id": "direct-elisp-password", "group": "elisp", "postgres": "19.0", "field": "password", "source": "keyword-passfile", "connection": "direct", "result": "fresh", "pids": [4978, 4984]}
+{"id": "direct-d-password", "group": "d", "postgres": "19.0", "field": "password", "source": "keyword-passfile", "connection": "direct", "result": "fresh", "pids": [4983, 4998]}
+{"id": "pooled-haskell-password", "group": "haskell", "postgres": "19.0", "field": "password", "source": "keyword-passfile", "connection": "pooled", "result": "fresh", "pids": [4987, 4997]}
+{"id": "direct-haskell-password", "group": "haskell", "postgres": "19.0", "field": "password", "source": "keyword-passfile", "connection": "direct", "result": "fresh", "pids": [5002, 5009]}
+{"id": "pooled-lwt-pass", "group": "lwt", "postgres": "19.0", "field": "password", "source": "keyword-passfile", "connection": "pooled", "result": "fresh", "pids": [5005, 5011]}
+{"id": "direct-norm-pass", "group": "norm", "postgres": "19.0", "field": "password", "source": "keyword-passfile", "connection": "direct", "result": "fresh", "pids": [5017, 5023]}
+{"id": "direct-julia-password", "group": "julia", "postgres": "19.0", "field": "password", "source": "keyword-passfile", "connection": "direct", "result": "fresh", "pids": [4999, 5013]}
+{"id": "direct-lua-password", "group": "lua", "postgres": "19.0", "field": "password", "source": "uri-passfile", "connection": "direct", "result": "fresh", "pids": [5015, 5022]}
+{"id": "direct-pascal-password", "group": "pascal", "postgres": "19.0", "field": "password", "source": "keyword-passfile", "connection": "direct", "result": "fresh", "pids": [5027, 5033]}
+{"id": "direct-nim-password", "group": "nim", "postgres": "19.0", "field": "password", "source": "keyword-passfile", "connection": "direct", "result": "fresh", "pids": [5029, 5036]}
+{"id": "direct-ocaml-password", "group": "ocaml", "postgres": "19.0", "field": "password", "source": "keyword-passfile", "connection": "direct", "result": "fresh", "pids": [5038, 5041]}
+{"id": "pooled-nav-pass", "group": "nav", "postgres": "19.0", "field": "password", "source": "uri-passfile", "connection": "pooled", "result": "fresh", "pids": [5047, 5051]}
+{"id": "pooled-norm-pass", "group": "norm", "postgres": "19.0", "field": "password", "source": "keyword-passfile", "connection": "pooled", "result": "fresh", "pids": [5053, 5056]}
+{"id": "direct-php-password", "group": "php", "postgres": "19.0", "field": "password", "source": "keyword-passfile", "connection": "direct", "result": "fresh", "pids": [5064, 5073]}
+{"id": "direct-psy-password", "group": "psy", "postgres": "19.0", "field": "password", "source": "keyword-passfile", "connection": "direct", "result": "fresh", "pids": [5063, 5070]}
+{"id": "direct-psy2-password", "group": "psy2", "postgres": "19.0", "field": "password", "source": "keyword-passfile", "connection": "direct", "result": "fresh", "pids": [5075, 5078]}
+{"id": "pooled-psy-password", "group": "psy", "postgres": "19.0", "field": "password", "source": "keyword-passfile", "connection": "pooled", "result": "fresh", "pids": [5061, 5069]}
+{"id": "pooled-psy2-password", "group": "psy2", "postgres": "19.0", "field": "password", "source": "keyword-passfile", "connection": "pooled", "result": "fresh", "pids": [5092, 5095]}
+{"id": "direct-ruby-password", "group": "ruby", "postgres": "19.0", "field": "password", "source": "keyword-passfile", "connection": "direct", "result": "fresh", "pids": [5108, 5114]}
+{"id": "direct-r-password", "group": "r", "postgres": "19.0", "field": "password", "source": "uri-passfile", "connection": "direct", "result": "fresh", "pids": [5110, 5117]}
+{"id": "pooled-ruby-service", "group": "ruby", "postgres": "19.0", "field": "password", "source": "keyword-service", "connection": "pooled", "result": "inconclusive", "error": "RuntimeError", "line": 279, "pids": []}
+{"id": "pooled-ruby-password", "group": "ruby", "postgres": "19.0", "field": "password", "source": "keyword-passfile", "connection": "pooled", "result": "fresh", "pids": [5129, 5138]}
+{"id": "direct-swift-password", "group": "swift", "postgres": "19.0", "field": "password", "source": "keyword-passfile", "connection": "direct", "result": "fresh", "pids": [5133, 5147]}
+{"id": "pooled-rpool-pass", "group": "rpool", "postgres": "19.0", "field": "password", "source": "uri-passfile", "connection": "pooled", "result": "fresh", "pids": [5130, 5146]}
+{"id": "direct-ruby-service-user", "group": "ruby", "postgres": "19.0", "field": "username", "source": "keyword-service", "connection": "direct", "result": "inconclusive", "error": "RuntimeError", "line": 279, "pids": []}
+{"id": "direct-tcl-password", "group": "tcl", "postgres": "19.0", "field": "password", "source": "keyword-passfile", "connection": "direct", "result": "fresh", "pids": [5151, 5163]}
+{"id": "direct-ruby-service", "group": "ruby", "postgres": "19.0", "field": "password", "source": "keyword-service", "connection": "direct", "result": "inconclusive", "error": "RuntimeError", "line": 279, "pids": []}
+{"id": "direct-tao-pass", "group": "tao", "postgres": "19.0", "field": "password", "source": "keyword-passfile", "connection": "direct", "result": "fresh", "pids": [5162, 5170]}
+{"id": "pooled-ruby-service-user", "group": "ruby", "postgres": "19.0", "field": "username", "source": "keyword-service", "connection": "pooled", "result": "inconclusive", "error": "RuntimeError", "line": 279, "pids": []}
+{"id": "direct-zig-password", "group": "zig", "postgres": "19.0", "field": "password", "source": "keyword-passfile", "connection": "direct", "result": "fresh", "pids": [5176, 5184]}
+{"id": "pooled-tao-pass", "group": "tao", "postgres": "19.0", "field": "password", "source": "keyword-passfile", "connection": "pooled", "result": "fresh", "pids": [5183, 5188]}

@@ -5,7 +5,13 @@ const npgsql = "https://www.npgsql.org/doc/api/Npgsql.NpgsqlDataSourceBuilder.ht
 const node = "https://node-postgres.com/apis/client";
 
 module.exports = {
+  "clojure-pg2": "https://cljdoc.org/d/com.github.igrishaev/pg2-core/0.1.54/api/pg.core",
+  "scala-skunk": "https://javadoc.io/doc/org.tpolecat/skunk-core_3/1.0.0/index.html",
+  "kotlin-jasync-sql": "https://github.com/jasync-sql/jasync-sql/wiki/Getting-Started",
   "c-libpq": libpq,
+  "c-psqlodbc": "https://odbc.postgresql.org/",
+  "r-psqlodbc": "https://odbc.r-dbi.org/reference/odbc.html",
+  "javascript-psqlodbc": "https://github.com/IBM/node-odbc#readme",
   "clojure-pgjdbc": jdbc,
   "common-lisp-cl-postgres": "https://marijnhaverbeke.nl/postmodern/cl-postgres.html",
   "cpp-libpqxx": "https://libpqxx.readthedocs.io/stable/",

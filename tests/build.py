@@ -12,11 +12,14 @@ import inventory
 import languages
 import lengths
 import native_checks
+from pq_lengths import check as pq_lengths
+from input_lengths import check as input_lengths, nested
+from input_lengths.coverage import verify as verify_service_passwords
 import publication
 import runtime_limits
 from catalog import certificates
 from catalog import definitions as load_cases
-from clients import clients
+from clients import client as driver_client, clients
 from coverage_report import coverage, reload_boundary
 from evidence import fingerprint
 from extensions import reports
@@ -399,7 +402,35 @@ for case in cases:
         row["source"] = "Escaped password field"
     rows.append(row)
 
-for row in native_checks.validate(additional):
+native_rows = native_checks.validate(additional)
+for group, language, pool_name in (
+    ("odbc", "C", "unixODBC"),
+    ("r-odbc", "R", "pool::dbPool"),
+    ("node-odbc", "JavaScript", "odbc.pool"),
+):
+    trials = [row for row in native_rows if row["group"] == group]
+    packages = trials[0]["versions"]
+    assert all(row["versions"] == packages for row in trials)
+    versions = [
+        f"psqlODBC {packages['odbc-postgresql']}",
+        f"unixODBC {packages['libodbc2']}",
+        f"libpq {packages['libpq5']}",
+    ]
+    if group == "r-odbc":
+        versions.extend(f"{name} {packages[name]}" for name in ("DBI", "odbc", "pool"))
+    if group == "node-odbc":
+        versions.append(f"Node.js odbc {packages['odbc']}")
+    groups[group] = [language, pool_name, " · ".join(versions)]
+    clients[group] = driver_client(
+        "libpq",
+        "psqlODBC",
+        "The Linux client uses the PostgreSQL Unicode driver through unixODBC.",
+    )
+    inventory.CALLS[group] = " / ".join(
+        dict.fromkeys(row["interface"] for row in trials)
+    )
+
+for row in native_rows:
     row.update(date=additional["date"], file="native/" + row["suite"] + "/check.py")
     if "sizes" in row:
         limits.append(
@@ -437,16 +468,68 @@ for row in reports.load(report["postgres"]):
         )
     rows.append(row)
 
+import jvm_matrix
+
+jvm_matrix.register(groups, clients, inventory.CALLS)
+jvm_report = jvm_matrix.report(report["postgres"])
+for label, samples in jvm_report["sizes"].items():
+    group, mode = label.split("-")
+    route = ("map" if mode == "direct" else "pool") if group == "pg2" else "callback"
+    limits.append({
+        "id": jvm_matrix.case_id(group, mode, route, "password"),
+        "group": group, "connection": mode, "jvm": True,
+        "name": {"pg2": "Configuration map", "jasync": "CredentialsProvider", "skunk": "Session.Credentials"}[group],
+        "date": jvm_report["date"], **measurement(samples),
+    })
 assert set(groups) == set(inventory.CALLS) == set(clients)
+import wrapper_matrix
+import expanded_matrix
+import discovery_matrix
+import reference_matrix
+import taxonomy
+
+rows.extend(reference_matrix.load(report["postgres"]))
 measurements = publication.select(rows, inventory.CALLS)
+from itertools import chain
+for trial in chain(discovery_matrix.load(report["postgres"]), wrapper_matrix.load(report["postgres"]),
+                   expanded_matrix.load(report["postgres"], groups, measurements),
+                   jvm_matrix.load(report["postgres"])):
+    key = trial["id"]
+    assert key not in measurements and trial["group"] in groups, key
+    publication.check_claim(trial)
+    measurements[key] = trial
+    rows.append(trial)
+for sample in pq_lengths.load(report["postgres"]):
+    key = sample["id"]
+    if not key.startswith("length-pq-"):
+        trial = measurements[key]
+        assert trial["group"] == "pq" and trial["method"] == "password", key
+        assert trial["connection"] == sample["connection"] and trial["placement"] == "matrix", key
+    samples = sample.pop("samples")
+    limits.append({**sample, **measurement(samples)})
+length_ids = {item["id"] for item in limits}
+for sample in chain(input_lengths.load(report["postgres"]), nested.load(report["postgres"])):
+    key = sample["id"]
+    assert key not in length_ids and sample["group"] in groups, key
+    length_ids.add(key)
+    samples = sample.pop("samples")
+    limits.append({**sample, **measurement(samples)})
+taxonomy.apply(rows, groups, clients)
+verify_service_passwords(rows, limits, groups, clients)
 for row in rows:
-    for name in ("file", "clientFile", "definition"):
+    for name in ("file", "clientFile", "definition", "evidence"):
         if name in row:
             assert (base / row[name].split("#")[0]).is_file(), (
                 row["id"],
                 name,
                 row[name],
             )
+if "--matrix" in sys.argv:
+    matrix = [row for row in rows if row["placement"] == "matrix"]
+    print(json.dumps({"postgres": report["postgres"], "groups": groups, "cases": matrix},
+                     ensure_ascii=False, indent=2))
+    sys.exit(0)
+
 for key, source in reload_examples.items():
     assert (base / source).is_file(), (key, source)
     if not key.startswith("live-"):
@@ -487,7 +570,8 @@ payload = {
     "calls": inventory.CALLS,
     "icons": sorted(p.stem for p in (base.parent / "docs/assets").glob("*.svg")),
 }
-subprocess.run([sys.executable, base / "test_publication.py"], check=True)
+for regression in ("test_publication.py", "test_input_lengths.py"):
+    subprocess.run([sys.executable, base / regression], check=True)
 subprocess.run(
     ["node", base.parent / "site/build.cjs"],
     input=json.dumps(payload, ensure_ascii=False),

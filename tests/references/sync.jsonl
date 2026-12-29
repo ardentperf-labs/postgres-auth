@@ -1,0 +1,4 @@
+{"id": "direct-ruby-service-user", "group": "ruby", "postgres": "19.0", "field": "username", "source": "sync-service", "connection": "direct", "result": "fresh", "pids": [5309, 5319]}
+{"id": "pooled-ruby-service", "group": "ruby", "postgres": "19.0", "field": "password", "source": "sync-service", "connection": "pooled", "result": "fresh", "pids": [5315, 5324]}
+{"id": "direct-ruby-service", "group": "ruby", "postgres": "19.0", "field": "password", "source": "sync-service", "connection": "direct", "result": "fresh", "pids": [5329, 5332]}
+{"id": "pooled-ruby-service-user", "group": "ruby", "postgres": "19.0", "field": "username", "source": "sync-service", "connection": "pooled", "result": "fresh", "pids": [5337, 5339]}

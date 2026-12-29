@@ -1,0 +1,64 @@
+{
+  "fingerprint": "e2dfdff18de7c65e19b22a9c2ac92682885b0b51cd51b1da38af487b45d6a7d9",
+  "results": {
+    "pg2-direct": {
+      "oldRoot": "untrusted",
+      "trust": 101,
+      "cert": 202
+    },
+    "pg2-pooled": {
+      "oldRoot": "untrusted",
+      "trust": 101,
+      "cert": 202
+    },
+    "skunk-direct": {
+      "oldRoot": "untrusted",
+      "trust": 101,
+      "cert": 202
+    },
+    "skunk-pooled": {
+      "oldRoot": "untrusted",
+      "trust": "untrusted",
+      "cert": 101
+    },
+    "skunk-pooled-context": {
+      "oldRoot": "untrusted",
+      "trust": 101,
+      "cert": 202
+    }
+  },
+  "sizes": {
+    "pg2-direct": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "pg2-pooled": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "skunk-direct": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "skunk-pooled": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "jasync-direct": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "jasync-pooled": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    }
+  },
+  "postgres": "19.0",
+  "date": "2026-12-29"
+}

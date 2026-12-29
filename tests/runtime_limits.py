@@ -16,14 +16,14 @@ def findings(cases, groups, reloads):
         assert identity not in scopes, identity
         scopes.add(identity)
         assert trial["placement"] in ("matrix", "support"), key
-        if alternative and alternative != "live-reload":
+        if alternative and alternative.startswith("live-"):
+            assert alternative == f"live-{group}-{trial['connection']}-{field}" and alternative in reloads, key
+        elif alternative:
             working = cases[alternative]
             assert working["group"] == group and working["method"] == field, alternative
             assert (
                 working["placement"] == "matrix" and working["result"] == "fresh"
             ), alternative
-        elif alternative:
-            assert f"live-{group}-{trial['connection']}-{field}" in reloads, key
         if field != trial["method"]:
             # The pool accepts a CA but has no client-pair input at all.
             assert key == "pooled-pgzig-trust" and field == "cert" and api
@@ -126,7 +126,7 @@ def findings(cases, groups, reloads):
             "direct-pgd-" + field,
             "Connection with explicit TLS paths",
             "Replacing the files at the original paths left the old TLS context in use. Supply new file names on the next direct call.",
-            "live-reload",
+            f"live-pgd-direct-{field}",
         )
         for group, manager in (
             ("bb8", "PostgresConnectionManager"),
@@ -237,7 +237,7 @@ def findings(cases, groups, reloads):
                         if group == "lisp"
                         else "The PEM cache retained the original file contents. Clear it before opening the next TLS connection."
                     ),
-                    "live-reload" if group == "lisp" else None,
+                    f"live-lisp-{mode}-{field}" if group == "lisp" else None,
                 )
     for field in ("cert", "trust"):
         add(
@@ -253,6 +253,10 @@ def findings(cases, groups, reloads):
             "The running pool retained the password after the password file changed.",
             "provider-" + group + "-password",
         )
+    for field in ("username", "password"):
+        add(f"jvm-pg2-pooled-pool-{field}", "pg/with-pool",
+            f"The pool keeps the {field} from its initial configuration. Borrowing a connection takes no login arguments.",
+            api=("PG2 0.1.54", "discovery/managed/jvm/README.md#pg2-pool"))
     return entries
 
 
@@ -262,11 +266,18 @@ def rotation_routes(cases, findings, reloads):
 
     from publication import FIELDS
 
+    direct_proofs = {}
     choices = defaultdict(list)
     modes = set()
     for row in cases.values():
+        # A wrapper cannot establish a capability of the bare driver or pool.
+        if "poolConfig" in row:
+            continue
         mode = row["group"], row["connection"]
         modes.add(mode)
+        if row["action"] == "direct" and row["result"] == "fresh":
+            assert row["connection"] == "direct" and row["placement"] == "support"
+            direct_proofs[*mode, row["method"]] = row["id"]
         if row["placement"] in ("matrix", "reload") and row["result"] == "fresh":
             choices[*mode, row["method"]].append(row)
 
@@ -298,6 +309,8 @@ def rotation_routes(cases, findings, reloads):
                 if trial["placement"] == "reload":
                     assert trial["id"] in reloads, trial["id"]
                     route.update(label=trial["setting"], replay=trial["replay"])
+            elif key in direct_proofs:
+                route.update(kind="support", id=direct_proofs[key])
             elif key in limits:
                 route.update(kind="limit", id=limits[key]["id"])
             elif live in reloads and (connection == "direct" or group == "lisp"):

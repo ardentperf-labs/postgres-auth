@@ -27,9 +27,9 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../../style.css?v=42">
+<link rel="stylesheet" href="../../style.css?v=58">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../../app.js?v=29"></script>
+<script defer src="../../app.js?v=42"></script>
 </head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
@@ -67,33 +67,58 @@
     <a class="back" href="../../matrix/?driver=lua-pgmoon">Filter the matrix →</a>
   </div>
   <h1><img src="../../assets/lua.svg" alt="Lua" aria-hidden="true"><em>Lua</em> · pgmoon</h1>
-  <figure class="capabilities">
+  <p class="lead">Direct and pooled connections picked up new TLS files. The app updated the pool’s login at runtime.</p>
+  <figure class="capabilities" id="rotation">
     <table aria-label="Credential rotation by connection mode">
       <colgroup><col></colgroup><colgroup span="4"></colgroup><colgroup span="4"></colgroup>
       <thead><tr><th rowspan="2" scope="col">Mode</th>
         <th colspan="4" scope="colgroup">Settings only</th><th colspan="4" scope="colgroup">Application code</th>
       </tr><tr><th scope="col"><span>Username</span></th><th scope="col"><span>Password</span></th><th scope="col"><span>Certificate</span></th><th scope="col"><span>Server CA</span></th><th scope="col"><span>Username</span></th><th scope="col"><span>Password</span></th><th scope="col"><span>Certificate</span></th><th scope="col"><span>Server CA</span></th></tr></thead>
-      <tbody><tr data-group="moon" data-connection="direct"><th scope="row" title="Direct">Direct</th><td title="Direct · Settings only · Username · No working example in the matrix"><span role="img" aria-label="Direct · Settings only · Username · No working example in the matrix">✕</span></td><td title="Direct · Settings only · Password · No working example in the matrix"><span role="img" aria-label="Direct · Settings only · Password · No working example in the matrix">✕</span></td><td title="Direct · Settings only · Certificate · Working example"><a href="#direct-moon-cert" aria-label="Direct · Settings only · Certificate · Working example">✓</a></td><td title="Direct · Settings only · Server CA · Working example"><a href="#direct-moon-trust" aria-label="Direct · Settings only · Server CA · Working example">✓</a></td><td title="Direct · Application code · Username · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Username · Assumed support">✓</a></td><td title="Direct · Application code · Password · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Password · Assumed support">✓</a></td><td title="Direct · Application code · Certificate · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Certificate · Assumed support">✓</a></td><td title="Direct · Application code · Server CA · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Server CA · Assumed support">✓</a></td></tr><tr data-group="moon" data-connection="pooled"><th scope="row" title="PostgresPool">Postgres<wbr>Pool</th><td title="PostgresPool · Settings only · Username · No working example in the matrix"><span role="img" aria-label="PostgresPool · Settings only · Username · No working example in the matrix">✕</span></td><td title="PostgresPool · Settings only · Password · No working example in the matrix"><span role="img" aria-label="PostgresPool · Settings only · Password · No working example in the matrix">✕</span></td><td title="PostgresPool · Settings only · Certificate · Working example"><a href="#pooled-moon-cert" aria-label="PostgresPool · Settings only · Certificate · Working example">✓</a></td><td title="PostgresPool · Settings only · Server CA · Working example"><a href="#pooled-moon-trust" aria-label="PostgresPool · Settings only · Server CA · Working example">✓</a></td><td title="PostgresPool · Application code · Username · Working example"><a href="#provider-moon-username" aria-label="PostgresPool · Application code · Username · Working example">✓</a></td><td title="PostgresPool · Application code · Password · Working example"><a href="#provider-moon-password" aria-label="PostgresPool · Application code · Password · Working example">✓</a></td><td title="PostgresPool · Application code · Certificate · Working example"><a href="#provider-moon-cert" aria-label="PostgresPool · Application code · Certificate · Working example">✓</a></td><td title="PostgresPool · Application code · Server CA · No working example in the matrix"><span role="img" aria-label="PostgresPool · Application code · Server CA · No working example in the matrix">✕</span></td></tr></tbody>
+      <tbody><tr data-group="moon" data-connection="direct"><th scope="row" title="Direct">Direct</th><td title="Direct · Settings only · Username · No qualifying test"><span class="untested" role="img" aria-label="Direct · Settings only · Username · No qualifying test">—</span></td><td title="Direct · Settings only · Password · No qualifying test"><span class="untested" role="img" aria-label="Direct · Settings only · Password · No qualifying test">—</span></td><td title="Direct · Settings only · Certificate · All passed"><a class="works" href="../../matrix/?driver=lua-pgmoon&amp;mode=direct&amp;rotation=certificate&amp;category=connection-configuration" aria-label="Direct · Settings only · Certificate · All passed">✓</a></td><td title="Direct · Settings only · Server CA · All passed"><a class="works" href="../../matrix/?driver=lua-pgmoon&amp;mode=direct&amp;rotation=server-ca&amp;category=connection-configuration" aria-label="Direct · Settings only · Server CA · All passed">✓</a></td><td title="Direct · Application code · Username · No qualifying test"><span class="untested" role="img" aria-label="Direct · Application code · Username · No qualifying test">—</span></td><td title="Direct · Application code · Password · No qualifying test"><span class="untested" role="img" aria-label="Direct · Application code · Password · No qualifying test">—</span></td><td title="Direct · Application code · Certificate · No qualifying test"><span class="untested" role="img" aria-label="Direct · Application code · Certificate · No qualifying test">—</span></td><td title="Direct · Application code · Server CA · No qualifying test"><span class="untested" role="img" aria-label="Direct · Application code · Server CA · No qualifying test">—</span></td></tr><tr data-group="moon" data-connection="pooled"><th scope="row" title="PostgresPool">Postgres<wbr>Pool</th><td title="PostgresPool · Settings only · Username · No qualifying test"><span class="untested" role="img" aria-label="PostgresPool · Settings only · Username · No qualifying test">—</span></td><td title="PostgresPool · Settings only · Password · No qualifying test"><span class="untested" role="img" aria-label="PostgresPool · Settings only · Password · No qualifying test">—</span></td><td title="PostgresPool · Settings only · Certificate · All passed"><a class="works" href="../../matrix/?driver=lua-pgmoon&amp;mode=postgrespool&amp;rotation=certificate&amp;category=connection-configuration" aria-label="PostgresPool · Settings only · Certificate · All passed">✓</a></td><td title="PostgresPool · Settings only · Server CA · All passed"><a class="works" href="../../matrix/?driver=lua-pgmoon&amp;mode=postgrespool&amp;rotation=server-ca&amp;category=connection-configuration" aria-label="PostgresPool · Settings only · Server CA · All passed">✓</a></td><td title="PostgresPool · Application code · Username · All passed"><a class="works" href="../../matrix/?driver=lua-pgmoon&amp;mode=postgrespool&amp;rotation=username&amp;q=application-code" aria-label="PostgresPool · Application code · Username · All passed">✓</a></td><td title="PostgresPool · Application code · Password · All passed"><a class="works" href="../../matrix/?driver=lua-pgmoon&amp;mode=postgrespool&amp;rotation=password&amp;q=application-code" aria-label="PostgresPool · Application code · Password · All passed">✓</a></td><td title="PostgresPool · Application code · Certificate · All passed"><a class="works" href="../../matrix/?driver=lua-pgmoon&amp;mode=postgrespool&amp;rotation=certificate&amp;q=application-code" aria-label="PostgresPool · Application code · Certificate · All passed">✓</a></td><td title="PostgresPool · Application code · Server CA · No qualifying test"><span class="untested" role="img" aria-label="PostgresPool · Application code · Server CA · No qualifying test">—</span></td></tr></tbody>
     </table>
-    <figcaption>Settings only assumes the app loads its settings once at startup. The driver must pick up the change through the original reference on a new connection.<br>
-      <span class="tested">✓</span> Working example in the matrix.
-      <span class="assumed">✓</span> Assumed for direct connections with application code.
-      <span class="unproven">✕</span> No working example in the matrix, including untested cases.</figcaption>
+    <figcaption><span><b class="works">✓</b> All passed</span> <span><b class="mixed">●</b> Mixed results</span> <span><b class="fails">✕</b> All failed</span> <span><b class="untested">—</b> No qualifying test</span><br>
+      Select a result to see the tests. Settings only assumes the app loads its settings once at startup. <a href="#direct-inputs">Direct connections with application code</a> are assumed to work and aren’t tested separately.</figcaption>
   </figure>
-  <p class="lead">pgmoon 1.18.0 · LuaSec</p>
+
   <div class="contents">
     <nav aria-labelledby="contents-title">
       <strong id="contents-title">On this page</strong>
-      <ol><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#rotation">Rotation results</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#live-reload">Live reload</a></li><li><a href="#app-credentials">Rotating credentials in application code</a></li></ol>
+      <ol><li><a href="#interfaces">API test coverage</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li></ol>
     </nav>
   </div>
 
-  <h2 id="interfaces">Connection interfaces</h2>
-  <p>A connection interface is how an app asks a driver or pool for a connection to Postgres.</p>
-  <p><code>pgmoon.Postgres / PostgresPool</code></p>
+  <section class="api-coverage app-providers">
+    <h2 id="interfaces">API test coverage</h2>
+    <p><a class="api-docs" href="https://github.com/leafo/pgmoon#readme">Driver API documentation ↗</a> ·
+      <a href="../../guide/#callbacks">How these APIs work</a></p>
+    <p class="versions">pgmoon 1.18.0 · LuaSec</p>
+    <p>Each column lists everything tested, including failed rotations. Select an input or pool to see the combinations and results.</p>
+    <h3>Connection configuration</h3>
 
-  <dl class="choices"><dt>TLS options<small>Fields</small></dt><dd><div>By reference · <a href="#direct-moon-cert">Cert + key paths</a>, <a href="#direct-moon-trust">Root CA path</a></div></dd><dt>Options<small>Fields</small></dt><dd><div>By value · <a href="#direct-moon-startup">Startup password</a>, <a href="#direct-moon-startup-user">Startup username</a></div></dd></dl>
-  <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
+    <table class="api-table" aria-label="Function or property"><thead><tr>
+      <th scope="col">Function or property</th><th scope="col">Input types</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=lua-pgmoon&amp;category=connection-configuration&amp;channel=func%3A%20pgmoon.Postgres()"><code>pgmoon.Postgres()</code></a></td>
+        <td>Options object</td>
+        <td><a href="../../matrix/?driver=lua-pgmoon&amp;category=connection-configuration&amp;channel=func%3A%20pgmoon.Postgres()&amp;mode=direct">Direct</a></td>
+        <td class="tested-credentials">Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=lua-pgmoon&amp;category=connection-configuration&amp;channel=func%3A%20PostgresPool()"><code>PostgresPool()</code></a></td>
+        <td>Options object</td>
+        <td><a href="../../matrix/?driver=lua-pgmoon&amp;category=connection-configuration&amp;channel=func%3A%20PostgresPool()&amp;mode=postgrespool">PostgresPool</a></td>
+        <td class="tested-credentials">Client cert, Server CA</td></tr></tbody></table><div class="callback-list" id="app-credentials"><h3 data-kind="update"><svg class="api-symbol" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><title>Runtime credential update</title><path d="M4 15 16 3l5 5-12 12-6 1zM13 6l5 5"/></svg> Runtime credential update</h3>
+      <table class="api-table" aria-label="Function or property"><thead><tr>
+      <th scope="col">Function or property</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=lua-pgmoon&amp;category=runtime-credential-update&amp;channel=prop%3A%20PostgresPool.config"><code>PostgresPool.config</code></a></td>
+
+        <td><a href="../../matrix/?driver=lua-pgmoon&amp;category=runtime-credential-update&amp;channel=prop%3A%20PostgresPool.config&amp;mode=postgrespool">PostgresPool</a></td>
+        <td class="tested-credentials">Username, Password, Client cert</td></tr></tbody></table></div>
+    <p><a href="../../matrix/?q=application-code&amp;driver=lua-pgmoon">Compare application code tests →</a></p>
+    <p id="direct-inputs"><strong>Direct connections with application code.</strong>
+      The app opens a connection when it needs one and closes it when done.
+      Each time, it can supply the current username and password and build a fresh TLS context
+      with the current client certificate, private key and server CA.
+      We don’t test each combination individually.</p>
+    <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
+          <p><code>pgmoon.Postgres / PostgresPool</code></p>
+
           <div class="record"><details id="direct-moon-startup" class="observation" data-mode="direct">
    <summary><span>Startup password<small><span class="trial-mode">Direct</span>Options</small></span></summary>
    <div class="record">
@@ -131,63 +156,19 @@
     <div class="replay"><code>CASES=&quot;pooled-moon-startup-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></details>
-  <h2 id="rotation">Rotation results</h2>
-  <div id="observations">
-    <div class="mode-picker" role="group" aria-label="Connection mode" hidden>
-      <label><select aria-label="Connection mode"><option value="">All connection modes</option><option value="direct">Direct</option><option value="postgrespool">PostgresPool</option></select></label>
-      <button type="button" value="" aria-pressed="true">All</button>
-      <button type="button" value="direct" aria-pressed="false">Direct</button><button type="button" value="postgrespool" aria-pressed="false">PostgresPool</button>
-    </div>
-    <section class="result-field"><h3 id="certificate">Certificate</h3><div class="trial-group" data-label="All modes"><details id="direct-moon-cert" class="observation" data-mode="direct">
-   <summary><span>Cert + key paths<small><span class="trial-mode">Direct</span>TLS options</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. </p>
-
-    <pre><code>cert=client.crt, key=client.key, cafile=root.crt, ssl_verify=true</code></pre>
-    <div class="proof-links"><a href="#direct-moon-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/pgmoon.lua">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1325-L1338">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-moon-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-moon-cert" class="observation" data-mode="postgrespool">
-   <summary><span>Cert + key paths<small><span class="trial-mode">PostgresPool</span>TLS options</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. </p>
-
-    <pre><code>cert=client.crt, key=client.key, cafile=root.crt, ssl_verify=true</code></pre>
-    <div class="proof-links"><a href="#pooled-moon-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/pgmoon.lua">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1325-L1338">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-moon-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></section><section class="result-field"><h3 id="server-ca">Server CA</h3><div class="trial-group" data-label="All modes"><details id="direct-moon-trust" class="observation" data-mode="direct">
-   <summary><span>Root CA path<small><span class="trial-mode">Direct</span>TLS options</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
-
-    <pre><code>cert=client.crt, key=client.key, cafile=root.crt, ssl_verify=true</code></pre>
-    <div class="proof-links"><a href="#direct-moon-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/pgmoon.lua">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1325-L1338">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-moon-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details><details id="pooled-moon-trust" class="observation" data-mode="postgrespool">
-   <summary><span>Root CA path<small><span class="trial-mode">PostgresPool</span>TLS options</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
-
-    <pre><code>cert=client.crt, key=client.key, cafile=root.crt, ssl_verify=true</code></pre>
-    <div class="proof-links"><a href="#pooled-moon-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/pools/pgmoon.lua">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L1325-L1338">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-moon-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></section>
-  </div>
-  <details class="length-replay additional-tests"><summary>Additional application examples and replay commands</summary>
-      <div class="record"><div data-proof="live-moon-direct-username" data-field="username"
+    <details class="length-replay additional-tests"><summary>Additional application examples and replay commands</summary>
+      <div class="record"><div id="live-moon-direct-username" data-proof="live-moon-direct-username" data-field="username"
         data-group="moon" data-connection="direct" data-kind="live">
       <p><strong>Direct · Username</strong> · New login options
         <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/live/reload.lua">Tested code ↗</a></p>
       <div class="replay"><code>docker buildx bake live</code><button class="copy">Copy command</button></div>
-    </div><div data-proof="live-moon-direct-password" data-field="password"
+    </div><div id="live-moon-direct-password" data-proof="live-moon-direct-password" data-field="password"
         data-group="moon" data-connection="direct" data-kind="live">
       <p><strong>Direct · Password</strong> · New login options
         <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/live/reload.lua">Tested code ↗</a></p>
       <div class="replay"><code>docker buildx bake live</code><button class="copy">Copy command</button></div>
     </div></div></details>
+  </section>
 
   <section class="escaping">
     <h2 id="escaping">Quoting and escaping</h2>
@@ -195,58 +176,13 @@
       <a href="#lengths">password field</a>. Any quoting belongs to the app’s own configuration file.</p>
   </section>
   <h2 id="lengths">Password length at first login</h2>
-  <div class="sizes"><div class="limit-group"><strong>≥ 1,048,576 bytes</strong><dl><dt>Password read at startup</dt><dd><a data-measurement="direct-moon-startup" href="#direct-moon-startup">Direct</a> · <a data-measurement="pooled-moon-startup" href="#pooled-moon-startup">PostgresPool</a></dd></dl></div>
+  <div class="sizes"><div class="limit-group"><strong>≥ 1,048,576 bytes</strong><ul><li>Password read at startup — <span data-measurement="direct-moon-startup">Direct</span>, <span data-measurement="pooled-moon-startup">PostgresPool</span></li><li>Updated pool settings — <span data-measurement="size-moon-pooled-settings">PostgresPool</span></li></ul></div>
     <p class="size-note">≥ marks the largest size tested successfully. <a href="../../about/#lengths">How I measured length</a></p>
     <details class="length-replay"><summary>Measurements and test commands</summary>
-      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-28</a></div>
-        <div class="replay"><code>CASES=&quot;direct-moon-startup pooled-moon-startup&quot; docker buildx bake lengths</code><button class="copy">Copy command</button></div>
+      <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-28</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/input_lengths/hooks.json">Application APIs · 2026-12-29</a></div>
+        <div class="replay"><code>CASES=&quot;direct-moon-startup pooled-moon-startup&quot; docker buildx bake lengths</code><button class="copy">Copy command</button></div><div class="replay"><code>docker buildx bake hooks-lengths</code><button class="copy">Copy command</button></div>
       </div>
     </details></div>
-  <section class="reload">
-    <h2 id="live-reload">Live reload</h2>
-    <p>Move the <a href="#pooled-moon-startup-user">username</a> and
-          <a href="#pooled-moon-startup">password</a> read into <code>options()</code>.
-          Use <code>require("pgmoon").Postgres(options())</code> for each direct open.</p>
-        <p>For pooled connections, update the <a href="#provider-moon-username">configuration table</a>
-          before the next reservation. See the <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/live/reload.lua">direct test</a> for the unpooled call.</p>
-  </section>
-  <section class="app-providers">
-    <h2 id="app-credentials">Rotating credentials in application code</h2>
-    <div class="callback-list">
-    <p><a class="api-docs" href="https://github.com/leafo/pgmoon#readme">Driver API documentation ↗</a> ·
-    <a href="../../guide/#callbacks">How these APIs work</a></p>
-    <p>Select a function or setting to see the tested configuration or source code.</p><strong>Runtime credential update</strong><ul data-kind="update"><li><svg class="api-symbol" role="img" aria-label="Runtime credential update" viewBox="0 0 24 24" width="18" height="18"><title>Runtime credential update</title><path d="M4 15 16 3l5 5-12 12-6 1zM13 6l5 5"/></svg> <a href="#provider-moon-password"><code>PostgresPool config</code></a> · PostgresPool</li></ul>
-  </div>
-    <p>These tests show how your code can supply a new login, client identity or server CA
-      when a pool opens a new connection.
-      <a href="../../matrix/?controls=application-code&amp;driver=lua-pgmoon">Compare results</a></p>
-    <section class="app-pool"><h3>PostgresPool</h3><div class="app-config">
-        <code>Postgres<wbr>Pool config</code>
-        <div class="app-fields"><a id="provider-moon-username" href="#provider-moon-username" data-outcome="fresh" class="app-field fresh" aria-label="PostgresPool · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="provider-moon-password" href="#provider-moon-password" data-outcome="fresh" class="app-field fresh" aria-label="PostgresPool · Password · Refreshed">✓ Password<small>Refreshed</small></a></div>
-        <p>Update the table passed to PostgresPool before reserve. This version copies the table when opening a connection. Synchronize updates with other callers.</p>
-        <details class="length-replay"><summary>Example and evidence</summary>
-        <pre><code>config.user, config.password = current()</code></pre>
-        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/other/moon.lua">Tested code ↗</a>
-          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/other/results.json">Results · 2026-12-28</a>
-        </div>
-        <div class="replay"><code>CASES=&quot;other&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
-      </div><div class="app-config">
-        <code>Postgres<wbr>Pool config</code>
-        <div class="app-fields"><a id="provider-moon-cert" href="#provider-moon-cert" data-outcome="fresh" class="app-field fresh" aria-label="PostgresPool · Certificate · Refreshed">✓ Certificate<small>Refreshed</small></a></div>
-        <p>Update the table passed to PostgresPool before reserve. This version copies the table when opening a connection. Synchronize updates with other callers.</p>
-        <details class="length-replay"><summary>Example and evidence</summary>
-        <pre><code>config.cert, config.key = name..'.crt', name..'.key'</code></pre>
-        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/other/moon.lua">Tested code ↗</a>
-          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/other/results.json">Results · 2026-12-28</a>
-        </div>
-        <div class="replay"><code>CASES=&quot;other&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
-      </div></section>
-    <p id="direct-inputs"><strong>Direct connections with application code.</strong>
-      The app opens a connection when it needs one and closes it when done.
-      Each time, it can supply the current username and password and build a fresh TLS context
-      with the current client certificate, private key and server CA.
-      Blue checks indicate assumed support. We don’t test each combination individually.</p>
-  </section>
   <div class="proof-links">
     <a href="../../guide/#live-reload">Restart or reload</a>
     <a href="../../helpers/#delivery">Helper design requirements</a>

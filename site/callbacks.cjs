@@ -15,100 +15,26 @@ function label(kind, compact = false) {
   return compact ? icon : `${icon} ${text}`;
 }
 const labels = Object.fromEntries(Object.keys(categories).map(k => [k, label(k)]));
-const functions = {
-  supply: {
-    "HikariConfig.setCredentialsProvider": "setCredentialsProvider",
-    "pgJDBC AuthenticationPlugin": "AuthenticationPlugin.getPassword",
-    "AgroalSecurityProvider": "AgroalSecurityProvider",
-    "Pool password function": "password()",
-    "pg password function": "pg password()",
-    "Knex connection provider": "connection()",
-    "Callable kwargs": "kwargs()",
-    "Callable conninfo": "conninfo()",
-    "UsePasswordProvider": "UsePasswordProvider",
-    "UsePeriodicPasswordProvider": "UsePeriodicPasswordProvider (timer)",
-    "UseSslClientAuthenticationOptionsCallback": "UseSslClientAuthenticationOptionsCallback",
-    "TLSConfiguration.sslContextCallback": "TLSConfiguration.sslContextCallback",
-    "Pool.withSelector": "Pool.withSelector",
-    "Mojo::Pg dsn accessor": "Mojo::Pg dsn",
-    "Config.BeforeConnect": "Config.BeforeConnect",
-    "stdlib.OptionBeforeConnect": "stdlib.OptionBeforeConnect",
-    "MakeTlsConnect::make_tls_connect": "MakeTlsConnect::make_tls_connect",
-  },
-  update: {
-    "HikariConfigMXBean.setCredentials": "HikariConfigMXBean.setCredentials",
-    "NpgsqlDataSource.Password": "NpgsqlDataSource.Password",
-    "Pool.set_connect_args": "Pool.set_connect_args",
-    "set_connect_args": "Pool.set_connect_args",
-    "Mojo::Pg username and password setters": "Mojo::Pg username / password",
-    "Mojo::Pg dsn setter": "Mojo::Pg dsn setter",
-    "PostgresPool config": "PostgresPool config",
-    "Pool::set_connect_options": "Pool::set_connect_options",
-  },
-  checkout: {
-    "getConnection(user, password)": "getConnection(user, password)",
-    "postmodern:connect": "postmodern:connect",
-    "Pool.withConnection": "Pool.withConnection",
-  },
-  factory: {
-    "APR reslist constructor": "apr_reslist_create constructor",
-    "HikariConfig.setDataSource": "setDataSource → getConnection()",
-    "DataSource.setDataSource": "setDataSource → getConnection()",
-    "DataSources.pooledDataSource": "pooledDataSource → getConnection()",
-    "BasicDataSource.createConnectionFactory": "BasicDataSource.createConnectionFactory",
-    "PGPoolingDataSource.createConnectionPool": "PGPoolingDataSource.createConnectionPool",
-    "Registered Zeos driver Connect override": "TZPostgreSQLDriver.Connect",
-    "driver.Connector.Connect": "driver.Connector.Connect",
-    "resource-pool creation action": "defaultPoolConfig creation action",
-    "Lwt_pool.create": "Lwt_pool.create",
-    "Norm newPool": "newPool",
-    "poolCreate factory": "poolCreate(factory)",
-    "connection_pool::v_create": "connection_pool::v_create",
-    "SqlConnector.connect": "SqlConnector.connect",
-    "DB::Pool.new": "DB::Pool.new",
-    "worker_module.start_link": "worker_module.start_link",
-    "Worker.start_link": "Worker.start_link",
-    "Postgres.ConnectionPool": "Postgres.ConnectionPool(connect)",
-    "connection_class.connect": "connection_class.connect",
-    "connection_factory": "connection_factory",
-    "create_pool(connect=…)": "create_pool(connect=…)",
-    "QueuePool creator": "QueuePool creator",
-    "creator": "creator",
-    "async_creator": "async_creator",
-    "bb8::ManageConnection::connect": "bb8::ManageConnection::connect",
-    "mobc::Manager::connect": "mobc::Manager::connect",
-    "deadpool_postgres::Connect::connect": "deadpool_postgres::Connect::connect",
-    "r2d2::ManageConnection::connect": "r2d2::ManageConnection::connect",
-    "PostgreSQLAdapter.new_client": "PostgreSQLAdapter.new_client",
-    "ConnectionPool factory block": "ConnectionPool.new block",
-    "pg.Pool Client constructor": "Client constructor",
-  },
-};
-
 function inventory(cases, mode, repo) {
   const hooks = new Map();
   function add(kind, name, row) {
     const pool = mode(row);
-    const key = [pool, kind, name].join("/");
+    const key = [pool, name].join("/");
+    if (hooks.has(key) && hooks.get(key).kind !== kind) throw Error("Conflicting API categories for " + key);
     if (!hooks.has(key)) hooks.set(key, { kind, name, pool, target: row.placement === "research" ? repo + row.file : "#" + row.id });
   }
   for (const row of cases) {
     if (row.placement === "research") {
-      add("supply", row.group === "async" ? "create_pool(password=…)" : "AuthenticationPlugin.getPassword", row);
+      add("supply", row.group === "async" ? "password() (create_pool)" : "AuthenticationPlugin.getPassword()", row);
       continue;
     }
     if (!["callback", "periodic", "subclass", "update", "checkout"].includes(row.action) || row.result !== "fresh") continue;
-    if (row.id === "pooled-pgx-trust-refresh") {
-      add("refresh", "Config.BeforeConnect → pgx.ParseConfig", row);
-      continue;
-    }
-    const kind = Object.keys(functions).find(k => Object.hasOwn(functions[k], row.interface));
-    if (!kind) throw Error("Unclassified rotation API " + row.id);
-    add(kind, functions[kind][row.interface], row);
-    if (row.interface === "Knex connection provider") add("refresh", "expirationChecker()", row);
-    if (["provider-erl-cert", "provider-ex-cert"].includes(row.id)) {
-      add("refresh", row.interface + " → clear_pem_cache()", row);
-    }
+    if (row.action === "subclass") { add("factory", row.interface + "()", row); continue; }
+    const name = row.channel.replace(/^(func|prop): /, "");
+    add(row.apiCode, name, row);
+    if (row.interface === "Knex connection provider") add("supply", "connection()", row);
+    if (["provider-erl-cert", "provider-ex-cert"].includes(row.id))
+      add("factory", row.interface + "()", row);
   }
   return [...hooks.values()];
 }
@@ -118,19 +44,52 @@ function badges(hooks) {
     .map(k => label(k, true)).join("");
 }
 
-function section(hooks, docs, esc) {
-  const kinds = Object.keys(categories).filter(k => hooks.some(h => h.kind === k));
-  const groups = kinds.map(kind => {
-    const items = hooks.filter(h => h.kind === kind).map(h =>
-      `<li>${label(kind, true)} <a href="${h.target}"><code>${esc(h.name)}</code></a> · ${esc(h.pool)}</li>`
-    );
-    return `<strong>${categories[kind][0]}</strong><ul data-kind="${kind}">${items.join("")}</ul>`;
+function section({ id, tests, hooks, mode, slug, esc, compare, fields, rotations }) {
+  const names = new Map([
+    ["Connection string (URL)", "URL"],
+    ["Connection string (key-value)", "Key-value"],
+  ]);
+  const display = channel => channel.replace(/^[a-z]+: /, "");
+  const byKind = Map.groupBy(tests, row => row.apiCode);
+  function table(rows, heading, showTypes = false) {
+    if (!rows.length) return "";
+    const channels = [...Map.groupBy(rows, r => r.channel)]
+      .sort(([a], [b]) => compare(display(a), display(b)));
+    const body = channels.map(([channel, cases]) => {
+      const href = "@/matrix/?driver=" + id + "&amp;category=" + slug(cases[0].category)
+        + "&amp;channel=" + encodeURIComponent(channel);
+      const pools = [...new Set(cases.map(mode))]
+        .sort((a, b) => (b === "Direct") - (a === "Direct") || compare(a, b))
+        .map(pool => `<a href="${href}&amp;mode=${slug(pool)}">${esc(pool)}</a>`);
+      const types = [...new Set(cases.map(r => names.get(r.input) || r.input))].sort(compare);
+      const credentials = fields
+        .filter(field => cases.some(r => r.method === field))
+        .map(field => field === "cert" ? "Client cert" : rotations[field]);
+      return `<tr><td><a href="${href}"><code>${esc(display(channel))}</code></a></td>
+        ${showTypes ? "<td>" + types.map(esc).join(", ") + "</td>" : ""}
+        <td>${pools.join(" · ")}</td>
+        <td class="tested-credentials">${credentials.join(", ")}</td></tr>`;
+    });
+    return `<table class="api-table" aria-label="${heading}"><thead><tr>
+      <th scope="col">${heading}</th>${showTypes ? '<th scope="col">Input types</th>' : ""}
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody>${body.join("")}</tbody></table>`;
+  }
+  const config = byKind.get("config") || [];
+  const implicit = config.filter(r => r.input === "Implicit input");
+  const explicit = config.filter(r => r.input !== "Implicit input");
+  const configuration = config.length ? `<h3>Connection configuration</h3>
+    ${table(implicit, "Implicit input")}
+    ${table(explicit, "Function or property", true)}` : "";
+  const groups = Object.keys(categories).map(kind => {
+    const rows = byKind.get(kind) || [];
+    const extra = hooks.filter(h => h.kind === kind && !rows.some(r =>
+      display(r.channel) === h.name && mode(r) === h.pool));
+    if (!rows.length && !extra.length) return "";
+    const supporting = extra.map(h =>
+      `<p class="api-support">${h.target.startsWith("#") ? "Supporting test" : "Source code"} · <a href="${esc(h.target)}"><code>${esc(h.name)}</code></a> · ${esc(h.pool)}</p>`);
+    return `<h3 data-kind="${kind}">${label(kind)}</h3>
+      ${table(rows, "Function or property")}${supporting.join("")}`;
   });
-  return `<div class="callback-list">
-    <p><a class="api-docs" href="${esc(docs)}">Driver API documentation ↗</a> ·
-    <a href="@/guide/#callbacks">How these APIs work</a></p>
-    ${groups.length ? "<p>Select a function or setting to see the tested configuration or source code.</p>" + groups.join("")
-      : "<p>We haven’t verified a credential rotation API for this driver. See the <a href='#interfaces'>tested connection interfaces</a>.</p>"}
-  </div>`;
+  return configuration + `<div class="callback-list" id="app-credentials">${groups.join("")}</div>`;
 }
 module.exports = { labels, inventory, badges, section };

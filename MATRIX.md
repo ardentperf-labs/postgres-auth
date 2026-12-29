@@ -45,7 +45,7 @@ Use the [distinction between values and references](MATRIX-DECISIONS.md#md-014) 
 | Pooled, value | Ask what happens when the app supplies a new value. A startup role alone is a control. | [Startup role](docs/drivers/python-asyncpg/index.html#pooled-async-passfile-user) · [SQLx update](docs/drivers/rust-sqlx/index.html#provider-sqlx-username) |
 | Pooled, reference | Ask whether the pool preserves the driver’s ability to use a replacement. Compare with the direct interface. | [Password file](docs/drivers/rust-sqlx/index.html#pooled-sqlx-pass) · [TLS](docs/drivers/go-pgx/index.html#pooled-pgx-cert) |
 | Inherited value of the rotating field | Keep as supporting evidence in both modes. A separate helper cannot rewrite an inherited credential. | [`PGUSER`](docs/drivers/php-amp-postgres/index.html#pooled-amp-pass-user) · [`PGPASSWORD`](docs/drivers/go-pgx/index.html#go-pool-environment) |
-| Direct, application code | Assume the app can supply fresh credentials or construct a fresh TLS context each time it connects. Use blue checks on driver pages. Keep these assumptions out of the matrix. | [Direct inputs](docs/drivers/swift-postgresnio/index.html#direct-inputs) |
+| Direct, application code | Assume the app can supply fresh credentials or construct a fresh TLS context each time it connects. Show the no qualifying test symbol on driver pages. Keep these assumptions out of the matrix. | [Direct inputs](docs/drivers/swift-postgresnio/index.html#direct-inputs) |
 | Pooled, application code | Distinguish pre-login callbacks, updates and checkout arguments. Identify the fields each can change. | [Password-only hook](docs/drivers/csharp-npgsql/index.html#provider-net-username) · [Postmodern checkout](docs/drivers/common-lisp-cl-postgres/index.html#provider-lisp-password) |
 
 > startup env vars shouldnt be used for something that needs to rotate, but it can have a reference telling the app where to find it
@@ -55,6 +55,12 @@ Under this [startup rule](MATRIX-DECISIONS.md#md-017), a fixed `PGUSER` can acco
 For example, the [Amp pool](docs/drivers/php-amp-postgres/index.html#pooled-amp-pass-user) inherited `PGUSER=app`. Adding a password-file entry for `next_app` left the selected role unchanged. Even a pool that reread the file would have used `app`. The test illustrates role selection. The same pool [picked up a replacement password](docs/drivers/php-amp-postgres/index.html#pooled-amp-pass) and [changed roles through a named service](docs/drivers/php-amp-postgres/index.html#pooled-amp-service-user) with the explicit role omitted.
 
 Compare the calls, where the credential comes from, when it is read and what the application does to the pool. Two configurations of the same pool can teach us different things even when their outcomes match. A repeat run can stay in the regression suite. An untested case stays open.
+
+### Frameworks and wrappers
+
+[Include frameworks and wrappers](MATRIX-DECISIONS.md#md-035) in the compatibility matrix when they introduce a distinct credential input, change credential precedence, or materially affect rotation behavior.
+
+Keep **Pool config** as the heading. Put the framework in parentheses after the pool name or Direct, as in `HikariCP (Slick)` and `Direct (Exposed)`. Keep the direct or pooled classification based on who manages the physical connection. First-login failures and unchanged startup credentials still belong outside the matrix.
 
 ### Who manages the pool?
 

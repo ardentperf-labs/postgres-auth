@@ -1,0 +1,20 @@
+
+FROM swift-tests AS connection-string-audit
+RUN --network=none <<'SHELL'
+set -eu
+exec >/tmp/audit-results 2>&1
+cd tests/pools/swift
+echo "Swift: scan public configuration and parse methods"
+grep -rinE '(public (init|func|static func).*(url|dsn|uri)|[[:space:]](url|uri): (String|URL)|sslrootcert|passfile|postgres(ql)?://)' .build/checkouts/postgres-nio/Sources/PostgresNIO/ | head -22 || true
+printf 'import PostgresNIO\nlet _: PostgresClient.Configuration = .init(host: "localhost", port: 5432, username: "app", password: nil, database: "postgres", tls: .disable)\n' > Sources/Probe/main.swift
+swift build --disable-automatic-resolution -j 2 >/tmp/positive 2>&1 || { tail -20 /tmp/positive; exit 1; }
+echo "Swift positive control: explicit configuration compiled"
+for type in PostgresConnection PostgresClient; do
+  echo "Checking $type.Configuration..."
+  printf 'import PostgresNIO\nlet _ = %s.Configuration(url: "postgresql://app@127.0.0.1:5432/postgres?passfile=pgpass")\n' "$type" > Sources/Probe/main.swift
+  if swift build --disable-automatic-resolution -j 2 >/tmp/negative 2>&1; then echo "$type accepts url"; else grep 'error:' /tmp/negative | head -3; fi
+done
+SHELL
+
+FROM scratch AS swift-audit-log
+COPY --from=connection-string-audit /tmp/audit-results /swift-results.txt

@@ -1,0 +1,63 @@
+{"postgres": "19.0"}
+{"case": "direct-async-path", "option": "combined-pem", "wrong_root": false, "serials": {"1477": 101, "1478": 202}, "result": "fresh"}
+{"case": "direct-async-path", "option": "passphrase-as-filename", "result": "no-first-connection"}
+{"case": "direct-async-path", "option": "encrypted-key", "wrong_root": false, "serials": {"1483": 101, "1485": 202}, "result": "fresh"}
+{"case": "pooled-async-path", "option": "combined-pem", "wrong_root": false, "serials": {"1487": 101, "1488": 202}, "result": "fresh"}
+{"case": "pooled-async-path", "option": "passphrase-as-filename", "result": "no-first-connection"}
+{"case": "pooled-async-path", "option": "encrypted-key", "wrong_root": false, "serials": {"1493": 101, "1495": 202}, "result": "fresh"}
+{"case": "direct-fs-cert", "option": "pfx", "wrong_root": false, "serials": {"1507": 101, "1513": 202}, "result": "fresh"}
+{"case": "direct-fs-cert", "option": "compact", "wrong_root": false, "serials": {"1525": 101, "1530": 202}, "result": "fresh"}
+{"case": "direct-fs-cert", "option": "passphrase-as-filename", "result": "no-first-connection"}
+{"case": "direct-fs-cert", "option": "encrypted-key", "wrong_root": false, "serials": {"1559": 101, "1566": 202}, "result": "fresh"}
+{"case": "pooled-fs-cert", "option": "pfx", "wrong_root": false, "serials": {"1578": 101, "1585": 202}, "result": "fresh"}
+{"case": "pooled-fs-cert", "option": "compact", "wrong_root": false, "serials": {"1596": 101, "1603": 202}, "result": "fresh"}
+{"case": "pooled-fs-cert", "option": "passphrase-as-filename", "result": "no-first-connection"}
+{"case": "pooled-fs-cert", "option": "encrypted-key", "wrong_root": false, "serials": {"1632": 101, "1640": 202}, "result": "fresh"}
+{"case": "direct-fs-trust", "option": "compact", "wrong_root": true, "serials": {"1651": 101}, "result": "untrusted"}
+{"case": "direct-fs-trust", "option": "compact", "wrong_root": false, "serials": {"1670": 101, "1677": 101}, "result": "fresh"}
+{"case": "pooled-fs-trust", "option": "compact", "wrong_root": true, "serials": {"1689": 101}, "result": "untrusted"}
+{"case": "pooled-fs-trust", "option": "compact", "wrong_root": false, "serials": {"1709": 101, "1717": 101}, "result": "fresh"}
+{"case": "direct-net-cert", "option": "pfx", "wrong_root": false, "serials": {"1731": 101, "1739": 202}, "result": "fresh"}
+{"case": "direct-net-cert", "option": "compact", "wrong_root": false, "serials": {"1751": 101, "1758": 202}, "result": "fresh"}
+{"case": "direct-net-cert", "option": "passphrase-as-filename", "result": "no-first-connection"}
+{"case": "direct-net-cert", "option": "encrypted-key", "wrong_root": false, "serials": {"1790": 101, "1797": 202}, "result": "fresh"}
+{"case": "pooled-net-cert", "option": "pfx", "wrong_root": false, "serials": {"1810": 101, "1817": 202}, "result": "fresh"}
+{"case": "pooled-net-cert", "option": "compact", "wrong_root": false, "serials": {"1829": 101, "1835": 202}, "result": "fresh"}
+{"case": "pooled-net-cert", "option": "passphrase-as-filename", "result": "no-first-connection"}
+{"case": "pooled-net-cert", "option": "encrypted-key", "wrong_root": false, "serials": {"1866": 101, "1873": 202}, "result": "fresh"}
+{"case": "direct-net-trust", "option": "compact", "wrong_root": true, "serials": {"1886": 101}, "result": "untrusted"}
+{"case": "direct-net-trust", "option": "compact", "wrong_root": false, "serials": {"1909": 101, "1915": 101}, "result": "fresh"}
+{"case": "pooled-net-trust", "option": "compact", "wrong_root": true, "serials": {"1928": 101}, "result": "untrusted"}
+{"case": "pooled-net-trust", "option": "compact", "wrong_root": false, "serials": {"1950": 101, "1956": 101}, "result": "fresh"}
+{"case": "direct-pgd-cert", "option": "passphrase-as-filename", "result": "no-first-connection"}
+{"case": "direct-pgd-cert", "option": "encrypted-key", "wrong_root": false, "serials": {"1964": 101, "1966": 101}, "result": "stale"}
+{"case": "pooled-pgd-cert", "option": "passphrase-as-filename", "result": "no-first-connection"}
+{"case": "pooled-pgd-cert", "option": "encrypted-key", "wrong_root": false, "serials": {"1972": 101, "1974": 101}, "result": "stale"}
+{"case": "direct-pgx-cert", "option": "passphrase-as-filename", "result": "no-first-connection"}
+{"case": "direct-pgx-cert", "option": "encrypted-key", "wrong_root": false, "serials": {"1987": 101, "1989": 202}, "result": "fresh"}
+{"case": "pooled-pgx-cert", "option": "passphrase-as-filename", "result": "no-first-connection"}
+{"case": "pooled-pgx-cert", "option": "encrypted-key", "wrong_root": false, "serials": {"2002": 101, "2004": 202}, "result": "fresh"}
+{"case": "direct-sqlx-path", "option": "ssl-ca", "wrong_root": false, "serials": {"2008": 101, "2011": 202}, "result": "fresh"}
+{"case": "direct-sqlx-path", "option": "ssl-root-cert", "wrong_root": false, "serials": {"2015": 101, "2018": 202}, "result": "fresh"}
+{"case": "pooled-sqlx-path", "option": "ssl-ca", "wrong_root": false, "serials": {"2022": 101, "2025": 202}, "result": "fresh"}
+{"case": "pooled-sqlx-path", "option": "ssl-root-cert", "wrong_root": false, "serials": {"2029": 101, "2032": 202}, "result": "fresh"}
+{"case": "direct-sqlx-path-trust", "option": "ssl-ca", "wrong_root": true, "serials": {"2036": 101}, "result": "untrusted"}
+{"case": "direct-sqlx-path-trust", "option": "ssl-ca", "wrong_root": false, "serials": {"2045": 101, "2050": 101}, "result": "fresh"}
+{"case": "direct-sqlx-path-trust", "option": "ssl-root-cert", "wrong_root": true, "serials": {"2056": 101}, "result": "untrusted"}
+{"case": "direct-sqlx-path-trust", "option": "ssl-root-cert", "wrong_root": false, "serials": {"2065": 101, "2068": 101}, "result": "fresh"}
+{"case": "pooled-sqlx-path-trust", "option": "ssl-ca", "wrong_root": true, "serials": {"2075": 101}, "result": "untrusted"}
+{"case": "pooled-sqlx-path-trust", "option": "ssl-ca", "wrong_root": false, "serials": {"2083": 101, "2086": 101}, "result": "fresh"}
+{"case": "pooled-sqlx-path-trust", "option": "ssl-root-cert", "wrong_root": true, "serials": {"2091": 101}, "result": "untrusted"}
+{"case": "pooled-sqlx-path-trust", "option": "ssl-root-cert", "wrong_root": false, "serials": {"2100": 101, "2104": 101}, "result": "fresh"}
+{"case": "direct-vb-cert", "option": "pfx", "wrong_root": false, "serials": {"2117": 101, "2124": 202}, "result": "fresh"}
+{"case": "direct-vb-cert", "option": "compact", "wrong_root": false, "serials": {"2135": 101, "2140": 202}, "result": "fresh"}
+{"case": "direct-vb-cert", "option": "passphrase-as-filename", "result": "no-first-connection"}
+{"case": "direct-vb-cert", "option": "encrypted-key", "wrong_root": false, "serials": {"2169": 101, "2175": 202}, "result": "fresh"}
+{"case": "pooled-vb-cert", "option": "pfx", "wrong_root": false, "serials": {"2187": 101, "2194": 202}, "result": "fresh"}
+{"case": "pooled-vb-cert", "option": "compact", "wrong_root": false, "serials": {"2205": 101, "2212": 202}, "result": "fresh"}
+{"case": "pooled-vb-cert", "option": "passphrase-as-filename", "result": "no-first-connection"}
+{"case": "pooled-vb-cert", "option": "encrypted-key", "wrong_root": false, "serials": {"2240": 101, "2247": 202}, "result": "fresh"}
+{"case": "direct-vb-trust", "option": "compact", "wrong_root": true, "serials": {"2258": 101}, "result": "untrusted"}
+{"case": "direct-vb-trust", "option": "compact", "wrong_root": false, "serials": {"2278": 101, "2284": 101}, "result": "fresh"}
+{"case": "pooled-vb-trust", "option": "compact", "wrong_root": true, "serials": {"2296": 101}, "result": "untrusted"}
+{"case": "pooled-vb-trust", "option": "compact", "wrong_root": false, "serials": {"2317": 101, "2325": 101}, "result": "fresh"}

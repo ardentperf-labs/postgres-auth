@@ -170,8 +170,7 @@ module.exports = function precedence(driver, cases, mode, ruleTests) {
       ],
     );
   }
-  // A passfile matches a username. Changing its entries is not a conflict
-  // between two username settings, so document this separately from precedence.
+  // Keep role selection explicit. A passfile matches a username already selected.
   const pinned = cases.filter((c) => c.roleSelection);
   if (pinned.length) {
     const checks = pinned.map((c) => [
@@ -204,14 +203,10 @@ module.exports = function precedence(driver, cases, mode, ruleTests) {
        ["provider-" + group + "-password", "Current password", "fresh"]]);
   }
   if (!rules.length) return { html: "", cited };
-  const roleOnly = rules.length === 1 && pinned.length;
-  const heading = roleOnly ? "How the driver selects the role" : "Credential precedence";
   return {
     cited,
     html:
-      '<section class="precedence"><h2 id="precedence">' +
-      heading +
-      '</h2><dl class="choices">' +
+      '<section class="precedence"><h2 id="precedence">Credential precedence</h2><dl class="choices">' +
       rules.join("") +
       "</dl></section>",
   };

@@ -27,9 +27,9 @@
   } catch {}
 </script>
 
-<link rel="stylesheet" href="../../style.css?v=42">
+<link rel="stylesheet" href="../../style.css?v=58">
 <noscript><style>.copy,[data-share],#appearance{display:none}</style></noscript>
-<script defer src="../../app.js?v=29"></script>
+<script defer src="../../app.js?v=42"></script>
 </head><body data-route="drivers"><a href="#content" class="skip">Skip to content</a>
  <header>
   <div class="wrap bar">
@@ -67,33 +67,64 @@
     <a class="back" href="../../matrix/?driver=dart-postgres">Filter the matrix →</a>
   </div>
   <h1><img src="../../assets/dart.svg" alt="Dart" aria-hidden="true"><em>Dart</em> · postgres</h1>
-  <figure class="capabilities">
+  <p class="lead">Direct connections picked up new TLS files. The pool needed application code to refresh the client certificate.</p>
+  <figure class="capabilities" id="rotation">
     <table aria-label="Credential rotation by connection mode">
       <colgroup><col></colgroup><colgroup span="4"></colgroup><colgroup span="4"></colgroup>
       <thead><tr><th rowspan="2" scope="col">Mode</th>
         <th colspan="4" scope="colgroup">Settings only</th><th colspan="4" scope="colgroup">Application code</th>
       </tr><tr><th scope="col"><span>Username</span></th><th scope="col"><span>Password</span></th><th scope="col"><span>Certificate</span></th><th scope="col"><span>Server CA</span></th><th scope="col"><span>Username</span></th><th scope="col"><span>Password</span></th><th scope="col"><span>Certificate</span></th><th scope="col"><span>Server CA</span></th></tr></thead>
-      <tbody><tr data-group="dart" data-connection="direct"><th scope="row" title="Direct">Direct</th><td title="Direct · Settings only · Username · No working example in the matrix"><span role="img" aria-label="Direct · Settings only · Username · No working example in the matrix">✕</span></td><td title="Direct · Settings only · Password · No working example in the matrix"><span role="img" aria-label="Direct · Settings only · Password · No working example in the matrix">✕</span></td><td title="Direct · Settings only · Certificate · Working example"><a href="#direct-dart-cert" aria-label="Direct · Settings only · Certificate · Working example">✓</a></td><td title="Direct · Settings only · Server CA · Working example"><a href="#direct-dart-trust" aria-label="Direct · Settings only · Server CA · Working example">✓</a></td><td title="Direct · Application code · Username · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Username · Assumed support">✓</a></td><td title="Direct · Application code · Password · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Password · Assumed support">✓</a></td><td title="Direct · Application code · Certificate · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Certificate · Assumed support">✓</a></td><td title="Direct · Application code · Server CA · Assumed support"><a class="assumed" href="#direct-inputs" aria-label="Direct · Application code · Server CA · Assumed support">✓</a></td></tr><tr data-group="dart" data-connection="pooled"><th scope="row" title="postgres Pool">postgres Pool</th><td title="postgres Pool · Settings only · Username · No working example in the matrix"><span role="img" aria-label="postgres Pool · Settings only · Username · No working example in the matrix">✕</span></td><td title="postgres Pool · Settings only · Password · No working example in the matrix"><span role="img" aria-label="postgres Pool · Settings only · Password · No working example in the matrix">✕</span></td><td title="postgres Pool · Settings only · Certificate · No working example in the matrix"><span role="img" aria-label="postgres Pool · Settings only · Certificate · No working example in the matrix">✕</span></td><td title="postgres Pool · Settings only · Server CA · No working example in the matrix"><span role="img" aria-label="postgres Pool · Settings only · Server CA · No working example in the matrix">✕</span></td><td title="postgres Pool · Application code · Username · Working example"><a href="#provider-dart-username" aria-label="postgres Pool · Application code · Username · Working example">✓</a></td><td title="postgres Pool · Application code · Password · Working example"><a href="#provider-dart-password" aria-label="postgres Pool · Application code · Password · Working example">✓</a></td><td title="postgres Pool · Application code · Certificate · Working example"><a href="#provider-dart-cert" aria-label="postgres Pool · Application code · Certificate · Working example">✓</a></td><td title="postgres Pool · Application code · Server CA · No working example in the matrix"><span role="img" aria-label="postgres Pool · Application code · Server CA · No working example in the matrix">✕</span></td></tr></tbody>
+      <tbody><tr data-group="dart" data-connection="direct"><th scope="row" title="Direct">Direct</th><td title="Direct · Settings only · Username · No qualifying test"><span class="untested" role="img" aria-label="Direct · Settings only · Username · No qualifying test">—</span></td><td title="Direct · Settings only · Password · No qualifying test"><span class="untested" role="img" aria-label="Direct · Settings only · Password · No qualifying test">—</span></td><td title="Direct · Settings only · Certificate · All passed"><a class="works" href="../../matrix/?driver=dart-postgres&amp;mode=direct&amp;rotation=certificate&amp;category=connection-configuration" aria-label="Direct · Settings only · Certificate · All passed">✓</a></td><td title="Direct · Settings only · Server CA · All passed"><a class="works" href="../../matrix/?driver=dart-postgres&amp;mode=direct&amp;rotation=server-ca&amp;category=connection-configuration" aria-label="Direct · Settings only · Server CA · All passed">✓</a></td><td title="Direct · Application code · Username · No qualifying test"><span class="untested" role="img" aria-label="Direct · Application code · Username · No qualifying test">—</span></td><td title="Direct · Application code · Password · No qualifying test"><span class="untested" role="img" aria-label="Direct · Application code · Password · No qualifying test">—</span></td><td title="Direct · Application code · Certificate · No qualifying test"><span class="untested" role="img" aria-label="Direct · Application code · Certificate · No qualifying test">—</span></td><td title="Direct · Application code · Server CA · No qualifying test"><span class="untested" role="img" aria-label="Direct · Application code · Server CA · No qualifying test">—</span></td></tr><tr data-group="dart" data-connection="pooled"><th scope="row" title="postgres Pool">postgres Pool</th><td title="postgres Pool · Settings only · Username · No qualifying test"><span class="untested" role="img" aria-label="postgres Pool · Settings only · Username · No qualifying test">—</span></td><td title="postgres Pool · Settings only · Password · No qualifying test"><span class="untested" role="img" aria-label="postgres Pool · Settings only · Password · No qualifying test">—</span></td><td title="postgres Pool · Settings only · Certificate · All failed"><a class="fails" href="../../matrix/?driver=dart-postgres&amp;mode=postgres-pool&amp;rotation=certificate&amp;category=connection-configuration" aria-label="postgres Pool · Settings only · Certificate · All failed">✕</a></td><td title="postgres Pool · Settings only · Server CA · All failed"><a class="fails" href="../../matrix/?driver=dart-postgres&amp;mode=postgres-pool&amp;rotation=server-ca&amp;category=connection-configuration" aria-label="postgres Pool · Settings only · Server CA · All failed">✕</a></td><td title="postgres Pool · Application code · Username · All passed"><a class="works" href="../../matrix/?driver=dart-postgres&amp;mode=postgres-pool&amp;rotation=username&amp;q=application-code" aria-label="postgres Pool · Application code · Username · All passed">✓</a></td><td title="postgres Pool · Application code · Password · All passed"><a class="works" href="../../matrix/?driver=dart-postgres&amp;mode=postgres-pool&amp;rotation=password&amp;q=application-code" aria-label="postgres Pool · Application code · Password · All passed">✓</a></td><td title="postgres Pool · Application code · Certificate · All passed"><a class="works" href="../../matrix/?driver=dart-postgres&amp;mode=postgres-pool&amp;rotation=certificate&amp;q=application-code" aria-label="postgres Pool · Application code · Certificate · All passed">✓</a></td><td title="postgres Pool · Application code · Server CA · No qualifying test"><span class="untested" role="img" aria-label="postgres Pool · Application code · Server CA · No qualifying test">—</span></td></tr></tbody>
     </table>
-    <figcaption>Settings only assumes the app loads its settings once at startup. The driver must pick up the change through the original reference on a new connection.<br>
-      <span class="tested">✓</span> Working example in the matrix.
-      <span class="assumed">✓</span> Assumed for direct connections with application code.
-      <span class="unproven">✕</span> No working example in the matrix, including untested cases.</figcaption>
+    <figcaption><span><b class="works">✓</b> All passed</span> <span><b class="mixed">●</b> Mixed results</span> <span><b class="fails">✕</b> All failed</span> <span><b class="untested">—</b> No qualifying test</span><br>
+      Select a result to see the tests. Settings only assumes the app loads its settings once at startup. <a href="#direct-inputs">Direct connections with application code</a> are assumed to work and aren’t tested separately.</figcaption>
   </figure>
-  <p class="lead">postgres 3.7.2 · Dart 3.14.4</p>
+
   <div class="contents">
     <nav aria-labelledby="contents-title">
       <strong id="contents-title">On this page</strong>
-      <ol><li><a href="#interfaces">Connection interfaces</a></li><li><a href="#rotation">Rotation results</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li><li><a href="#live-reload">Live reload</a></li><li><a href="#app-credentials">Rotating credentials in application code</a></li></ol>
+      <ol><li><a href="#interfaces">API test coverage</a></li><li><a href="#escaping">Quoting and escaping</a></li><li><a href="#lengths">Password length at first login</a></li></ol>
     </nav>
   </div>
 
-  <h2 id="interfaces">Connection interfaces</h2>
-  <p>A connection interface is how an app asks a driver or pool for a connection to Postgres.</p>
-  <p><code>Connection.openFromUrl / Pool.withUrl</code></p>
+  <section class="api-coverage app-providers">
+    <h2 id="interfaces">API test coverage</h2>
+    <p><a class="api-docs" href="https://pub.dev/documentation/postgres/latest/postgres/Pool-class.html">Driver API documentation ↗</a> ·
+      <a href="../../guide/#callbacks">How these APIs work</a></p>
+    <p class="versions">postgres 3.7.2 · Dart 3.14.4</p>
+    <p>Each column lists everything tested, including failed rotations. Select an input or pool to see the combinations and results.</p>
+    <h3>Connection configuration</h3>
 
-  <dl class="choices"><dt>URI<small>String</small></dt><dd><div>By reference · <a href="#direct-dart-cert">Cert + key paths</a>, <a href="#direct-dart-trust">Root CA path</a></div><div>By value · <a href="#direct-dart-startup">Inline password</a>, <a href="#direct-dart-startup-user">Inline user</a></div></dd></dl>
-  <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
+    <table class="api-table" aria-label="Function or property"><thead><tr>
+      <th scope="col">Function or property</th><th scope="col">Input types</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=dart-postgres&amp;category=connection-configuration&amp;channel=func%3A%20Connection.openFromUrl()"><code>Connection.openFromUrl()</code></a></td>
+        <td>URL</td>
+        <td><a href="../../matrix/?driver=dart-postgres&amp;category=connection-configuration&amp;channel=func%3A%20Connection.openFromUrl()&amp;mode=direct">Direct</a></td>
+        <td class="tested-credentials">Client cert, Server CA</td></tr><tr><td><a href="../../matrix/?driver=dart-postgres&amp;category=connection-configuration&amp;channel=func%3A%20Pool.withUrl()"><code>Pool.withUrl()</code></a></td>
+        <td>URL</td>
+        <td><a href="../../matrix/?driver=dart-postgres&amp;category=connection-configuration&amp;channel=func%3A%20Pool.withUrl()&amp;mode=postgres-pool">postgres Pool</a></td>
+        <td class="tested-credentials">Client cert, Server CA</td></tr></tbody></table><div class="callback-list" id="app-credentials"><h3 data-kind="supply"><svg class="api-symbol" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><title>Credential callback</title><path d="M11 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0h10v4m-4-4v3"/></svg> Credential callback</h3>
+      <table class="api-table" aria-label="Function or property"><thead><tr>
+      <th scope="col">Function or property</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=dart-postgres&amp;category=credential-callback&amp;channel=func%3A%20Pool.withSelector()"><code>Pool.withSelector()</code></a></td>
+
+        <td><a href="../../matrix/?driver=dart-postgres&amp;category=credential-callback&amp;channel=func%3A%20Pool.withSelector()&amp;mode=postgres-pool">postgres Pool</a></td>
+        <td class="tested-credentials">Username, Password</td></tr></tbody></table><h3 data-kind="checkout"><svg class="api-symbol" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><title>Connection pool checkout arguments</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 10l8.5-8.5H15M22.5 1.5V9"/></svg> Connection pool checkout arguments</h3>
+      <table class="api-table" aria-label="Function or property"><thead><tr>
+      <th scope="col">Function or property</th>
+      <th scope="col">Pool config</th><th scope="col">Rotates</th></tr></thead><tbody><tr><td><a href="../../matrix/?driver=dart-postgres&amp;category=connection-pool-checkout-arguments&amp;channel=func%3A%20Pool.withConnection()"><code>Pool.withConnection()</code></a></td>
+
+        <td><a href="../../matrix/?driver=dart-postgres&amp;category=connection-pool-checkout-arguments&amp;channel=func%3A%20Pool.withConnection()&amp;mode=postgres-pool">postgres Pool</a></td>
+        <td class="tested-credentials">Client cert</td></tr></tbody></table></div>
+    <p><a href="../../matrix/?q=application-code&amp;driver=dart-postgres">Compare application code tests →</a></p>
+    <p id="direct-inputs"><strong>Direct connections with application code.</strong>
+      The app opens a connection when it needs one and closes it when done.
+      Each time, it can supply the current username and password and build a fresh TLS context
+      with the current client certificate, private key and server CA.
+      We don’t test each combination individually.</p>
+    <details class="input-checks length-replay"><summary>Supporting tests and startup controls</summary>
+          <p><code>Connection.openFromUrl / Pool.withUrl</code></p>
+
           <div class="record"><details id="direct-dart-startup" class="observation" data-mode="direct">
    <summary><span>Inline password<small><span class="trial-mode">Direct</span>URI</small></span></summary>
    <div class="record">
@@ -131,68 +162,24 @@
     <div class="replay"><code>CASES=&quot;pooled-dart-startup-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
    </div>
   </details></div></details>
-  <h2 id="rotation">Rotation results</h2>
-  <div id="observations">
-    <div class="mode-picker" role="group" aria-label="Connection mode" hidden>
-      <label><select aria-label="Connection mode"><option value="">All connection modes</option><option value="direct">Direct</option><option value="postgres-pool">postgres Pool</option></select></label>
-      <button type="button" value="" aria-pressed="true">All</button>
-      <button type="button" value="direct" aria-pressed="false">Direct</button><button type="button" value="postgres-pool" aria-pressed="false">postgres Pool</button>
-    </div>
-    <section class="result-field"><h3 id="certificate">Certificate</h3><div class="trial-group" data-label="Direct"><details id="direct-dart-cert" class="observation" data-mode="direct">
-   <summary><span>Cert + key paths<small><span class="trial-mode">Direct</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The server saw the client certificate change from serial 101 to 202. </p>
-
-    <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
-    <div class="proof-links"><a href="#direct-dart-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.dart">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L490-L503">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-dart-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="postgres Pool"><details id="pooled-dart-cert" class="observation" data-mode="postgres-pool">
-   <summary><span>Cert + key paths<small><span class="trial-mode">postgres Pool</span>URI</small></span><span class="state warn">Restart/reload required</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The pool reused the original SecurityContext. Supply a new context on checkout.  <a href="#provider-dart-cert">Working example</a></p>
-
-    <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key&amp;max_connection_count=2</code></pre>
-    <div class="proof-links"><a href="#pooled-dart-cert">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.dart">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L490-L503">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-dart-cert&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></section><section class="result-field"><h3 id="server-ca">Server CA</h3><div class="trial-group" data-label="Direct"><details id="direct-dart-trust" class="observation" data-mode="direct">
-   <summary><span>Root CA path<small><span class="trial-mode">Direct</span>URI</small></span><span class="state fresh">Automatic rotation</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The new session verified the server using the replacement root. </p>
-
-    <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key</code></pre>
-    <div class="proof-links"><a href="#direct-dart-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.dart">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L490-L503">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;direct-dart-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div><div class="trial-group" data-label="postgres Pool"><details id="pooled-dart-trust" class="observation" data-mode="postgres-pool">
-   <summary><span>Root CA path<small><span class="trial-mode">postgres Pool</span>URI</small></span><span class="state warn">Restart/reload required</span></summary>
-   <div class="record">
-    <p><strong>By reference.</strong> The pool reused the original SecurityContext. Supply a new context on checkout. </p>
-
-    <pre><code>postgresql://reader@127.0.0.1:5432/postgres?sslmode=verify-full&amp;sslrootcert=root.crt&amp;sslcert=client.crt&amp;sslkey=client.key&amp;max_connection_count=2</code></pre>
-    <div class="proof-links"><a href="#pooled-dart-trust">Permalink</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.dart">Test source ↗</a><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/cases.json#L490-L503">Definition ↗</a><time>2026-12-28</time></div>
-    <div class="replay"><code>CASES=&quot;pooled-dart-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-   </div>
-  </details></div></section>
-  </div>
-  <details class="length-replay additional-tests"><summary>Additional application examples and replay commands</summary>
-      <div class="record"><div data-proof="direct-dart-login-user" data-field="username"
+    <details class="length-replay additional-tests"><summary>Additional application examples and replay commands</summary>
+      <div class="record"><div id="direct-dart-login-user" data-proof="direct-dart-login-user" data-field="username"
         data-group="dart" data-connection="direct" data-kind="reload">
       <p><strong>Direct · Username</strong> · Connection.open · Reread login
         <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.dart">Tested code ↗</a></p>
       <div class="replay"><code>CASES=&quot;direct-dart-login-user&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-    </div><div data-proof="direct-dart-login" data-field="password"
+    </div><div id="direct-dart-login" data-proof="direct-dart-login" data-field="password"
         data-group="dart" data-connection="direct" data-kind="reload">
       <p><strong>Direct · Password</strong> · Connection.open · Reread login
         <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.dart">Tested code ↗</a></p>
       <div class="replay"><code>CASES=&quot;direct-dart-login&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
-    </div><div data-proof="pooled-dart-reload-trust" data-field="trust"
+    </div><div id="pooled-dart-reload-trust" data-proof="pooled-dart-reload-trust" data-field="trust"
         data-group="dart" data-connection="pooled" data-kind="reload">
       <p><strong>postgres Pool · Server CA</strong> · Rebuild SecurityContext on checkout
         <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.dart">Tested code ↗</a></p>
       <div class="replay"><code>CASES=&quot;pooled-dart-reload-trust&quot; docker buildx bake test</code><button class="copy">Copy command</button></div>
     </div></div></details>
+  </section>
 
   <section class="escaping">
     <h2 id="escaping">Quoting and escaping</h2>
@@ -200,64 +187,13 @@
       the password once. For <code>a&amp;b+</code>, write <code>password=a%26b%2B</code>.</p>
   </section>
   <h2 id="lengths">Password length at first login</h2>
-  <div class="sizes"><div class="limit-group"><strong>≥ 1,048,576 bytes</strong><dl><dt>Connection.open · Reread login</dt><dd><a data-measurement="direct-dart-login" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.dart">Direct</a></dd><dt>Pool.withSelector · Reread login</dt><dd><a data-measurement="pooled-dart-login" href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.dart">postgres Pool</a></dd><dt>Connection.openFromUrl · Password in URL</dt><dd><a data-measurement="direct-dart-startup" href="#direct-dart-startup">Direct</a></dd><dt>Pool.withUrl · Password in URL</dt><dd><a data-measurement="pooled-dart-startup" href="#pooled-dart-startup">postgres Pool</a></dd></dl></div>
+  <div class="sizes"><div class="limit-group"><strong>≥ 1,048,576 bytes</strong><ul><li>Connection.open · Reread login — <span data-measurement="direct-dart-login">Direct</span></li><li>Pool.withSelector · Reread login — <span data-measurement="pooled-dart-login">postgres Pool</span></li><li>Connection.openFromUrl · Password in URL — <span data-measurement="direct-dart-startup">Direct</span></li><li>Pool.withUrl · Password in URL — <span data-measurement="pooled-dart-startup">postgres Pool</span></li></ul></div>
     <p class="size-note">≥ marks the largest size tested successfully. <a href="../../about/#lengths">How I measured length</a></p>
     <details class="length-replay"><summary>Measurements and test commands</summary>
       <div class="record"><div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/length-results.json">Catalog · 2026-12-28</a></div>
         <div class="replay"><code>CASES=&quot;direct-dart-login pooled-dart-login direct-dart-startup pooled-dart-startup&quot; docker buildx bake lengths</code><button class="copy">Copy command</button></div>
       </div>
     </details></div>
-  <section class="reload">
-    <h2 id="live-reload">Live reload</h2>
-    <p>For a changing <a href="#pooled-dart-startup-user">username</a> or
-          <a href="#pooled-dart-startup">password</a>, build an <code>Endpoint</code>
-          from the current pair in <code>login(port)</code>. Use <code>Connection.open(login(port), settings: options())</code>
-          directly or supply a <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.dart">pool selector</a>.</p>
-        <pre><code>Pool.withSelector((_) =&gt; EndpointSelection(endpoint: login(port)), settings: settings)</code></pre>
-        <p>Direct URL connections already read the <a href="#direct-dart-cert">TLS files</a>.
-          For a pooled <a href="#pooled-dart-cert">certificate</a> or
-          <a href="#pooled-dart-trust">CA</a> change, pass
-          <code>settings: settings()</code> to <code>pool.withConnection</code>.
-          The <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.dart">TLS example</a>
-          builds a fresh <code>SecurityContext</code> and keeps <code>SslMode.verifyFull</code>.</p>
-  </section>
-  <section class="app-providers">
-    <h2 id="app-credentials">Rotating credentials in application code</h2>
-    <div class="callback-list">
-    <p><a class="api-docs" href="https://pub.dev/documentation/postgres/latest/postgres/Pool-class.html">Driver API documentation ↗</a> ·
-    <a href="../../guide/#callbacks">How these APIs work</a></p>
-    <p>Select a function or setting to see the tested configuration or source code.</p><strong>Credential callback</strong><ul data-kind="supply"><li><svg class="api-symbol" role="img" aria-label="Credential callback" viewBox="0 0 24 24" width="18" height="18"><title>Credential callback</title><path d="M11 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0h10v4m-4-4v3"/></svg> <a href="#provider-dart-password"><code>Pool.withSelector</code></a> · postgres Pool</li></ul><strong>Connection pool checkout arguments</strong><ul data-kind="checkout"><li><svg class="api-symbol" role="img" aria-label="Connection pool checkout arguments" viewBox="0 0 24 24" width="18" height="18"><title>Connection pool checkout arguments</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 10l8.5-8.5H15M22.5 1.5V9"/></svg> <a href="#provider-dart-cert"><code>Pool.withConnection</code></a> · postgres Pool</li></ul>
-  </div>
-    <p>These tests show how your code can supply a new login, client identity or server CA
-      when a pool opens a new connection.
-      <a href="../../matrix/?controls=application-code&amp;driver=dart-postgres">Compare results</a></p>
-    <section class="app-pool"><h3>postgres Pool</h3><div class="app-config">
-        <code>Pool.with<wbr>Connection</code>
-        <div class="app-fields"><a id="provider-dart-cert" href="#provider-dart-cert" data-outcome="fresh" class="app-field fresh" aria-label="postgres Pool · Certificate · Refreshed">✓ Certificate<small>Refreshed</small></a></div>
-        <p>Create a new SecurityContext from the current key pair when supplying connection settings.</p>
-        <details class="length-replay"><summary>Example and evidence</summary>
-        <pre><code>pool.withConnection(report, settings: settings())</code></pre>
-        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.dart">Tested code ↗</a>
-          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/other/results.json">Results · 2026-12-28</a>
-        </div>
-        <div class="replay"><code>CASES=&quot;other&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
-      </div><div class="app-config">
-        <code>Pool.with<wbr>Selector</code>
-        <div class="app-fields"><a id="provider-dart-username" href="#provider-dart-username" data-outcome="fresh" class="app-field fresh" aria-label="postgres Pool · Username · Refreshed">✓ Username<small>Refreshed</small></a><a id="provider-dart-password" href="#provider-dart-password" data-outcome="fresh" class="app-field fresh" aria-label="postgres Pool · Password · Refreshed">✓ Password<small>Refreshed</small></a></div>
-        <p>Read the current login in the endpoint selector.</p>
-        <details class="length-replay"><summary>Example and evidence</summary>
-        <pre><code>Pool.withSelector((_) =&gt; EndpointSelection(endpoint: login(port)), settings: settings)</code></pre>
-        <div class="proof-links"><a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extra/rotation.dart">Tested code ↗</a>
-          <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/other/results.json">Results · 2026-12-28</a>
-        </div>
-        <div class="replay"><code>CASES=&quot;other&quot; docker buildx bake extensions</code><button class="copy">Copy command</button></div></details>
-      </div></section>
-    <p id="direct-inputs"><strong>Direct connections with application code.</strong>
-      The app opens a connection when it needs one and closes it when done.
-      Each time, it can supply the current username and password and build a fresh TLS context
-      with the current client certificate, private key and server CA.
-      Blue checks indicate assumed support. We don’t test each combination individually.</p>
-  </section>
   <div class="proof-links">
     <a href="../../guide/#live-reload">Restart or reload</a>
     <a href="../../helpers/#delivery">Helper design requirements</a>

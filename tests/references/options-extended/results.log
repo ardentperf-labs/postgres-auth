@@ -1,0 +1,97 @@
+postgres 19.0
+direct-amp-cert env => fresh
+pooled-amp-cert env => fresh
+direct-amp-trust env old CA => untrusted
+direct-amp-trust env => fresh
+pooled-amp-trust env old CA => untrusted
+pooled-amp-trust env => fresh
+direct-amp-pass env => fresh
+pooled-amp-pass env => fresh
+direct-amp-service env => fresh
+pooled-amp-service env => fresh
+direct-amp-service-user env => fresh
+pooled-amp-service-user env => fresh
+Amp semicolon passfile => omitted
+Amp semicolon service => omitted
+Amp semicolon servicefile => omitted
+Amp semicolon sslcert => omitted
+Amp semicolon sslkey => omitted
+Amp semicolon sslrootcert => omitted
+Amp semicolon sslcapath => omitted
+Amp space passfile => omitted
+Amp space service => omitted
+Amp space servicefile => omitted
+Amp space sslcert => omitted
+Amp space sslkey => omitted
+Amp space sslrootcert => omitted
+Amp space sslcapath => omitted
+Amp URI => Trailing characters in connection string
+deadpool_postgres Config.url DSN passfile => UnknownOption
+deadpool_postgres Config.url DSN service => UnknownOption
+deadpool_postgres Config.url DSN servicefile => UnknownOption
+deadpool_postgres Config.url DSN sslcert => UnknownOption
+deadpool_postgres Config.url DSN sslkey => UnknownOption
+deadpool_postgres Config.url DSN sslrootcert => UnknownOption
+deadpool_postgres Config.url DSN sslcapath => UnknownOption
+deadpool_postgres Config.url URI passfile => UnknownOption
+deadpool_postgres Config.url URI service => UnknownOption
+deadpool_postgres Config.url URI servicefile => UnknownOption
+deadpool_postgres Config.url URI sslcert => UnknownOption
+deadpool_postgres Config.url URI sslkey => UnknownOption
+deadpool_postgres Config.url URI sslrootcert => UnknownOption
+deadpool_postgres Config.url URI sslcapath => UnknownOption
+postgres 19.0
+uri-file direct-pgjl-trust old CA pid=620 serial=101 => untrusted
+uri-file direct-pgjl-trust new CA pid=633 serial=101 pid=633 serial=101 pid=636 serial=101 => fresh
+uri-file pooled-pgjl-trust old CA pid=647 serial=101 => untrusted
+uri-file pooled-pgjl-trust new CA pid=660 serial=101 pid=660 serial=101 pid=663 serial=101 => fresh
+postgres 19.0
+keyword-file direct-pgjl-trust old CA pid=714 serial=101 => untrusted
+keyword-file direct-pgjl-trust new CA pid=727 serial=101 pid=727 serial=101 pid=730 serial=101 => fresh
+keyword-file pooled-pgjl-trust old CA pid=741 serial=101 => untrusted
+keyword-file pooled-pgjl-trust new CA pid=754 serial=101 pid=754 serial=101 pid=757 serial=101 => fresh
+postgres 19.0
+uri-dir direct-pgjl-trust old CA pid=808 serial=101 => untrusted
+uri-dir direct-pgjl-trust new CA pid=821 serial=101 pid=821 serial=101 pid=824 serial=101 => fresh
+uri-dir pooled-pgjl-trust old CA pid=835 serial=101 => untrusted
+uri-dir pooled-pgjl-trust new CA pid=848 serial=101 pid=848 serial=101 pid=851 serial=101 => fresh
+postgres 19.0
+keyword-dir direct-pgjl-trust old CA pid=902 serial=101 => untrusted
+keyword-dir direct-pgjl-trust new CA pid=915 serial=101 pid=915 serial=101 pid=918 serial=101 => fresh
+keyword-dir pooled-pgjl-trust old CA pid=929 serial=101 => untrusted
+keyword-dir pooled-pgjl-trust new CA pid=942 serial=101 pid=942 serial=101 pid=945 serial=101 => fresh
+postgres 19.0
+uri-rootdir direct-pgjl-trust old CA pid=996 serial=101 => untrusted
+uri-rootdir direct-pgjl-trust new CA pid=1009 serial=101 pid=1009 serial=101 pid=1012 serial=101 => fresh
+uri-rootdir pooled-pgjl-trust old CA pid=1023 serial=101 => untrusted
+uri-rootdir pooled-pgjl-trust new CA pid=1036 serial=101 pid=1036 serial=101 pid=1039 serial=101 => fresh
+postgres 19.0
+keyword-rootdir direct-pgjl-trust old CA pid=1090 serial=101 => untrusted
+keyword-rootdir direct-pgjl-trust new CA pid=1103 serial=101 pid=1103 serial=101 pid=1106 serial=101 => fresh
+keyword-rootdir pooled-pgjl-trust old CA pid=1117 serial=101 => untrusted
+keyword-rootdir pooled-pgjl-trust new CA pid=1130 serial=101 pid=1130 serial=101 pid=1133 serial=101 => fresh
+postgres 19.0
+zig-file direct-pgzig-trust old CA pid=1177 serial=None => untrusted
+zig-file direct-pgzig-trust new CA pid=1183 serial=None pid=1183 serial=None pid=1186 serial=None => fresh
+zig-file pooled-pgzig-trust old CA pid=1191 serial=None => untrusted
+zig-file pooled-pgzig-trust new CA pid=1200 serial=None pid=1200 serial=None pid=1203 serial=None => fresh
+postgres 19.0
+zig-dir direct-pgzig-trust old CA pid=1247 serial=None => untrusted
+zig-dir direct-pgzig-trust new CA pid=1253 serial=None pid=1253 serial=None pid=1256 serial=None => fresh
+zig-dir pooled-pgzig-trust old CA pid=1261 serial=None => untrusted
+zig-dir pooled-pgzig-trust new CA pid=1269 serial=None pid=1269 serial=None pid=1272 serial=None => fresh
+postgres 19.0
+lua direct-moon-cert pid=1316 serial=101 pid=1316 serial=101 pid=1317 serial=202 => fresh
+lua pooled-moon-cert pid=1319 serial=101 pid=1319 serial=101 pid=1320 serial=202 => fresh
+lua direct-moon-trust old CA pid=1322 serial=101 => untrusted
+lua direct-moon-trust new CA pid=1328 serial=101 pid=1328 serial=101 pid=1331 serial=101 => fresh
+lua pooled-moon-trust old CA pid=1335 serial=101 => untrusted
+lua pooled-moon-trust new CA pid=1341 serial=101 pid=1341 serial=101 pid=1344 serial=101 => fresh
+Postgres.jl DSN passfile => ArgumentError
+Postgres.jl DSN service => ArgumentError
+Postgres.jl DSN servicefile => ArgumentError
+Postgres.jl DSN sslpassword => ArgumentError
+Postgres.jl URI passfile => ArgumentError
+Postgres.jl URI service => ArgumentError
+Postgres.jl URI servicefile => ArgumentError
+Postgres.jl URI sslpassword => ArgumentError
