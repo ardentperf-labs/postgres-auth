@@ -532,16 +532,16 @@ function writePage(route, title, description, content) {
   const themeIcons = ["light", "dark", "system"]
     .map((name) => `<template id="icon-${name}">${icon(name)}</template>`)
     .join("");
-  const header = template("header", { navigation }).replace(
+  const license = `<a class="site-license" href="@/about/#license" aria-label="CC BY 4.0 — website content and code licenses"><img src="@/assets/cc-cc.svg" width="18" height="18" alt=""><img src="@/assets/cc-by.svg" width="18" height="18" alt="">CC BY 4.0</a>`;
+  const header = template("header", { navigation, license }).replace(
     `href="@/${name}/"`,
     `aria-current="page" href="@/${name}/"`,
   );
-  const license = `<a class="site-license" href="@/about/#license" aria-label="CC BY 4.0 — website content and code licenses"><img src="@/assets/cc-cc.svg" width="18" height="18" alt=""><img src="@/assets/cc-by.svg" width="18" height="18" alt="">CC BY 4.0</a>`;
   const body = route
     ? `<a href="#content" class="skip">Skip to content</a>
  ${header}${themeIcons}<main id="content">${content}</main>
- <footer class="wrap">${navigation}${license}</footer>`
-    : read("ink") + `<main>${content}${license}</main>`;
+ <footer class="wrap">${navigation}</footer>`
+    : read("ink") + `<main>${content}</main>`;
   const html = `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">

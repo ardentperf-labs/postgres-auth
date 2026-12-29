@@ -110,6 +110,10 @@ header {
   background: var(--surface);
 }
 .site-feedback {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
   margin: 0;
   padding: 12px calc((100% - var(--wrap-width)) / 2) 0;
   border-top: 1px solid var(--line);
@@ -119,7 +123,11 @@ header {
   text-align: right;
   text-wrap: balance;
 }
-.site-feedback a {
+.site-feedback .site-license {
+  border-inline-start: 1px solid var(--line);
+  padding-inline-start: 12px;
+}
+.site-feedback span a {
   color: var(--teal);
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -459,16 +467,6 @@ footer {
 }
 .site-license img:last-of-type {
   margin-right: 2px;
-}
-body[data-route="home"] .site-license {
-  position: absolute;
-  bottom: 1dvh;
-  right: 2vw;
-  padding: 3px 6px;
-  border-radius: 5px;
-  background: #062c32;
-  color: #fff;
-  font-size: 12px;
 }
 .site-license:hover {
   text-decoration: underline;
