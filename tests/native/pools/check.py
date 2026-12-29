@@ -25,7 +25,7 @@ QUERY = "select pg_backend_pid()"
 
 
 @asynccontextmanager
-async def pool(group, dsn):
+async def pool(group, dsn, *, timeout=3):
     # Each context builds one pool. The checkout functions only query the PID.
     if group == "psy2simple":
         active = SimpleConnectionPool(1, 2, dsn)
@@ -46,7 +46,7 @@ async def pool(group, dsn):
             active.closeall()
     elif group == "psyasync":
         async with AsyncConnectionPool(
-            dsn, min_size=0, max_size=2, open=False, timeout=3
+            dsn, min_size=0, max_size=2, open=False, timeout=timeout
         ) as active:
 
             @asynccontextmanager
@@ -220,7 +220,8 @@ async def check(group, variant):
         row["sizes"] = {}
         for size in lengths.SIZES:
             lengths.publish(size)
-            async with pool(group, dsn) as checkout, checkout() as pid:
+            # SCRAM with a 1 MiB password can exceed the rotation test's deadline.
+            async with pool(group, dsn, timeout=15) as checkout, checkout() as pid:
                 assert run.identity(pid) == "app" and run.observe(pid) is None
             row["sizes"][str(size)] = "accepted"
     return row
