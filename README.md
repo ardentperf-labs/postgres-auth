@@ -76,7 +76,9 @@ For less concurrency, prefix a command with `TEST_JOBS=1`. The [catalog](tests/s
 
 The base run includes native checks, password sizes, rotation, combined inputs and credential handoff. To refresh the supplemental evidence too, run `live`, `extensions` and `spring` before the base run. Existing `bash tests/docker.sh` and `bash tests/check.sh` commands forward to Bake.
 
-The [portability workflow](.github/workflows/portability.yml) runs the smoke, native, Spring, site and UI suites on AMD64 and ARM64 Linux. To fit on hosted runners, it checks the full catalog’s Ubuntu package availability and starts the pinned SDKs without compiling every driver. On macOS and Windows it checks that Git preserves the source files byte for byte. Those jobs do not start Docker or WSL.
+The [portability workflow](.github/workflows/portability.yml) skips changes limited to Markdown files and the root license. Changes limited to `site/`, `docs/`, `assets/` and `tests/ui/` run only the site build and browser checks on AMD64 Linux. Other changes and manual runs use the full suite.
+
+The full suite runs the smoke, native, Spring, site and UI suites on AMD64 and ARM64 Linux. To fit on hosted runners, it checks the full catalog’s Ubuntu package availability and starts the pinned SDKs without compiling every driver. On macOS and Windows it checks that Git preserves the source files byte for byte. Those jobs do not start Docker or WSL.
 
 A measured incompatibility passes a regression check when it matches the expected observation. The Python pool tests cover SQLAlchemy’s synchronous and asynchronous pools, psycopg’s AsyncConnectionPool and psycopg2’s SimpleConnectionPool. The Spring test posts to the local Actuator refresh endpoint with and without `spring.cloud.refresh.extra-refreshable=dataSource`. It checks the role on a new backend while both logins remain valid.
 

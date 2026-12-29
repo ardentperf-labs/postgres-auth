@@ -2,19 +2,63 @@ name: Test portability
 
 on:
   pull_request:
+    paths-ignore: ["**/*.md", "LICENSE"]
   push:
     branches: [main]
+    paths-ignore: ["**/*.md", "LICENSE"]
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: portability-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    outputs:
+      scope: ${{ steps.classify.outputs.scope }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - id: classify
+        name: Choose test scope
+        env:
+          BEFORE: ${{ github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # Compare the entire push or PR. Default to full coverage for manual
+          # runs, unavailable history and changes outside the website.
+          scope=full
+          case "$GITHUB_EVENT_NAME" in
+            push) range="$BEFORE..$GITHUB_SHA" ;;
+            pull_request) range="$BASE...$HEAD_SHA" ;;
+            *) range="" ;;
+          esac
+          if [[ -n "$range" ]] && git diff --quiet --no-renames "$range" -- . \
+              ':!site/' ':!docs/' ':!assets/' ':!tests/ui/' ':!*.md' ':!LICENSE'; then
+            scope=website
+          fi
+          echo "scope=$scope" >> "$GITHUB_OUTPUT"
+
+  website:
+    needs: changes
+    if: needs.changes.outputs.scope == 'website'
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: website-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker buildx bake site
+      - run: docker buildx bake ui
+
   linux:
+    needs: changes
+    if: needs.changes.outputs.scope == 'full'
+    concurrency:
+      group: portability-${{ github.ref }}-${{ matrix.runner }}
+      cancel-in-progress: true
     strategy:
       fail-fast: false
       matrix:
@@ -28,6 +72,11 @@ jobs:
       - run: docker buildx bake native spring ui
 
   checkout:
+    needs: changes
+    if: needs.changes.outputs.scope == 'full'
+    concurrency:
+      group: portability-${{ github.ref }}-${{ matrix.runner }}
+      cancel-in-progress: true
     strategy:
       fail-fast: false
       matrix:
