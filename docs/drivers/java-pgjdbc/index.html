@@ -87,12 +87,12 @@
   <aside class="provider-notes pool-warning" id="idle-connections" role="note" aria-labelledby="idle-connections-title">
     <strong id="idle-connections-title">c3p0 uses a separate pool for each login pair</strong>
     <p>Frequently changing the <a href="../../matrix/?driver=java-pgjdbc#checkout-c3p0-username">username</a> or
-      <a href="../../matrix/?driver=java-pgjdbc#checkout-c3p0-password">password</a> at checkout can eliminate most of the benefits of connection pooling.
+      <a href="../../matrix/?driver=java-pgjdbc#checkout-c3p0-password">password</a> at checkout can
+      <a href="../../guide/#pool-replacement">eliminate most of the benefits</a> of connection pooling.
       In our <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/java/check.py">test</a>, three rotations left four idle
       sessions despite setting <code>maxPoolSize</code> to one per pool.</p>
     <p><code>resetPoolManager(false)</code> closed idle connections
         and the borrowed connection on return.</p>
-    <a href="../../guide/#pool-replacement">Managing multiple pools</a>
   </aside>
   <div class="contents">
     <nav aria-labelledby="contents-title">

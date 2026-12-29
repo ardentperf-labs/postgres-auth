@@ -35,11 +35,11 @@ function idleWarning(id) {
   <aside class="provider-notes pool-warning" id="idle-connections" role="note" aria-labelledby="idle-connections-title">
     <strong id="idle-connections-title">${pool.name} uses a separate pool for each login pair</strong>
     <p>Frequently changing the <a href="#${pool.checkout}-username">username</a> or
-      <a href="#${pool.checkout}-password">password</a> at checkout can eliminate most of the benefits of connection pooling.
+      <a href="#${pool.checkout}-password">password</a> at checkout can
+      <a href="@/guide/#pool-replacement">eliminate most of the benefits</a> of connection pooling.
       In our <a href="${repo}extensions/${pool.test}">test</a>, three rotations left four idle
       sessions despite setting <code>${pool.limit}</code> to one per pool.</p>
     <p>${pool.cleanup}</p>
-    <a href="@/guide/#pool-replacement">Managing multiple pools</a>
   </aside>`;
 }
 

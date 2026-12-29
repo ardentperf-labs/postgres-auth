@@ -83,12 +83,12 @@
   <aside class="provider-notes pool-warning" id="idle-connections" role="note" aria-labelledby="idle-connections-title">
     <strong id="idle-connections-title">Postmodern uses a separate pool for each login pair</strong>
     <p>Frequently changing the <a href="../../matrix/?driver=common-lisp-cl-postgres#provider-lisp-username">username</a> or
-      <a href="../../matrix/?driver=common-lisp-cl-postgres#provider-lisp-password">password</a> at checkout can eliminate most of the benefits of connection pooling.
+      <a href="../../matrix/?driver=common-lisp-cl-postgres#provider-lisp-password">password</a> at checkout can
+      <a href="../../guide/#pool-replacement">eliminate most of the benefits</a> of connection pooling.
       In our <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/other/idle.py">test</a>, three rotations left four idle
       sessions despite setting <code>*max-pool-size*</code> to one per pool.</p>
     <p><code>postmodern:clear-connection-pool</code> clears idle connections across all pools
         in the process. Run it again after borrowed connections return.</p>
-    <a href="../../guide/#pool-replacement">Managing multiple pools</a>
   </aside>
   <div class="contents">
     <nav aria-labelledby="contents-title">
