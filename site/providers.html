@@ -29,26 +29,26 @@
           <th scope="row"><a href="https://docs.akeyless.io/docs/create-dynamic-secret-to-sql-db"><img src="@/assets/providers/akeyless.png" width="18" height="18" alt="">Akeyless</a><small>PostgreSQL dynamic secrets</small></th>
           <td><a href="https://docs.akeyless.io/reference/dynamicsecretcreatepostgresql">1 hour</a></td>
           <td>—</td>
-          <td>New per lease</td>
+          <td>New per lease <a href="#lease-note" aria-label="Note 1 on dynamic logins">[1]</a></td>
           <td>Revocation SQL<small>The example ends sessions and drops the user</small></td>
         </tr>
         <tr id="alibaba">
           <th scope="row"><a href="https://www.alibabacloud.com/help/en/kms/key-management-service/user-guide/manage-and-use-apsaradb-rds-secrets"><img src="@/assets/providers/alibaba.png" width="18" height="18" alt="">Alibaba Cloud KMS</a><small>ApsaraDB RDS · Single account</small></th>
           <td>Rotation every 6 hours to 365 days</td>
-          <td><a href="https://www.alibabacloud.com/help/en/kms/key-management-service/developer-reference/kms-agent-overview">KMS Agent</a><small>5-minute cache by default</small></td>
+          <td><a href="https://www.alibabacloud.com/help/en/kms/key-management-service/developer-reference/kms-agent-overview">KMS Agent</a> <a href="#alibaba-retrieval" aria-label="Note 2 on Alibaba Cloud KMS">[2]</a><small>5-minute cache by default</small></td>
           <td>Same</td>
           <td>KMS resets the password<small>New logins can briefly fail during the switch</small></td>
         </tr>
         <tr id="alibaba-dual">
           <th scope="row"><a href="https://www.alibabacloud.com/help/en/kms/key-management-service/user-guide/manage-and-use-apsaradb-rds-secrets"><img src="@/assets/providers/alibaba.png" width="18" height="18" alt="">Alibaba Cloud KMS</a><small>ApsaraDB RDS or <a href="https://www.alibabacloud.com/help/en/kms/key-management-service/user-guide/apsaradb-polardb-secrets">PolarDB</a> · Dual accounts</small></th>
           <td>Rotation every 6 hours to 365 days<small>At 6-hour intervals, each password lasts about 12 hours if rotations run on time</small></td>
-          <td><a href="https://www.alibabacloud.com/help/en/kms/key-management-service/developer-reference/kms-agent-overview">KMS Agent</a><small>5-minute cache by default</small></td>
-          <td>Alternates between two users<small><a href="#alibaba-retrieval">Fetch both fields together</a></small></td>
+          <td><a href="https://www.alibabacloud.com/help/en/kms/key-management-service/developer-reference/kms-agent-overview">KMS Agent</a> <a href="#alibaba-retrieval" aria-label="Note 2 on Alibaba Cloud KMS">[2]</a><small>5-minute cache by default</small></td>
+          <td>Alternates between two users</td>
           <td>KMS resets each account’s password every other rotation</td>
         </tr>
         <tr id="aws-private-ca">
           <th scope="row"><a href="https://docs.aws.amazon.com/privateca/latest/userguide/PcaKubernetes-get-started.html"><img src="@/assets/providers/aws.svg" width="18" height="18" alt="">AWS Private CA</a>
-            <small>Client certificate<a href="#certificate-note" aria-label="Postgres certificate authentication note">†</a> via <a href="@/helpers/#cert-manager">cert-manager</a></small></th>
+            <small>Client certificate <a href="#certificate-note" aria-label="Note 3 on client certificates">[3]</a> via <a href="@/helpers/#cert-manager">cert-manager</a></small></th>
           <td><a href="https://cert-manager.io/docs/usage/certificate/">90 days requested</a></td>
           <td>—</td>
           <td>Same</td>
@@ -58,7 +58,7 @@
           <th scope="row"><a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html"><img src="@/assets/providers/aws.svg" width="18" height="18" alt="">AWS RDS</a> / <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/UsingWithRDS.IAMDBAuth.html">Aurora</a><small>IAM</small></th>
           <td>15 minutes</td>
           <td><a href="https://github.com/aws/aws-sdk-go-v2/blob/main/feature/rds/auth/connect.go">Locally signed tokens</a><small>Requires current AWS credentials</small></td>
-          <td>Same</td>
+          <td>Same <a href="#username-note" aria-label="Note 4 on stable usernames">[4]</a></td>
           <td>Token expiry check</td>
         </tr>
         <tr>
@@ -99,7 +99,7 @@
         </tr>
         <tr id="cert-manager">
           <th scope="row"><a href="https://cert-manager.io/docs/configuration/ca/"><img src="@/assets/providers/cert-manager.svg" width="18" height="18" alt="">cert-manager</a>
-            <small>CA issuer · Client certificate<a href="#certificate-note" aria-label="Postgres certificate authentication note">†</a></small></th>
+            <small>CA issuer · Client certificate <a href="#certificate-note" aria-label="Note 3 on client certificates">[3]</a></small></th>
           <td><a href="https://cert-manager.io/docs/usage/certificate/">90 days requested</a></td>
           <td><a href="@/helpers/#cert-manager">Kubernetes Secret</a> or <a href="@/helpers/#csi">CSI driver</a></td>
           <td>Same</td>
@@ -107,7 +107,7 @@
         </tr>
         <tr id="cnpg">
           <th scope="row"><a href="https://cloudnative-pg.io/docs/1.31/declarative_role_management/"><img src="@/assets/providers/cloudnativepg.svg" width="18" height="18" alt="">CloudNativePG</a>
-            <small>Role certificate<a href="#certificate-note" aria-label="Postgres certificate authentication note">†</a></small></th>
+            <small>Role certificate <a href="#certificate-note" aria-label="Note 3 on client certificates">[3]</a></small></th>
           <td>90 days<small>Renews 7 days before expiry</small></td>
           <td><a href="@/helpers/#cnpg">Kubernetes Secret</a><small>Certificate and key</small></td>
           <td>Same</td>
@@ -132,7 +132,7 @@
           <th scope="row"><a href="https://docs.delinea.com/online-help/devops-secrets-vault/usage/dynamic-secrets/databases/postgresql.htm"><img src="@/assets/providers/delinea.png" width="18" height="18" alt="">Delinea DevOps Secrets Vault</a><small>PostgreSQL dynamic secrets</small></th>
           <td>15 minutes minimum</td>
           <td>—</td>
-          <td>New per lease</td>
+          <td>New per lease <a href="#lease-note" aria-label="Note 1 on dynamic logins">[1]</a></td>
           <td>A running engine deletes the account</td>
         </tr>
         <tr id="edb">
@@ -144,7 +144,7 @@
         </tr>
         <tr id="freeipa">
           <th scope="row"><a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html/managing_certificates_in_idm/managing-the-validity-of-certificates-in-idm"><img src="@/assets/providers/freeipa.png" width="18" height="18" alt="">FreeIPA / Red Hat IdM</a>
-            <small>Service certificate<a href="#certificate-note" aria-label="Postgres certificate authentication note">†</a> via <a href="@/helpers/#certmonger">certmonger</a></small></th>
+            <small>Service certificate <a href="#certificate-note" aria-label="Note 3 on client certificates">[3]</a> via <a href="@/helpers/#certmonger">certmonger</a></small></th>
           <td>Set by certificate profile</td>
           <td>—</td>
           <td>Same</td>
@@ -152,7 +152,7 @@
         </tr>
         <tr id="google-ca">
           <th scope="row"><a href="https://docs.cloud.google.com/compute/docs/access/authenticate-workloads-over-mtls"><img src="@/assets/providers/googlecloud.svg" width="18" height="18" alt="">Google Cloud CA Service</a>
-            <small>Compute Engine · SPIFFE certificate<a href="#certificate-note" aria-label="Postgres certificate authentication note">†</a><a href="#spiffe-note" aria-label="SPIFFE certificate note">*</a></small></th>
+            <small>Compute Engine · SPIFFE certificate <a href="#certificate-note" aria-label="Note 3 on client certificates">[3]</a> <a href="#spiffe-note" aria-label="Note 5 on SPIFFE certificates">[5]</a></small></th>
           <td><a href="https://docs.cloud.google.com/iam/docs/reference/rest/v1/projects.locations.workloadIdentityPools">24 hours</a></td>
           <td><a href="@/helpers/#gce">Compute Engine guest agent</a><small>Certificate and key files</small></td>
           <td>Same</td>
@@ -166,7 +166,7 @@
           </th>
           <td><a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/print-access-token">1 hour</a></td>
           <td>Metadata server token cache<small><a href="https://docs.cloud.google.com/compute/docs/access/authenticate-workloads">Compute Engine</a> or <a href="https://docs.cloud.google.com/kubernetes-engine/docs/concepts/workload-identity">GKE</a></small></td>
-          <td>Same</td>
+          <td>Same <a href="#username-note" aria-label="Note 4 on stable usernames">[4]</a></td>
           <td>Token expiry check</td>
         </tr>
         <tr id="huawei">
@@ -187,14 +187,14 @@
           <th scope="row"><a href="https://cloud.ibm.com/docs/secrets-manager?topic=secrets-manager-tutorial-db-credentials-engine-icd-gen2"><img src="@/assets/providers/ibm.svg" width="18" height="18" alt="">IBM Cloud Databases</a><small>Vault Dedicated</small></th>
           <td>1 hour in IBM’s example</td>
           <td><a href="https://cloud.ibm.com/docs/secrets-manager?topic=secrets-manager-integrate-with-apps-vault-dedicated">Vault Agent</a><small><a href="https://developer.hashicorp.com/vault/docs/agent-and-proxy/agent/caching">Leased credential cache</a></small></td>
-          <td>New per lease</td>
+          <td>New per lease <a href="#lease-note" aria-label="Note 1 on dynamic logins">[1]</a></td>
           <td>Postgres <code>VALID UNTIL</code> in the example</td>
         </tr>
         <tr id="infisical">
           <th scope="row"><a href="https://infisical.com/docs/documentation/platform/dynamic-secrets/postgresql"><img src="@/assets/providers/infisical.ico" width="18" height="18" alt="">Infisical</a><small>Dynamic secrets</small></th>
           <td><a href="https://infisical.com/docs/sdks/languages/node/dynamic-secrets/create-lease">1 hour in the example</a><small>Example maximum of 24 hours</small></td>
           <td><a href="@/helpers/#infisical">Infisical Agent</a><small>Templated files</small></td>
-          <td>New per lease</td>
+          <td>New per lease <a href="#lease-note" aria-label="Note 1 on dynamic logins">[1]</a></td>
           <td>Revocation SQL<small>Use <code>VALID UNTIL</code> for database expiry</small></td>
         </tr>
         <tr id="keycloak">
@@ -206,7 +206,7 @@
         </tr>
         <tr id="pod-certificate">
           <th scope="row"><a href="https://kubernetes.io/docs/concepts/storage/projected-volumes/#podcertificate"><img src="@/assets/providers/kubernetes.svg" width="18" height="18" alt="">Kubernetes</a>
-            <small>Pod certificate<a href="#certificate-note" aria-label="Postgres certificate authentication note">†</a> · External signer</small></th>
+            <small>Pod certificate <a href="#certificate-note" aria-label="Note 3 on client certificates">[3]</a> · External signer</small></th>
           <td>Up to 24 hours<small>The signer may set a shorter lifetime</small></td>
           <td><a href="@/helpers/#pod-certificate">Kubelet</a><small>Projected certificate and key</small></td>
           <td>Same</td>
@@ -231,12 +231,12 @@
           <td><a href="https://openbao.org/docs/configuration/">32 days by default</a><small>Example role with a 1-hour lease and a 24-hour maximum</small></td>
           <td><a href="https://openbao.org/docs/agent-and-proxy/proxy/caching/">OpenBao Proxy</a><small>Leased credential cache</small>
             <a href="@/helpers/#openbao">OpenBao Agent</a><small>Templated files</small></td>
-          <td>New per lease</td>
+          <td>New per lease <a href="#lease-note" aria-label="Note 1 on dynamic logins">[1]</a></td>
           <td>Postgres <code>VALID UNTIL</code> in the example</td>
         </tr>
         <tr id="openbao-pki">
           <th scope="row"><a href="https://openbao.org/docs/secrets/pki/setup/"><img src="@/assets/providers/openbao.svg" width="18" height="18" alt="">OpenBao</a>
-            <small>PKI · Client certificate<a href="#certificate-note" aria-label="Postgres certificate authentication note">†</a></small></th>
+            <small>PKI · Client certificate <a href="#certificate-note" aria-label="Note 3 on client certificates">[3]</a></small></th>
           <td>Role or PKI engine default</td>
           <td><a href="@/helpers/#openbao">OpenBao Agent</a><small>Certificate and key files</small></td>
           <td>Same</td>
@@ -251,7 +251,7 @@
         </tr>
         <tr id="smallstep">
           <th scope="row"><a href="https://smallstep.com/docs/step-ca/certificate-authority-server-production/"><img src="@/assets/providers/smallstep.png" width="18" height="18" alt="">Smallstep</a>
-            <small>step-ca · Client certificate<a href="#certificate-note" aria-label="Postgres certificate authentication note">†</a></small></th>
+            <small>step-ca · Client certificate <a href="#certificate-note" aria-label="Note 3 on client certificates">[3]</a></small></th>
           <td>24 hours</td>
           <td><a href="@/helpers/#smallstep">Smallstep CLI</a><small>Certificate and key files</small></td>
           <td>Same</td>
@@ -279,18 +279,19 @@
           <td>SPIRE validates the JWT-SVID</td>
         </tr>
         <tr>
-          <th scope="row"><a href="https://spiffe.io/docs/latest/deploying/spire_server/"><img src="@/assets/providers/spire.svg" width="18" height="18" alt="">SPIRE</a><small>SPIFFE X.509-SVID<a href="#certificate-note" aria-label="Postgres certificate authentication note">†</a><a href="#spiffe-note" aria-label="SPIFFE certificate note">*</a></small></th>
+          <th scope="row"><a href="https://spiffe.io/docs/latest/deploying/spire_server/"><img src="@/assets/providers/spire.svg" width="18" height="18" alt="">SPIRE</a><small>SPIFFE X.509-SVID <a href="#certificate-note" aria-label="Note 3 on client certificates">[3]</a> <a href="#spiffe-note" aria-label="Note 5 on SPIFFE certificates">[5]</a></small></th>
           <td>1 hour</td>
           <td><a href="https://spiffe.io/docs/latest/spire-about/spire-concepts/">SPIRE Agent</a><small>Cached Workload API</small></td>
           <td>Same</td>
           <td>Certificate validity check</td>
         </tr>
         <tr id="supabase">
-          <th scope="row"><a href="https://supabase.com/kb/troubleshooting/permission-denied-when-deleting-the-cli_login_postgres-role-808bae"><img src="@/assets/providers/supabase.svg" width="18" height="18" alt="">Supabase</a><small><a href="https://supabase.com/docs/reference/api/v1-create-login-role">Temporary CLI login</a> for administrative tasks · <code>cli_login_postgres</code></small></th>
-          <td>Typically a few hundred seconds</td>
-          <td>—</td>
+          <th scope="row"><a href="https://supabase.com/docs/guides/integrations/vercel-marketplace#connect-with-database-token-access"><img src="@/assets/providers/supabase.svg" width="18" height="18" alt="">Supabase</a>
+            <small><a href="https://vercel.com/docs/integrations/install-an-integration/resource-tokens">Vercel OIDC resource tokens</a> (private beta) · <a href="https://supabase.com/docs/guides/platform/database-token-access">Database token access</a> (public alpha) <a href="#supabase-note" aria-label="Note 6 on Vercel workloads">[6]</a></small></th>
+          <td>Up to 15 minutes</td>
+          <td><a href="https://vercel.com/docs/integrations/install-an-integration/resource-tokens">Vercel SDK</a><small>In-memory token cache</small></td>
           <td>Same</td>
-          <td>Postgres <code>VALID UNTIL</code></td>
+          <td>Token expiry check at login</td>
         </tr>
         <tr id="tencent">
           <th scope="row"><a href="https://www.tencentcloud.com/document/product/1078/83638"><img src="@/assets/providers/tencent.ico" width="18" height="18" alt="">Tencent Cloud SSM</a><small>TencentDB for PostgreSQL</small></th>
@@ -311,12 +312,12 @@
           <td><a href="https://developer.hashicorp.com/vault/docs/troubleshoot/tune-lease-ttl">32 days by default</a><small>Example role with a 1-hour lease and a 24-hour maximum</small></td>
           <td><a href="https://developer.hashicorp.com/vault/docs/agent-and-proxy/proxy/caching">Vault Proxy</a><small>Leased credential cache</small>
             <a href="@/helpers/#vault">Vault Agent</a><small>Templated files</small></td>
-          <td>New per lease</td>
+          <td>New per lease <a href="#lease-note" aria-label="Note 1 on dynamic logins">[1]</a></td>
           <td>Postgres <code>VALID UNTIL</code> in the example</td>
         </tr>
         <tr id="vault-pki">
           <th scope="row"><a href="https://developer.hashicorp.com/vault/api-docs/secret/pki"><img src="@/assets/providers/vault.svg" width="18" height="18" alt="">Vault</a>
-            <small>PKI · Client certificate<a href="#certificate-note" aria-label="Postgres certificate authentication note">†</a></small></th>
+            <small>PKI · Client certificate <a href="#certificate-note" aria-label="Note 3 on client certificates">[3]</a></small></th>
           <td>Role or PKI engine default</td>
           <td><a href="@/helpers/#vault">Vault Agent</a><small>Certificate and key files</small></td>
           <td>Same</td>
@@ -325,20 +326,30 @@
       </tbody>
     </table>
   </div>
-  <p id="alibaba-retrieval"><strong>Alibaba Cloud KMS.</strong> A helper can keep using one secret name as the accounts alternate.
-    By default, <a href="https://www.alibabacloud.com/help/en/kms/key-management-service/developer-reference/api-kms-2016-01-20-getsecretvalue">GetSecretValue</a>
-    returns <code>AccountName</code> and <code>AccountPassword</code> together in the <code>ACSCurrent</code> version.
-    Publish them as a pair. If KMS is unreachable, the
-    <a href="https://www.alibabacloud.com/help/en/kms/key-management-service/developer-reference/kms-agent-overview">KMS Agent</a>
-    can return a stale pair by default.</p>
-  <p id="certificate-note"><strong>†</strong> For <a href="https://www.postgresql.org/docs/19/auth-pg-hba-conf.html">Postgres 19 certificate authentication</a>,
-    Postgres must trust the issuer and match the certificate’s common name or distinguished name
-    to a database role, directly or through a user map.</p>
-  <p id="spiffe-note"><strong>* SPIFFE certificates.</strong> Matching a database role directly
-    to the SPIFFE URI in a certificate is
-    <a href="https://commitfest.postgresql.org/patch/7333/">proposed for a future Postgres release</a>.</p>
-  <p>A stable username might be <code>orders_api</code> on RDS or a
-    <a href="https://docs.cloud.google.com/sql/docs/postgres/iam-logins">shortened service account email</a>
-    like <code>orders-api@shop-prod.iam</code> on Cloud SQL. Renewing a lease can keep the same
-    username. Requesting a new dynamic login generates a new one.</p>
+  <ol class="provider-notes-list">
+    <li id="lease-note"><strong>Dynamic logins.</strong> Each new lease gets a new username.
+      Renewing an existing lease can keep the same username.</li>
+    <li id="alibaba-retrieval"><strong>Alibaba Cloud KMS.</strong> A helper can keep using one secret name even when accounts alternate.
+      By default, <a href="https://www.alibabacloud.com/help/en/kms/key-management-service/developer-reference/api-kms-2016-01-20-getsecretvalue">GetSecretValue</a>
+      returns <code>AccountName</code> and <code>AccountPassword</code> together in the <code>ACSCurrent</code> version.
+      Publish them as a pair. If KMS is unreachable, the
+      <a href="https://www.alibabacloud.com/help/en/kms/key-management-service/developer-reference/kms-agent-overview">KMS Agent</a>
+      can return a stale pair by default.</li>
+    <li id="certificate-note"><strong>Client certificates.</strong> For
+      <a href="https://www.postgresql.org/docs/19/auth-pg-hba-conf.html">Postgres 19 certificate authentication</a>,
+      Postgres must trust the issuer and match the certificate’s common name or distinguished name
+      to a database role, directly or through a user map.</li>
+    <li id="username-note"><strong>Stable usernames.</strong> Examples include <code>orders_api</code> on RDS and a
+      <a href="https://docs.cloud.google.com/sql/docs/postgres/iam-logins">shortened service account email</a>
+      like <code>orders-api@shop-prod.iam</code> on Cloud SQL.</li>
+    <li id="spiffe-note"><strong>SPIFFE certificates.</strong> Matching a database role directly
+      to the SPIFFE URI in a certificate is
+      <a href="https://commitfest.postgresql.org/patch/7333/">proposed for a future Postgres release</a>.</li>
+    <li id="supabase-note"><strong>Supabase on Vercel.</strong> Check the resource’s Getting Started tab in Vercel to confirm OIDC is enabled.
+      A function exchanges its deployment’s OIDC token
+      for a resource token scoped to <code>postgres</code> or <code>supabase_read_only_user</code>.
+      The default <code>service_role</code> token only works with the Data API.
+      Use the resource token as the password over SSL. Set <code>jit=true</code> only for the shared pooler.
+      Direct connections omit it. The dedicated pooler doesn’t support token access.</li>
+  </ol>
 </article>

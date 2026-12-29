@@ -676,6 +676,15 @@ def check_static_pages(browser):
                 "supabase",
                 "vault-pki",
             } <= ids[url]
+            notes = page.locator(".provider-notes-list > li").evaluate_all(
+                "items => items.map(item => '#' + item.id)"
+            )
+            references = providers.locator('a[href^="#"]').evaluate_all(
+                "links => links.map(a => [a.hash, a.textContent])"
+            )
+            assert notes == list(dict.fromkeys(target for target, _ in references))
+            for target, marker in references:
+                assert marker == f"[{notes.index(target) + 1}]"
             assert providers.locator('a[href="#spiffe-note"]').count() == 2
             assert providers.locator('a[href$="#jwt-svid"]').count() == 1
             assert (

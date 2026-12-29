@@ -1703,6 +1703,23 @@ footer a:hover {
   font-weight: 500;
   margin-top: 3px;
 }
+#lifetimes a[href^="#"] {
+  font-size: 0.9em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.provider-notes-list {
+  max-width: 810px;
+  padding-left: 1.5em;
+  line-height: 1.65;
+}
+.provider-notes-list li {
+  margin-bottom: 12px;
+}
+.provider-notes-list li::marker {
+  font-weight: 700;
+}
+.provider-notes-list li:target,
 .resource-list tr:target {
   background: var(--green);
   scroll-margin-top: 16px;
