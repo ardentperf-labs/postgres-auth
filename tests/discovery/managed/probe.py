@@ -9,7 +9,7 @@ from pathlib import Path
 import run
 
 out = Path(os.environ["OUT"])
-jvm = "driver manager simple setters xa cpds xaset cpdsset hikari kotlin scala groovy clojure".split()
+jvm = "driver manager simple simpleclear setters xa xaclear cpds cpdsclear xaset cpdsset hikari kotlin scala groovy clojure".split()
 net = "data build slim multi builder factory connection fs vb".split()
 wrappers = "fs vb scala kotlin clojure groovy".split()
 
@@ -197,6 +197,9 @@ if __name__ == "__main__":
     routes = []
     for name in jvm + net:
         if sys.argv[1:] and name not in sys.argv[1:]:
+            continue
+        if name.endswith("clear"):
+            routes.extend((name, False, case) for case in ("pass-default", "pass-env", "pass-property"))
             continue
         cases = "pass-default cert-default trust-default trust-old".split()
         if name in jvm:

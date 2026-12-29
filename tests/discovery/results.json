@@ -1,10 +1,10 @@
 {
   "date": "2026-12-29",
   "postgres": "19.0",
-  "fingerprint": "422ff3fdd5b512ea269b303eb02450721c019390739cd9836cfc8696fb399620",
+  "fingerprint": "359e313378ef8749c32a9ae8ba8214dce96f979b0faf1a143f503532f692d8cb",
   "files": {
     "libpq": "5166a3df3bd2f8a2d15fd0796f3548ceeeffa33b2df06550f40b33faca361c4a",
-    "managed": "6ea84a675539b9b441c31dfcf157cc3d05d7b8db7947a599de59b078dac7a8c1",
+    "managed": "a8ee80dc9719661c6ccc901e3489f9708e4a5224992db9a9cec990d6d5da22aa",
     "async": "9aad49f9ee10cb6e98874710cf832a45e2adf690bcfa0cefc7eb89da42534ed2",
     "other": "61b132c049e5f9588aeb691dfb9f90cf0346e4ed5d88ff76958771256b29b677"
   }

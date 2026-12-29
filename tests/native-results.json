@@ -1,7 +1,7 @@
 {
   "date": "2026-12-29",
   "postgres": "19.0",
-  "fingerprint": "7d453dec87e823fd0505a8c8d5a5cdcdeda4f23acda04e4e5a508bd58d68a84f",
+  "fingerprint": "eb2db82226f006aa2776f29667c0ffa6dce6c81987e9dc45c2c38d41d3fd91b9",
   "cases": [
     {
       "id": "go-direct-cert",
@@ -673,6 +673,21 @@
       "suite": "jdbc"
     },
     {
+      "id": "jdbc-native-pgpool-clear-omit",
+      "group": "pgpool",
+      "connection": "pooled",
+      "method": "password",
+      "controls": "String + home",
+      "interface": "setURL() then setPassword(null)",
+      "source": "Default .pgpass",
+      "delivery": "reference",
+      "setting": "jdbc:postgresql://127.0.0.1:5432/postgres?user=app&sslmode=verify-full&sslrootcert=root.crt\nsetURL(url)\nsetPassword(null)\n# ~/.pgpass, no PGPASSFILE\n127.0.0.1:5432:postgres:app:VALUE",
+      "note": "One setPassword(null) call after setURL and before pool initialization worked across two password rotations.",
+      "result": "fresh",
+      "oldPassword": "rejected",
+      "suite": "jdbc"
+    },
+    {
       "id": "jdbc-native-pgpool-path",
       "group": "pgpool",
       "connection": "pooled",
@@ -684,6 +699,26 @@
       "setting": "jdbc:postgresql://127.0.0.1:5432/postgres?user=app&sslmode=verify-full&sslrootcert=root.crt\nPassword omitted\nPGPASSFILE=/run/db/selected\n# selected\n127.0.0.1:5432:postgres:app:VALUE",
       "note": "PGPoolingDataSource kept the password from the file after setURL.",
       "result": "rejected",
+      "oldPassword": "rejected",
+      "sizes": {
+        "8192": "accepted",
+        "65536": "accepted",
+        "1048576": "accepted"
+      },
+      "suite": "jdbc"
+    },
+    {
+      "id": "jdbc-native-pgpool-clear-path",
+      "group": "pgpool",
+      "connection": "pooled",
+      "method": "password",
+      "controls": "String + env",
+      "interface": "setURL() then setPassword(null)",
+      "source": "PGPASSFILE over home",
+      "delivery": "reference",
+      "setting": "jdbc:postgresql://127.0.0.1:5432/postgres?user=app&sslmode=verify-full&sslrootcert=root.crt\nsetURL(url)\nsetPassword(null)\nPGPASSFILE=/run/db/selected\n# selected\n127.0.0.1:5432:postgres:app:VALUE",
+      "note": "One setPassword(null) call after setURL and before pool initialization worked across two password rotations.",
+      "result": "fresh",
       "oldPassword": "rejected",
       "sizes": {
         "8192": "accepted",
@@ -2215,7 +2250,9 @@
     "jdbc-native-hikari-path": "78e37d5d4dfcc8db20004ba15a6058fa85f366ca807f1bce1e4afd59f9c042b0",
     "jdbc-native-pgpool-fields-path": "ade54144016e6dd16c0e2e2bf221a0bca589dd5033e80bf487ddddf4bc974f96",
     "jdbc-native-pgpool-omit": "9de56363bbb30393147f9dd90cd05bc0bef880fd5e039e6a3ab215ab956dc877",
+    "jdbc-native-pgpool-clear-omit": "e91dcd16d37507be857bd0e220f882f4c42825d05e344bbfae6fea6dad3b2662",
     "jdbc-native-pgpool-path": "aad5b06a4066b240a2407feb68ae500b238f05663d12d4e86eb5a4a17351c1e1",
+    "jdbc-native-pgpool-clear-path": "a2a6e294dc2d85e64fd7e993e6b81ef341db75561afa8e73b51b6ab2cb8921c1",
     "jdbc-native-service-user": "2fdd9b26c5ad6def2e1e3d8015d5134d02b286670ad834ae4a56c2f20f65017e",
     "jdbc-native-service-password": "0bb25130ba86bfbb90d027c3d80b19b3dc42fd9487ed1b59d78e6972f7e56ab9",
     "jdbc-native-hikari-service-user": "7442ed74ecb98e98806e5c5b7e9ad4cc1c4364823b38a867c86bb4d2ba6c2501",

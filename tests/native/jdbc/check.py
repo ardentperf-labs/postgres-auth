@@ -75,6 +75,13 @@ for name in ("pgpool-omit", "pgpool-path"):
         "PGPoolingDataSource kept the password from the file after setURL.",
         "rejected",
     )
+    CASES[name.replace("pgpool-", "pgpool-clear-")] = (
+        delivery,
+        source,
+        "setURL(url)\nsetPassword(null)",
+        "One setPassword(null) call after setURL and before pool initialization worked across two password rotations.",
+        "fresh",
+    )
 
 
 def probe(directory, mode, expected, *, both=False, size=None):
@@ -162,6 +169,14 @@ def probe(directory, mode, expected, *, both=False, size=None):
                         "SELECT backend_start >= %s FROM pg_stat_activity WHERE pid=%s",
                         (after, int(second)),
                     ).fetchone() == (True,)
+                    if mode.startswith("pgpool-clear-"):
+                        publish(next_role, "jdbc-three")
+                        reject_password(next_role, next_password)
+                        p.stdin.write("next\n")
+                        p.stdin.flush()
+                        third = run.read(p, timeout=12)
+                        assert third.isdigit() and third not in (first, second), (mode, third)
+                        assert run.identity(third) == next_role and run.observe(third) is None
                     p.stdin.write("done\n")
                     p.stdin.flush()
             assert p.wait(10) == 0
@@ -197,6 +212,8 @@ def check(directory, mode):
         interface = "HikariConfig" if pooled else "DriverManager"
     if legacy:
         interface = "Setters" if fields else "setURL"
+        if mode.startswith("pgpool-clear-"):
+            interface = "setURL() then setPassword(null)"
         if service:
             expected = "oldUser" if change_user else "rejected"
             note = "PGPoolingDataSource retained the original service credentials after the first login. This test cannot distinguish resolution in setURL from resolution on first use."

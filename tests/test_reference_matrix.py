@@ -72,10 +72,26 @@ def check(path):
         if channel.startswith(("env: ", "file: ")):
             assert row["inputType"] == "implicit", row["id"]
         if channel.startswith("file: "):
-            assert "/" in channel, row["id"]
+            if row.get("suite") == "odbc" and row["id"].endswith("-dsn"):
+                assert channel == "file: odbc.ini", row["id"]
+            else:
+                assert "/" in channel, row["id"]
     a = matrix["jdbc-native-pgpool-path"]
     b = matrix["jdbc-native-pgpool-fields-path"]
-    assert a["result"] != b["result"]
+    assert b["result"] == "fresh"
+    for suffix in ("path", "omit"):
+        original = matrix["jdbc-native-pgpool-" + suffix]
+        cleared = matrix["jdbc-native-pgpool-clear-" + suffix]
+        assert original["channel"] == cleared["channel"]
+        assert original["result"] == "rejected" and cleared["result"] == "fresh"
+        assert cleared["qualifier"] == "setURL() then setPassword(null)"
+    for api in ("simple", "cpds", "xa"):
+        for source in ("default", "env", "property"):
+            original = matrix[f"lookup-managed-{api}-direct-pass-{source}"]
+            cleared = matrix[f"lookup-managed-{api}clear-direct-pass-{source}"]
+            assert original["channel"] == cleared["channel"]
+            assert original["result"] == "rejected" and cleared["result"] == "fresh"
+            assert "setPassword(null)" in cleared["qualifier"]
     assert a["channel"] == b["channel"] == "env: $PGPASSFILE"
     assert a["qualifier"] == "setURL()" and b["qualifier"] == "individual setters"
     assert matrix["provider-psy-kwargs-password"]["inputType"] == "object"

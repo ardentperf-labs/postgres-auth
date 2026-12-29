@@ -737,9 +737,8 @@ function driverPage(id, rows) {
   };
   const note = frameworkNotes[id] ? `<p class="driver-note">${frameworkNotes[id]} <a href="${repo}discovery/managed/wrappers/results.json">Test results</a></p>`
     : id === "java-pgjdbc" ? `<p class="driver-note"><strong>DataSource settings.</strong>
-    PGSimpleDataSource, PGConnectionPoolDataSource and PGXADataSource reread login files with
-    <a href="#lookup-managed-setters-direct-pass-env">individual setters</a> or <code>setProperty()</code>.
-    Calling <a href="#lookup-managed-simple-direct-pass-env"><code>setURL()</code></a> once fixed the login at startup.
+    Prefer <a href="#lookup-managed-setters-direct-pass-env">individual setters</a> and <a href="#lookup-managed-setters-direct-user-default"><code>setProperty()</code></a> for service and password files.
+    If you use <a href="#lookup-managed-simple-direct-pass-env"><code>setURL()</code></a>, call <a href="#lookup-managed-simpleclear-direct-pass-env"><code>setPassword(null)</code></a> immediately afterward so pgJDBC can reread the password file on each new physical connection.
     TLS files refreshed either way. When updating <a href="#pooled-hikari-update-user">HikariCP credentials</a> at runtime, leave the username and password out of the JDBC URL.</p>`
     : id === "go-pgx" ? `<p class="driver-note"><strong>Client certificates.</strong>
     <a href="#pooled-pgx-cert">pgx 5.13.0</a> reread the certificate and key automatically.

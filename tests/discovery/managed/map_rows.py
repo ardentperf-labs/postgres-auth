@@ -11,6 +11,9 @@ JDBC = {
     "cpdsset": ("PGConnectionPoolDataSource.getPooledConnection", "PGConnectionPoolDataSource.setProperty"),
     "hikari": ("HikariDataSource.getConnection", "HikariConfig.setJdbcUrl"),
 }
+for api in ("simple", "cpds", "xa"):
+    call, setup = JDBC[api]
+    JDBC[api + "clear"] = (call, setup + "() then setPassword(null)")
 NET = {
     "data": ("NpgsqlDataSource.OpenConnection", "NpgsqlDataSource.Create"),
     "build": ("NpgsqlDataSource.OpenConnection", "NpgsqlDataSourceBuilder.Build"),
@@ -124,6 +127,9 @@ def rows(records):
             "cert": "The server reported the client certificate serial on each connection.",
             "trust": "The same test with the old root rejected the replacement server certificate.",
         }[axis]
+        if api.endswith("clear"):
+            setting += " · setURL(url) then setPassword(null)"
+            note = "Clear the password once after setURL, before opening the first connection."
         if result in ("oldUser", "rejected") and setup.endswith(".setURL"):
             note = "Calling setURL once retained the original login even after file replacement."
         yield dict(id=f"lookup-managed-{api}-{mode}-{case}", group=group,

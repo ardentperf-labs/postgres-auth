@@ -160,8 +160,8 @@ def findings(cases, groups, reloads):
     for suffix, alternative in (
         ("service-user", "provider-pgpool-username"),
         ("service-password", "provider-pgpool-password"),
-        ("path", "jdbc-native-pgpool-fields-path"),
-        ("omit", "jdbc-native-pgpool-fields-path"),
+        ("path", "jdbc-native-pgpool-clear-path"),
+        ("omit", "jdbc-native-pgpool-clear-omit"),
     ):
         add(
             "jdbc-native-pgpool-" + suffix,

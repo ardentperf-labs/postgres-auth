@@ -16,7 +16,7 @@ catalog = {
     for group in json.loads((here.parent / "cases.json").read_text())
     for c in group["cases"]
 }
-managed = dict.fromkeys("driver manager simple setters xa cpds xaset cpdsset hikari".split(), "jdbc")
+managed = dict.fromkeys("driver manager simple simpleclear setters xa xaclear cpds cpdsclear xaset cpdsset hikari".split(), "jdbc")
 managed.update(
     dict.fromkeys("data build slim multi builder factory connection".split(), "net")
 )

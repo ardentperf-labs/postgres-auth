@@ -64,9 +64,10 @@ module.exports = function precedence(driver, cases, mode, ruleTests) {
     );
     add(
       "PGPoolingDataSource",
-      'In this <a href="https://jdbc.postgresql.org/documentation/publicapi/org/postgresql/ds/PGPoolingDataSource.html">deprecated pool</a>, the connections made after <code>setURL</code> retained the first password or service login. The test cannot distinguish URL parsing from first use as the point of resolution. Setting the connection fields separately and omitting the password let the pool reread <code>PGPASSFILE</code>.',
+      'In this <a href="https://jdbc.postgresql.org/documentation/publicapi/org/postgresql/ds/PGPoolingDataSource.html">deprecated pool</a>, <code>setURL()</code> alone retained the original login. Calling <code>setPassword(null)</code> immediately afterward let the pool reread the password file. Individual setters with the password omitted also worked.',
       [
         ["jdbc-native-pgpool-path", "setURL", "rejected"],
+        ["jdbc-native-pgpool-clear-path", "setURL then setPassword(null)", "fresh"],
         ["jdbc-native-pgpool-fields-path", "Separate fields", "fresh"],
         ["jdbc-native-pgpool-service-user", "Service user", "oldUser"],
         ["jdbc-native-pgpool-service-password", "Service password", "rejected"],

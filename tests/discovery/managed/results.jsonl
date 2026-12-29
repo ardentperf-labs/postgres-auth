@@ -128,6 +128,9 @@
 {"api": "cpds", "pooled": false, "case": "user-explicit", "first": "app", "second": "app"}
 {"api": "cpds", "pooled": false, "case": "user-property", "first": "app", "second": "app"}
 {"api": "cpds", "pooled": false, "case": "user-system", "first": "app", "second": "app"}
+{"api": "cpdsclear", "pooled": false, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "cpdsclear", "pooled": false, "case": "pass-env", "first": "app", "second": "app"}
+{"api": "cpdsclear", "pooled": false, "case": "pass-property", "first": "app", "second": "app"}
 {"api": "cpdsset", "pooled": false, "case": "cert-default", "first": "reader", "second": "202"}
 {"api": "cpdsset", "pooled": false, "case": "cert-env", "first": null, "second": "first: certificate"}
 {"api": "cpdsset", "pooled": false, "case": "cert-explicit", "first": "reader", "second": "202"}
@@ -410,6 +413,9 @@
 {"api": "simple", "pooled": false, "case": "user-explicit", "first": "app", "second": "app"}
 {"api": "simple", "pooled": false, "case": "user-property", "first": "app", "second": "app"}
 {"api": "simple", "pooled": false, "case": "user-system", "first": "app", "second": "app"}
+{"api": "simpleclear", "pooled": false, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "simpleclear", "pooled": false, "case": "pass-env", "first": "app", "second": "app"}
+{"api": "simpleclear", "pooled": false, "case": "pass-property", "first": "app", "second": "app"}
 {"api": "slim", "pooled": false, "case": "cert-default", "first": "reader", "second": "202"}
 {"api": "slim", "pooled": false, "case": "cert-env", "first": "reader", "second": "202"}
 {"api": "slim", "pooled": false, "case": "cert-explicit", "first": "reader", "second": "202"}
@@ -482,6 +488,9 @@
 {"api": "xa", "pooled": false, "case": "user-explicit", "first": "app", "second": "app"}
 {"api": "xa", "pooled": false, "case": "user-property", "first": "app", "second": "app"}
 {"api": "xa", "pooled": false, "case": "user-system", "first": "app", "second": "app"}
+{"api": "xaclear", "pooled": false, "case": "pass-default", "first": "app", "second": "app"}
+{"api": "xaclear", "pooled": false, "case": "pass-env", "first": "app", "second": "app"}
+{"api": "xaclear", "pooled": false, "case": "pass-property", "first": "app", "second": "app"}
 {"api": "xaset", "pooled": false, "case": "cert-default", "first": "reader", "second": "202"}
 {"api": "xaset", "pooled": false, "case": "cert-env", "first": null, "second": "first: certificate"}
 {"api": "xaset", "pooled": false, "case": "cert-explicit", "first": "reader", "second": "202"}

@@ -139,7 +139,7 @@ def native_reference(r):
             else {"omit", "path", "service-password"}
         )
         if field == "password" and group == "pgpool":
-            routes.add("fields-path")
+            routes.update(("fields-path", "clear-path", "clear-omit"))
         return key in {"jdbc-native-" + prefix + route for route in routes}
     if r["suite"] == "psy" and group == "psy" and field in ("username", "password"):
         routes = (

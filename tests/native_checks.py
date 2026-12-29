@@ -15,7 +15,7 @@ from observations import receipt, verify_run
 
 ROOT = Path(__file__).resolve().parent
 REPORT = ROOT / "native-results.json"
-EXPECTED = {"go": 36, "jdbc": 17, "psy": 16, "pools": 29, "odbc": 30}
+EXPECTED = {"go": 36, "jdbc": 19, "psy": 16, "pools": 29, "odbc": 30}
 
 
 def digest():
@@ -76,6 +76,7 @@ def validate(report):
             "go-sql-jwt",
             "go-opendb-jwt",
             "jdbc-native-pgpool-path",
+            "jdbc-native-pgpool-clear-path",
             "jdbc-native-pgpool-fields-path",
         )
         or (r["suite"] in {"pools", "odbc"} and r["method"] == "password")

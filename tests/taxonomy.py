@@ -230,9 +230,7 @@ def original(r):
             "Empty string → pgpass": "password=''",
             "PGPASSFILE over home": "conflicting $HOME/.pgpass",
         }.get(s, detail)
-        if g == "pgpool":
-            detail = "individual setters" if "fields" in r["id"] else "setURL()"
-        elif "PGSERVICE=" in setting and env != "PGSERVICE":
+        if "PGSERVICE=" in setting and env != "PGSERVICE":
             detail = "with $PGSERVICE"
         elif "service=" in setting and m == "password":
             detail = "service name in " + ("JDBC URL" if g in JAVA else "URI")
@@ -257,6 +255,8 @@ def original(r):
         detail = ", ".join(filter(None, [location, detail]))
     if not channel.startswith("func:"):
         form = "implicit"
+    if g == "pgpool" and cred == "password file":
+        detail = {"Setters": "individual setters", "setURL": "setURL()"}.get(f, f)
     r.update(inputType=form, channel=channel, credential=cred, detail=detail)
 
 
