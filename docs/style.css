@@ -1584,6 +1584,78 @@ footer a:hover {
   object-fit: contain;
   flex: none;
 }
+.article .provider-logos {
+  display: block;
+  margin-bottom: 22px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  text-align: center;
+  text-decoration: none;
+}
+.provider-logos:is(:hover, :focus-visible) {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+.provider-logos span {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 18px;
+  margin-top: 14px;
+}
+.provider-logos img {
+  width: 10%;
+  height: 36px;
+  padding-inline: 1.5%;
+  object-fit: contain;
+}
+#lifetimes th img {
+  object-fit: contain;
+  vertical-align: -0.24em;
+  margin-right: 6px;
+}
+.dark :is(.provider-logos, #lifetimes) img {
+  background: white;
+  border-radius: 4px;
+  padding: 2px;
+}
+.dark .provider-logos img {
+  width: 6%;
+  margin-inline: 2%;
+  padding: 4px;
+}
+@media (min-width: 1081px) {
+  .article .provider-logos {
+    margin-right: -350px;
+  }
+  .provider-logos + .contents {
+    position: sticky;
+    inset: 32px auto auto;
+    float: right;
+    margin-right: -350px;
+  }
+}
+@media (max-width: 700px) {
+  .article .provider-logos {
+    padding: 10px 6px;
+    font-size: 15px;
+  }
+  .provider-logos span {
+    row-gap: 12px;
+    margin-top: 10px;
+  }
+  .provider-logos img {
+    width: calc(100% / 7);
+    height: 28px;
+  }
+  .dark .provider-logos img {
+    width: calc(100% / 7 - 8px);
+    margin-inline: 4px;
+  }
+}
 .provider-scroll,
 .client-guide > .resource-list {
   margin-bottom: 20px;
@@ -1594,6 +1666,21 @@ footer a:hover {
 }
 .resource-list thead th:first-child {
   width: 30%;
+}
+.client-guide:has(#lifetimes) {
+  max-width: 1040px;
+}
+.client-guide:has(#lifetimes) > p {
+  max-width: 810px;
+}
+#lifetimes {
+  min-width: 820px;
+}
+#lifetimes thead th:first-child {
+  width: 24%;
+}
+#lifetimes thead th:nth-child(4) {
+  width: 16%;
 }
 .resource-list :is(th, td) {
   vertical-align: top;
@@ -1820,7 +1907,7 @@ footer a:hover {
     display: block;
   }
 }
-@media (max-width: 695px) {
+@media (max-width: 881px) {
   .client-guide #offset-note {
     display: block;
   }
@@ -1867,8 +1954,7 @@ footer a:hover {
   #outcomes button:before {
     display: none !important;
   }
-  .table table,
-  #lifetimes {
+  .table table {
     min-width: 640px;
   }
   .table th:first-child {

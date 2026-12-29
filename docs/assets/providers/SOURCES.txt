@@ -1,0 +1,29 @@
+These marks identify their respective providers and projects. They are not
+part of the guide's CC BY license. Original sources by local file name:
+
+CNCF artwork
+https://github.com/cncf/artwork/tree/master/projects
+cert-manager.svg, cloudnativepg.svg, keycloak.svg, kubernetes.svg, spire.svg
+Each is projects/<name>/icon/color/<name>-icon-color.svg.
+
+Devicon (see ../devicon-LICENSE.txt)
+https://github.com/devicons/devicon/tree/master/icons
+azure.svg, googlecloud.svg, supabase.svg, vault.svg
+Each is icons/<name>/<name>-original.svg.
+
+SVG Logos
+https://github.com/gilbarbara/logos/tree/main/logos
+aws.svg, ibm.svg, planetscale.svg use the same file names upstream.
+databricks.svg and snowflake.svg use the upstream -icon.svg variants.
+
+Provider sites
+akeyless.png   https://www.akeyless.io/wp-content/uploads/2025/11/cropped-favicon-1.png
+delinea.png    https://delinea.com/hubfs/Delinea/logos/favicon/delinea-logo-favicon-android-chrome-512x512.png
+edb.png        https://www.enterprisedb.com/docs/icons/icon-192x192.png
+infisical.ico  https://mintlify.s3.us-west-1.amazonaws.com/infisical/favicon.ico
+openbao.svg    https://openbao.org/img/favicon.svg
+smallstep.png  https://smallstep.com/apple-touch-icon.png
+alibaba.png    https://img.alicdn.com/tfs/TB1ugg7M9zqK1RjSZPxXXc4tVXa-32-32.png
+freeipa.png    https://www.freeipa.org/_static/favicon.png
+huawei.ico     https://www.huaweicloud.com/favicon.ico
+tencent.ico    https://cloudcache.tencent-cloud.com/qcloud/favicon.ico

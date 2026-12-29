@@ -166,10 +166,23 @@ def check_static_pages(browser):
                 assert indent(config, " " * 4) in example
                 assert indent(env, " " * 6) in example
                 assert indent(script, " " * 10) in example
-                assert article.locator("h1 + .contents").count() == 1
+                assert article.locator("h1 + a.provider-logos + .contents").count() == 1
+                logos = article.locator(".provider-logos")
+                assert logos.evaluate("a => a.href") == INDEX + "providers/"
+                marks = logos.locator("img")
+                names = marks.evaluate_all("imgs => imgs.map(i => i.alt)")
+                assert names and names == sorted(set(names), key=str.casefold)
+                assert marks.evaluate_all("imgs => imgs.every(i => i.naturalWidth && i.title === i.alt)")
+                viewport = page.viewport_size
+                for width in (320, 375, 430, 1280):
+                    page.set_viewport_size({"width": width, "height": 800})
+                    check_width(page)
+                    assert logos.bounding_box()["height"] <= 190
+                    assert logos.bounding_box()["y"] + logos.bounding_box()["height"] <= article.locator(".contents").bounding_box()["y"]
+                page.set_viewport_size(viewport)
             elif url == INDEX + "providers/":
                 assert article.locator(
-                    "h1 + p:not(.lead) + p + p + #local-retrieval ~ [role=region] > #lifetimes"
+                    "h1 + p:not(.lead) + p + #local-retrieval + p ~ [role=region] > #lifetimes"
                 ).count() == 1
             else:
                 assert article.locator("h1 ~ p.lead").count() == 1
@@ -619,17 +632,25 @@ def check_static_pages(browser):
         if url == INDEX + "providers/":
             assert page.locator("h1").inner_text() == "Credential providers"
             providers = page.locator('table[aria-labelledby="providers"]')
-            assert providers.locator("thead th").last.inner_text() == "Local credential retrieval"
+            assert providers.locator("thead th").all_inner_texts() == [
+                "Provider",
+                "Credential lifetime",
+                "Local credential retrieval",
+                "Username after rotation",
+                "How expiration is enforced",
+            ]
             assert providers.locator("tbody tr").evaluate_all(
-                """rows => rows.every(row => row.cells.length === 4 &&
-                    (row.cells[3].textContent === '—' || row.cells[3].querySelector(
+                """rows => rows.every(row => row.cells.length === 5 &&
+                    row.cells[0].querySelector("a:first-child > img:first-child")?.naturalWidth &&
+                    row.cells[4].textContent.trim() &&
+                    (row.cells[2].textContent === '—' || row.cells[2].querySelector(
                         'a[href^="https://"], a[href^="../helpers/#"]')))"""
             )
             viewport = page.viewport_size
-            for width in (320, 1280):
+            for width in (320, 375, 430, 1280):
                 page.set_viewport_size({"width": width, "height": 800})
                 check_width(page)
-                assert providers.locator("tbody td:last-child").evaluate_all(
+                assert providers.locator("tbody td").evaluate_all(
                     "cells => cells.every(cell => cell.scrollWidth <= cell.clientWidth + 1)"
                 )
             page.set_viewport_size(viewport)
@@ -639,14 +660,20 @@ def check_static_pages(browser):
             assert providers.get_by_text("Dynamic roles", exact=True).count() == 2
             assert providers.get_by_text("Alternating users", exact=True).is_visible()
             assert {
+                "akeyless",
                 "aws-private-ca",
-                "cnpg",
                 "cert-manager",
+                "cnpg",
+                "cnpg-password",
+                "delinea",
                 "freeipa",
                 "google-ca",
-                "pod-certificate",
+                "keycloak",
                 "openbao-pki",
+                "planetscale",
+                "pod-certificate",
                 "smallstep",
+                "supabase",
                 "vault-pki",
             } <= ids[url]
             assert providers.locator('a[href="#spiffe-note"]').count() == 2
