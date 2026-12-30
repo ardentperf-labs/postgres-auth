@@ -119,8 +119,8 @@
     credential more frequently can increase both idle connections and connection churn.
     <strong>If either starts climbing, check how frequently you’re rotating credentials.</strong>
     Watch for spikes when many instances rotate together.
-    As a rule of thumb, aim for hundreds of connections or fewer and a new connection rate
-    in the double digits per minute or lower. See <a href="https://ardentperf.com/happiness-hints/">Postgres Happiness Hints</a>.</p>
+    As a rule of thumb, aim for a total connections count of hundreds or fewer and a new
+    connection rate in the double digits per minute or lower. See <a href="https://ardentperf.com/happiness-hints/">Postgres Happiness Hints</a>.</p>
 
   <h2 id="existing-apps">Configuring an existing application</h2>
   <p>For vendor-packaged commercial off-the-shelf (COTS) software, avoiding app restarts
