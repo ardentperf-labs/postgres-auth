@@ -111,13 +111,14 @@
 
   <h3 id="preserving-pooling">Preserving connection pooling</h3>
   <p>Postgres and other databases can slow down when too many connections are open or when
-    apps open new ones too quickly. Even idle connections use memory, and each new login
-    takes work. Connection pools help by letting apps reuse a limited number of connections.
-    Replacing a pool or changing a username or password that the pool uses to match connections
-    can force new logins. If old pools stay open without an idle timeout, unused connections
-    can linger indefinitely.</p>
+    apps open new ones too quickly. Connection pools help by limiting and reusing connections.
+    Credential rotation can interfere with both benefits, depending on how the pool handles
+    credential changes.</p>
   <p id="shared-pools"><strong>Monitor total connections and new connections per minute at Postgres.</strong>
-    Include idle sessions and watch for spikes when many instances rotate together.
+    If your application selects a connection pool by username or password, rotating that
+    credential more frequently can increase both idle connections and connection churn.
+    <strong>If either starts climbing, check how frequently you’re rotating credentials.</strong>
+    Watch for spikes when many instances rotate together.
     As a rule of thumb, aim for hundreds of connections or fewer and a new connection rate
     in the double digits per minute or lower. See <a href="https://ardentperf.com/happiness-hints/">Postgres Happiness Hints</a>.</p>
 
