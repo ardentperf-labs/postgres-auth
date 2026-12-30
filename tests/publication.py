@@ -261,6 +261,10 @@ def extension_action(r):
             return "update"
         if key == "periodic-net-password":
             return "periodic"
+    if group == "zeos" and key == f"checkout-zeos-{field}":
+        return "checkout"
+    if group == "dart" and key == "provider-dart-trust":
+        return "checkout"
     if key != f"provider-{group}-{field}":
         return "review"
     if field == "trust" and group not in TRUST_CALLBACKS:
@@ -457,6 +461,9 @@ def classify(r):
         assert r["group"] in jvm_matrix.DRIVERS
         assert r["id"] == jvm_matrix.case_id(r["group"], r["connection"], r["jvmRoute"], r["method"])
         return jvm_matrix.classify(r["connection"], r["jvmRoute"])
+    if r.get("implicitCheckout"):
+        assert r["connection"] == "pooled"
+        return "matrix", {"config": "reference", "checkout": "checkout"}[r["apiCode"]]
     if r.get("expanded"):
         assert r["id"].startswith("expanded-") and r["group"] in {"kotlin","scala","groovy","clojure","fs","vb"}
         return "matrix", {"config": "reference", "checkout": "checkout", "update": "update",

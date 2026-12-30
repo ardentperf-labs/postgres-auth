@@ -1,0 +1,319 @@
+{
+  "postgres": "19.0",
+  "versions": {
+    "php": "PHP 8.5.4 · ext-pgsql",
+    "perl": "DBI 1.647 · DBD::Pg 3.18.0"
+  },
+  "date": "2026-12-30",
+  "fingerprint": "7ac9f0b65d0b23bf2d4dba6a7c0a3588edba7b27f5e99818f136a47735eee201",
+  "cases": [
+    {
+      "id": "implicit-php-checkout-username",
+      "route": "php",
+      "method": "username",
+      "mode": "checkout",
+      "backends": [
+        1,
+        1,
+        2,
+        2,
+        1
+      ],
+      "observed": [
+        "app",
+        "next_app"
+      ],
+      "result": "fresh"
+    },
+    {
+      "id": "implicit-php-checkout-password",
+      "route": "php",
+      "method": "password",
+      "mode": "checkout",
+      "backends": [
+        1,
+        1,
+        2,
+        2,
+        1
+      ],
+      "observed": [
+        "app",
+        "app"
+      ],
+      "result": "fresh",
+      "oldPassword": "rejected"
+    },
+    {
+      "id": "implicit-php-checkout-cert",
+      "route": "php",
+      "method": "cert",
+      "mode": "checkout",
+      "backends": [
+        1,
+        1,
+        2,
+        2,
+        1
+      ],
+      "observed": [
+        101,
+        202
+      ],
+      "result": "fresh"
+    },
+    {
+      "id": "implicit-php-checkout-trust",
+      "route": "php",
+      "method": "trust",
+      "mode": "checkout",
+      "backends": [
+        1,
+        1,
+        2,
+        2,
+        1
+      ],
+      "observed": [
+        101,
+        101
+      ],
+      "result": "fresh",
+      "oldRoot": "untrusted"
+    },
+    {
+      "id": "implicit-php-reference-username",
+      "route": "php",
+      "method": "username",
+      "mode": "reference",
+      "backends": [
+        1,
+        1,
+        2
+      ],
+      "observed": [
+        "app",
+        "app"
+      ],
+      "result": "oldUser"
+    },
+    {
+      "id": "implicit-php-reference-password",
+      "route": "php",
+      "method": "password",
+      "mode": "reference",
+      "backends": [
+        1,
+        1,
+        null
+      ],
+      "observed": [
+        "app",
+        "rejected"
+      ],
+      "result": "rejected",
+      "oldPassword": "rejected"
+    },
+    {
+      "id": "implicit-php-reference-cert",
+      "route": "php",
+      "method": "cert",
+      "mode": "reference",
+      "backends": [
+        1,
+        1,
+        2
+      ],
+      "observed": [
+        101,
+        202
+      ],
+      "result": "fresh"
+    },
+    {
+      "id": "implicit-php-reference-trust",
+      "route": "php",
+      "method": "trust",
+      "mode": "reference",
+      "backends": [
+        1,
+        1,
+        2
+      ],
+      "observed": [
+        101,
+        101
+      ],
+      "result": "fresh",
+      "oldRoot": "untrusted"
+    },
+    {
+      "id": "implicit-perl-checkout-username",
+      "route": "perl",
+      "method": "username",
+      "mode": "checkout",
+      "backends": [
+        1,
+        1,
+        2,
+        2,
+        1
+      ],
+      "observed": [
+        "app",
+        "next_app"
+      ],
+      "result": "fresh"
+    },
+    {
+      "id": "implicit-perl-checkout-password",
+      "route": "perl",
+      "method": "password",
+      "mode": "checkout",
+      "backends": [
+        1,
+        1,
+        2,
+        2,
+        1
+      ],
+      "observed": [
+        "app",
+        "app"
+      ],
+      "result": "fresh",
+      "oldPassword": "rejected"
+    },
+    {
+      "id": "implicit-perl-checkout-cert",
+      "route": "perl",
+      "method": "cert",
+      "mode": "checkout",
+      "backends": [
+        1,
+        1,
+        2,
+        2,
+        1
+      ],
+      "observed": [
+        101,
+        202
+      ],
+      "result": "fresh"
+    },
+    {
+      "id": "implicit-perl-checkout-trust",
+      "route": "perl",
+      "method": "trust",
+      "mode": "checkout",
+      "backends": [
+        1,
+        1,
+        2,
+        2,
+        1
+      ],
+      "observed": [
+        101,
+        101
+      ],
+      "result": "fresh",
+      "oldRoot": "untrusted"
+    },
+    {
+      "id": "implicit-perl-reference-username",
+      "route": "perl",
+      "method": "username",
+      "mode": "reference",
+      "backends": [
+        1,
+        1,
+        2
+      ],
+      "observed": [
+        "app",
+        "next_app"
+      ],
+      "result": "fresh"
+    },
+    {
+      "id": "implicit-perl-reference-password",
+      "route": "perl",
+      "method": "password",
+      "mode": "reference",
+      "backends": [
+        1,
+        1,
+        2
+      ],
+      "observed": [
+        "app",
+        "app"
+      ],
+      "result": "fresh",
+      "oldPassword": "rejected"
+    },
+    {
+      "id": "implicit-perl-reference-cert",
+      "route": "perl",
+      "method": "cert",
+      "mode": "reference",
+      "backends": [
+        1,
+        1,
+        2
+      ],
+      "observed": [
+        101,
+        202
+      ],
+      "result": "fresh"
+    },
+    {
+      "id": "implicit-perl-reference-trust",
+      "route": "perl",
+      "method": "trust",
+      "mode": "reference",
+      "backends": [
+        1,
+        1,
+        2
+      ],
+      "observed": [
+        101,
+        101
+      ],
+      "result": "fresh",
+      "oldRoot": "untrusted"
+    }
+  ],
+  "measurements": {
+    "implicit-php-checkout-username": "77a1b9b4f3e32cce6084a9843485b3b00521a74418c55dc45ef02485b748d139",
+    "implicit-php-checkout-password": "2c34ee884981604ef2249ece568fa88557677cc1eb08d85d41c52e561db5ba61",
+    "implicit-php-checkout-cert": "974ee58a91b4c871159c9ae68958e9dfd74e9877764178f25df6097e3c3a5902",
+    "implicit-php-checkout-trust": "50ee920a3d4b1ebb2963c46b7a112cb77e99728ca9d8c04f3beea62bd1ab31a6",
+    "implicit-php-reference-username": "afb86034016eb8fa449a66408799684cb30401ac6aa15a9dcde16f356be04fbf",
+    "implicit-php-reference-password": "10e171047c668392e77232ca76be9d08f982a3c7537667d11a325c181d4435ab",
+    "implicit-php-reference-cert": "2661d200d983af742a7b1fdea0be7e61b6b8156ee5f3eefd942056eafbd25fd7",
+    "implicit-php-reference-trust": "88b60facad710bebaa2ee332f5c24aa7e95df51a768d56c1e8c710a9adeee6c0",
+    "implicit-perl-checkout-username": "d3856a3ace13796300d37a80f7a1afa1117ce20d583ceb9b0c72393d9f3f8179",
+    "implicit-perl-checkout-password": "6720ce9677941defa2d9d76db72c5bd6ce4ddd76cd135a320036355beeffe851",
+    "implicit-perl-checkout-cert": "aedd5852fa3f378b6904d7d1e55d5f5ed2153f5f8804fd7cc6e7391821cf47ba",
+    "implicit-perl-checkout-trust": "a6dba82a7e7d5e820ae41d3bd05ebd88c9d89d7e3e98359d6870bd904e86e036",
+    "implicit-perl-reference-username": "e8cf43134baaafd5c4c77bbaf14e5f0f3dfd80e3ef0da5ffa98737bc38bf958a",
+    "implicit-perl-reference-password": "a284e6734d74af215bc7cb1d342a4e32da72a05ae8cd8ae453c95c841ce0c81f",
+    "implicit-perl-reference-cert": "8dbb59e493396c3ba2e0f8146ca70dd368cf425b78f6bfca5c3ed51a40eeb0e2",
+    "implicit-perl-reference-trust": "c116a407a917b43963435a65cfac6ef7a8b030e754f30a73ce15718b79e231d7"
+  },
+  "controls": {
+    "php": [
+      1,
+      2
+    ],
+    "perl": [
+      1,
+      2
+    ]
+  }
+}

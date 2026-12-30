@@ -45,6 +45,9 @@ The area and path labels are navigation aids. Paths are relative to the project 
 | [MD-033](#md-033) Shorten the Below 1 MiB explanation | `driver-pages` `lengths` | `site/drivers.html` |
 | [MD-034](#md-034) Clarify three rotation API labels and allow wrapping | `driver-pages` `callbacks` | `site/callbacks.cjs` `site/drivers.html` `tests/ui/check.py` `RESEARCH.md` |
 | [MD-035](#md-035) Frameworks and wrappers in Pool config | `matrix` `pooling` `testing` `driver-pages` | `MATRIX.md` `tests/discovery/managed/wrappers/` `tests/wrapper_matrix.py` `site/build.cjs` |
+| [MD-036](#md-036) Preserve connection pooling during rotation | `pooling` `driver-pages` `providers` `testing` | `site/guide.html` `site/providers.html` `site/build.cjs` `site/about.html` `tests/pool_keys/` |
+| [MD-037](#md-037) Separate database scalability from custom pool management | `pooling` `driver-pages` `providers` | `site/guide.html` `site/providers.html` `site/build.cjs` `site/about.html` `tests/ui/check.py` |
+| [MD-038](#md-038) Include driver-managed pool selection at checkout | `pooling` `driver-pages` `matrix` | `tests/implicit_net/` `tests/implicit_native/` `tests/implicit_jvm/` `tests/implicit_matrix.py` `site/build.cjs` |
 
 ### MD-001
 
@@ -527,3 +530,69 @@ The approved proposal (2026-12-28 22:35:02 UTC, position 415) added “Runtime c
 > Go ahead and record this inclusion principle. Add all of these recommended test cases. And follow the naming convention that we discussed.
 
 The approved proposal (2026-12-29 11:11:19 UTC, position 2380) was to include frameworks and wrappers when they introduce a distinct credential input, change credential precedence, or materially affect rotation behavior. It covered Slick, Exposed, Npgsql.FSharp, next.jdbc and hikari-cp for the matrix and regression tests, with ScalikeJDBC and Groovy Sql for regression tests only. The naming examples (11:10:38 UTC, position 2377) included `Direct (Exposed)` and `HikariCP (Slick)`.
+
+### MD-036
+
+**Preserve connection pooling during rotation**
+
+**Maintainer** · 2026-12-30 00:36:38 UTC · position 220
+
+> Plus, we have cases where the rotation might be weekly. I think it's just that if we're talking about usernames being involved, then the highest frequency we can go is going to be that 2 digit number of hours. Whereas if usernames are out of the picture, we can get all the way down to minutes.
+
+**Maintainer** · 2026-12-30 00:39:48 UTC · position 223
+
+> Allow at least a two digit number of hours, giving a specific number like 12 hours can make people ask how you came up with the number 12. And while saying 2 digits does technically mean 10, the phrasing is, it sounds a little bit more approximate.
+
+**Maintainer** · 2026-12-30 00:57:31 UTC · position 229
+
+> Note that if there are any driver pages where the password is also part of the key for the connection pool, those still need the much stronger warning.
+
+> I think the anti-pattern more specifically needs to be writing your own code to replace the pool on every rotation. And the anti-pattern stays in the section about writing your own applications because that's what it relates to. I would particularly like to emphasize the importance of keeping it dirt simple, to flip over, to a different credential provider that supports much shorter term credentials without rotating the username, and not requiring any code changes to do this.
+
+> I do like the idea of adding our self-contained, rerunnable, replayable tests to the test suite and documenting them on the about page.
+
+> Don't add any actual testing of PG bouncer. And we're not going to test any actual credential providers directly. It's the same category.
+
+The approved proposal (2026-12-30 00:40:59 UTC, position 227), as narrowed in position 229, adds a short subsection before the existing application guidance, updates the providers page and explains tested reuse behavior on individual driver pages. Allow at least double-digit hours when the username changes. Keep weekly rotation and the three-to-four-week maximum lifetime for legacy apps. Account for many simultaneous leased usernames in shared pools. Leave lease management to the provider’s agent. Leave the helpers page, driver directory and compatibility matrix unchanged.
+
+### MD-037
+
+**Separate database scalability from custom pool management**
+
+**Maintainer** · 2026-12-30 03:12:23 UTC · position 329
+
+> And the overall advice around how frequently you can rotate credentials when you're keying into your application's connection pool should probably be reframed around the actual database health metrics that matter rather than trying to give a hard number.
+
+**Maintainer** · 2026-12-30 03:44:14 UTC · position 344
+
+> I still think application restarts are simpler and you don't have to worry about writing the code wrong. That might be the main reason not to do it, more so than the scalability concerns.
+
+> The scalability concerns are valid and apply anytime you're considering a driver where connection pool replacement is going to happen under the covers because of what credentials you're rotating.
+
+**Maintainer** · 2026-12-30 03:49:06 UTC · position 347
+
+> This direction sounds good. Go ahead and update the entire website locally, including the diff.
+
+The approved proposal (2026-12-30 03:44:40 UTC, position 345) supersedes the minimum rotation interval in [MD-036](#md-036). Use the Postgres Happiness Hints as rules of thumb for total connections and new connections per minute. Distinguish observed retention from untested cleanup times. Keep stronger warnings where passwords affect connection reuse. Discourage writing and maintaining custom pool replacement code because subtle concurrency and recovery bugs are easy to miss. Scheduled restarts may be simpler. Pool replacement can be an interim solution when the driver cannot refresh credentials and restarts would interrupt service. Treat revocation of established sessions as a separate correctness concern.
+
+### MD-038
+
+**Maintainer** · 2026-12-30 04:06:39 UTC · position 417
+
+> I'm wondering if the function or the method for getting a connection from the connection pool effectively allows you to just pass a different username into that function and effectively get a connection from a new connection pool, which would fall into one of our categories in the API for credential rotation
+
+**Maintainer** · 2026-12-30 04:10:21 UTC · position 427
+
+> Yes exactly. Please add these tests to our test suite. Review every single driver for the same oversight. use subagents. Once you have identified any other gaps and added all new tests that make sense to add, then update the driver pages and matrix and website accordingly.
+
+The approved proposal (2026-12-30 04:07:21 UTC, position 424) separates implicit NpgsqlConnection pooling from a built NpgsqlDataSource. Test username and password changes across bindings and investigate certificate and CA changes. Include verified checkout arguments in the matrix and driver badges, scope the username limitation to built data sources and retain the scalability warning.
+
+**Maintainer** · 2026-12-30 04:31:25 UTC · position 551
+
+> Change to those labels.
+
+The approved labels (2026-12-30 04:30:12 UTC, position 549) are `Npgsql (explicit data source)` and `Npgsql (implicit pooling)`. Keep two Pool config entries for the same underlying pooling implementation.
+
+**Maintainer** · 2026-12-30 04:34:04 UTC · position 566
+
+> In the case where we have two parentheses back to back, I think it might make sense to put both of those strings in a single parentheses separated by some kind of a character. The double parentheses look a little bit weird to a user.

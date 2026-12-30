@@ -245,7 +245,7 @@ def findings(cases, groups, reloads):
             "pooled-dart-" + field,
             "Pool.withUrl",
             "The pool reused the original SecurityContext. Supply a new context on checkout.",
-            "provider-dart-cert" if field == "cert" else None,
+            f"provider-dart-{field}",
         )
     for group, call in (("crystal", "DB.open"), ("sqlx", "PgPoolOptions")):
         add(

@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-29",
+  "date": "2026-12-30",
   "postgres": "19.0",
-  "fingerprint": "248fe3846655adfa6f36cf4506ea3325a815085c17c2c5f06077b35226ece38d",
+  "fingerprint": "fcde353977b9ff668952c2942d450443ac6f554bb6aa99c125783bcee42b6768",
   "results": {
     "size-amp-direct-nested": {
       "8192": "accepted",
@@ -219,6 +219,11 @@
       "65507": "authentication"
     },
     "size-php-direct-nested": {
+      "8192": "accepted",
+      "65536": "accepted",
+      "1048576": "accepted"
+    },
+    "size-php-pooled-nested": {
       "8192": "accepted",
       "65536": "accepted",
       "1048576": "accepted"

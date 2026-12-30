@@ -36,6 +36,8 @@ def cases():
         if c.get("service") and c["method"] == "password":
             yield c, "service"
             g = c["group"]
+            if g == "php":
+                yield dict(c, connection="pooled", poolConfig="pg_pconnect"), "service"
             if g in {"amp", "zeos"}:
                 yield c, "system"
             if g in JDBC:
@@ -162,8 +164,8 @@ def command(c, form, value):
         cmd[1] = script[-1]
     elif form.startswith("sync-"):
         adapt(cmd, "PG.connect(url)", "PG::Connection.sync_connect(url)")
-    elif form.startswith("persistent-"):
-        adapt(cmd, "pg_connect(", "pg_pconnect(")
+    elif form.startswith("persistent-") or c.get("poolConfig") == "pg_pconnect":
+        adapt(cmd, "pg_connect($url, PGSQL_CONNECT_FORCE_NEW)", "pg_pconnect($url)")
     elif form not in ("service", "system"):
         if g == "lua":
             adapt(

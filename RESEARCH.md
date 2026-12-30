@@ -46,6 +46,7 @@ Read the public API, examples and implementation for the pinned version. Trace e
 | Files | Password file, service file, certificate and key, keystore, root bundle or trust store. Check explicit paths, discovery rules and the effective path inside the process. |
 | Next direct call | Can the caller pass fresh arguments, rebuild options or load a new TLS context? Compare with the objects the application normally reuses. |
 | Before authentication | Check credential providers, periodic refresh, plugins, factories, custom connectors and TLS callbacks. Which fields can each set? A hook that runs after login is too late for that login. |
+| Implicit pooling | Check constructors, persistent connections and wrapper calls. Return each connection before requesting A, A, B, B, A. Compare backend IDs and roles to distinguish reuse, reconnects and independent sessions. Test each changed field separately. |
 | Existing pool | Check supported setters, reload methods, options retained by reference and checkout arguments. Does the call update the pool, select another pool or open a separate connection? |
 | Framework or application | Can it update settings on the existing pool? Check whether a refresh actually recreates the pool behind a proxy. Exclude that strategy. |
 

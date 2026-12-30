@@ -12,9 +12,8 @@
     See <a href="@/helpers/">credential helpers</a> for additional file-based options.</p>
   <p><strong>Username after rotation</strong> shows whether the Postgres username stays the same,
     alternates between two users or changes with each new lease, assuming the workload identity
-    and role mapping stay the same. In pools keyed by username,
-    <strong>frequent username rotation can
-      <a href="@/guide/#pool-replacement">eliminate most of the benefits</a> of connection pooling</strong>.</p>
+    and role mapping stay the same.
+    In pools keyed by username, <strong>frequent username rotation can <a href="@/guide/#preserving-pooling">limit application scalability</a>.</strong></p>
   <p><strong>How expiration is enforced</strong> describes what stops a new login with the old credential.
     A scheduled rotation or revocation can run late. With
     <a href="https://www.postgresql.org/docs/current/sql-createrole.html"><code>VALID UNTIL</code></a>,
@@ -330,7 +329,13 @@
   </div>
   <ol class="provider-notes-list">
     <li id="lease-note"><strong>Dynamic logins.</strong> Each new lease gets a new username.
-      Renewing an existing lease can keep the same username.</li>
+      Renewing an existing lease can keep the same username. If each pod gets its own account,
+      a proxy or managed database service may keep a separate pool for each user. Even with
+      infrequent rotation, check how many accounts are active at once and
+      <a href="@/guide/#preserving-pooling">how many connections they keep open</a>.
+      PgBouncer normally pools by database and user. Its
+      <a href="https://www.pgbouncer.org/config.html#user">user setting</a> can consolidate connections,
+      but Postgres then applies the same role’s privileges to every client on that mapping.</li>
     <li id="alibaba-retrieval"><strong>Alibaba Cloud KMS.</strong> A helper can keep using one secret name even when accounts alternate.
       By default, <a href="https://www.alibabacloud.com/help/en/kms/key-management-service/developer-reference/api-kms-2016-01-20-getsecretvalue">GetSecretValue</a>
       returns <code>AccountName</code> and <code>AccountPassword</code> together in the <code>ACSCurrent</code> version.

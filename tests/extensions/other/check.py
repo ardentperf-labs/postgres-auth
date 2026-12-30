@@ -121,4 +121,19 @@ for key, hook, snippet, note in [
             mechanism=mechanism,
             delivery="value" if key == "dart" else None,
         )
+suite.test(
+    "dart",
+    "trust",
+    "Pool.withConnection",
+    "pool.withConnection(report, settings: current())",
+    "Load the current server CA into a new SecurityContext and pass it in ConnectionSettings on each checkout. Keep SslMode.verifyFull.",
+    [
+        lang.BIN / "dart-sdk/bin/dart",
+        f"--packages={lang.BIN}/.dart_tool/package_config.json",
+        here / "dart_trust.dart",
+    ],
+    source="Application checkout",
+    mechanism="checkout",
+    delivery="value",
+)
 suite.finish()

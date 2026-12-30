@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-29",
+  "date": "2026-12-30",
   "postgres": "19.0",
-  "fingerprint": "477f016b19a7b882874f18293970bca21de713f7480a30b16d5a8ad0a98f8d33",
+  "fingerprint": "2e74367a0439aabce70e9744b4bc49ce9591eb488913226992d2902a4f7a94b7",
   "results": {
     "size-amp-direct-keywords": {
       "8192": "accepted",
@@ -677,6 +677,11 @@
       "8192": "accepted",
       "65536": "accepted",
       "1048576": "accepted"
+    },
+    "size-php-pooled-service": {
+      "128": "accepted",
+      "1012": "accepted",
+      "1013": "line-too-long"
     },
     "size-psy-direct-keywords": {
       "8192": "accepted",

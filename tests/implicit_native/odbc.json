@@ -1,0 +1,287 @@
+{
+  "postgres": "19.0",
+  "versions": {
+    "node": "psqlODBC 1:17.00.0007-1 · unixODBC 2.3.14-1 · libpq 18.7-0ubuntu0.26.04.1 · Node.js odbc 2.6.0"
+  },
+  "date": "2026-12-30",
+  "fingerprint": "66316ef2594b039d9661c7e363c9bcd6276b552bd606bc06be91f6c49138b8fe",
+  "cases": [
+    {
+      "id": "implicit-arguments-checkout-username",
+      "route": "arguments",
+      "method": "username",
+      "mode": "checkout",
+      "backends": [
+        1,
+        1,
+        2,
+        2,
+        1
+      ],
+      "observed": [
+        "app",
+        "next_app"
+      ],
+      "result": "fresh"
+    },
+    {
+      "id": "implicit-arguments-checkout-password",
+      "route": "arguments",
+      "method": "password",
+      "mode": "checkout",
+      "backends": [
+        1,
+        1,
+        2,
+        2,
+        1
+      ],
+      "observed": [
+        "app",
+        "app"
+      ],
+      "result": "fresh",
+      "oldPassword": "rejected"
+    },
+    {
+      "id": "implicit-string-checkout-username",
+      "route": "string",
+      "method": "username",
+      "mode": "checkout",
+      "backends": [
+        1,
+        1,
+        2,
+        2,
+        1
+      ],
+      "observed": [
+        "app",
+        "next_app"
+      ],
+      "result": "fresh"
+    },
+    {
+      "id": "implicit-string-checkout-password",
+      "route": "string",
+      "method": "password",
+      "mode": "checkout",
+      "backends": [
+        1,
+        1,
+        2,
+        2,
+        1
+      ],
+      "observed": [
+        "app",
+        "app"
+      ],
+      "result": "fresh",
+      "oldPassword": "rejected"
+    },
+    {
+      "id": "implicit-string-checkout-cert",
+      "route": "string",
+      "method": "cert",
+      "mode": "checkout",
+      "backends": [
+        1,
+        1,
+        2,
+        2,
+        1
+      ],
+      "observed": [
+        101,
+        202
+      ],
+      "result": "fresh"
+    },
+    {
+      "id": "implicit-string-checkout-trust",
+      "route": "string",
+      "method": "trust",
+      "mode": "checkout",
+      "backends": [
+        1,
+        1,
+        2,
+        2,
+        1
+      ],
+      "observed": [
+        101,
+        101
+      ],
+      "result": "fresh",
+      "oldRoot": "untrusted"
+    },
+    {
+      "id": "implicit-node-checkout-username",
+      "route": "node",
+      "method": "username",
+      "mode": "checkout",
+      "backends": [
+        1,
+        1,
+        2,
+        2,
+        1
+      ],
+      "observed": [
+        "app",
+        "next_app"
+      ],
+      "result": "fresh"
+    },
+    {
+      "id": "implicit-node-checkout-password",
+      "route": "node",
+      "method": "password",
+      "mode": "checkout",
+      "backends": [
+        1,
+        1,
+        2,
+        2,
+        1
+      ],
+      "observed": [
+        "app",
+        "app"
+      ],
+      "result": "fresh",
+      "oldPassword": "rejected"
+    },
+    {
+      "id": "implicit-node-checkout-cert",
+      "route": "node",
+      "method": "cert",
+      "mode": "checkout",
+      "backends": [
+        1,
+        1,
+        2,
+        2,
+        1
+      ],
+      "observed": [
+        101,
+        202
+      ],
+      "result": "fresh"
+    },
+    {
+      "id": "implicit-node-checkout-trust",
+      "route": "node",
+      "method": "trust",
+      "mode": "checkout",
+      "backends": [
+        1,
+        1,
+        2,
+        2,
+        1
+      ],
+      "observed": [
+        101,
+        101
+      ],
+      "result": "fresh",
+      "oldRoot": "untrusted"
+    },
+    {
+      "id": "implicit-node-reference-username",
+      "route": "node",
+      "method": "username",
+      "mode": "reference",
+      "backends": [
+        1,
+        1,
+        2
+      ],
+      "observed": [
+        "app",
+        "next_app"
+      ],
+      "result": "fresh"
+    },
+    {
+      "id": "implicit-node-reference-password",
+      "route": "node",
+      "method": "password",
+      "mode": "reference",
+      "backends": [
+        1,
+        1,
+        2
+      ],
+      "observed": [
+        "app",
+        "app"
+      ],
+      "result": "fresh",
+      "oldPassword": "rejected"
+    },
+    {
+      "id": "implicit-node-reference-cert",
+      "route": "node",
+      "method": "cert",
+      "mode": "reference",
+      "backends": [
+        1,
+        1,
+        2
+      ],
+      "observed": [
+        101,
+        202
+      ],
+      "result": "fresh"
+    },
+    {
+      "id": "implicit-node-reference-trust",
+      "route": "node",
+      "method": "trust",
+      "mode": "reference",
+      "backends": [
+        1,
+        1,
+        2
+      ],
+      "observed": [
+        101,
+        101
+      ],
+      "result": "fresh",
+      "oldRoot": "untrusted"
+    }
+  ],
+  "measurements": {
+    "implicit-arguments-checkout-username": "ed769d6211549f2aa0e8410445d12ccef53704140d4dd598402d177bce7abc9e",
+    "implicit-arguments-checkout-password": "d59a9533e1628e4840056a1f771a74b2469c482ad05e15f195effe929b10ddb5",
+    "implicit-string-checkout-username": "792dd03651e8a272da842a7662696deb5695d0c3bf94543bc0639650b2e2a15b",
+    "implicit-string-checkout-password": "5ab42b24d5028456b80aa44ef24a9e9d0918bf5706fabb7eccb38cde5828d4d7",
+    "implicit-string-checkout-cert": "8d46c1553006760bb035eba5bc9f6310214f18de78dc0c7f4dea966a0c8c2ad1",
+    "implicit-string-checkout-trust": "8424590e71228a247bb657d6364d41322f0c24c01ae38f9cf2500aabccce2007",
+    "implicit-node-checkout-username": "47d80ec73f318f9c1c74ed2ddeb3f2ace3880c0f112b8b42cd6e83694ead891d",
+    "implicit-node-checkout-password": "95dc4ce42eddf655e0d0574aed4f88559df1c8c9f8fe487bbed00f694e9899ba",
+    "implicit-node-checkout-cert": "8de71548ec59b00b975e33bbb2c0da1cd5e234a8ec0e26945aab07bb7089016f",
+    "implicit-node-checkout-trust": "7ad9ec6e6dcd1b0419457bfa112713a87a3874cd2d96d1c8282456fe9163674f",
+    "implicit-node-reference-username": "c1dfd6ae151e4df8c75f05b6fbf2f753deafb435af826d694d12d36b41f7a0f1",
+    "implicit-node-reference-password": "fec96bb29c4b31fb92d81b82310898e5a07be0668f788e37d1cad49e8734ffe9",
+    "implicit-node-reference-cert": "f61a6cb66dffc71f977ffff85327be2c0699cfcb7836447bea8d81ab8b9b8c42",
+    "implicit-node-reference-trust": "c01042e26473b78ec7e9abd529219512e2849b563ea87ca1c92ca4cf44900582"
+  },
+  "controls": {
+    "r-arguments": [
+      1,
+      2
+    ],
+    "r-string": [
+      1,
+      2
+    ]
+  }
+}

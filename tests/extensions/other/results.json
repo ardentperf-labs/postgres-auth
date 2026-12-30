@@ -1,7 +1,7 @@
 {
   "postgres": "19.0",
-  "date": "2026-12-28",
-  "fingerprint": "d33f9e2cc9fc148439f68e4d59e06f9c2dcff7c1ba26f2fe02715e0c5098a10f",
+  "date": "2026-12-30",
+  "fingerprint": "d429fa595d634cedf306580633a44d2418c37f27c145aaced6d46e8960ec5ad7",
   "cases": [
     {
       "mechanism": "callback",
@@ -427,6 +427,26 @@
         "second": 202
       },
       "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "provider-dart-trust",
+      "group": "dart",
+      "method": "trust",
+      "interface": "Pool.withConnection",
+      "setting": "pool.withConnection(report, settings: current())",
+      "note": "Load the current server CA into a new SecurityContext and pass it in ConnectionSettings on each checkout. Keep SslMode.verifyFull.",
+      "source": "Application checkout",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
     }
   ],
   "measurements": {
@@ -450,6 +470,7 @@
     "provider-pgjl-cert": "723eae0af16df68ca24e544e579a4417458c9215e0bfbe11dfed68787b39099a",
     "provider-dart-password": "023e6ed6fcfee43360722c97e9c0062844b943e258c3b2c69787cabfd9f643d6",
     "provider-dart-username": "5e8b2365c34e77da92b0364056a0072a1a38b4d5ac5609ebfb5eea27f1ff5c94",
-    "provider-dart-cert": "33a2e45b0d865ac3ddae3b009d7254c7fc7a9c7cbc3584bc578058049e8b8b93"
+    "provider-dart-cert": "33a2e45b0d865ac3ddae3b009d7254c7fc7a9c7cbc3584bc578058049e8b8b93",
+    "provider-dart-trust": "b33d7163341506fd3712c35dda346c80034a56f47f6e4c972dd56f74ee984df8"
   }
 }

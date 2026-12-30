@@ -288,6 +288,10 @@ COPY --from=coverage-report /tmp/credentials.txt /credentials.txt
 
 # Bake reruns this stage offline, then exports only successfully staged files.
 FROM ${RUNNER} AS check
+COPY --chown=ubuntu:ubuntu tests/process_env/ tests/process_env/
+COPY --chown=ubuntu:ubuntu tests/implicit_net/ tests/implicit_net/
+COPY --chown=ubuntu:ubuntu tests/implicit_native/ tests/implicit_native/
+COPY --chown=ubuntu:ubuntu tests/implicit_jvm/ tests/implicit_jvm/
 COPY --chown=ubuntu:ubuntu tests/input_lengths/ tests/input_lengths/
 ARG SUITE
 ARG CASES
@@ -499,5 +503,44 @@ RUN --network=none ulimit -c 0 && exec tini -s -- python tests/input_lengths/nes
 
 FROM scratch AS nested-length-results
 COPY --from=nested-length-check /home/ubuntu/postgres-auth/out/ /
+
+FROM wrapper-clients AS implicit-jvm-clients
+RUN --network=none bash tests/implicit_jvm/compile.sh
+
+FROM implicit-jvm-clients AS implicit-jvm-check
+ARG CASES
+ARG TEST_JOBS
+RUN --network=none --mount=type=tmpfs,target=/dev/shm,size=1g \
+    exec tini -s -- python tests/implicit_jvm/check.py $CASES
+
+FROM scratch AS implicit-jvm-results
+COPY --from=implicit-jvm-check /home/ubuntu/postgres-auth/tests/implicit_jvm/results.json /tests/implicit_jvm/results.json
+
+FROM wrapper-clients AS implicit-net-clients
+RUN --network=none cd tests/discovery/managed && \
+    cp ../../implicit_net/Program.cs expanded/cs/ && \
+    cp ../../implicit_net/Program.vb expanded/vb/ && \
+    cp ../../implicit_net/Program.fs wrappers/fs/ && \
+    for project in expanded/cs expanded/vb wrappers/fs; do dotnet build "$project" --no-restore || exit 1; done
+
+FROM implicit-net-clients AS implicit-net-check
+RUN --network=none exec tini -s -- python tests/implicit_net/check.py
+
+FROM scratch AS implicit-net-results
+COPY --from=implicit-net-check /home/ubuntu/postgres-auth/tests/implicit_net/results.json /tests/implicit_net/results.json
+
+# Check driver-managed checkout by connection arguments, with no external services.
+FROM native-tests AS implicit-odbc
+RUN --network=none gcc -Wall -Wextra -Werror tests/implicit_native/checkout.c -lodbc -o /tmp/checkout && \
+    exec tini -s -- python tests/implicit_native/check.py odbc
+
+FROM clients AS implicit-persistent
+COPY --chown=ubuntu:ubuntu tests/*.py tests/cases.json tests/
+COPY --chown=ubuntu:ubuntu tests/implicit_native/ tests/implicit_native/
+RUN --network=none exec tini -s -- python tests/implicit_native/check.py persistent
+
+FROM scratch AS implicit-native-results
+COPY --from=implicit-odbc /home/ubuntu/postgres-auth/out/ /
+COPY --from=implicit-persistent /home/ubuntu/postgres-auth/out/ /
 
 FROM runner AS default

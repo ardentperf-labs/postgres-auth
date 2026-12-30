@@ -194,8 +194,41 @@ def d_defaults(suite):
         )
 
 
+def zeos_checkout(suite):
+    for method in ("username", "password", "cert", "trust"):
+        login = method in ("username", "password")
+        suite.test(
+            "zeos",
+            method,
+            "DriverManager.GetConnectionWithLogin"
+            if login
+            else "DriverManager.GetConnectionWithParams",
+            (
+                "DriverManager.GetConnectionWithLogin(pooledUrl, user, password)"
+                if login
+                else "DriverManager.GetConnectionWithParams(pooledUrl, params)"
+            ),
+            "Use zdbc:pooled.postgresql with sslmode=verify-full. "
+            + (
+                "Pass both login fields on each checkout."
+                if login
+                else "Supply the current sslcert and sslkey paths on each checkout."
+                if method == "cert"
+                else "Supply the current sslrootcert path on each checkout."
+            )
+            + " With autocommit off, the same settings reused a backend. Changing parameters can select a separate pool.",
+            [str(HERE / "bin/zeos"), method, "checkout"],
+            env={"PGHOST": "127.0.0.1"},
+            case_id=f"checkout-zeos-{method}",
+            mechanism="checkout",
+            source="Checkout arguments",
+            delivery="value" if login else "reference",
+        )
+
+
 def main():
     suite = Suite(__file__)
+    zeos_checkout(suite)
     certificate_paths(suite)
     swift_callback(suite)
     d_defaults(suite)

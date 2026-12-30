@@ -1,0 +1,1375 @@
+{
+  "postgres": "19.0",
+  "date": "2026-12-30",
+  "fingerprint": "fdc2d1041df87aef019b22d5b309dfc07887a301398fa458a9c3ea0734dc9ef4",
+  "cases": [
+    {
+      "id": "dbcp-clojure-per-user-cert",
+      "language": "clojure",
+      "group": "clojure",
+      "pool": "per-user",
+      "poolConfig": "DBCP PerUserPoolDataSource",
+      "route": "cert",
+      "method": "cert",
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-clojure-per-user-checkout-password",
+      "language": "clojure",
+      "group": "clojure",
+      "pool": "per-user",
+      "poolConfig": "DBCP PerUserPoolDataSource",
+      "route": "checkout",
+      "method": "password",
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh",
+      "reuse": {
+        "backends": [
+          1,
+          1,
+          2,
+          2,
+          3
+        ],
+        "retained": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "dbcp-clojure-per-user-checkout-username",
+      "language": "clojure",
+      "group": "clojure",
+      "pool": "per-user",
+      "poolConfig": "DBCP PerUserPoolDataSource",
+      "route": "checkout",
+      "method": "username",
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh",
+      "reuse": {
+        "backends": [
+          1,
+          1,
+          2,
+          2,
+          1
+        ],
+        "retained": [
+          1,
+          1,
+          2,
+          2,
+          2
+        ],
+        "afterThird": 3
+      }
+    },
+    {
+      "id": "dbcp-clojure-per-user-passfile-password",
+      "language": "clojure",
+      "group": "clojure",
+      "pool": "per-user",
+      "poolConfig": "DBCP PerUserPoolDataSource",
+      "route": "passfile",
+      "method": "password",
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-clojure-per-user-service-username",
+      "language": "clojure",
+      "group": "clojure",
+      "pool": "per-user",
+      "poolConfig": "DBCP PerUserPoolDataSource",
+      "route": "service",
+      "method": "username",
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-clojure-per-user-trust",
+      "language": "clojure",
+      "group": "clojure",
+      "pool": "per-user",
+      "poolConfig": "DBCP PerUserPoolDataSource",
+      "route": "trust",
+      "method": "trust",
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-clojure-shared-cert",
+      "language": "clojure",
+      "group": "clojure",
+      "pool": "shared",
+      "poolConfig": "DBCP SharedPoolDataSource",
+      "route": "cert",
+      "method": "cert",
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-clojure-shared-checkout-password",
+      "language": "clojure",
+      "group": "clojure",
+      "pool": "shared",
+      "poolConfig": "DBCP SharedPoolDataSource",
+      "route": "checkout",
+      "method": "password",
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh",
+      "reuse": {
+        "backends": [
+          1,
+          1,
+          2,
+          2,
+          3
+        ],
+        "retained": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "dbcp-clojure-shared-checkout-username",
+      "language": "clojure",
+      "group": "clojure",
+      "pool": "shared",
+      "poolConfig": "DBCP SharedPoolDataSource",
+      "route": "checkout",
+      "method": "username",
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh",
+      "reuse": {
+        "backends": [
+          1,
+          1,
+          2,
+          2,
+          1
+        ],
+        "retained": [
+          1,
+          1,
+          2,
+          2,
+          2
+        ],
+        "afterThird": 2
+      }
+    },
+    {
+      "id": "dbcp-clojure-shared-passfile-password",
+      "language": "clojure",
+      "group": "clojure",
+      "pool": "shared",
+      "poolConfig": "DBCP SharedPoolDataSource",
+      "route": "passfile",
+      "method": "password",
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-clojure-shared-service-username",
+      "language": "clojure",
+      "group": "clojure",
+      "pool": "shared",
+      "poolConfig": "DBCP SharedPoolDataSource",
+      "route": "service",
+      "method": "username",
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-clojure-shared-trust",
+      "language": "clojure",
+      "group": "clojure",
+      "pool": "shared",
+      "poolConfig": "DBCP SharedPoolDataSource",
+      "route": "trust",
+      "method": "trust",
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-groovy-per-user-cert",
+      "language": "groovy",
+      "group": "groovy",
+      "pool": "per-user",
+      "poolConfig": "DBCP PerUserPoolDataSource",
+      "route": "cert",
+      "method": "cert",
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-groovy-per-user-checkout-password",
+      "language": "groovy",
+      "group": "groovy",
+      "pool": "per-user",
+      "poolConfig": "DBCP PerUserPoolDataSource",
+      "route": "checkout",
+      "method": "password",
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh",
+      "reuse": {
+        "backends": [
+          1,
+          1,
+          2,
+          2,
+          3
+        ],
+        "retained": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "dbcp-groovy-per-user-checkout-username",
+      "language": "groovy",
+      "group": "groovy",
+      "pool": "per-user",
+      "poolConfig": "DBCP PerUserPoolDataSource",
+      "route": "checkout",
+      "method": "username",
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh",
+      "reuse": {
+        "backends": [
+          1,
+          1,
+          2,
+          2,
+          1
+        ],
+        "retained": [
+          1,
+          1,
+          2,
+          2,
+          2
+        ],
+        "afterThird": 3
+      }
+    },
+    {
+      "id": "dbcp-groovy-per-user-passfile-password",
+      "language": "groovy",
+      "group": "groovy",
+      "pool": "per-user",
+      "poolConfig": "DBCP PerUserPoolDataSource",
+      "route": "passfile",
+      "method": "password",
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-groovy-per-user-service-username",
+      "language": "groovy",
+      "group": "groovy",
+      "pool": "per-user",
+      "poolConfig": "DBCP PerUserPoolDataSource",
+      "route": "service",
+      "method": "username",
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-groovy-per-user-trust",
+      "language": "groovy",
+      "group": "groovy",
+      "pool": "per-user",
+      "poolConfig": "DBCP PerUserPoolDataSource",
+      "route": "trust",
+      "method": "trust",
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-groovy-shared-cert",
+      "language": "groovy",
+      "group": "groovy",
+      "pool": "shared",
+      "poolConfig": "DBCP SharedPoolDataSource",
+      "route": "cert",
+      "method": "cert",
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-groovy-shared-checkout-password",
+      "language": "groovy",
+      "group": "groovy",
+      "pool": "shared",
+      "poolConfig": "DBCP SharedPoolDataSource",
+      "route": "checkout",
+      "method": "password",
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh",
+      "reuse": {
+        "backends": [
+          1,
+          1,
+          2,
+          2,
+          3
+        ],
+        "retained": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "dbcp-groovy-shared-checkout-username",
+      "language": "groovy",
+      "group": "groovy",
+      "pool": "shared",
+      "poolConfig": "DBCP SharedPoolDataSource",
+      "route": "checkout",
+      "method": "username",
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh",
+      "reuse": {
+        "backends": [
+          1,
+          1,
+          2,
+          2,
+          1
+        ],
+        "retained": [
+          1,
+          1,
+          2,
+          2,
+          2
+        ],
+        "afterThird": 2
+      }
+    },
+    {
+      "id": "dbcp-groovy-shared-passfile-password",
+      "language": "groovy",
+      "group": "groovy",
+      "pool": "shared",
+      "poolConfig": "DBCP SharedPoolDataSource",
+      "route": "passfile",
+      "method": "password",
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-groovy-shared-service-username",
+      "language": "groovy",
+      "group": "groovy",
+      "pool": "shared",
+      "poolConfig": "DBCP SharedPoolDataSource",
+      "route": "service",
+      "method": "username",
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-groovy-shared-trust",
+      "language": "groovy",
+      "group": "groovy",
+      "pool": "shared",
+      "poolConfig": "DBCP SharedPoolDataSource",
+      "route": "trust",
+      "method": "trust",
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-java-per-user-cert",
+      "language": "java",
+      "group": "dbcp",
+      "pool": "per-user",
+      "poolConfig": "DBCP PerUserPoolDataSource",
+      "route": "cert",
+      "method": "cert",
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-java-per-user-checkout-password",
+      "language": "java",
+      "group": "dbcp",
+      "pool": "per-user",
+      "poolConfig": "DBCP PerUserPoolDataSource",
+      "route": "checkout",
+      "method": "password",
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh",
+      "reuse": {
+        "backends": [
+          1,
+          1,
+          2,
+          2,
+          3
+        ],
+        "retained": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "dbcp-java-per-user-checkout-username",
+      "language": "java",
+      "group": "dbcp",
+      "pool": "per-user",
+      "poolConfig": "DBCP PerUserPoolDataSource",
+      "route": "checkout",
+      "method": "username",
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh",
+      "reuse": {
+        "backends": [
+          1,
+          1,
+          2,
+          2,
+          1
+        ],
+        "retained": [
+          1,
+          1,
+          2,
+          2,
+          2
+        ],
+        "afterThird": 3
+      }
+    },
+    {
+      "id": "dbcp-java-per-user-passfile-password",
+      "language": "java",
+      "group": "dbcp",
+      "pool": "per-user",
+      "poolConfig": "DBCP PerUserPoolDataSource",
+      "route": "passfile",
+      "method": "password",
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-java-per-user-service-username",
+      "language": "java",
+      "group": "dbcp",
+      "pool": "per-user",
+      "poolConfig": "DBCP PerUserPoolDataSource",
+      "route": "service",
+      "method": "username",
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-java-per-user-trust",
+      "language": "java",
+      "group": "dbcp",
+      "pool": "per-user",
+      "poolConfig": "DBCP PerUserPoolDataSource",
+      "route": "trust",
+      "method": "trust",
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-java-shared-cert",
+      "language": "java",
+      "group": "dbcp",
+      "pool": "shared",
+      "poolConfig": "DBCP SharedPoolDataSource",
+      "route": "cert",
+      "method": "cert",
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-java-shared-checkout-password",
+      "language": "java",
+      "group": "dbcp",
+      "pool": "shared",
+      "poolConfig": "DBCP SharedPoolDataSource",
+      "route": "checkout",
+      "method": "password",
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh",
+      "reuse": {
+        "backends": [
+          1,
+          1,
+          2,
+          2,
+          3
+        ],
+        "retained": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "dbcp-java-shared-checkout-username",
+      "language": "java",
+      "group": "dbcp",
+      "pool": "shared",
+      "poolConfig": "DBCP SharedPoolDataSource",
+      "route": "checkout",
+      "method": "username",
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh",
+      "reuse": {
+        "backends": [
+          1,
+          1,
+          2,
+          2,
+          1
+        ],
+        "retained": [
+          1,
+          1,
+          2,
+          2,
+          2
+        ],
+        "afterThird": 2
+      }
+    },
+    {
+      "id": "dbcp-java-shared-passfile-password",
+      "language": "java",
+      "group": "dbcp",
+      "pool": "shared",
+      "poolConfig": "DBCP SharedPoolDataSource",
+      "route": "passfile",
+      "method": "password",
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-java-shared-service-username",
+      "language": "java",
+      "group": "dbcp",
+      "pool": "shared",
+      "poolConfig": "DBCP SharedPoolDataSource",
+      "route": "service",
+      "method": "username",
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-java-shared-trust",
+      "language": "java",
+      "group": "dbcp",
+      "pool": "shared",
+      "poolConfig": "DBCP SharedPoolDataSource",
+      "route": "trust",
+      "method": "trust",
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-kotlin-per-user-cert",
+      "language": "kotlin",
+      "group": "kotlin",
+      "pool": "per-user",
+      "poolConfig": "DBCP PerUserPoolDataSource",
+      "route": "cert",
+      "method": "cert",
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-kotlin-per-user-checkout-password",
+      "language": "kotlin",
+      "group": "kotlin",
+      "pool": "per-user",
+      "poolConfig": "DBCP PerUserPoolDataSource",
+      "route": "checkout",
+      "method": "password",
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh",
+      "reuse": {
+        "backends": [
+          1,
+          1,
+          2,
+          2,
+          3
+        ],
+        "retained": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "dbcp-kotlin-per-user-checkout-username",
+      "language": "kotlin",
+      "group": "kotlin",
+      "pool": "per-user",
+      "poolConfig": "DBCP PerUserPoolDataSource",
+      "route": "checkout",
+      "method": "username",
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh",
+      "reuse": {
+        "backends": [
+          1,
+          1,
+          2,
+          2,
+          1
+        ],
+        "retained": [
+          1,
+          1,
+          2,
+          2,
+          2
+        ],
+        "afterThird": 3
+      }
+    },
+    {
+      "id": "dbcp-kotlin-per-user-passfile-password",
+      "language": "kotlin",
+      "group": "kotlin",
+      "pool": "per-user",
+      "poolConfig": "DBCP PerUserPoolDataSource",
+      "route": "passfile",
+      "method": "password",
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-kotlin-per-user-service-username",
+      "language": "kotlin",
+      "group": "kotlin",
+      "pool": "per-user",
+      "poolConfig": "DBCP PerUserPoolDataSource",
+      "route": "service",
+      "method": "username",
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-kotlin-per-user-trust",
+      "language": "kotlin",
+      "group": "kotlin",
+      "pool": "per-user",
+      "poolConfig": "DBCP PerUserPoolDataSource",
+      "route": "trust",
+      "method": "trust",
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-kotlin-shared-cert",
+      "language": "kotlin",
+      "group": "kotlin",
+      "pool": "shared",
+      "poolConfig": "DBCP SharedPoolDataSource",
+      "route": "cert",
+      "method": "cert",
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-kotlin-shared-checkout-password",
+      "language": "kotlin",
+      "group": "kotlin",
+      "pool": "shared",
+      "poolConfig": "DBCP SharedPoolDataSource",
+      "route": "checkout",
+      "method": "password",
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh",
+      "reuse": {
+        "backends": [
+          1,
+          1,
+          2,
+          2,
+          3
+        ],
+        "retained": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "dbcp-kotlin-shared-checkout-username",
+      "language": "kotlin",
+      "group": "kotlin",
+      "pool": "shared",
+      "poolConfig": "DBCP SharedPoolDataSource",
+      "route": "checkout",
+      "method": "username",
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh",
+      "reuse": {
+        "backends": [
+          1,
+          1,
+          2,
+          2,
+          1
+        ],
+        "retained": [
+          1,
+          1,
+          2,
+          2,
+          2
+        ],
+        "afterThird": 2
+      }
+    },
+    {
+      "id": "dbcp-kotlin-shared-passfile-password",
+      "language": "kotlin",
+      "group": "kotlin",
+      "pool": "shared",
+      "poolConfig": "DBCP SharedPoolDataSource",
+      "route": "passfile",
+      "method": "password",
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-kotlin-shared-service-username",
+      "language": "kotlin",
+      "group": "kotlin",
+      "pool": "shared",
+      "poolConfig": "DBCP SharedPoolDataSource",
+      "route": "service",
+      "method": "username",
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-kotlin-shared-trust",
+      "language": "kotlin",
+      "group": "kotlin",
+      "pool": "shared",
+      "poolConfig": "DBCP SharedPoolDataSource",
+      "route": "trust",
+      "method": "trust",
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-next-per-user-checkout-password",
+      "language": "next",
+      "group": "clojure",
+      "pool": "per-user",
+      "poolConfig": "DBCP PerUserPoolDataSource (next.jdbc)",
+      "route": "checkout",
+      "method": "password",
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh",
+      "reuse": {
+        "backends": [
+          1,
+          1,
+          2,
+          2,
+          3
+        ],
+        "retained": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "dbcp-next-per-user-checkout-username",
+      "language": "next",
+      "group": "clojure",
+      "pool": "per-user",
+      "poolConfig": "DBCP PerUserPoolDataSource (next.jdbc)",
+      "route": "checkout",
+      "method": "username",
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh",
+      "reuse": {
+        "backends": [
+          1,
+          1,
+          2,
+          2,
+          1
+        ],
+        "retained": [
+          1,
+          1,
+          2,
+          2,
+          2
+        ],
+        "afterThird": 3
+      }
+    },
+    {
+      "id": "dbcp-next-shared-checkout-password",
+      "language": "next",
+      "group": "clojure",
+      "pool": "shared",
+      "poolConfig": "DBCP SharedPoolDataSource (next.jdbc)",
+      "route": "checkout",
+      "method": "password",
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh",
+      "reuse": {
+        "backends": [
+          1,
+          1,
+          2,
+          2,
+          3
+        ],
+        "retained": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "dbcp-next-shared-checkout-username",
+      "language": "next",
+      "group": "clojure",
+      "pool": "shared",
+      "poolConfig": "DBCP SharedPoolDataSource (next.jdbc)",
+      "route": "checkout",
+      "method": "username",
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh",
+      "reuse": {
+        "backends": [
+          1,
+          1,
+          2,
+          2,
+          1
+        ],
+        "retained": [
+          1,
+          1,
+          2,
+          2,
+          2
+        ],
+        "afterThird": 2
+      }
+    },
+    {
+      "id": "dbcp-scala-per-user-cert",
+      "language": "scala",
+      "group": "scala",
+      "pool": "per-user",
+      "poolConfig": "DBCP PerUserPoolDataSource",
+      "route": "cert",
+      "method": "cert",
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-scala-per-user-checkout-password",
+      "language": "scala",
+      "group": "scala",
+      "pool": "per-user",
+      "poolConfig": "DBCP PerUserPoolDataSource",
+      "route": "checkout",
+      "method": "password",
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh",
+      "reuse": {
+        "backends": [
+          1,
+          1,
+          2,
+          2,
+          3
+        ],
+        "retained": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "dbcp-scala-per-user-checkout-username",
+      "language": "scala",
+      "group": "scala",
+      "pool": "per-user",
+      "poolConfig": "DBCP PerUserPoolDataSource",
+      "route": "checkout",
+      "method": "username",
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh",
+      "reuse": {
+        "backends": [
+          1,
+          1,
+          2,
+          2,
+          1
+        ],
+        "retained": [
+          1,
+          1,
+          2,
+          2,
+          2
+        ],
+        "afterThird": 3
+      }
+    },
+    {
+      "id": "dbcp-scala-per-user-passfile-password",
+      "language": "scala",
+      "group": "scala",
+      "pool": "per-user",
+      "poolConfig": "DBCP PerUserPoolDataSource",
+      "route": "passfile",
+      "method": "password",
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-scala-per-user-service-username",
+      "language": "scala",
+      "group": "scala",
+      "pool": "per-user",
+      "poolConfig": "DBCP PerUserPoolDataSource",
+      "route": "service",
+      "method": "username",
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-scala-per-user-trust",
+      "language": "scala",
+      "group": "scala",
+      "pool": "per-user",
+      "poolConfig": "DBCP PerUserPoolDataSource",
+      "route": "trust",
+      "method": "trust",
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-scala-shared-cert",
+      "language": "scala",
+      "group": "scala",
+      "pool": "shared",
+      "poolConfig": "DBCP SharedPoolDataSource",
+      "route": "cert",
+      "method": "cert",
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-scala-shared-checkout-password",
+      "language": "scala",
+      "group": "scala",
+      "pool": "shared",
+      "poolConfig": "DBCP SharedPoolDataSource",
+      "route": "checkout",
+      "method": "password",
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh",
+      "reuse": {
+        "backends": [
+          1,
+          1,
+          2,
+          2,
+          3
+        ],
+        "retained": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "dbcp-scala-shared-checkout-username",
+      "language": "scala",
+      "group": "scala",
+      "pool": "shared",
+      "poolConfig": "DBCP SharedPoolDataSource",
+      "route": "checkout",
+      "method": "username",
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh",
+      "reuse": {
+        "backends": [
+          1,
+          1,
+          2,
+          2,
+          1
+        ],
+        "retained": [
+          1,
+          1,
+          2,
+          2,
+          2
+        ],
+        "afterThird": 2
+      }
+    },
+    {
+      "id": "dbcp-scala-shared-passfile-password",
+      "language": "scala",
+      "group": "scala",
+      "pool": "shared",
+      "poolConfig": "DBCP SharedPoolDataSource",
+      "route": "passfile",
+      "method": "password",
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-scala-shared-service-username",
+      "language": "scala",
+      "group": "scala",
+      "pool": "shared",
+      "poolConfig": "DBCP SharedPoolDataSource",
+      "route": "service",
+      "method": "username",
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "id": "dbcp-scala-shared-trust",
+      "language": "scala",
+      "group": "scala",
+      "pool": "shared",
+      "poolConfig": "DBCP SharedPoolDataSource",
+      "route": "trust",
+      "method": "trust",
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    }
+  ],
+  "measurements": {
+    "dbcp-clojure-per-user-cert": "33e17d50388f284f23ac14678935129a171e2017553d18cc80dca1fbfd93c4e6",
+    "dbcp-clojure-per-user-checkout-password": "4e963ce8c84efefd608def49284725b4bebb989eed654f192ed78e5e6add63a7",
+    "dbcp-clojure-per-user-checkout-username": "30a5329b6b8149f75a999a6a55683762d7fe1618b1e2e63542da7f16fb25f7b5",
+    "dbcp-clojure-per-user-passfile-password": "63cfe63378003a07c99ae63e03ffde3a7ae1e65db8dc4688a566906d90160999",
+    "dbcp-clojure-per-user-service-username": "ba6675a9ccc64d8297612e07cc4dcf4f0e849bfe79ea3490ea2cf2e7cdd33168",
+    "dbcp-clojure-per-user-trust": "9e74c6ffdaa01e15abc136d891b7dbbf1241e14528611c01cc2da892124b92c4",
+    "dbcp-clojure-shared-cert": "4a4d38614474c11a6a5d2c6628afffb8d90a28a0de9e93fc9db59c6e27f0c329",
+    "dbcp-clojure-shared-checkout-password": "3f88f84513455d4e2abc91afccd2ca650d61610859f18983a7a7822fdb8e3489",
+    "dbcp-clojure-shared-checkout-username": "f2804c105663cb8942833a5efea2bde1effc70963c420fc60f85888fac3f1b22",
+    "dbcp-clojure-shared-passfile-password": "fe804214af7ddd5b237c1d1b3ed1f65c6016d30d5f93f482ad425258e312d3a9",
+    "dbcp-clojure-shared-service-username": "f0cb4f30f574ed203b4d70c173093b3dc32384493ce27350278e64d8b21d902b",
+    "dbcp-clojure-shared-trust": "57dffd45e3d591ac3c71b51d27dff138461ad4d04877afd21664460fb1743d66",
+    "dbcp-groovy-per-user-cert": "a601ffcdaf5d00e5bf5e3bbf23c3d04e24716f10dfc11508b75af0e2cfab5cbd",
+    "dbcp-groovy-per-user-checkout-password": "85171b104a9107b091a0db7f0a4f53a87cfa6f7bb4aff8082982e621e330948f",
+    "dbcp-groovy-per-user-checkout-username": "04c2a758f7ee92e766cab832b6171a8a98f7c4381c62e0534bdbd7f187ea7bf0",
+    "dbcp-groovy-per-user-passfile-password": "888af55719f62a28c5a448a8533d3713fa52380cbc3c7d2fc95e59df0922c0d8",
+    "dbcp-groovy-per-user-service-username": "efa4e10363669b7538b43384a73d76bfc2576ddf58b2a5ca08d3ab6ddba95031",
+    "dbcp-groovy-per-user-trust": "f6e9eb7311cb5016b69ac998dbedd38c1d89a9f3d9396c2e3d94004260c79f02",
+    "dbcp-groovy-shared-cert": "43e67e9305d9ccb1975b5141ed75069b10ba104fc534b7bea9dd0236c8c026c1",
+    "dbcp-groovy-shared-checkout-password": "2a83bc5aa332a4573b26eb7c80f55817dd4a58ef469f20b3942e7a1c25838991",
+    "dbcp-groovy-shared-checkout-username": "12fb18603ab2503d24e8b8b4c4cda7bc5a1a4e148b274f12a6b6e32615695e38",
+    "dbcp-groovy-shared-passfile-password": "a1e983df436f07a6d9ffc391d873d3df242418675073d3de2d18a43e847da4bd",
+    "dbcp-groovy-shared-service-username": "88af298024d09740b0982ee7ea85cbef386ecebdd34ac96a2c2156154d85fa46",
+    "dbcp-groovy-shared-trust": "db2c9fcc8810e2fd9ef18d79f8f3e2086e43a951e5065c17ef274e9d41157d21",
+    "dbcp-java-per-user-cert": "76120f15e2f5ea9cc486b2bc8f231f0e86e0ce7d373f9b1d39547eda051a2b30",
+    "dbcp-java-per-user-checkout-password": "55a0040b8c5a43bdc5235f3ffae55033636bd21089b21a3da1ae0d7f89b5f8cd",
+    "dbcp-java-per-user-checkout-username": "bc2bf3b4d29062747186308aafa6cc4512d0a17cce1c34b2426b9ea8d8789df2",
+    "dbcp-java-per-user-passfile-password": "502745de44a59c3d2c8c3304997146cf2fe59c0524c0a42f306762a293bbd214",
+    "dbcp-java-per-user-service-username": "32e0d9a199f0eb700956c785b0d7603a0d881e01f81ea11d9d866b34acd16e54",
+    "dbcp-java-per-user-trust": "d907c27b438eecf3856c4e9c286bec8f1551efc986de58b682ddd22d440e2dcf",
+    "dbcp-java-shared-cert": "901a07bcf2985d759bd33090bb20dad9fe8d9e16e3a84cc94af13a7eb898a3da",
+    "dbcp-java-shared-checkout-password": "b5e899a6a0f6eabd34be727ecb0363e2f9cfe7f435d684dfb11f7b9c958c8de7",
+    "dbcp-java-shared-checkout-username": "2e6b094692a4022328c1e4751a632b9a25b91f765e5189ce4634a68135024a5e",
+    "dbcp-java-shared-passfile-password": "d678ff28978f46ed139bd4293ad339a428cc8a5017ac18a85a0d60a1d6acabbb",
+    "dbcp-java-shared-service-username": "60633a89cd5628f73f5d8c43cae70092e6549b7f55548a32a8316513f523683b",
+    "dbcp-java-shared-trust": "298b77021a268ec7e7cbdd4e620b0b38bd2ff25c2a2d05edd66136c9755a32c2",
+    "dbcp-kotlin-per-user-cert": "8a1bd2305df62e80933dac2db2ae0f649a2267ae3345d2d1e59f55f47fc50508",
+    "dbcp-kotlin-per-user-checkout-password": "91405319eaf8c59d94526b3c42d229477f82a4b92c011a185194d46b14136cfa",
+    "dbcp-kotlin-per-user-checkout-username": "01956575e77ad8cadde476decd82cf895230425642876793a20ffff9880096d0",
+    "dbcp-kotlin-per-user-passfile-password": "349e93af592f2f5d333bbc291717176c1cfcedf34a86219cb27eb789c6bcac5f",
+    "dbcp-kotlin-per-user-service-username": "0b39cff0f084809edcdd20e558d16143fce03503d9fc63b6baad6e48e6375778",
+    "dbcp-kotlin-per-user-trust": "655fc66f471f9229ba33921717d650c7a83e22efb8d76bdaa29fd9c9e64b2fc9",
+    "dbcp-kotlin-shared-cert": "3c7cf1b6914927f1f760a92e93c9b858db8ae75e6c272b379c5fd3fbef1658ee",
+    "dbcp-kotlin-shared-checkout-password": "7b892fd5c88e94df346ecb711783eb2b4d177c6386bc23bc372d2ae6c3b609de",
+    "dbcp-kotlin-shared-checkout-username": "4558dee4aec39ede260de0436a3750aa0d2e6362fa3f915e7c0369311796ee80",
+    "dbcp-kotlin-shared-passfile-password": "361b93cb817d1f24eb0e58e6c6408c2582c0a0b5b7719142a602b82134e2f5ff",
+    "dbcp-kotlin-shared-service-username": "c44fbe2681b3b292158c1e2bca852b3a0ffdaf0c49349e78e93c96dc8f97ad7d",
+    "dbcp-kotlin-shared-trust": "e96b2a3161d6a5a8d3201a1c8a52968f629f2f4779e89e695d3cee5c2462b91a",
+    "dbcp-next-per-user-checkout-password": "a151d809e3878eb1665db4516cfe5768a2d86bfce52fd49ae346b5c021da33df",
+    "dbcp-next-per-user-checkout-username": "325ec35ced5161e0b6749472e58c2380256c05247c030a6ffdbac91b21908bd1",
+    "dbcp-next-shared-checkout-password": "c926e225021d013f3a7899f05cd66f40088d18d87a8b706ba23f3246a58162b4",
+    "dbcp-next-shared-checkout-username": "c910a38790fa393e6156e87e113998e47525202dae40f64afb27acb0d3d9f6e5",
+    "dbcp-scala-per-user-cert": "88c08deec3d3f921c56954ce422a781a91f2d82e079ef84033bc0d1e54d90569",
+    "dbcp-scala-per-user-checkout-password": "3ae1e3cd303893c708e3de565c78077ae162c0cce155a842478ae4f4623b1566",
+    "dbcp-scala-per-user-checkout-username": "4f294dcd9e101f057bd62be595bbede7624367616513c226b45baf8c5f043f63",
+    "dbcp-scala-per-user-passfile-password": "94a7d9b6742f888cb8af6987fb85246e05910903b9fc52a1fe72cfabc8af5251",
+    "dbcp-scala-per-user-service-username": "93f3a3014685dc840b46f6620d730164b81d11dd3b03a0044193c2c2818330c7",
+    "dbcp-scala-per-user-trust": "105601ae175a25ffd23dd3e3fe3d8847e2d1646f241aae5d109b6143d624f9bc",
+    "dbcp-scala-shared-cert": "0d5ff169c66ab44a63c79ea411fd1b39c25c56fa643823ab39cc6ae36d29c6f4",
+    "dbcp-scala-shared-checkout-password": "a53dbd31aedfa69f71e063ec7bf372f0c917d430c17f3de78aa6efd13adbc4ca",
+    "dbcp-scala-shared-checkout-username": "6b21dc8bc222d2eaac03afd67d6d8b4db59d906c94e616db5ef44bbba3f9e127",
+    "dbcp-scala-shared-passfile-password": "8aaa6ffb53c0288a7ddcd8da3a23ca58379fac5c324bdc27df89280ad15f64f3",
+    "dbcp-scala-shared-service-username": "af422c46b6573c47669a20d1d9f5edc82a90e5f97b848e64ff01741e9752b3e2",
+    "dbcp-scala-shared-trust": "190411a67ebc5077b65e0da16ddd93d7faa7af14b4edf168f83a59896ca3d524"
+  }
+}

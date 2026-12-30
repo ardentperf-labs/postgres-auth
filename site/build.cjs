@@ -11,36 +11,87 @@ const domain = fs.readFileSync(path.join(root, "CNAME"), "utf8").trim();
 const origin = `https://${domain}/`;
 const repo = "https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/";
 
-function idleWarning(id) {
-  const pool = {
-    "java-pgjdbc": {
-      name: "c3p0",
-      checkout: "checkout-c3p0",
-      limit: "maxPoolSize",
-      test: "java/check.py",
-      cleanup: `<code>resetPoolManager(false)</code> closed idle connections
-        and the borrowed connection on return.`,
-    },
-    "common-lisp-cl-postgres": {
-      name: "Postmodern",
-      checkout: "provider-lisp",
-      limit: "*max-pool-size*",
-      test: "other/idle.py",
-      cleanup: `<code>postmodern:clear-connection-pool</code> clears idle connections across all pools
-        in the process. Run it again after borrowed connections return.`,
-    },
-  }[id];
-  if (!pool) return "";
-  return `
+function poolingNotes(id) {
+  const guide = '<a href="@/guide/#preserving-pooling">limit application scalability</a>';
+  function warning(title, text, details = "") {
+    return `
   <aside class="provider-notes pool-warning" id="idle-connections" role="note" aria-labelledby="idle-connections-title">
-    <strong id="idle-connections-title">${pool.name} uses a separate pool for each login pair</strong>
-    <p>Frequently changing the <a href="#${pool.checkout}-username">username</a> or
-      <a href="#${pool.checkout}-password">password</a> at checkout can
-      <a href="@/guide/#pool-replacement">eliminate most of the benefits</a> of connection pooling.
-      In our <a href="${repo}extensions/${pool.test}">test</a>, three rotations left four idle
-      sessions despite setting <code>${pool.limit}</code> to one per pool.</p>
-    <p>${pool.cleanup}</p>
+    <strong id="idle-connections-title">${title}</strong>
+    <p>${text} <strong>Frequent password changes can ${guide}.</strong></p>
+    ${details}
   </aside>`;
+  }
+  const jdbc = id.endsWith("-pgjdbc");
+  if (jdbc || id === "common-lisp-cl-postgres") {
+    const name = jdbc ? "c3p0" : "Postmodern";
+    const checkout = jdbc ? "checkout-c3p0" : "provider-lisp";
+    const target = jdbc && id !== "java-pgjdbc" ? "@/drivers/java-pgjdbc/" : "";
+    const cleanup = jdbc
+      ? "<code>resetPoolManager(false)</code> closes idle connections immediately. Connections in use close when the app returns them."
+      : "<code>postmodern:clear-connection-pool</code> closes idle connections in every pool in the process. Run it again to close connections returned after the first call.";
+    const details = `<details><summary>Idle sessions and cleanup</summary>
+      <p><code>${jdbc ? "maxPoolSize" : "*max-pool-size*"}</code> limits connections for each login pair.
+        The total across old and current logins can exceed that limit.</p>
+      <p>${cleanup} <a href="${repo}extensions/${jdbc ? "java/check.py" : "other/idle.py"}">Cleanup test</a></p>
+    </details>`;
+    const poolWarning = warning(`${name} pools connections by login pair`,
+      `Changing the <a href="${target}#${checkout}-username">username</a> or
+      <a href="${target}#${checkout}-password">password</a> at checkout selects a different pool.
+      Each pool has its own limit, so idle sessions can accumulate as new pools open.`, details);
+    if (!jdbc) return poolWarning;
+    const lang = id.split("-")[0];
+    return `
+  <p class="driver-note"><strong>Commons DBCP.</strong>
+    <a href="#dbcp-${lang}-per-user-checkout-username"><code>PerUserPoolDataSource</code></a>
+    applies a separate connection limit to each username, so idle connections can accumulate as usernames rotate.
+    <a href="#dbcp-${lang}-shared-checkout-username"><code>SharedPoolDataSource</code></a>
+    lets you set one overall limit across all users. With either pool, changing the password
+    at checkout forces a new login and can increase the <a href="@/guide/#preserving-pooling">rate of new connections</a>.</p>
+  <p class="driver-note"><strong>Tomcat JDBC Pool.</strong> With <code>alternateUsernameAllowed=true</code>,
+    changing the username or password at checkout caused the pool to reconnect.
+    Frequent changes can increase the <a href="@/guide/#preserving-pooling">rate of new connections</a>.${id === "java-pgjdbc"
+      ? " <strong>PGPoolingDataSource.</strong> Only the configured username reused pooled connections. Repeated requests with another username opened a new connection each time." : ""}
+    <a href="@/about/#connection-reuse">How we tested reuse</a></p>` + poolWarning;
+  }
+  if (id.endsWith("-npgsql")) {
+    const [route, wrapper] = {
+      "csharp-npgsql": ["net", "EF Core’s UseNpgsql(string)"],
+      "fsharp-npgsql": ["fs", "Npgsql.FSharp’s Sql.connect"],
+      "visual-basic-npgsql": ["vb"],
+    }[id];
+    return warning("NpgsqlConnection selects a pool by connection string",
+      `Changing the <a href="#implicit-${route}-username">username</a> or
+      <a href="#implicit-${route}-password">password</a> in the connection string selects a separate pool.
+      Each pool has its own limit, so previous logins can leave idle connections open.${wrapper ? ` This also applies to ${wrapper}.` : ""}`,
+      '<p>For a fixed username, keep the connection string stable and use a password file or a password provider on a long-lived data source.</p>');
+  }
+  if (id === "c-psqlodbc" || id === "javascript-psqlodbc") {
+    const call = id === "c-psqlodbc"
+      ? '<a href="#implicit-arguments-checkout-username"><code>SQLConnect</code></a> or <a href="#implicit-string-checkout-password"><code>SQLDriverConnect</code></a>'
+      : '<a href="#implicit-node-checkout-username"><code>odbc.connect</code></a>';
+    return warning("unixODBC can keep connections open for earlier logins",
+      `With driver manager pooling enabled, changing the username or password passed to ${call}
+      opened a new connection while the old one remained available for reuse.${id === "c-psqlodbc" ? " Updating the service file alone can leave the app using the previous role until it reconnects." : ""}`);
+  }
+  if (id === "php-pg-connect") {
+    return warning("pg_pconnect caches connections by connection string",
+      'Changing the <a href="#implicit-php-checkout-username">username</a> or password in the string can leave the PHP process holding connections for earlier logins.',
+      '<p>With <code>pgsql.auto_reset_persistent=1</code> and an unchanged connection string, PHP tried the old username after a service file update. After a <a href="#implicit-php-reference-password">password file change</a>, the reconnect failed. A fresh PHP process picked up the updated files. Changing <code>application_name</code> also selects a separate persistent connection.</p>');
+  }
+  if (id === "perl-dbd-pg") {
+    return warning("DBI can keep connections open for earlier logins",
+      'Changing the username or password passed to <a href="#implicit-perl-checkout-username"><code>connect_cached</code></a> opened a new connection. DBI kept the old connection available for calls with the previous credentials.');
+  }
+  if (id === "dart-postgres") {
+    return warning("Dart matches connections by login",
+      "With <code>Pool.withSelector</code>, all logins share the <code>maxConnectionCount</code> limit. Changing the endpoint username or password can still force a new login when no connection matches.");
+  }
+  if (id === "pascal-zeoslib") {
+    return warning("ZeosLib can leave transactions open after you return a connection",
+      `With autocommit off, returning a connection after a query left it <strong>idle in transaction</strong>. Changing the username or password passed to <a href="#checkout-zeos-username"><code>GetConnectionWithLogin</code></a> left additional sessions in that state.`,
+      "<p>With default autocommit, each checkout opened a new connection even when the login stayed the same.</p>");
+  }
+  return "";
 }
 
 const symbols = {
@@ -191,7 +242,10 @@ function capabilities(id) {
         field,
         settings: resultState(examples.filter(c => !appExample(c))),
         application: resultState(examples.filter(appExample)),
-        assumed: connection === "direct",
+        // Driver pages also document verified reloads outside the matrix.
+        canReload: connection === "direct" || modes.get(name).some(
+          r => r.field === field && (r.kind === "reload" || r.kind === "live")
+        ),
       };
     });
     return { name, group, connection, framework, cells };
@@ -205,10 +259,10 @@ function rotationFlags(id, url, name) {
   for (const { cells, framework } of summaries.get(id)) {
     // Missing wrapper cases don't establish a driver-wide restart requirement.
     if (framework) continue;
-    for (const { field, settings, application, assumed } of cells) {
+    for (const { field, settings, application, canReload } of cells) {
       if (settings === "works" || settings === "mixed") continue;
       reload.add(field);
-      if (!assumed && application !== "works" && application !== "mixed") restart.add(field);
+      if (!canReload && application !== "works" && application !== "mixed") restart.add(field);
     }
   }
   function badge(label, affected) {
@@ -401,7 +455,7 @@ function observation(c) {
   return `<details id="${c.id}" class="observation" data-mode="${slug(mode(c))}">
    <summary><span>${title}</span></summary>
    <div class="record">
-    <p>${initial ? "" : `<strong>By ${c.delivery}.</strong> ${c.action === "unreplaced" ? "The new connection presented serial 101. The paths the driver received never changed." : esc(explanation)} `}${esc(setupNote || "")}${runtime.alternative(failure)}</p>
+    <p>${initial ? "" : `<strong>By ${c.delivery}.</strong> ${c.action === "unreplaced" ? "The new connection still used the original client certificate. The driver received the same file paths on both attempts." : esc(explanation)} `}${esc(setupNote || "")}${runtime.alternative(failure)}</p>
     ${c.call && c.call !== data.calls[c.group] && c.call !== c.interface ? `<p>Call <code>${esc(c.call)}</code></p>` : ""}
     <pre><code>${esc(c.setting)}</code></pre>
     <div class="proof-links"><a href="#${c.id}">Permalink</a>${links}<time>${c.date}</time></div>
@@ -490,16 +544,14 @@ function sizeTable(rows) {
   const bound = selected.some((s) => !s.reason)
     ? "≥ marks the largest size tested successfully. "
     : "";
-  const passfile = "The password file reader allows 65,536 bytes per line. The first four fields, separators and newline used 30 bytes here. Longer fields or extra escapes leave less room for the password. ";
+  const goFiles = "Password and service files each allow 65,536 bytes per line. In a password file, longer host, port, database or username fields and extra escapes leave less room for the password. In a service file, <code>password=</code> and the newline count toward the limit. ";
   const service = selected.some(s => s.low === 1012 && ["line-too-long", "client-crash"].includes(s.reason))
     ? "The libpq service file limit applies to the whole line, including <code>password=</code> and the newline. "
     : "";
   const odbc = selected.some(s => s.inputSuite === "odbc")
-    ? "The 990-byte result is specific to the tested <code>odbc.ini</code> entry. "
+    ? "The 990-byte result applies to <code>Password=</code> in <code>odbc.ini</code>. Check the separate result for passwords passed directly to the driver. "
     : "";
-  const line = pq
-    ? "Both file readers allow 65,536 bytes per line. The password file used 30 bytes for the other fields, separators and newline. The service file used 10 bytes for <code>password=</code> and the newline. "
-    : key(rows[0]) === "go-pgx" ? passfile + "The service file allowed 65,526 password bytes plus 10 bytes for <code>password=</code> and the newline. " : service + odbc;
+  const line = pq || key(rows[0]) === "go-pgx" ? goFiles : service + odbc;
   return `<div class="sizes">${caveat}${measurements.join("")}
     <p class="size-note">${bound}${line}<a href="@/about/#lengths">How I measured length</a></p>
     <details class="length-replay"><summary>Measurements and test commands</summary>
@@ -598,8 +650,8 @@ function providerSection(id) {
   if (!tests.length) return summaries.get(id).every(r => r.connection === "direct")
     ? "<p>Only direct connections were tested for this driver.</p>" : "";
   const caveats = {
-    tao: "Prefer a named service or TLS paths. The override changes process-wide defaults and requires serialized connection creation.",
-    amp: "Prefer stable TLS file paths. Setting certificate paths in the connector changes the environment for concurrent callers.",
+    tao: "Prefer a named service or TLS file paths. If you temporarily set login or certificate environment variables, open connections one at a time. Other threads can see those values.",
+    amp: "Keep TLS file paths stable. Changing them in the connector can affect other connections opening at the same time because they share the process environment.",
   };
   const notes = unique(tests.map(c => caveats[c.group]).filter(Boolean));
   if (tests.some(c => c.source === "PGUSER" && c.action === "update"))
@@ -674,18 +726,20 @@ function driverPage(id, rows) {
   const checks = rows.filter((r) => r.placement === "support");
   const nodePg = 'Use <code>sslrootcert</code> in the connection URI. Direct connections and <code>pg.Pool</code> picked up a new server CA there, but kept the original CA with <code>NODE_EXTRA_CA_CERTS</code>.';
   const binding = {net: "cs", fs: "fs", vb: "vb"}[c.group];
-  const npgsql = `Omit both login fields and provide a password file with both accounts. Changing <code>PGUSER</code> inside the app changed the next physical login with
+  const npgsql = `Pass a current connection string to <code>NpgsqlConnection</code> to select a pool by login. To change roles within one pool, omit both login fields and provide a password file with both accounts. Changing <code>PGUSER</code> inside the app changed the next physical login with
     <a href="#env-${binding}-connection-pool-pguser">implicit pooling</a> and a
     <a href="#env-${binding}-source-pool-pguser">built data source</a>. The same pool could still return sessions under either role.`;
   const beam = 'The pool used a connection factory for login changes. Clearing the TLS cache picked up a new client certificate.';
   const factory = 'A connection factory supplied fresh login and TLS credentials whenever the pool opened a physical connection.';
   const summary = {
+    "php-pg-connect": 'Use <code>pg_connect</code> for direct connections or <code>pg_pconnect</code> for a persistent connection in the same PHP process.',
+    "perl-dbd-pg": 'Pass current credentials to <code>DBI->connect_cached</code> for a cached handle. Mojo::Pg also supports updating credentials on its existing pool.',
     "c-psqlodbc":
       'On Linux, direct and pooled connections kept the original <a href="#odbc-direct-dsn">Username in odbc.ini</a>. To rotate roles, omit <code>Username</code> from the DSN and set <code>user</code> in a <a href="#odbc-pooled-service">libpq service file</a>.',
     "r-psqlodbc":
       'On Linux, <code>DBI::dbConnect</code> and <code>pool::dbPool</code> picked up the <a href="#r-odbc-pooled-service">service file user</a> and kept the original <a href="#r-odbc-direct-dsn">Username in odbc.ini</a>. The R <code>odbc</code> tests disabled unixODBC pooling.',
     "javascript-psqlodbc":
-      'On Linux, Node.js <code>odbc.connect</code> and <code>odbc.pool</code> picked up the <a href="#node-odbc-pooled-service">service file user</a> and kept the original <a href="#node-odbc-direct-dsn">Username in odbc.ini</a>. The tests disabled unixODBC pooling.',
+      'On Linux, Node.js <code>odbc.connect</code> and <code>odbc.pool</code> picked up the <a href="#node-odbc-pooled-service">service file user</a> and kept the original <a href="#node-odbc-direct-dsn">Username in odbc.ini</a>. Those file tests disabled unixODBC pooling. We also tested <code>odbc.connect</code> with driver manager pooling enabled.',
     "crystal-crystal-pg":
       '<a href="#direct-crystal-pass">DB.connect</a> reread the password file. <a href="#pooled-crystal-pass">DB.open</a> kept the first password. For passwords containing a colon, use the <a href="#provider-crystal-password">connection factory</a>.',
     "ruby-ruby-pg":
@@ -712,12 +766,12 @@ function driverPage(id, rows) {
     "d-postgresql-native":
       'Put <a href="#ref-pgd-pooled-uri-nested-password"><code>passfile</code></a> in the service file. The pool reread the password file but kept a <a href="#ref-pgd-pool-uri-service-password">password stored directly in the service</a>. Reusing <a href="#lookup-other-direct-pgd-service-user-env"><code>fromEnvironment()</code> options</a> kept the original username.',
     "common-lisp-cl-postgres":
-      'Postmodern accepted fresh credentials at checkout. Each new login pair created a <a href="#idle-connections">separate pool</a>.',
+      'Postmodern accepted fresh credentials at checkout.',
     "kotlin-jasync-sql": "Direct and pooled connections reread TLS files supplied through the URI or SSLConfiguration. A CredentialsProvider supplied the current username and password.",
     "scala-skunk": "Direct sessions reread the keystore. Pooled sessions kept the original client certificate and server CA until we used a shared Java SSLContext and reinitialized it in application code. The withCredentials callback supplied fresh logins.",
     "clojure-pg2": "Direct connections accepted a new login map. The pool kept its startup username and password. Both picked up new TLS credentials when application code reinitialized the shared Java SSLContext.",
     "dart-postgres":
-      'Direct connections picked up new TLS files. The pool needed application code to refresh the client certificate.',
+      'Direct connections picked up new TLS files. Pass a fresh <code>SecurityContext</code> to <code>Pool.withConnection</code> to refresh the client certificate or server CA at checkout.',
     "elixir-postgrex": beam,
     "erlang-epgsql": beam,
     "julia-postgres-jl":
@@ -738,18 +792,18 @@ function driverPage(id, rows) {
     ? `For username changes, leave the username out of the app’s settings and let the <a href="#${service.id}">service file</a> supply it.`
     : versions);
   const frameworkNotes = {
-    "kotlin-pgjdbc": "Exposed’s URL overload supplied empty login fields and failed the first login with a password or service file. Passing a Hikari data source or opening connections with getNewConnection worked.",
-    "scala-pgjdbc": "Slick reread login files with jdbcUrl or url. PGSimpleDataSource captured the original login with properties.url. ScalikeJDBC’s authenticated checkout supplied a fixed password that overrode the password file.",
-    "clojure-pgjdbc": 'Pass both login fields to next.jdbc at checkout. Enable alternateUsernameAllowed on Tomcat. HikariCP rejected this overload. With c3p0, the two logins created <a href="@/guide/#pool-replacement">two internal pools</a>.',
-    "fsharp-npgsql": "Npgsql.FSharp accepted file paths in a native Npgsql string. Its postgres:// converter ignored the tested file parameters. Environment file references worked with sslmode=VerifyFull.",
+    "kotlin-pgjdbc": "For password or service files, pass a HikariCP data source to Exposed or use <code>getNewConnection</code>. The URL overload supplied empty login fields and prevented the first login.",
+    "scala-pgjdbc": "In Slick, use <code>jdbcUrl</code> or <code>url</code> to reread login files on new connections. With <code>properties.url</code>, PGSimpleDataSource kept the original login. ScalikeJDBC’s authenticated checkout overrode the password file with a fixed password.",
+    "clojure-pgjdbc": 'To supply a username and password at checkout with next.jdbc, enable <code>alternateUsernameAllowed</code> on Tomcat. HikariCP rejected calls that supplied these arguments.',
+    "fsharp-npgsql": "Use a native Npgsql connection string for password and TLS file paths. Npgsql.FSharp’s <code>postgres://</code> converter ignored those parameters. With a URI, supply paths through environment variables and set <code>sslmode=VerifyFull</code>.",
   };
   const note = frameworkNotes[id] ? `<p class="driver-note">${frameworkNotes[id]} <a href="${repo}discovery/managed/wrappers/results.json">Test results</a></p>`
     : id === "java-pgjdbc" ? `<p class="driver-note"><strong>DataSource settings.</strong>
     Prefer <a href="#lookup-managed-setters-direct-pass-env">individual setters</a> and <a href="#lookup-managed-setters-direct-user-default"><code>setProperty()</code></a> for service and password files.
     If you use <a href="#lookup-managed-simple-direct-pass-env"><code>setURL()</code></a>, call <a href="#lookup-managed-simpleclear-direct-pass-env"><code>setPassword(null)</code></a> immediately afterward so pgJDBC can reread the password file on each new physical connection.
-    TLS files refreshed either way. When updating <a href="#pooled-hikari-update-user">HikariCP credentials</a> at runtime, leave the username and password out of the JDBC URL.</p>`
+    Both approaches reread TLS files. When updating <a href="#pooled-hikari-update-user">HikariCP credentials</a> at runtime, leave the username and password out of the JDBC URL.</p>`
     : id === "go-pgx" ? `<p class="driver-note"><strong>Client certificates.</strong>
-    <a href="#pooled-pgx-cert">pgx 5.13.0</a> reread the certificate and key automatically.
+    <a href="#pooled-pgx-cert">pgx 5.13.0</a> reread the certificate and key automatically on new connections.
     <a href="#pooled-pgx-old-cert">Versions 5.0.0–5.12.0</a> kept the original pair with reused settings.
     On 5.12.0, reparsing the connection string in <code>BeforeConnect</code> picked up the new pair.</p>` : "";
   const related = c.suite === "odbc"
@@ -779,7 +833,7 @@ function driverPage(id, rows) {
       apiDocs: esc(driverDocs[id]),
       callbacks: callbacks.section({ id, tests: apiTests, hooks: hooks.get(id), mode, slug, esc, compare, fields, rotations }),
       summary: related.length ? `${intro} Compare ${related.join(" and ")}.` : intro,
-      warning: note + idleWarning(id),
+      warning: note + poolingNotes(id),
       versions: intro !== versions ? `<p class="versions">${versions}</p>` : "",
       examples: runtime.examples(id, mode, replay),
       checks: checks.length || directLinks.length

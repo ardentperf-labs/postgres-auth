@@ -111,6 +111,8 @@ def load(postgres):
             client = client_source(folder.name, row["group"])
             if key.startswith("update-perl-"):
                 client = "extensions/libpq/mojo_update.pl"
+            if key == "provider-dart-trust":
+                client = "extensions/other/dart_trust.dart"
             if key == "provider-nio-cert":
                 client = "extensions/fixed/main.swift"
             yield dict(

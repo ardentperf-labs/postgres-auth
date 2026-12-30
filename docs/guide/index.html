@@ -90,7 +90,7 @@
   <div class="contents">
     <nav aria-labelledby="contents-title">
       <strong id="contents-title">On this page</strong>
-      <ol><li><a href="#overview">How credentials reach your app</a></li><li class="subheading"><a href="#setup">Passing credentials by value versus reference</a></li><li class="subheading"><a href="#decision">Credential rotation and application restarts</a></li><li><a href="#existing-apps">Configuring an existing application</a></li><li class="subheading"><a href="#identify-driver">Step 1 · Identify the driver</a></li><li class="subheading"><a href="#connection-settings">Step 2 · Identify the available connection settings</a></li><li class="subheading"><a href="#compatibility">Step 3 · Test for automatic rotation</a></li><li class="subheading"><a href="#restarts">Step 4 · Plan for scheduled restarts</a></li><li class="subheading"><a href="#examples">Configuration examples for existing applications</a></li><li><a href="#developers">Writing Applications that Support Credential Rotation</a></li><li class="subheading"><a href="#one-provider">Building for one credential provider</a></li><li class="subheading"><a href="#multiple-providers">Building for multiple credential providers</a></li><li class="subheading"><a href="#refresh">Periodically refreshing credentials</a></li><li class="subheading"><a href="#exposing-connection-settings">Exposing database connection settings</a></li><li class="subheading"><a href="#callbacks">Driver APIs for credential rotation</a></li><li class="subheading"><a href="#customer-rotation">Testing credential rotation</a></li><li class="subheading"><a href="#pool-replacement">Anti-pattern: Replacing the pool on every rotation</a></li></ol>
+      <ol><li><a href="#overview">How credentials reach your app</a></li><li class="subheading"><a href="#setup">Passing credentials by value versus reference</a></li><li class="subheading"><a href="#decision">Credential rotation and application restarts</a></li><li class="subheading"><a href="#preserving-pooling">Preserving connection pooling</a></li><li><a href="#existing-apps">Configuring an existing application</a></li><li class="subheading"><a href="#identify-driver">Step 1 · Identify the driver</a></li><li class="subheading"><a href="#connection-settings">Step 2 · Identify the available connection settings</a></li><li class="subheading"><a href="#compatibility">Step 3 · Test for automatic rotation</a></li><li class="subheading"><a href="#restarts">Step 4 · Plan for scheduled restarts</a></li><li class="subheading"><a href="#examples">Configuration examples for existing applications</a></li><li><a href="#developers">Writing Applications that Support Credential Rotation</a></li><li class="subheading"><a href="#one-provider">Building for one credential provider</a></li><li class="subheading"><a href="#multiple-providers">Building for multiple credential providers</a></li><li class="subheading"><a href="#refresh">Periodically refreshing credentials</a></li><li class="subheading"><a href="#exposing-connection-settings">Exposing database connection settings</a></li><li class="subheading"><a href="#callbacks">Driver APIs for credential rotation</a></li><li class="subheading"><a href="#customer-rotation">Testing credential rotation</a></li><li class="subheading"><a href="#pool-replacement">Anti-pattern: Writing your own pool replacement code</a></li></ol>
     </nav>
   </div>
   <aside class="provider-notes" role="note" aria-labelledby="human-identity">
@@ -526,6 +526,18 @@
 </figure>
 
 
+  <h3 id="preserving-pooling">Preserving connection pooling</h3>
+  <p>Postgres and other databases can slow down when too many connections are open or when
+    apps open new ones too quickly. Even idle connections use memory, and each new login
+    takes work. Connection pools help by letting apps reuse a limited number of connections.
+    Replacing a pool or changing a username or password that the pool uses to match connections
+    can force new logins. If old pools stay open without an idle timeout, unused connections
+    can linger indefinitely.</p>
+  <p id="shared-pools"><strong>Monitor total connections and new connections per minute at Postgres.</strong>
+    Include idle sessions and watch for spikes when many instances rotate together.
+    As a rule of thumb, aim for hundreds of connections or fewer and a new connection rate
+    in the double digits per minute or lower. See <a href="https://ardentperf.com/happiness-hints/">Postgres Happiness Hints</a>.</p>
+
   <h2 id="existing-apps">Configuring an existing application</h2>
   <p>For vendor-packaged commercial off-the-shelf (COTS) software, avoiding app restarts
     depends on which credentials you need to rotate, which database driver your app uses
@@ -768,7 +780,8 @@ done</code></pre>
     <dt><svg class="api-symbol" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><title>Connection pool checkout arguments</title><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 10l8.5-8.5H15M22.5 1.5V9"/></svg> Connection pool checkout arguments</dt>
     <dd>Pass credentials when borrowing a connection. With
       <a href="../matrix/?driver=java-pgjdbc#checkout-tomcat-username">Tomcat JDBC Pool</a>, enable
-      <code>alternateUsernameAllowed=true</code> and call <code>getConnection(user, password)</code>.</dd>
+      <code>alternateUsernameAllowed=true</code> and call <code>getConnection(user, password)</code>. Some drivers select a pool
+      behind the scenes when you pass a current connection string at checkout.</dd>
   </dl>
 
   <h3 id="customer-rotation">Testing credential rotation</h3>
@@ -779,40 +792,33 @@ done</code></pre>
     from the Postgres side.</p>
   <p>Test every component that establishes its own database connections, including
     separately deployed services, background workers and scheduled jobs. Rotate the
-    credentials, invalidate the old ones and terminate existing connections from the
-    Postgres side. Verify that each component reconnects automatically using the new
-    credentials.</p>
+    credentials and revoke the old login.</p>
+  <p>Then terminate existing connections from the Postgres side. Verify that each component
+    reconnects automatically using the new credentials.</p>
   <p>Test combinations of credentials that change together. For example, if your provider
     issues a new username and password on every rotation, test changing both at the same time.</p>
   <p>Finally, if you read credentials from files, document your configuration file formats,
     precedence rules and when the application or driver rereads each file.</p>
 
   <aside class="provider-notes pool-warning" aria-labelledby="pool-replacement">
-    <h3 id="pool-replacement">Anti-pattern: Replacing the pool on every rotation</h3>
-    <p>An AI coding assistant may suggest rebuilding the pool whenever credentials change.</p>
-    <p>Avoid this pattern.</p>
-    <p>Rebuilding the pool discards reusable connections and forces new logins.
-      This is completely impractical for credentials that last only minutes, such as JWT-SVIDs.
-      Tying credential rotation to pool replacement
-      can prevent you from adopting shorter-lived credentials later.</p>
-    <p>For pool replacement to be practical, the interval between replacements would need
-      to be several times the pool’s maximum connection lifetime. That generally means
-      credentials that last for days. At that point, scheduled app restarts are likely
-      to be more robust than managing pool replacement in code.</p>
-    <p><strong>Architect for shorter credential lifetimes.</strong> Look for a provider that
-      rotates only the fields your driver can refresh. For example, if the pool can refresh
-      a password but keeps the username fixed, choose short-lived passwords for one role.</p>
-    <p>The built-in pools in <a href="../drivers/swift-postgresnio/#runtime-limits">Swift’s PostgresNIO</a>
-      and <a href="../drivers/zig-pg-zig/#runtime-limits">Zig’s pg.zig</a> can’t change either
-      the username or the password. If you’re in this situation, schedule restarts while
-      you work toward live rotation. Consider contributing support to an open-source driver
-      or asking your vendor to put credential rotation on its roadmap.</p>
-    <p>Some libraries create additional pools as credentials change.
-      <a href="../drivers/java-pgjdbc/#idle-connections">c3p0</a> and
-      <a href="../drivers/common-lisp-cl-postgres/#idle-connections">Postmodern</a> can keep
-      a separate pool for each login pair. Limits apply per pool. Monitor idle sessions in
-      <code>pg_stat_activity</code> after outstanding connections return and follow the
-      cleanup steps on the driver page.</p>
+    <h3 id="pool-replacement">Anti-pattern: Writing your own pool replacement code</h3>
+    <p>An AI coding agent may suggest writing code to replace the connection pool every time
+      credentials rotate. <strong>Let your driver or pool manage connections whenever possible.</strong></p>
+    <p>Your code must direct new requests to the new pool while allowing transactions in the
+      old pool to finish. Timing bugs can be difficult to reproduce, and your team is
+      responsible for testing, debugging and maintaining that code.</p>
+    <p><strong>Custom pool replacement code can limit how often you rotate credentials.</strong>
+      If your app rebuilds the pool on every rotation, shorter credential lifetimes force
+      more frequent reconnects. Even if you later upgrade or change to a driver that can reuse
+      connections across rotations, you won’t get that benefit until you remove the
+      replacement code.</p>
+    <p>Check which fields your pool can refresh.
+      The built-in pools we tested in <a href="../drivers/swift-postgresnio/#runtime-limits">Swift’s PostgresNIO</a>
+      and <a href="../drivers/zig-pg-zig/#runtime-limits">Zig’s pg.zig</a> couldn’t refresh the username or password.</p>
+    <p>When the pool can’t refresh the credentials you need, <a href="#restarts">scheduled
+      restarts</a> may be the simplest option. Before writing your own pool replacement code,
+      consider contributing support for credential rotation to the open-source driver
+      or asking your vendor to put it on their roadmap.</p>
   </aside>
 </article>
 </main>

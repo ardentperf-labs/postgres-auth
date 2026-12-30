@@ -29,6 +29,8 @@
     "Pool::set_connect_options": "Pool::set_connect_options"
   },
   "checkout": {
+    "DriverManager.GetConnectionWithLogin": "DriverManager.GetConnectionWithLogin",
+    "DriverManager.GetConnectionWithParams": "DriverManager.GetConnectionWithParams",
     "getConnection(user, password)": "getConnection",
     "postmodern:connect": "postmodern:connect",
     "Pool.withConnection": "Pool.withConnection"

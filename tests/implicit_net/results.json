@@ -1,0 +1,900 @@
+{
+  "postgres": "19.0",
+  "date": "2026-12-30",
+  "fingerprint": "03e73533bdc88f87913f6c90b1135b940920494ceb755d8d731abf2e5c608230",
+  "cases": [
+    {
+      "mechanism": "checkout",
+      "id": "implicit-net-username",
+      "group": "net",
+      "method": "username",
+      "interface": "NpgsqlConnection",
+      "setting": "new NpgsqlConnection(currentString)\nUsername=next_app;Password=VALUE",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "username",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-net-password",
+      "group": "net",
+      "method": "password",
+      "interface": "NpgsqlConnection",
+      "setting": "new NpgsqlConnection(currentString)\nUsername=app;Password=NEW_VALUE",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "password",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-net-cert",
+      "group": "net",
+      "method": "cert",
+      "interface": "NpgsqlConnection",
+      "setting": "new NpgsqlConnection(currentString)\nSSL Certificate=b.crt;SSL Key=b.key",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "PEM certificate and key",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-net-trust",
+      "group": "net",
+      "method": "trust",
+      "interface": "NpgsqlConnection",
+      "setting": "new NpgsqlConnection(currentString)\nRoot Certificate=other.crt;SSL Mode=VerifyFull",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "PEM CA bundle",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-fs-username",
+      "group": "fs",
+      "method": "username",
+      "interface": "NpgsqlConnection",
+      "setting": "new NpgsqlConnection(currentString)\nUsername=next_app;Password=VALUE",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "username",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-fs-password",
+      "group": "fs",
+      "method": "password",
+      "interface": "NpgsqlConnection",
+      "setting": "new NpgsqlConnection(currentString)\nUsername=app;Password=NEW_VALUE",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "password",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-fs-cert",
+      "group": "fs",
+      "method": "cert",
+      "interface": "NpgsqlConnection",
+      "setting": "new NpgsqlConnection(currentString)\nSSL Certificate=b.crt;SSL Key=b.key",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "PEM certificate and key",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-fs-trust",
+      "group": "fs",
+      "method": "trust",
+      "interface": "NpgsqlConnection",
+      "setting": "new NpgsqlConnection(currentString)\nRoot Certificate=other.crt;SSL Mode=VerifyFull",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "PEM CA bundle",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-vb-username",
+      "group": "vb",
+      "method": "username",
+      "interface": "NpgsqlConnection",
+      "setting": "new NpgsqlConnection(currentString)\nUsername=next_app;Password=VALUE",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "username",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-vb-password",
+      "group": "vb",
+      "method": "password",
+      "interface": "NpgsqlConnection",
+      "setting": "new NpgsqlConnection(currentString)\nUsername=app;Password=NEW_VALUE",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "password",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-vb-cert",
+      "group": "vb",
+      "method": "cert",
+      "interface": "NpgsqlConnection",
+      "setting": "new NpgsqlConnection(currentString)\nSSL Certificate=b.crt;SSL Key=b.key",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "PEM certificate and key",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-vb-trust",
+      "group": "vb",
+      "method": "trust",
+      "interface": "NpgsqlConnection",
+      "setting": "new NpgsqlConnection(currentString)\nRoot Certificate=other.crt;SSL Mode=VerifyFull",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "PEM CA bundle",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-ef-username",
+      "group": "net",
+      "method": "username",
+      "interface": "UseNpgsql",
+      "setting": "options.UseNpgsql(currentString)\nUsername=next_app;Password=VALUE",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "username",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-ef-password",
+      "group": "net",
+      "method": "password",
+      "interface": "UseNpgsql",
+      "setting": "options.UseNpgsql(currentString)\nUsername=app;Password=NEW_VALUE",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "password",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-ef-cert",
+      "group": "net",
+      "method": "cert",
+      "interface": "UseNpgsql",
+      "setting": "options.UseNpgsql(currentString)\nSSL Certificate=b.crt;SSL Key=b.key",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "PEM certificate and key",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-ef-trust",
+      "group": "net",
+      "method": "trust",
+      "interface": "UseNpgsql",
+      "setting": "options.UseNpgsql(currentString)\nRoot Certificate=other.crt;SSL Mode=VerifyFull",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "PEM CA bundle",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-fsharp-username",
+      "group": "fs",
+      "method": "username",
+      "interface": "Sql.connect",
+      "setting": "Sql.connect currentString\nUsername=next_app;Password=VALUE",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "username",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-fsharp-password",
+      "group": "fs",
+      "method": "password",
+      "interface": "Sql.connect",
+      "setting": "Sql.connect currentString\nUsername=app;Password=NEW_VALUE",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "password",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-fsharp-cert",
+      "group": "fs",
+      "method": "cert",
+      "interface": "Sql.connect",
+      "setting": "Sql.connect currentString\nSSL Certificate=b.crt;SSL Key=b.key",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "PEM certificate and key",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-fsharp-trust",
+      "group": "fs",
+      "method": "trust",
+      "interface": "Sql.connect",
+      "setting": "Sql.connect currentString\nRoot Certificate=other.crt;SSL Mode=VerifyFull",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "PEM CA bundle",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-netfactory-username",
+      "group": "net",
+      "method": "username",
+      "interface": "NpgsqlConnection.ConnectionString",
+      "setting": "c = NpgsqlFactory.Instance.CreateConnection()\nc.ConnectionString = currentString\nUsername=next_app;Password=VALUE",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "username",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-netfactory-password",
+      "group": "net",
+      "method": "password",
+      "interface": "NpgsqlConnection.ConnectionString",
+      "setting": "c = NpgsqlFactory.Instance.CreateConnection()\nc.ConnectionString = currentString\nUsername=app;Password=NEW_VALUE",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "password",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-netfactory-cert",
+      "group": "net",
+      "method": "cert",
+      "interface": "NpgsqlConnection.ConnectionString",
+      "setting": "c = NpgsqlFactory.Instance.CreateConnection()\nc.ConnectionString = currentString\nSSL Certificate=b.crt;SSL Key=b.key",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "PEM certificate and key",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-netfactory-trust",
+      "group": "net",
+      "method": "trust",
+      "interface": "NpgsqlConnection.ConnectionString",
+      "setting": "c = NpgsqlFactory.Instance.CreateConnection()\nc.ConnectionString = currentString\nRoot Certificate=other.crt;SSL Mode=VerifyFull",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "PEM CA bundle",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-netclone-username",
+      "group": "net",
+      "method": "username",
+      "interface": "NpgsqlConnection.CloneWith",
+      "setting": "template.CloneWith(currentString)\nUsername=next_app;Password=VALUE",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "username",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-netclone-password",
+      "group": "net",
+      "method": "password",
+      "interface": "NpgsqlConnection.CloneWith",
+      "setting": "template.CloneWith(currentString)\nUsername=app;Password=NEW_VALUE",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "password",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-netclone-cert",
+      "group": "net",
+      "method": "cert",
+      "interface": "NpgsqlConnection.CloneWith",
+      "setting": "template.CloneWith(currentString)\nSSL Certificate=b.crt;SSL Key=b.key",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "PEM certificate and key",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-netclone-trust",
+      "group": "net",
+      "method": "trust",
+      "interface": "NpgsqlConnection.CloneWith",
+      "setting": "template.CloneWith(currentString)\nRoot Certificate=other.crt;SSL Mode=VerifyFull",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "PEM CA bundle",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-fsfactory-username",
+      "group": "fs",
+      "method": "username",
+      "interface": "NpgsqlConnection.ConnectionString",
+      "setting": "c = NpgsqlFactory.Instance.CreateConnection()\nc.ConnectionString = currentString\nUsername=next_app;Password=VALUE",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "username",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-fsfactory-password",
+      "group": "fs",
+      "method": "password",
+      "interface": "NpgsqlConnection.ConnectionString",
+      "setting": "c = NpgsqlFactory.Instance.CreateConnection()\nc.ConnectionString = currentString\nUsername=app;Password=NEW_VALUE",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "password",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-fsfactory-cert",
+      "group": "fs",
+      "method": "cert",
+      "interface": "NpgsqlConnection.ConnectionString",
+      "setting": "c = NpgsqlFactory.Instance.CreateConnection()\nc.ConnectionString = currentString\nSSL Certificate=b.crt;SSL Key=b.key",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "PEM certificate and key",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-fsfactory-trust",
+      "group": "fs",
+      "method": "trust",
+      "interface": "NpgsqlConnection.ConnectionString",
+      "setting": "c = NpgsqlFactory.Instance.CreateConnection()\nc.ConnectionString = currentString\nRoot Certificate=other.crt;SSL Mode=VerifyFull",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "PEM CA bundle",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-fsclone-username",
+      "group": "fs",
+      "method": "username",
+      "interface": "NpgsqlConnection.CloneWith",
+      "setting": "template.CloneWith(currentString)\nUsername=next_app;Password=VALUE",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "username",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-fsclone-password",
+      "group": "fs",
+      "method": "password",
+      "interface": "NpgsqlConnection.CloneWith",
+      "setting": "template.CloneWith(currentString)\nUsername=app;Password=NEW_VALUE",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "password",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-fsclone-cert",
+      "group": "fs",
+      "method": "cert",
+      "interface": "NpgsqlConnection.CloneWith",
+      "setting": "template.CloneWith(currentString)\nSSL Certificate=b.crt;SSL Key=b.key",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "PEM certificate and key",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-fsclone-trust",
+      "group": "fs",
+      "method": "trust",
+      "interface": "NpgsqlConnection.CloneWith",
+      "setting": "template.CloneWith(currentString)\nRoot Certificate=other.crt;SSL Mode=VerifyFull",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "PEM CA bundle",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-vbfactory-username",
+      "group": "vb",
+      "method": "username",
+      "interface": "NpgsqlConnection.ConnectionString",
+      "setting": "c = NpgsqlFactory.Instance.CreateConnection()\nc.ConnectionString = currentString\nUsername=next_app;Password=VALUE",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "username",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-vbfactory-password",
+      "group": "vb",
+      "method": "password",
+      "interface": "NpgsqlConnection.ConnectionString",
+      "setting": "c = NpgsqlFactory.Instance.CreateConnection()\nc.ConnectionString = currentString\nUsername=app;Password=NEW_VALUE",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "password",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-vbfactory-cert",
+      "group": "vb",
+      "method": "cert",
+      "interface": "NpgsqlConnection.ConnectionString",
+      "setting": "c = NpgsqlFactory.Instance.CreateConnection()\nc.ConnectionString = currentString\nSSL Certificate=b.crt;SSL Key=b.key",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "PEM certificate and key",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-vbfactory-trust",
+      "group": "vb",
+      "method": "trust",
+      "interface": "NpgsqlConnection.ConnectionString",
+      "setting": "c = NpgsqlFactory.Instance.CreateConnection()\nc.ConnectionString = currentString\nRoot Certificate=other.crt;SSL Mode=VerifyFull",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "PEM CA bundle",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-vbclone-username",
+      "group": "vb",
+      "method": "username",
+      "interface": "NpgsqlConnection.CloneWith",
+      "setting": "template.CloneWith(currentString)\nUsername=next_app;Password=VALUE",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "username",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-vbclone-password",
+      "group": "vb",
+      "method": "password",
+      "interface": "NpgsqlConnection.CloneWith",
+      "setting": "template.CloneWith(currentString)\nUsername=app;Password=NEW_VALUE",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "password",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-vbclone-cert",
+      "group": "vb",
+      "method": "cert",
+      "interface": "NpgsqlConnection.CloneWith",
+      "setting": "template.CloneWith(currentString)\nSSL Certificate=b.crt;SSL Key=b.key",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "PEM certificate and key",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "implicit-vbclone-trust",
+      "group": "vb",
+      "method": "trust",
+      "interface": "NpgsqlConnection.CloneWith",
+      "setting": "template.CloneWith(currentString)\nRoot Certificate=other.crt;SSL Mode=VerifyFull",
+      "note": "Pass a current connection string at each checkout. Npgsql selects the pool. An unchanged string reused the first session before rotation.",
+      "source": "PEM CA bundle",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    }
+  ],
+  "measurements": {
+    "implicit-net-username": "cc21f4989554d557c76b736f71ad5e4ad5384203c9d30e69943ec3e739f291bc",
+    "implicit-net-password": "c56597b7abda75aa500e264ee612ffee6c4c8293868e1a6a9b9942290d9095ea",
+    "implicit-net-cert": "57f06e0b76c49e7002a41275c4f51d42a1a4e4c7436d4e56e0f9961249a6f754",
+    "implicit-net-trust": "20fd20cf4293218a2bfc88c8dc69141b63ee9c41f485b073f96763504fa77bea",
+    "implicit-fs-username": "c16370e17257a96a3c66d9be80e38498415a987dda0770a2a9b06c4816c4977c",
+    "implicit-fs-password": "307f59ab75d8335bc0ad2c496030c186b644213c8027ac0332ccc1993982af52",
+    "implicit-fs-cert": "2540361b9a0e4f2ff917bfbf6017452ac6ae1adf8f61015d38a38de11a1c1e0b",
+    "implicit-fs-trust": "a4f56f552459ba01b588b8c33c1a351691559d4bb0f8883dadd222a765ed7b82",
+    "implicit-vb-username": "d0245dc3372ceafcd35ac4e9684f324bc619aa21cdd285cdc557e4c6432073c9",
+    "implicit-vb-password": "91cebc562c74141a44e30f01fa2a62f1aae79176dea792868990687a686127b2",
+    "implicit-vb-cert": "45aeefd0797cdcd808b176cde753d1e005556678f08fc11631ac1afc2deccbf2",
+    "implicit-vb-trust": "166856cbe1e3d8642292483e1c1b560b1151027700689c73cceb900878f68cb1",
+    "implicit-ef-username": "435826b374f904f0eb6df9d20d8f7b26fc1722be7b72a3084822ef4104d93652",
+    "implicit-ef-password": "08d14751ca84151339b6e4d602288d32b50ef18020c291398a9a7850e32066e4",
+    "implicit-ef-cert": "e1bd1fae53f2b15d94fb6f2ad185abf53cb2d88d38055e2016db184d299108c0",
+    "implicit-ef-trust": "a23250fbf6434714e4908ddf0bc2f396486bc3e0d7ea9f86a5736b6ef52bab4e",
+    "implicit-fsharp-username": "9d87095a96425e1366a7943ed03247984b11a043128a6395b9bd2b64342e086b",
+    "implicit-fsharp-password": "1fdfccdebe708429b4d6761d2322c85fa78fc0f9ce425553cb1ddee98ec2f899",
+    "implicit-fsharp-cert": "e4dbffd7fff8cf4468b42814bd0f3c3cdb77e07e11f4cdda82a616cd748b2434",
+    "implicit-fsharp-trust": "fa3b13d9262c232a65091eeee960f93dfdb04945dd0540f16cdf1b577371b0b8",
+    "implicit-netfactory-username": "6981e9051ab7bc657240054bfbce2ed352d7488d65cbd0c12af2042c1fe267ba",
+    "implicit-netfactory-password": "e364d2cc1b8a6b5e0f5c583c3c8e50ef4b3bdf514b5fbfa6d66a6f9fe5a774a2",
+    "implicit-netfactory-cert": "7afa688203422f91ca9f6a64b3cdba41aa342535969d95e01e746c73ca875c91",
+    "implicit-netfactory-trust": "bf7f5eaa5353ce01f1fd7dc38392c92ebf92c2c9b99de217a7ea8b5ce5a6a6b3",
+    "implicit-netclone-username": "3da2854ddea9d2247f5fe33ff7e7a6110d7ba95952d716ac839eca54e0c6842b",
+    "implicit-netclone-password": "8c1947dc17b62c6d801bae3edf160ba91064b65783f1fd500193339adb8d28ac",
+    "implicit-netclone-cert": "639eb8255c8658ef2ac30820a8420a070b7f6808b675f461cb7df99809fd61e7",
+    "implicit-netclone-trust": "5619a5377e49ca59f7e0582966a37221d923aac72ea7c72b3f24e6da690818e0",
+    "implicit-fsfactory-username": "a9cdf9f66cdf4b217da222b6c920dd30a553ecf6fd66ad69094c9b237d4d7ca8",
+    "implicit-fsfactory-password": "324b430a7413e053243b9e0a328c5f892cbf54f72ac7dbfab96640026bbe6569",
+    "implicit-fsfactory-cert": "674ab89a084aea94d892c9a67d52a585fc0d30f45253b4c56c9bd590a2566f4f",
+    "implicit-fsfactory-trust": "0bfe48959d06634b5f8ec92a96b12ccd9c26a55047176e65e4727e30d9b8ca49",
+    "implicit-fsclone-username": "9e39a11637b8a840d43133b38e996526645cf3e04838ec1aa73715521700931e",
+    "implicit-fsclone-password": "4c804c673d4710a1dd143ee0c741e657843a8e5d2c8394b38f4d1a12f2dfa7ce",
+    "implicit-fsclone-cert": "18fad25f0c14191c86ff3e21d18b44bcd902d14a95a1e8b62222c9e0b586d57a",
+    "implicit-fsclone-trust": "abd4019e732737987aa87e10f0b98d607b6d01b28bff0040110b85611a53edc3",
+    "implicit-vbfactory-username": "8a7a664802ae452401e12f69f128685b8b45d5233c963ba859fef23222ac6905",
+    "implicit-vbfactory-password": "04c77abfbb6f4c147e1a8ffd6bf55d609238a02714c3e31eb516ce0aff4dfb95",
+    "implicit-vbfactory-cert": "901f71b237e4b855a2fd71e01ad32578a290db684b031e0d6da1b93223cc9cb1",
+    "implicit-vbfactory-trust": "d7096cbf6c467c6a80e66140a06b355cf7218314335f5abc8f5123ed72f140b5",
+    "implicit-vbclone-username": "d8c27e10639b0d78e2acff25e2f0303cfdf095a675792c3eda1c1489b7fa1b38",
+    "implicit-vbclone-password": "c0acacb269729e92da6fd3e2de5c5651e98b521961c92cab1c6399525027fdbc",
+    "implicit-vbclone-cert": "7037ec0465e24922f7ed78c495d2e8dd86d8c3dbc2529d9383351ccee41ea581",
+    "implicit-vbclone-trust": "b98f2157308d7456a28894779a298d4e3805564f495435fb80196e00535233f8"
+  }
+}

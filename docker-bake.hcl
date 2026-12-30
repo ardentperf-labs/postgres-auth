@@ -11,7 +11,7 @@ group "lengths" {
 }
 
 group "test" {
-  targets = CASES == "" ? ["base", "pq-lengths", "input-lengths", "references", "discovery", "managed", "wrappers", "jvm"] : ["base"]
+  targets = CASES == "" ? ["base", "pq-lengths", "input-lengths", "references", "discovery", "managed", "wrappers", "jvm", "implicit-net", "implicit-jvm", "implicit-native"] : ["base"]
 }
 
 target "jvm" {
@@ -131,5 +131,27 @@ target "environment-net" {
   description = "Verify pooled Npgsql username rotation through PGUSER"
   target = "environment-net-results"
   no-cache-filter = ["environment-net-check"]
+  output = ["type=local,dest=."]
+}
+
+target "implicit-jvm" {
+  description = "Verify DBCP checkout arguments, reuse and settings across JVM bindings"
+  target = "implicit-jvm-results"
+  args = { CASES = CASES, TEST_JOBS = TEST_JOBS }
+  no-cache-filter = ["implicit-jvm-check"]
+  output = [CASES == "" ? "type=local,dest=." : "type=cacheonly"]
+}
+
+target "implicit-net" {
+  description = "Check implicit Npgsql pools in C#, F#, Visual Basic and their wrappers"
+  target = "implicit-net-results"
+  no-cache-filter = ["implicit-net-check"]
+  output = ["type=local,dest=."]
+}
+
+target "implicit-native" {
+  description = "Test checkout of persistent connections and unixODBC driver manager pooling"
+  target = "implicit-native-results"
+  no-cache-filter = ["implicit-odbc", "implicit-persistent"]
   output = ["type=local,dest=."]
 }

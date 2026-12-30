@@ -64,9 +64,10 @@ def check_static_pages(browser):
     import wrapper_matrix
     from process_env import matrix as environment_matrix
     import expanded_matrix
+    import implicit_matrix
     import jvm_matrix
     version = json.loads((HERE.parent / "results.json").read_text())["postgres"]
-    for row in [*reference_matrix.load(version), *discovery_matrix.load(version), *wrapper_matrix.load(version), *environment_matrix.load(version)]:
+    for row in [*reference_matrix.load(version), *discovery_matrix.load(version), *wrapper_matrix.load(version), *implicit_matrix.load(version), *environment_matrix.load(version)]:
         assert row["id"] not in expected
         expected[row["id"]] = row["result"]
     for key, _, _, result, _ in expanded_matrix.evidence(version):
@@ -240,6 +241,20 @@ def check_static_pages(browser):
             callback_labels[url] = set(symbols)
             assert not page.locator('a[href*="/tests/reload/Replace"], a[href*="/Handoff.java"]').count()
             assert not page.locator('[data-kind="live"][data-connection="pooled"]:not([data-group="lisp"], #live-pgx-pooled-password)').count()
+            if driver_id.endswith(("-pgjdbc", "-npgsql")) or driver_id in {
+                "common-lisp-cl-postgres", "dart-postgres", "c-psqlodbc", "pascal-zeoslib",
+                "perl-dbd-pg", "php-pg-connect", "javascript-psqlodbc"
+            }:
+                warning = page.locator("#idle-connections.pool-warning")
+                assert "Frequent password changes can limit application scalability." in warning.inner_text()
+                assert warning.locator('a[href$="/guide/#preserving-pooling"]').count() == 1
+            if driver_id.endswith("-pgjdbc"):
+                assert page.locator(".driver-note ~ #idle-connections").count() == 1
+                assert not page.locator("#idle-connections ~ .driver-note").count()
+                dbcp = page.locator(".driver-note").filter(has_text="Commons DBCP")
+                assert "idle connections can accumulate" in dbcp.inner_text()
+                assert "one overall limit" in dbcp.inner_text()
+                assert dbcp.locator('a[href$="/guide/#preserving-pooling"]').inner_text() == "rate of new connections"
             if url.endswith(("/java-pgjdbc/", "/common-lisp-cl-postgres/")):
                 warning = page.locator("#idle-connections.pool-warning")
                 assert warning.evaluate(
@@ -248,7 +263,6 @@ def check_static_pages(browser):
                 checkout = "checkout-c3p0" if url.endswith("/java-pgjdbc/") else "provider-lisp"
                 for field in ("username", "password"):
                     assert warning.locator(f'a[href$="#{checkout}-{field}"]').count() == 1
-                assert page.locator('#idle-connections a[href$="/guide/#pool-replacement"]').count()
             table = page.locator("h1 + .lead + .capabilities table")
             assert table.locator("th[scope=colgroup]").all_text_contents() == [
                 "Settings only",
@@ -277,10 +291,6 @@ def check_static_pages(browser):
                     cell = (pool_key, connection, i >= 4, field)
                     assert cell not in summarized
                     summarized.add(cell)
-                    if name not in wrapper_names and i < 4 and cell not in successful_inputs:
-                        rotation_labels[url]["Reload"].add(field)
-                        if connection != "direct" and (pool_key, connection, True, field) not in successful_inputs:
-                            rotation_labels[url]["Restart"].add(field)
                     states = cell_outcomes.get(cell)
                     if not states:
                         assert mark == "—" and not link, cell
@@ -332,9 +342,20 @@ def check_static_pages(browser):
                         "/tests/" + trial["file"]
                     )
             for group, connection, name, _ in summaries:
-                if (group, name) in pool_names:
+                if name in wrapper_names:
                     continue
+                pool_key = (group, name) if (group, name) in pool_names else group
                 for field in ("username", "password", "cert", "trust"):
+                    if (pool_key, connection, False, field) not in successful_inputs:
+                        rotation_labels[url]["Reload"].add(field)
+                        if (
+                            connection != "direct"
+                            and (pool_key, connection, True, field) not in successful_inputs
+                            and (pool_key, connection, field) not in additional
+                        ):
+                            rotation_labels[url]["Restart"].add(field)
+                    if (group, name) in pool_names:
+                        continue
                     if any(
                         (group, connection, app, field) in successful_inputs
                         for app in (True, False)
@@ -522,6 +543,7 @@ def check_static_pages(browser):
             assert page.locator("article h3[id]").all_text_contents() == [
                 "Passing credentials by value versus reference",
                 "Credential rotation and application restarts",
+                "Preserving connection pooling",
                 "Step 1 · Identify the driver",
                 "Step 2 · Identify the available connection settings",
                 "Step 3 · Test for automatic rotation",
@@ -533,12 +555,14 @@ def check_static_pages(browser):
                 "Exposing database connection settings",
                 "Driver APIs for credential rotation",
                 "Testing credential rotation",
-                "Anti-pattern: Replacing the pool on every rotation",
+                "Anti-pattern: Writing your own pool replacement code",
             ]
             assert page.locator(
                 "#overview ~ .architecture + .guide-paths + h3#setup ~ h3#decision"
-                " ~ #live-reload ~ .rotation-flow + #existing-apps"
+                " ~ #live-reload ~ .rotation-flow + #preserving-pooling + p + #shared-pools + #existing-apps"
             ).count()
+            assert page.locator('#shared-pools a[href="https://ardentperf.com/happiness-hints/"]').count() == 1
+            assert "new connections per minute" in page.locator("#shared-pools").inner_text()
             assert page.locator("#existing-apps ~ p + dl#controls ~ #compatibility").count() == 1
             paths = page.get_by_role("navigation", name="Which situation applies to you?")
             assert paths.locator("a").evaluate_all("links => links.map(a => a.hash)") == [
@@ -857,7 +881,7 @@ def check_static_pages(browser):
     assert callback_labels[directory + "javascript-node-postgres/"] == {"Credential callback", "Credential cache refresh", "Connection factory"}
     assert callback_labels[directory + "go-pgx/"] == {"Credential callback", "Credential cache refresh"}
     assert callback_labels[directory + "go-lib-pq/"] == {"Connection factory"}
-    assert callback_labels[directory + "csharp-npgsql/"] == {"Credential callback", "Runtime credential update"}
+    assert callback_labels[directory + "csharp-npgsql/"] == {"Credential callback", "Runtime credential update", "Connection pool checkout arguments"}
     assert callback_labels[directory + "rust-sqlx/"] == {"Runtime credential update"}
     assert callback_labels[directory + "java-pgjdbc/"] == {"Credential callback", "Connection factory", "Runtime credential update", "Connection pool checkout arguments"}
     assert set(evidence) == reviewed.keys(), set(evidence) ^ reviewed.keys()
@@ -1437,6 +1461,11 @@ def check(browser):
     assert 0 < group_count < count
     assert rows.evaluate_all("rs=>rs.every(r=>r.querySelector('button[aria-expanded=false]'))")
     assert rows.count() == int(page.locator('[data-outcome="all"] span').inner_text())
+    modes = page.locator("#mode option").all_text_contents()
+    assert all(") (" not in label for label in modes)
+    for framework in ("Entity Framework Core", "Npgsql.FSharp"):
+        for config in ("implicit pooling", "explicit data source"):
+            assert f"Npgsql ({config} · {framework})" in modes
     assert test_count() == count
     assert page.locator('[data-outcome="mixed"]').evaluate(
         "button => getComputedStyle(button, '::before').backgroundColor"
@@ -1610,12 +1639,17 @@ def check(browser):
     assert test_count() == 8 and page.input_value("#search") == "application-code"
     page.select_option("#driver", "")
     assert test_count() == app_count
-    page.select_option("#mode", "npgsql")
-    # Four password cases and two pooled PGUSER cases per language.
-    assert test_count() == 18
+    page.select_option("#mode", "npgsql-implicit-pooling")
+    assert test_count() == 39
+    page.select_option("#rotation", "username")
+    assert test_count() == 12
+    page.select_option("#rotation", "")
+    page.select_option("#mode", "npgsql-explicit-data-source")
+    # Four password cases and one PGUSER case each for C#, F# and Visual Basic.
+    assert test_count() == 15
     assert rows.evaluate_all("rs=>rs.every(r=>r.dataset.delivery==='value')")
     page.select_option("#rotation", "username")
-    assert test_count() == 6
+    assert test_count() == 3
     assert rows.evaluate_all("rs=>rs.every(r=>r.textContent.includes('PGUSER'))")
     assert page.locator('#rotation option[value=""]').count() == 1
     page.fill("#search", "no-such-input")

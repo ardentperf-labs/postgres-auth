@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-29",
+  "date": "2026-12-30",
   "postgres": "19.0",
-  "fingerprint": "f2d7a3e259388b13a44ac3d60cf4550b93834913c349908cafd539cae43abd04",
+  "fingerprint": "02079e4994e72d4e60130028330b20678498c45a8f63a3d6f8fd2a2cb5a62e7f",
   "results": {
     "size-amp-pooled-factory": {
       "8192": "accepted",

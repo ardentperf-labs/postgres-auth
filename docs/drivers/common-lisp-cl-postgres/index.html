@@ -67,7 +67,7 @@
     <a class="back" href="../../matrix/?driver=common-lisp-cl-postgres">Filter the matrix →</a>
   </div>
   <h1><span class="monogram" aria-hidden="true">Co</span><em>Common Lisp</em> · cl-postgres</h1>
-  <p class="lead">Postmodern accepted fresh credentials at checkout. Each new login pair created a <a href="#idle-connections">separate pool</a>.</p>
+  <p class="lead">Postmodern accepted fresh credentials at checkout.</p>
   <figure class="capabilities" id="rotation">
     <table aria-label="Credential rotation by connection mode">
       <colgroup><col></colgroup><colgroup span="4"></colgroup><colgroup span="4"></colgroup>
@@ -81,14 +81,15 @@
   </figure>
 
   <aside class="provider-notes pool-warning" id="idle-connections" role="note" aria-labelledby="idle-connections-title">
-    <strong id="idle-connections-title">Postmodern uses a separate pool for each login pair</strong>
-    <p>Frequently changing the <a href="../../matrix/?driver=common-lisp-cl-postgres#provider-lisp-username">username</a> or
-      <a href="../../matrix/?driver=common-lisp-cl-postgres#provider-lisp-password">password</a> at checkout can
-      <a href="../../guide/#pool-replacement">eliminate most of the benefits</a> of connection pooling.
-      In our <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/other/idle.py">test</a>, three rotations left four idle
-      sessions despite setting <code>*max-pool-size*</code> to one per pool.</p>
-    <p><code>postmodern:clear-connection-pool</code> clears idle connections across all pools
-        in the process. Run it again after borrowed connections return.</p>
+    <strong id="idle-connections-title">Postmodern pools connections by login pair</strong>
+    <p>Changing the <a href="../../matrix/?driver=common-lisp-cl-postgres#provider-lisp-username">username</a> or
+      <a href="../../matrix/?driver=common-lisp-cl-postgres#provider-lisp-password">password</a> at checkout selects a different pool.
+      Each pool has its own limit, so idle sessions can accumulate as new pools open. <strong>Frequent password changes can <a href="../../guide/#preserving-pooling">limit application scalability</a>.</strong></p>
+    <details><summary>Idle sessions and cleanup</summary>
+      <p><code>*max-pool-size*</code> limits connections for each login pair.
+        The total across old and current logins can exceed that limit.</p>
+      <p><code>postmodern:clear-connection-pool</code> closes idle connections in every pool in the process. Run it again to close connections returned after the first call. <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/extensions/other/idle.py">Cleanup test</a></p>
+    </details>
   </aside>
   <div class="contents">
     <nav aria-labelledby="contents-title">

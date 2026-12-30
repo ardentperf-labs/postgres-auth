@@ -146,7 +146,7 @@
 
   <h2 id="app-credentials">Testing app-supplied credentials</h2>
   <p>In the <a href="@/matrix/?q=application-code">application code tests</a>,
-    a local fixture stands in for a credential service. I keep the first connection checked out,
+    a local fixture stands in for a credential service. I usually keep the first connection checked out,
     change one field and check the next physical login through the same application-facing pool. <a href="@/drivers/common-lisp-cl-postgres/#idle-connections">Postmodern</a>
     and <a href="@/drivers/java-pgjdbc/#idle-connections">c3p0</a> can select a different internal
     pool when the login changes.</p>
@@ -163,6 +163,27 @@
     <code>PGPASSWORD</code> inside the function that opens each physical connection.
     Both changes affect the entire process.</p>
 
+  <h3 id="connection-reuse">Testing connection reuse</h3>
+  <p>Can the next checkout reuse a connection? I compare two runs in the same pool configuration.
+    In one I hold the first connection open to force another login. In the other I return it
+    before the next checkout. I compare unchanged credentials with a change of username alone.</p>
+  <p>Some connection calls select a pool or cached session internally. I check that repeating
+    the same call reuses a backend before changing the arguments. For example,
+    <a href="@/drivers/csharp-npgsql/#implicit-net-username">NpgsqlConnection</a> can select
+    a different pool by username. For persistent connections I also test what happens when
+    Postgres disconnects the cached session and the app repeats the call with unchanged settings.</p>
+  <p>For selected pools I also change just the password. I switch back to the original login
+    and check backend IDs, roles and session states in <code>pg_stat_activity</code>.
+    These checks show which sessions the pool kept, closed or reused immediately after checkout
+    and return. They don’t establish how long idle sessions survive. The
+    <a href="@/guide/#preserving-pooling">impact on Postgres</a> depends on workload, pool settings,
+    the number of app instances and how often credentials change.</p>
+  <p>Run <code>docker buildx bake implicit-net implicit-jvm implicit-native</code> for the
+    .NET, Commons DBCP, unixODBC, PHP and Perl checkout tests.
+    Run <code>bash tests/pool_keys/replay.sh</code> to reproduce the
+    <a href="https://github.com/ardentperf-labs/postgres-auth/tree/main/tests/pool_keys">connection reuse tests</a>
+    against local Postgres. These tests use no external poolers or credential providers.</p>
+
   <h2 id="live-reload">Testing live reload</h2>
   <p>I keep the app running while the test harness publishes replacement files. After the app
     reloads its settings, I verify the new login on a different backend. The driver pages show how to refresh settings on a direct connection or an existing pool.</p>
@@ -173,7 +194,7 @@
     <a href="@/drivers/swift-postgresnio/#live-nio-direct-trust">recreated TLS settings</a>.
     For each CA reload I also leave the wrong root in place and require a verification failure.</p>
   <h3>Historical pool replacement tests</h3>
-  <p>Replacing the pool on each rotation is an <a href="@/guide/#pool-replacement">anti-pattern</a>.
+  <p>Writing code to replace the pool on every rotation is an <a href="@/guide/#pool-replacement">anti-pattern</a>.
     These checks remain available for reproduction. They do not establish that the existing pool can rotate credentials.</p>
   <p>In the <a href="https://github.com/ardentperf-labs/postgres-auth/blob/main/tests/handoff-results.json">pool replacement tests</a>,
     I signal the client after publishing the second of two valid login pairs from OpenBao or Vault.

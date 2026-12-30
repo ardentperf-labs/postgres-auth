@@ -1,0 +1,110 @@
+{"group": "agroal", "language": "Java", "pool": "Agroal", "catalogVersion": "Agroal 3.3 · pgJDBC 42.7.15"}
+{"group": "amp", "language": "PHP", "pool": "PostgresConnectionPool", "catalogVersion": "amphp/postgres 2.2.2 · ext-pgsql"}
+{"group": "ar", "language": "Ruby", "pool": "Active Record", "catalogVersion": "Active Record 8.1.4.1 · pg 1.6.3"}
+{"group": "async", "language": "Python", "pool": "asyncpg.Pool", "catalogVersion": "asyncpg 0.32.0"}
+{"group": "asyncsa", "language": "Python", "pool": "SQLAlchemy AsyncAdaptedQueuePool", "catalogVersion": "asyncpg 0.32.0 · SQLAlchemy 2.1.10"}
+{"group": "bb8", "language": "Rust", "pool": "bb8-postgres", "catalogVersion": "bb8-postgres 0.9.0 · tokio-postgres 0.7.19"}
+{"group": "c", "language": "C", "pool": "APR reslist", "catalogVersion": "APR-util 1.6.3 · libpq 18.7"}
+{"group": "c3p0", "language": "Java", "pool": "c3p0", "catalogVersion": "c3p0 0.15.1 · pgJDBC 42.7.15"}
+{"group": "clojure", "language": "Clojure", "pool": "Agroal", "catalogVersion": "Agroal 3.3 · pgJDBC 42.7.15"}
+{"group": "clojure", "language": "Clojure", "pool": "Commons DBCP 2", "catalogVersion": "Commons DBCP 2.14.0 · pgJDBC 42.7.15"}
+{"group": "clojure", "language": "Clojure", "pool": "DBCP PerUserPoolDataSource", "catalogVersion": "Commons DBCP 2.14.0 · pgJDBC 42.7.15"}
+{"group": "clojure", "language": "Clojure", "pool": "DBCP PerUserPoolDataSource (next.jdbc)", "catalogVersion": "Commons DBCP 2.14.0 · pgJDBC 42.7.15 · next.jdbc 1.4.72"}
+{"group": "clojure", "language": "Clojure", "pool": "DBCP SharedPoolDataSource", "catalogVersion": "Commons DBCP 2.14.0 · pgJDBC 42.7.15"}
+{"group": "clojure", "language": "Clojure", "pool": "DBCP SharedPoolDataSource (next.jdbc)", "catalogVersion": "Commons DBCP 2.14.0 · pgJDBC 42.7.15 · next.jdbc 1.4.72"}
+{"group": "clojure", "language": "Clojure", "pool": "HikariCP", "catalogVersion": "HikariCP 7.0.2 · pgJDBC 42.7.15"}
+{"group": "clojure", "language": "Clojure", "pool": "HikariCP (hikari-cp)", "catalogVersion": "hikari-cp 4.1.1 · HikariCP 7.0.2"}
+{"group": "clojure", "language": "Clojure", "pool": "PGPoolingDataSource", "catalogVersion": "pgJDBC 42.7.15"}
+{"group": "clojure", "language": "Clojure", "pool": "Tomcat JDBC Pool", "catalogVersion": "Tomcat JDBC Pool 11.0.30 · pgJDBC 42.7.15"}
+{"group": "clojure", "language": "Clojure", "pool": "Tomcat JDBC Pool (next.jdbc)", "catalogVersion": "next.jdbc 1.4.72 · Tomcat JDBC Pool 11.0.30"}
+{"group": "clojure", "language": "Clojure", "pool": "c3p0", "catalogVersion": "c3p0 0.15.1 · pgJDBC 42.7.15"}
+{"group": "clojure", "language": "Clojure", "pool": "c3p0 (next.jdbc)", "catalogVersion": "next.jdbc 1.4.72 · c3p0 0.15.1"}
+{"group": "crystal", "language": "Crystal", "pool": "DB::Pool", "catalogVersion": "crystal-pg 0.32.0 · crystal-db 0.15.0"}
+{"group": "dart", "language": "Dart", "pool": "postgres Pool", "catalogVersion": "postgres 3.7.2 · Dart 3.14.4"}
+{"group": "dbcp", "language": "Java", "pool": "Commons DBCP 2", "catalogVersion": "Commons DBCP 2.14.0 · pgJDBC 42.7.15"}
+{"group": "dbcp", "language": "Java", "pool": "DBCP PerUserPoolDataSource", "catalogVersion": "Commons DBCP 2.14.0 · pgJDBC 42.7.15"}
+{"group": "dbcp", "language": "Java", "pool": "DBCP SharedPoolDataSource", "catalogVersion": "Commons DBCP 2.14.0 · pgJDBC 42.7.15"}
+{"group": "dead", "language": "Rust", "pool": "deadpool-postgres", "catalogVersion": "deadpool-postgres 0.14.2 · tokio-postgres 0.7.19"}
+{"group": "diesel", "language": "Rust", "pool": "Diesel + r2d2", "catalogVersion": "Diesel 2.4.1 · r2d2 0.8.10 · libpq 18.7"}
+{"group": "erl", "language": "Erlang", "pool": "Poolboy", "catalogVersion": "epgsql 4.8.0 · Poolboy 1.5.2"}
+{"group": "ex", "language": "Elixir", "pool": "Poolboy", "catalogVersion": "Postgrex 0.23.1 · Poolboy 1.5.2"}
+{"group": "fs", "language": "F#", "pool": "Npgsql (explicit data source · Npgsql.FSharp)", "catalogVersion": "Npgsql.FSharp 8.0.0"}
+{"group": "fs", "language": "F#", "pool": "Npgsql (explicit data source)", "catalogVersion": "Npgsql 10.0.4 · .NET 10"}
+{"group": "fs", "language": "F#", "pool": "Npgsql (implicit pooling · Npgsql.FSharp)", "catalogVersion": "Npgsql.FSharp 8.0.0"}
+{"group": "fs", "language": "F#", "pool": "Npgsql (implicit pooling)", "catalogVersion": "Npgsql 10.0.4 · .NET 10"}
+{"group": "groovy", "language": "Groovy", "pool": "Agroal", "catalogVersion": "Agroal 3.3 · pgJDBC 42.7.15"}
+{"group": "groovy", "language": "Groovy", "pool": "Commons DBCP 2", "catalogVersion": "Commons DBCP 2.14.0 · pgJDBC 42.7.15"}
+{"group": "groovy", "language": "Groovy", "pool": "DBCP PerUserPoolDataSource", "catalogVersion": "Commons DBCP 2.14.0 · pgJDBC 42.7.15"}
+{"group": "groovy", "language": "Groovy", "pool": "DBCP SharedPoolDataSource", "catalogVersion": "Commons DBCP 2.14.0 · pgJDBC 42.7.15"}
+{"group": "groovy", "language": "Groovy", "pool": "HikariCP", "catalogVersion": "HikariCP 7.0.2 · pgJDBC 42.7.15"}
+{"group": "groovy", "language": "Groovy", "pool": "PGPoolingDataSource", "catalogVersion": "pgJDBC 42.7.15"}
+{"group": "groovy", "language": "Groovy", "pool": "Tomcat JDBC Pool", "catalogVersion": "Tomcat JDBC Pool 11.0.30 · pgJDBC 42.7.15"}
+{"group": "groovy", "language": "Groovy", "pool": "c3p0", "catalogVersion": "c3p0 0.15.1 · pgJDBC 42.7.15"}
+{"group": "haskell", "language": "Haskell", "pool": "resource-pool", "catalogVersion": "resource-pool 0.4.0.0 · postgresql-simple 0.7.0.1"}
+{"group": "hikari", "language": "Java", "pool": "HikariCP", "catalogVersion": "HikariCP 7.0.2 · pgJDBC 42.7.15"}
+{"group": "jasync", "language": "Kotlin", "pool": "ConnectionPool (jasync-sql)", "catalogVersion": "jasync-sql 2.3.0"}
+{"group": "knex", "language": "JavaScript", "pool": "Knex / tarn", "catalogVersion": "pg 8.23.1 · Knex 3.3.0 · tarn 3.1.2"}
+{"group": "knexts", "language": "TypeScript", "pool": "Knex / tarn", "catalogVersion": "pg 8.23.1 · TypeScript 5.9.3 · Knex 3.3.0 · tarn 3.1.2"}
+{"group": "kotlin", "language": "Kotlin", "pool": "Agroal", "catalogVersion": "Agroal 3.3 · pgJDBC 42.7.15"}
+{"group": "kotlin", "language": "Kotlin", "pool": "Commons DBCP 2", "catalogVersion": "Commons DBCP 2.14.0 · pgJDBC 42.7.15"}
+{"group": "kotlin", "language": "Kotlin", "pool": "DBCP PerUserPoolDataSource", "catalogVersion": "Commons DBCP 2.14.0 · pgJDBC 42.7.15"}
+{"group": "kotlin", "language": "Kotlin", "pool": "DBCP SharedPoolDataSource", "catalogVersion": "Commons DBCP 2.14.0 · pgJDBC 42.7.15"}
+{"group": "kotlin", "language": "Kotlin", "pool": "HikariCP", "catalogVersion": "HikariCP 7.0.2 · pgJDBC 42.7.15"}
+{"group": "kotlin", "language": "Kotlin", "pool": "HikariCP (Exposed)", "catalogVersion": "Exposed 1.6.2 · HikariCP 7.0.2"}
+{"group": "kotlin", "language": "Kotlin", "pool": "PGPoolingDataSource", "catalogVersion": "pgJDBC 42.7.15"}
+{"group": "kotlin", "language": "Kotlin", "pool": "Tomcat JDBC Pool", "catalogVersion": "Tomcat JDBC Pool 11.0.30 · pgJDBC 42.7.15"}
+{"group": "kotlin", "language": "Kotlin", "pool": "c3p0", "catalogVersion": "c3p0 0.15.1 · pgJDBC 42.7.15"}
+{"group": "lisp", "language": "Common Lisp", "pool": "Postmodern", "catalogVersion": "cl-postgres 1.33.2"}
+{"group": "lwt", "language": "OCaml", "pool": "Lwt_pool", "catalogVersion": "Lwt 5.9.2 · postgresql 5.3.2"}
+{"group": "mobc", "language": "Rust", "pool": "mobc-postgres", "catalogVersion": "mobc-postgres 0.9.0 · tokio-postgres 0.7.19"}
+{"group": "moon", "language": "Lua", "pool": "PostgresPool", "catalogVersion": "pgmoon 1.18.0 · LuaSec"}
+{"group": "nav", "language": "Tcl", "pool": "NaviServer nsdb", "catalogVersion": "NaviServer 5.1.2 · nsdbpg 9d0290e"}
+{"group": "net", "language": "C#", "pool": "Npgsql (explicit data source · Entity Framework Core)", "catalogVersion": "Entity Framework Core 10.0.15 · Npgsql.EntityFrameworkCore.PostgreSQL 10.0.4"}
+{"group": "net", "language": "C#", "pool": "Npgsql (explicit data source)", "catalogVersion": "Npgsql 10.0.4 · .NET 10"}
+{"group": "net", "language": "C#", "pool": "Npgsql (implicit pooling · Entity Framework Core)", "catalogVersion": "Entity Framework Core 10.0.15 · Npgsql.EntityFrameworkCore.PostgreSQL 10.0.4"}
+{"group": "net", "language": "C#", "pool": "Npgsql (implicit pooling)", "catalogVersion": "Npgsql 10.0.4 · .NET 10"}
+{"group": "nio", "language": "Swift", "pool": "PostgresClient", "catalogVersion": "PostgresNIO 1.33.3"}
+{"group": "node", "language": "JavaScript", "pool": "pg.Pool", "catalogVersion": "pg 8.23.1"}
+{"group": "node-odbc", "language": "JavaScript", "pool": "odbc.pool", "catalogVersion": "psqlODBC 1:17.00.0007-1 · unixODBC 2.3.14-1 · libpq 18.7-0ubuntu0.26.04.1 · Node.js odbc 2.6.0"}
+{"group": "node-odbc", "language": "JavaScript", "pool": "unixODBC", "catalogVersion": "psqlODBC 1:17.00.0007-1 · unixODBC 2.3.14-1 · libpq 18.7-0ubuntu0.26.04.1 · Node.js odbc 2.6.0"}
+{"group": "norm", "language": "Nim", "pool": "Norm Pool", "catalogVersion": "Norm 2.8.7 · lowdb 0.2.1"}
+{"group": "odbc", "language": "C", "pool": "unixODBC", "catalogVersion": "psqlODBC 1:17.00.0007-1 · unixODBC 2.3.14-1 · libpq 18.7-0ubuntu0.26.04.1"}
+{"group": "perl", "language": "Perl", "pool": "DBI connect_cached", "catalogVersion": "DBI 1.647 · DBD::Pg 3.18.0"}
+{"group": "perl", "language": "Perl", "pool": "Mojo::Pg", "catalogVersion": "Mojo::Pg 4.28 · DBD::Pg 3.18.0"}
+{"group": "pg2", "language": "Clojure", "pool": "PG2 Pool", "catalogVersion": "PG2 0.1.54"}
+{"group": "pg8000", "language": "Python", "pool": "SQLAlchemy QueuePool", "catalogVersion": "pg8000 1.31.8 · SQLAlchemy 2.1.10"}
+{"group": "pgd", "language": "D", "pool": "ConnectionPool", "catalogVersion": "postgresql-native 0.8.1"}
+{"group": "pgjl", "language": "Julia", "pool": "Postgres.ConnectionPool", "catalogVersion": "Postgres.jl 2.8.1"}
+{"group": "pgpool", "language": "Java", "pool": "PGPoolingDataSource", "catalogVersion": "pgJDBC 42.7.15"}
+{"group": "pgx", "language": "Go", "pool": "pgxpool", "catalogVersion": "pgx 5.0.0 – 5.13.0"}
+{"group": "pgxsql", "language": "Go", "pool": "database/sql", "catalogVersion": "pgx stdlib 5.13.0 · Go 1.27.5"}
+{"group": "pgzig", "language": "Zig", "pool": "pg.Pool", "catalogVersion": "pg.zig 6655fd9 · Zig 0.14.1"}
+{"group": "php", "language": "PHP", "pool": "pg_pconnect", "catalogVersion": "PHP 8.5.4 · ext-pgsql"}
+{"group": "pq", "language": "Go", "pool": "database/sql", "catalogVersion": "lib/pq 1.12.3 · Go 1.27.5"}
+{"group": "psy", "language": "Python", "pool": "psycopg_pool", "catalogVersion": "psycopg 3.3.10 · psycopg_pool 3.3.4 · libpq 18.7"}
+{"group": "psy2", "language": "Python", "pool": "ThreadedConnectionPool", "catalogVersion": "psycopg2-binary 2.9.13 · libpq 17.11"}
+{"group": "psy2sa", "language": "Python", "pool": "SQLAlchemy QueuePool", "catalogVersion": "psycopg2-binary 2.9.13 · libpq 17.11 · SQLAlchemy 2.1.10"}
+{"group": "psy2simple", "language": "Python", "pool": "SimpleConnectionPool", "catalogVersion": "psycopg2-binary 2.9.13 · libpq 17.11"}
+{"group": "psyasync", "language": "Python", "pool": "AsyncConnectionPool", "catalogVersion": "psycopg 3.3.10 · psycopg_pool 3.3.4 · libpq 18.7"}
+{"group": "psyasyncsa", "language": "Python", "pool": "SQLAlchemy AsyncAdaptedQueuePool", "catalogVersion": "psycopg 3.3.10 · psycopg_pool 3.3.4 · libpq 18.7 · SQLAlchemy 2.1.10"}
+{"group": "psysa", "language": "Python", "pool": "SQLAlchemy QueuePool", "catalogVersion": "psycopg 3.3.10 · psycopg_pool 3.3.4 · libpq 18.7 · SQLAlchemy 2.1.10"}
+{"group": "r-odbc", "language": "R", "pool": "pool::dbPool", "catalogVersion": "psqlODBC 1:17.00.0007-1 · unixODBC 2.3.14-1 · libpq 18.7-0ubuntu0.26.04.1 · DBI 1.2.3 · odbc 1.7.2 · pool 1.0.5"}
+{"group": "rpool", "language": "R", "pool": "pool::dbPool", "catalogVersion": "pool 1.0.5 · RPostgreSQL 0.7-8"}
+{"group": "ruby", "language": "Ruby", "pool": "ConnectionPool", "catalogVersion": "pg 1.6.3 · connection_pool 2.5.4"}
+{"group": "scala", "language": "Scala", "pool": "Agroal", "catalogVersion": "Agroal 3.3 · pgJDBC 42.7.15"}
+{"group": "scala", "language": "Scala", "pool": "Commons DBCP 2", "catalogVersion": "Commons DBCP 2.14.0 · pgJDBC 42.7.15"}
+{"group": "scala", "language": "Scala", "pool": "DBCP PerUserPoolDataSource", "catalogVersion": "Commons DBCP 2.14.0 · pgJDBC 42.7.15"}
+{"group": "scala", "language": "Scala", "pool": "DBCP SharedPoolDataSource", "catalogVersion": "Commons DBCP 2.14.0 · pgJDBC 42.7.15"}
+{"group": "scala", "language": "Scala", "pool": "HikariCP", "catalogVersion": "HikariCP 7.0.2 · pgJDBC 42.7.15"}
+{"group": "scala", "language": "Scala", "pool": "HikariCP (Slick)", "catalogVersion": "Slick 3.6.1 · HikariCP 7.0.2"}
+{"group": "scala", "language": "Scala", "pool": "PGPoolingDataSource", "catalogVersion": "pgJDBC 42.7.15"}
+{"group": "scala", "language": "Scala", "pool": "Tomcat JDBC Pool", "catalogVersion": "Tomcat JDBC Pool 11.0.30 · pgJDBC 42.7.15"}
+{"group": "scala", "language": "Scala", "pool": "c3p0", "catalogVersion": "c3p0 0.15.1 · pgJDBC 42.7.15"}
+{"group": "skunk", "language": "Scala", "pool": "Session.pooled", "catalogVersion": "Skunk 1.0.0"}
+{"group": "sqlx", "language": "Rust", "pool": "SQLx PgPool", "catalogVersion": "SQLx 0.8.6 · rustls"}
+{"group": "tao", "language": "C++", "pool": "taoPQ connection_pool", "catalogVersion": "taoPQ 55b1f9f"}
+{"group": "tomcat", "language": "Java", "pool": "Tomcat JDBC Pool", "catalogVersion": "Tomcat JDBC Pool 11.0.30 · pgJDBC 42.7.15"}
+{"group": "ts", "language": "TypeScript", "pool": "pg.Pool", "catalogVersion": "pg 8.23.1 · TypeScript 5.9.3"}
+{"group": "vb", "language": "Visual Basic", "pool": "Npgsql (explicit data source)", "catalogVersion": "Npgsql 10.0.4 · .NET 10"}
+{"group": "vb", "language": "Visual Basic", "pool": "Npgsql (implicit pooling)", "catalogVersion": "Npgsql 10.0.4 · .NET 10"}
+{"group": "zeos", "language": "Pascal", "pool": "ZeosLib pool", "catalogVersion": "ZeosLib 8.0.0"}

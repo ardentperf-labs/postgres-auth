@@ -7,3 +7,5 @@ Run `CASES=dotnet docker buildx bake extensions` for [C#](Program.cs) and `CASES
 - **TLS.** For all three bindings the certificate callback loads a new pair on the second handshake. The independent [catalog](../../cases.json) trials replace files at the configured client identity or server CA paths, including old-root verification controls. The C# startup object experiment captures the same certificate for both handshakes.
 
 The C# [file watcher](../../live/Monitor.cs) opens a connection through the new data source while the old one stays open. It does not switch other workers, transfer sessions or drain the old pool.
+
+For checkout with a current connection string, see the [implicit Npgsql tests](../../implicit_net/README.md). The driver selects a pool on open.

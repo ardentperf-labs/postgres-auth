@@ -1,0 +1,1 @@
+{"case": "provider-net-username", "group": "net", "method": "password-only", "interface": "UsePasswordProvider", "postgres": "19.0", "held": {"first": 2028, "second": 2040, "role": "app", "before": [[2028, "app", "idle"]], "after": [[2028, "app", "idle"], [2040, "app", "idle"]]}}

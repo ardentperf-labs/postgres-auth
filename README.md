@@ -26,6 +26,8 @@ Borrowing an existing connection proves nothing about a new login. An invalid fi
 
 Driver pages cover live reload where application code can help, including [refreshing cached pgx settings](https://pgauth.org/drivers/go-pgx/#live-pgx-pooled-password) and [updating an existing HikariCP pool](https://pgauth.org/matrix/?driver=java-pgjdbc#pooled-hikari-update-user). The [reload tests](https://pgauth.org/about/#live-reload) stay separate from native rotation. Run `docker buildx bake live` to check the [login and TLS examples](tests/live/results.json) and `docker buildx bake replace` to check pool replacement with Vault and OpenBao.
 
+Run `bash tests/pool_keys/replay.sh` with Python 3 and Docker to replay the [connection reuse tests](tests/pool_keys/README.md). These compare holding and returning a connection, then track which sessions survive login changes. Run `python3 tests/pool_keys/report.py` to check the saved observations.
+
 ## Two starting points
 
 * [Java with Vault or OpenBao](https://pgauth.org/guide/#roles) uses a named service in a JDBC URL. The service alone supplied both fields in local pgJDBC and HikariCP tests. Separate tests used a service and matching password file with real login pairs from Vault and OpenBao. Keeping both leases valid exposes a cached username even when login succeeds.
@@ -74,6 +76,9 @@ For less concurrency, prefix a command with `TEST_JOBS=1`. The [catalog](tests/s
 | `docker buildx bake references` | [Connection strings and external credential files](tests/references/README.md) | [Reference evidence](tests/references/results.json) and raw observations |
 | `docker buildx bake discovery` | [Opening functions, default files and environment inputs](tests/discovery/README.md) | [Verified replay receipt](tests/discovery/results.json) |
 | `docker buildx bake managed` | [JVM pools, Npgsql, EF Core, jasync-sql, Skunk and PG2](tests/discovery/managed/expanded/README.md) | [Additional measurements](tests/discovery/managed/expanded/results.jsonl) |
+| `docker buildx bake implicit-net` | [Npgsql connection strings at checkout](tests/implicit_net/README.md) | [Results](tests/implicit_net/results.json) |
+| `docker buildx bake implicit-jvm` | [DBCP checkout and file settings](tests/pool_keys/review-jvm.md) | [Results](tests/implicit_jvm/results.json) |
+| `docker buildx bake implicit-native` | [Driver manager pooling and persistent handles](tests/pool_keys/review-native.md) | [ODBC](tests/implicit_native/odbc.json) and [PHP and Perl](tests/implicit_native/persistent.json) |
 | `docker buildx bake jvm` | [Independent JVM drivers, TLS and password lengths](tests/discovery/managed/jvm/README.md) | [TLS and length results](tests/discovery/managed/jvm/results.json) |
 | `docker buildx bake environment-net` | [Pooled Npgsql username rotation](tests/process_env/README.md) | [PGUSER results](tests/process_env/dotnet/results.json) |
 | `docker buildx bake wrappers` | [JVM and F# frameworks and wrappers](tests/discovery/managed/expanded/wrappers.md) | [Wrapper measurements](tests/discovery/managed/wrappers/results.json) |

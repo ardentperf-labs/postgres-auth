@@ -1,8 +1,85 @@
 {
   "postgres": "19.0",
-  "date": "2026-12-28",
-  "fingerprint": "2f8e222c79371c3aac763fecd7cc088082097b31b2b12b412ff6c9356b6cb253",
+  "date": "2026-12-30",
+  "fingerprint": "efa1ca9f98bae0ccd82203200d81f8bbcc82509f399c8de37fbaa2b49ee0b3a2",
   "cases": [
+    {
+      "mechanism": "checkout",
+      "id": "checkout-zeos-username",
+      "group": "zeos",
+      "method": "username",
+      "interface": "DriverManager.GetConnectionWithLogin",
+      "setting": "DriverManager.GetConnectionWithLogin(pooledUrl, user, password)",
+      "note": "Use zdbc:pooled.postgresql with sslmode=verify-full. Pass both login fields on each checkout. With autocommit off, the same settings reused a backend. Changing parameters can select a separate pool.",
+      "source": "Checkout arguments",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "next_app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "checkout-zeos-password",
+      "group": "zeos",
+      "method": "password",
+      "interface": "DriverManager.GetConnectionWithLogin",
+      "setting": "DriverManager.GetConnectionWithLogin(pooledUrl, user, password)",
+      "note": "Use zdbc:pooled.postgresql with sslmode=verify-full. Pass both login fields on each checkout. With autocommit off, the same settings reused a backend. Changing parameters can select a separate pool.",
+      "source": "Checkout arguments",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "value",
+      "provider": true,
+      "observed": {
+        "first": "app",
+        "second": "app"
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "checkout-zeos-cert",
+      "group": "zeos",
+      "method": "cert",
+      "interface": "DriverManager.GetConnectionWithParams",
+      "setting": "DriverManager.GetConnectionWithParams(pooledUrl, params)",
+      "note": "Use zdbc:pooled.postgresql with sslmode=verify-full. Supply the current sslcert and sslkey paths on each checkout. With autocommit off, the same settings reused a backend. Changing parameters can select a separate pool.",
+      "source": "Checkout arguments",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "observed": {
+        "first": 101,
+        "second": 202
+      },
+      "result": "fresh"
+    },
+    {
+      "mechanism": "checkout",
+      "id": "checkout-zeos-trust",
+      "group": "zeos",
+      "method": "trust",
+      "interface": "DriverManager.GetConnectionWithParams",
+      "setting": "DriverManager.GetConnectionWithParams(pooledUrl, params)",
+      "note": "Use zdbc:pooled.postgresql with sslmode=verify-full. Supply the current sslrootcert path on each checkout. With autocommit off, the same settings reused a backend. Changing parameters can select a separate pool.",
+      "source": "Checkout arguments",
+      "connection": "pooled",
+      "controls": "Application code",
+      "delivery": "reference",
+      "provider": true,
+      "oldRoot": "untrusted",
+      "observed": {
+        "first": 101,
+        "second": 101
+      },
+      "result": "fresh"
+    },
     {
       "mechanism": "reference",
       "id": "fixed-pgd-cert",
@@ -393,6 +470,10 @@
     }
   ],
   "measurements": {
+    "checkout-zeos-username": "d4d30b4d07f504bef844ec3b674be318ce1461a18b408e6812a63cfd02a8ef63",
+    "checkout-zeos-password": "e9e0b4a585374bc058c86786501982fe35e87cbf0b0f47ff7cf3bbf074710542",
+    "checkout-zeos-cert": "1706d64e2508b13e93a4f8ccbc669ec9a2b04379182f84ab8f3e2a6f100c6dbb",
+    "checkout-zeos-trust": "24d128625fdbd300cd948ff15996b4065671ad0311118697fce3c291d8acedcc",
     "fixed-pgd-cert": "639c3ea9b9d6eabc172964301470b26b328e98dad87bb55e44b5cb25b62700aa",
     "fixed-nav-cert": "584fb5519a9c0021857d4d51d513b0f316c4f513672d748c0a1cbb8698412876",
     "provider-nio-cert": "da5a31e787057c818d20e7d852ed1b361ef4875e33ac8a381e8ed0f2def00472",

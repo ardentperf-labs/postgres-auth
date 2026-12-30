@@ -60,13 +60,15 @@ Compare the calls, where the credential comes from, when it is read and what the
 
 [Include frameworks and wrappers](MATRIX-DECISIONS.md#md-035) in the compatibility matrix when they introduce a distinct credential input, change credential precedence, or materially affect rotation behavior.
 
-Keep **Pool config** as the heading. Put the framework in parentheses after the pool name or Direct, as in `HikariCP (Slick)` and `Direct (Exposed)`. Keep the direct or pooled classification based on who manages the physical connection. First-login failures and unchanged startup credentials still belong outside the matrix.
+Keep **Pool config** as the heading. Put the framework in parentheses after the pool name or Direct, as in `HikariCP (Slick)` and `Direct (Exposed)`. If the pool already has a qualifier, [use one pair of parentheses](MATRIX-DECISIONS.md#md-038), as in `Npgsql (implicit pooling · Entity Framework Core)`. Keep the direct or pooled classification based on who manages the physical connection. First-login failures and unchanged startup credentials still belong outside the matrix.
 
 ### Who manages the pool?
 
 > ideally we're leveraging features of existing poolers. we can note on a driver page if a more complex approach might work, but i dont think we should have test matrix entries for almost writing our own pooling implementation
 
 [Bias toward tests that don’t require a lot of bespoke code](MATRIX-DECISIONS.md#md-022). Look first for settings, a built-in update, checkout arguments or a small callback that supplies the current credentials. Who manages checkout, reuse, limits and retirement? A function that returns a new login can leave all of that to the pool. An application that tracks leases, routes borrowers between pools and drains old pools itself has taken on connection management. Keep that approach out of the matrix. A brief driver-page note can explain the extra work and the limits of the evidence.
+
+[Check ordinary connection constructors too](MATRIX-DECISIONS.md#md-038). When the driver selects and reuses a pool from the supplied connection string, changing the login can qualify as checkout arguments. Keep that configuration separate from opening a connection on an already built data source.
 
 ## Give other evidence a home
 
