@@ -264,7 +264,7 @@ def prepare(r):
     if r.get("lookup") and r["connection"] == "direct":
         r["group"] = {"pgxsql": "pgx", "psyasync": "psy"}.get(r["group"], r["group"])
     r.setdefault("apiCode", "config")
-    if "framework" in r or r.get("expanded") or "jvmRoute" in r:
+    if r["id"].startswith("env-") or "framework" in r or r.get("expanded") or "jvmRoute" in r:
         # The adapter supplies the wrapper's channel, including implicit inputs.
         assert r["channel"] and r["detail"] is not None
     elif r["action"] != "reference":

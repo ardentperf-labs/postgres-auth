@@ -482,6 +482,7 @@ for label, samples in jvm_report["sizes"].items():
         "date": jvm_report["date"], **measurement(samples),
     })
 assert set(groups) == set(inventory.CALLS) == set(clients)
+from process_env import matrix as environment_matrix
 import wrapper_matrix
 import expanded_matrix
 import discovery_matrix
@@ -493,7 +494,7 @@ measurements = publication.select(rows, inventory.CALLS)
 from itertools import chain
 for trial in chain(discovery_matrix.load(report["postgres"]), wrapper_matrix.load(report["postgres"]),
                    expanded_matrix.load(report["postgres"], groups, measurements),
-                   jvm_matrix.load(report["postgres"])):
+                   jvm_matrix.load(report["postgres"]), environment_matrix.load(report["postgres"])):
     key = trial["id"]
     assert key not in measurements and trial["group"] in groups, key
     publication.check_claim(trial)

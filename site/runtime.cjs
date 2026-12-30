@@ -16,7 +16,7 @@ module.exports = function runtime(data, byId, key, esc, repo) {
       case "csharp-npgsql":
       case "fsharp-npgsql":
       case "visual-basic-npgsql":
-        return "Npgsql provides no API to change the username on an existing data source.";
+        return "An explicit Npgsql username stays fixed. Omit both login fields to use PGUSER.";
       case "clojure-pg2":
         return `PG2 provides no API to change the ${credential} on an existing pool.`;
       case "swift-postgresnio":

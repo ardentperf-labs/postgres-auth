@@ -76,6 +76,11 @@ RUN --network=none --mount=type=tmpfs,target=/dev/shm,size=1g \
 FROM managed-clients AS wrapper-clients
 RUN bash tests/discovery/managed/wrappers/prepare.sh
 
+FROM wrapper-clients AS environment-net-check
+RUN --network=none exec tini -s -- python tests/process_env/dotnet/check.py
+FROM scratch AS environment-net-results
+COPY --from=environment-net-check /home/ubuntu/postgres-auth/tests/process_env/dotnet/results.json /tests/process_env/dotnet/
+
 FROM wrapper-clients AS wrapper-check
 ARG TEST_JOBS
 RUN --network=none --mount=type=tmpfs,target=/dev/shm,size=1g \

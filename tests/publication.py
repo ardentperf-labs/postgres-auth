@@ -443,6 +443,15 @@ def classify(r):
     """Return placement and intervention for a validated measurement."""
     if r["id"] in REPEATS:
         return "regression", "repeat"
+    if r["id"].startswith("env-"):
+        from process_env.dotnet.cases import cases
+        assert (r["id"], r["group"], r["call"]) in {
+            (key, group, call) for key, _, group, _, call in cases()
+        }
+        assert r["connection"] == "pooled" and r["method"] == "username"
+        assert r["source"] == "PGUSER" and r["delivery"] == "value"
+        assert r["apiCode"] == "update" and r["file"] == "process_env/dotnet/check.py"
+        return "matrix", "update"
     if "jvmRoute" in r:
         import jvm_matrix
         assert r["group"] in jvm_matrix.DRIVERS

@@ -333,7 +333,7 @@ done</code></pre>
       automatically when it opens new connections.</dd>
     <dt>{{supply}}</dt>
     <dd>Supply a current value or file path through a callback. The driver can call it
-      before login or on a timer, as with Npgsql’s <code>UsePeriodicPasswordProvider</code>.
+      before login or on a timer.
       For example, <a href="{{test-pooled-hikari-provider}}">HikariCP</a> can ask for the
       username and password together.</dd>
     <dt>{{refresh}}</dt>
@@ -383,11 +383,8 @@ done</code></pre>
       credentials that last for days. At that point, scheduled app restarts are likely
       to be more robust than managing pool replacement in code.</p>
     <p><strong>Architect for shorter credential lifetimes.</strong> Look for a provider that
-      rotates only the fields your driver can refresh. For example,
-      <a href="@/drivers/csharp-npgsql/#runtime-limits-username">Npgsql for .NET</a> fixes
-      the username when you build the data source, but it can
-      <a href="@/drivers/csharp-npgsql/#provider-net-password">refresh the password</a>.
-      With a fixed username, you can rotate short-lived passwords without replacing the pool.</p>
+      rotates only the fields your driver can refresh. For example, if the pool can refresh
+      a password but keeps the username fixed, choose short-lived passwords for one role.</p>
     <p>The built-in pools in <a href="@/drivers/swift-postgresnio/#runtime-limits">Swift’s PostgresNIO</a>
       and <a href="@/drivers/zig-pg-zig/#runtime-limits">Zig’s pg.zig</a> can’t change either
       the username or the password. If you’re in this situation, schedule restarts while

@@ -3,14 +3,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Postgres credential rotation compatibility matrix | Postgres Auth</title>
-<meta name="description" content="Compare 7,132 rotation tests across 147 driver and pool combinations">
+<meta name="description" content="Compare 7,142 rotation tests across 147 driver and pool combinations">
 <link rel="canonical" href="https://pgauth.org/matrix/">
 <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
 <link rel="sitemap" type="application/xml" href="../sitemap.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Postgres Auth">
 <meta property="og:title" content="Postgres credential rotation compatibility matrix">
-<meta property="og:description" content="Compare 7,132 rotation tests across 147 driver and pool combinations">
+<meta property="og:description" content="Compare 7,142 rotation tests across 147 driver and pool combinations">
 <meta property="og:url" content="https://pgauth.org/matrix/">
 <meta property="og:image" content="https://pgauth.org/assets/elephant-engraving.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -63,7 +63,7 @@
 </header>
 <template id="icon-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg></template><template id="icon-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"/></svg></template><template id="icon-system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></template><main id="content"><div class="wrap article client-guide matrix-intro">
   <h1 id="heading">Compatibility matrix</h1>
-  <p class="lead">Compare <a href="../about/#methodology">7,132 rotation tests</a> across
+  <p class="lead">Compare <a href="../about/#methodology">7,142 rotation tests</a> across
     147 driver and pool combinations</p>
   <details class="guide-example">
     <summary><strong>How to read this matrix</strong></summary>
@@ -150,8 +150,8 @@
       </select>
     </label>
     <div id="outcomes" role="group" aria-label="Rotation result">
-      <button data-outcome="all" aria-pressed="true">All <span>3228</span></button>
-      <button data-outcome="works" aria-pressed="false">Automatic rotation <span>2981</span></button>
+      <button data-outcome="all" aria-pressed="true">All <span>3233</span></button>
+      <button data-outcome="works" aria-pressed="false">Automatic rotation <span>2986</span></button>
       <button data-outcome="mixed" aria-pressed="false">Mixed results <span>51</span></button>
       <button data-outcome="fails" aria-pressed="false">Restart/reload required <span>196</span></button>
     </div>
@@ -179,7 +179,7 @@
   <div id="list"><div class="table" tabindex="0" role="region" aria-label="Scrollable rotation results">
 <table aria-label="Postgres rotation compatibility">
   <thead><tr><th scope="col">Auto</th><th scope="col">Rotating</th><th scope="col" aria-sort="ascending">Driver</th><th scope="col">Pool config</th><th scope="col">Input channel</th><th scope="col">Input source</th><th scope="col">Input type</th><th scope="col">API category</th></tr></thead>
-  <tbody data-version="f06ae9357d7fb552"><tr class="summary" data-group="c-libpq-direct" data-driver="c-libpq" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="certificate" data-category="connection-configuration" data-input="implicit-input" data-delivery="reference" data-source="by-reference-pem-certificate-and-key">
+  <tbody data-version="3cdbef849551ab01"><tr class="summary" data-group="c-libpq-direct" data-driver="c-libpq" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="certificate" data-category="connection-configuration" data-input="implicit-input" data-delivery="reference" data-source="by-reference-pem-certificate-and-key">
     <td><button type="button" class="result" disabled aria-expanded="false" aria-label="Automatic rotation, 13 tests, env: $PGSSLCERT">✅</button></td>
     <td><span class="tag cert">Certificate</span></td>
     <td><a class="language" href="../drivers/c-libpq/"><img src="../assets/c.svg" alt="C" aria-hidden="true"><span>PQconnectdb<small>C</small></span></a></td>
@@ -3249,6 +3249,16 @@
     <td>Connection string (key-value)</td>
     <td>Connection configuration</td>
   </tr>
+<tr class="summary" data-group="csharp-npgsql-pooled" data-driver="csharp-npgsql" data-kind="runtime" data-mode="npgsql" data-connection="pooled" data-rotation="username" data-category="runtime-credential-update" data-input="individual-value" data-delivery="value" data-source="by-value-username">
+    <td><button type="button" class="result" disabled aria-expanded="false" aria-label="Automatic rotation, 2 tests, func: Environment.SetEnvironmentVariable · PGUSER">✅</button></td>
+    <td><span class="tag username">Username</span></td>
+    <td><a class="language" href="../drivers/csharp-npgsql/"><img src="../assets/csharp.svg" alt="C#" aria-hidden="true"><span>Npgsql<small>C#</small></span></a></td>
+    <td>Npgsql</td>
+    <td><span class="channel"><span class="channel-prefix">func: </span><code>Environment.SetEnvironmentVariable · PGUSER</code></span><small class="test-count">2 tests</small></td>
+    <td class="setup"><span>By value (username)</span></td>
+    <td>Individual value</td>
+    <td>Runtime credential update</td>
+  </tr>
 <tr class="summary" data-group="csharp-npgsql-pooled" data-driver="csharp-npgsql" data-kind="runtime" data-mode="npgsql-pooling-entity-framework-core" data-connection="pooled" data-rotation="certificate" data-category="connection-configuration" data-input="implicit-input" data-delivery="reference" data-source="by-reference-pem-certificate-and-key">
     <td><button type="button" class="result" disabled aria-expanded="false" aria-label="Automatic rotation, 2 tests, env: $PGSSLCERT">✅</button></td>
     <td><span class="tag cert">Certificate</span></td>
@@ -3448,6 +3458,16 @@
     <td class="setup"><span>By reference (PEM CA bundle)</span></td>
     <td>Connection string (key-value)</td>
     <td>Connection configuration</td>
+  </tr>
+<tr class="summary" data-group="csharp-npgsql-pooled" data-driver="csharp-npgsql" data-kind="runtime" data-mode="npgsql-pooling-entity-framework-core" data-connection="pooled" data-rotation="username" data-category="runtime-credential-update" data-input="individual-value" data-delivery="value" data-source="by-value-username">
+    <td><button type="button" class="result" disabled aria-expanded="false" aria-label="Automatic rotation, 2 tests, func: Environment.SetEnvironmentVariable · PGUSER">✅</button></td>
+    <td><span class="tag username">Username</span></td>
+    <td><a class="language" href="../drivers/csharp-npgsql/"><img src="../assets/csharp.svg" alt="C#" aria-hidden="true"><span>Npgsql<small>C#</small></span></a></td>
+    <td>Npgsql pooling (Entity Framework Core)</td>
+    <td><span class="channel"><span class="channel-prefix">func: </span><code>Environment.SetEnvironmentVariable · PGUSER</code></span><small class="test-count">2 tests</small></td>
+    <td class="setup"><span>By value (username)</span></td>
+    <td>Individual value</td>
+    <td>Runtime credential update</td>
   </tr>
 <tr class="summary group-start" data-group="cpp-libpqxx-direct" data-driver="cpp-libpqxx" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="certificate" data-category="connection-configuration" data-input="implicit-input" data-delivery="reference" data-source="by-reference-pem-certificate-and-key">
     <td><button type="button" class="result" disabled aria-expanded="false" aria-label="Automatic rotation, 2 tests, env: $PGSSLCERT">✅</button></td>
@@ -8559,6 +8579,16 @@
     <td>Connection string (key-value)</td>
     <td>Connection configuration</td>
   </tr>
+<tr class="summary" data-group="fsharp-npgsql-pooled" data-driver="fsharp-npgsql" data-kind="runtime" data-mode="npgsql" data-connection="pooled" data-rotation="username" data-category="runtime-credential-update" data-input="individual-value" data-delivery="value" data-source="by-value-username">
+    <td><button type="button" class="result" disabled aria-expanded="false" aria-label="Automatic rotation, 2 tests, func: Environment.SetEnvironmentVariable · PGUSER">✅</button></td>
+    <td><span class="tag username">Username</span></td>
+    <td><a class="language" href="../drivers/fsharp-npgsql/"><img src="../assets/fsharp.svg" alt="F#" aria-hidden="true"><span>Npgsql<small>F#</small></span></a></td>
+    <td>Npgsql</td>
+    <td><span class="channel"><span class="channel-prefix">func: </span><code>Environment.SetEnvironmentVariable · PGUSER</code></span><small class="test-count">2 tests</small></td>
+    <td class="setup"><span>By value (username)</span></td>
+    <td>Individual value</td>
+    <td>Runtime credential update</td>
+  </tr>
 <tr class="summary" data-group="fsharp-npgsql-pooled" data-driver="fsharp-npgsql" data-kind="runtime" data-mode="npgsql-pooling-npgsql-fsharp" data-connection="pooled" data-rotation="certificate" data-category="connection-configuration" data-input="implicit-input" data-delivery="reference" data-source="by-reference-pem-certificate-and-key">
     <td><button type="button" class="result" disabled aria-expanded="false" aria-label="Automatic rotation, 3 tests, env: $PGSSLCERT">✅</button></td>
     <td><span class="tag cert">Certificate</span></td>
@@ -8648,6 +8678,16 @@
     <td class="setup"><span>By reference (PEM CA bundle)</span></td>
     <td>Connection string (key-value)</td>
     <td>Connection configuration</td>
+  </tr>
+<tr class="summary" data-group="fsharp-npgsql-pooled" data-driver="fsharp-npgsql" data-kind="runtime" data-mode="npgsql-pooling-npgsql-fsharp" data-connection="pooled" data-rotation="username" data-category="runtime-credential-update" data-input="individual-value" data-delivery="value" data-source="by-value-username">
+    <td><button type="button" class="result" disabled aria-expanded="false" aria-label="Automatic rotation, 2 tests, func: Environment.SetEnvironmentVariable · PGUSER">✅</button></td>
+    <td><span class="tag username">Username</span></td>
+    <td><a class="language" href="../drivers/fsharp-npgsql/"><img src="../assets/fsharp.svg" alt="F#" aria-hidden="true"><span>Npgsql<small>F#</small></span></a></td>
+    <td>Npgsql pooling (Npgsql.<wbr>FSharp)</td>
+    <td><span class="channel"><span class="channel-prefix">func: </span><code>Environment.SetEnvironmentVariable · PGUSER</code></span><small class="test-count">2 tests</small></td>
+    <td class="setup"><span>By value (username)</span></td>
+    <td>Individual value</td>
+    <td>Runtime credential update</td>
   </tr>
 <tr class="summary group-start" data-group="fortran-libpq-bindings-direct" data-driver="fortran-libpq-bindings" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="certificate" data-category="connection-configuration" data-input="implicit-input" data-delivery="reference" data-source="by-reference-pem-certificate-and-key">
     <td><button type="button" class="result" disabled aria-expanded="false" aria-label="Automatic rotation, 2 tests, env: $PGSSLCERT">✅</button></td>
@@ -32138,6 +32178,16 @@
     <td class="setup"><span>By reference (PEM CA bundle)</span></td>
     <td>Connection string (key-value)</td>
     <td>Connection configuration</td>
+  </tr>
+<tr class="summary" data-group="visual-basic-npgsql-pooled" data-driver="visual-basic-npgsql" data-kind="runtime" data-mode="npgsql" data-connection="pooled" data-rotation="username" data-category="runtime-credential-update" data-input="individual-value" data-delivery="value" data-source="by-value-username">
+    <td><button type="button" class="result" disabled aria-expanded="false" aria-label="Automatic rotation, 2 tests, func: Environment.SetEnvironmentVariable · PGUSER">✅</button></td>
+    <td><span class="tag username">Username</span></td>
+    <td><a class="language" href="../drivers/visual-basic-npgsql/"><img src="../assets/visualbasic.svg" alt="Visual Basic" aria-hidden="true"><span>Npgsql<small>Visual Basic</small></span></a></td>
+    <td>Npgsql</td>
+    <td><span class="channel"><span class="channel-prefix">func: </span><code>Environment.SetEnvironmentVariable · PGUSER</code></span><small class="test-count">2 tests</small></td>
+    <td class="setup"><span>By value (username)</span></td>
+    <td>Individual value</td>
+    <td>Runtime credential update</td>
   </tr>
 <tr class="summary group-start" data-group="zig-libpq-bindings-direct" data-driver="zig-libpq-bindings" data-kind="libpq" data-mode="direct" data-connection="direct" data-rotation="certificate" data-category="connection-configuration" data-input="implicit-input" data-delivery="reference" data-source="by-reference-pem-certificate-and-key">
     <td><button type="button" class="result" disabled aria-expanded="false" aria-label="Automatic rotation, 2 tests, env: $PGSSLCERT">✅</button></td>

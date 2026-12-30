@@ -602,6 +602,11 @@ function providerSection(id) {
     amp: "Prefer stable TLS file paths. Setting certificate paths in the connector changes the environment for concurrent callers.",
   };
   const notes = unique(tests.map(c => caveats[c.group]).filter(Boolean));
+  if (tests.some(c => c.source === "PGUSER" && c.action === "update"))
+    notes.push(
+      '<strong>Rotating between equivalent roles.</strong> Npgsql has no username setter on a built data source. Change <code>PGUSER</code> before checkout only if every pool that reads it can switch together. Other threads and connections to other databases can see the change. Existing sessions keep their roles, so a checkout can return either role. Never use this for per-request identity switching.',
+      'For password rotation, keep the username fixed and use a password file or a callback such as <code>UsePeriodicPasswordProvider</code>. Child processes can inherit passwords stored in the environment.'
+    );
   return notes.map(note => `<p>${note}</p>`).join("") +
     `<p><a href="@/matrix/?q=application-code&amp;driver=${id}">Compare application code tests →</a></p>`;
 }
@@ -668,7 +673,10 @@ function driverPage(id, rows) {
   const trials = rows.filter(published);
   const checks = rows.filter((r) => r.placement === "support");
   const nodePg = 'Use <code>sslrootcert</code> in the connection URI. Direct connections and <code>pg.Pool</code> picked up a new server CA there, but kept the original CA with <code>NODE_EXTRA_CA_CERTS</code>.';
-  const npgsql = 'A password file worked with pooling on or off. The username in the connection string stayed fixed.';
+  const binding = {net: "cs", fs: "fs", vb: "vb"}[c.group];
+  const npgsql = `Omit both login fields and provide a password file with both accounts. Changing <code>PGUSER</code> inside the app changed the next physical login with
+    <a href="#env-${binding}-connection-pool-pguser">implicit pooling</a> and a
+    <a href="#env-${binding}-source-pool-pguser">built data source</a>. The same pool could still return sessions under either role.`;
   const beam = 'The pool used a connection factory for login changes. Clearing the TLS cache picked up a new client certificate.';
   const factory = 'A connection factory supplied fresh login and TLS credentials whenever the pool opened a physical connection.';
   const summary = {

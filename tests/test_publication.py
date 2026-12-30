@@ -35,6 +35,19 @@ def fixture(case_id, **changes):
 
 
 class PublicationTests(unittest.TestCase):
+    def test_pguser_requires_a_measured_pooled_username_route(self):
+        from process_env.matrix import load
+        import json
+        version = json.loads(Path(__file__).with_name("results.json").read_text())["postgres"]
+        row = next(load(version))
+        check_claim(row)
+        for change in (
+            dict(connection="direct"), dict(method="password"), dict(group="node"),
+            dict(delivery="reference"), dict(source="PGPASSFILE"), dict(call="Open"),
+        ):
+            with self.subTest(change=change), self.assertRaises(AssertionError):
+                check_claim(dict(row, **change))
+
     def test_rotation_routes_require_matching_mode_and_field(self):
         cases = {
             f: fixture(f, method=f, placement="matrix", action="callback")

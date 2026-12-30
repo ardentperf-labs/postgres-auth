@@ -126,3 +126,10 @@ target "password-inputs" {
   no-cache-filter = ["${part}-length-check"]
   output = ["type=local,dest=."]
 }
+
+target "environment-net" {
+  description = "Verify pooled Npgsql username rotation through PGUSER"
+  target = "environment-net-results"
+  no-cache-filter = ["environment-net-check"]
+  output = ["type=local,dest=."]
+}

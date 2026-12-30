@@ -117,7 +117,7 @@
   </section>
 
   <h2 id="limitations">Scope and limitations</h2>
-  <p>The matrix covers 147 driver and pool combinations and 7,132 distinct credential rotation tests.
+  <p>The matrix covers 147 driver and pool combinations and 7,142 distinct credential rotation tests.
     I test direct connections and in-process pools against a local Postgres 19 server on Linux.
     Expand a row in the <a href="../matrix/">matrix</a> to see the test date, source, results and replay command.</p>
   <p>Each rotation test starts with a successful login. I check what happens on the next
@@ -225,10 +225,11 @@
     For example, a callback can pass a certificate path by reference or a loaded certificate by value.
     The credential callback filter includes periodic providers. Explicit updates, checkout
     arguments and connection factories have their own entries. A password callback alone cannot supply a new role.</p>
-  <p>Two <a href="../matrix/?q=application-code">application code tests</a> set environment variables inside the
-    running app. For example, the <a href="../matrix/?driver=cpp-taopq#provider-tao-password">taoPQ factory</a>
-    set <code>PGPASSWORD</code> for the first connection and every new connection after that.
-    These tests open connections one at a time because the environment is shared across the process.</p>
+  <p>The <a href="../matrix/?driver=csharp-npgsql#env-cs-source-pool-pguser">Npgsql test</a> changes
+    <code>PGUSER</code> before checkout and checks which role the pool returns after restoring it.
+    The <a href="../matrix/?driver=cpp-taopq#provider-tao-password">taoPQ factory</a> sets
+    <code>PGPASSWORD</code> inside the function that opens each physical connection.
+    Both changes affect the entire process.</p>
 
   <h2 id="live-reload">Testing live reload</h2>
   <p>I keep the app running while the test harness publishes replacement files. After the app

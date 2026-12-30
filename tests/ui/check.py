@@ -62,10 +62,11 @@ def check_static_pages(browser):
     import discovery_matrix
     import reference_matrix
     import wrapper_matrix
+    from process_env import matrix as environment_matrix
     import expanded_matrix
     import jvm_matrix
     version = json.loads((HERE.parent / "results.json").read_text())["postgres"]
-    for row in [*reference_matrix.load(version), *discovery_matrix.load(version), *wrapper_matrix.load(version)]:
+    for row in [*reference_matrix.load(version), *discovery_matrix.load(version), *wrapper_matrix.load(version), *environment_matrix.load(version)]:
         assert row["id"] not in expected
         expected[row["id"]] = row["result"]
     for key, _, _, result, _ in expanded_matrix.evidence(version):
@@ -517,6 +518,7 @@ def check_static_pages(browser):
                 "Configuring an existing application",
                 "Writing Applications that Support Credential Rotation",
             ]
+            assert "Npgsql" not in page.locator("article").inner_text()
             assert page.locator("article h3[id]").all_text_contents() == [
                 "Passing credentials by value versus reference",
                 "Credential rotation and application restarts",
@@ -1609,10 +1611,12 @@ def check(browser):
     page.select_option("#driver", "")
     assert test_count() == app_count
     page.select_option("#mode", "npgsql")
-    # Four application-code cases each for C#, F# and Visual Basic.
-    assert test_count() == 12
+    # Four password cases and two pooled PGUSER cases per language.
+    assert test_count() == 18
     assert rows.evaluate_all("rs=>rs.every(r=>r.dataset.delivery==='value')")
-    assert not page.locator('#rotation option[value="username"]').count()
+    page.select_option("#rotation", "username")
+    assert test_count() == 6
+    assert rows.evaluate_all("rs=>rs.every(r=>r.textContent.includes('PGUSER'))")
     assert page.locator('#rotation option[value=""]').count() == 1
     page.fill("#search", "no-such-input")
     assert not rows.count() and page.locator("#empty").is_visible()

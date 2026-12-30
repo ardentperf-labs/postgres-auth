@@ -80,11 +80,12 @@ def findings(cases, groups, reloads):
         "The client caches the TLS context. Its handshake override accepts a client identity only.",
         api=("PostgresNIO 1.33.3", fixed + "swift-postgresnio-1333"),
     )
-    for group in ("net", "fs", "vb"):
+    for group, language in (("net", "cs"), ("fs", "fs"), ("vb", "vb")):
         add(
             "provider-" + group + "-username",
             "NpgsqlDataSourceBuilder.Build",
             "A built data source exposes no role setter or per-open username argument. UsePasswordProvider returns only a password.",
+            f"env-{language}-source-pool-pguser",
             api=("Npgsql 10.0.4", "extensions/dotnet/README.md"),
         )
     for field, alternative in (

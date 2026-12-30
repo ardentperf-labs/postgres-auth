@@ -199,7 +199,7 @@ module.exports = function precedence(driver, cases, mode, ruleTests) {
   if (driver.endsWith("-npgsql")) {
     const group = cases[0].group;
     add("Password callback",
-      'UsePasswordProvider supplies only the password. The <a href="#runtime-limits-username">username stays fixed</a> on the running data source.',
+      'UsePasswordProvider supplies only the password. An <a href="#runtime-limits-username">explicit username stays fixed</a>.',
       [["provider-" + group + "-username", "Original username", "oldUser"],
        ["provider-" + group + "-password", "Current password", "fresh"]]);
   }

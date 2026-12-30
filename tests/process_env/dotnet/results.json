@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-30",
+  "postgres": "19.0",
+  "fingerprint": "7e2a3d7aa324b816251ef85bafc4d552da7e093798b71b94603f07ddb246da9c",
+  "sdk": "10.0.116",
+  "results": {
+    "env-cs-connection-pool-pguser": {
+      "initial": "app",
+      "replacement": "next_app",
+      "distinct": true,
+      "retained": true,
+      "reusedAfterRestore": true
+    },
+    "env-cs-source-pool-pguser": {
+      "initial": "app",
+      "replacement": "next_app",
+      "distinct": true,
+      "retained": true,
+      "reusedAfterRestore": true
+    },
+    "env-cs-ef-string-pool-pguser": {
+      "initial": "app",
+      "replacement": "next_app",
+      "distinct": true,
+      "retained": true,
+      "reusedAfterRestore": true
+    },
+    "env-cs-ef-source-pool-pguser": {
+      "initial": "app",
+      "replacement": "next_app",
+      "distinct": true,
+      "retained": true,
+      "reusedAfterRestore": true
+    },
+    "env-fs-connection-pool-pguser": {
+      "initial": "app",
+      "replacement": "next_app",
+      "distinct": true,
+      "retained": true,
+      "reusedAfterRestore": true
+    },
+    "env-fs-source-pool-pguser": {
+      "initial": "app",
+      "replacement": "next_app",
+      "distinct": true,
+      "retained": true,
+      "reusedAfterRestore": true
+    },
+    "env-fs-fs-string-pool-pguser": {
+      "initial": "app",
+      "replacement": "next_app",
+      "distinct": true,
+      "retained": true,
+      "reusedAfterRestore": true
+    },
+    "env-fs-fs-source-pool-pguser": {
+      "initial": "app",
+      "replacement": "next_app",
+      "distinct": true,
+      "retained": true,
+      "reusedAfterRestore": true
+    },
+    "env-vb-connection-pool-pguser": {
+      "initial": "app",
+      "replacement": "next_app",
+      "distinct": true,
+      "retained": true,
+      "reusedAfterRestore": true
+    },
+    "env-vb-source-pool-pguser": {
+      "initial": "app",
+      "replacement": "next_app",
+      "distinct": true,
+      "retained": true,
+      "reusedAfterRestore": true
+    }
+  }
+}

@@ -75,6 +75,7 @@ For less concurrency, prefix a command with `TEST_JOBS=1`. The [catalog](tests/s
 | `docker buildx bake discovery` | [Opening functions, default files and environment inputs](tests/discovery/README.md) | [Verified replay receipt](tests/discovery/results.json) |
 | `docker buildx bake managed` | [JVM pools, Npgsql, EF Core, jasync-sql, Skunk and PG2](tests/discovery/managed/expanded/README.md) | [Additional measurements](tests/discovery/managed/expanded/results.jsonl) |
 | `docker buildx bake jvm` | [Independent JVM drivers, TLS and password lengths](tests/discovery/managed/jvm/README.md) | [TLS and length results](tests/discovery/managed/jvm/results.json) |
+| `docker buildx bake environment-net` | [Pooled Npgsql username rotation](tests/process_env/README.md) | [PGUSER results](tests/process_env/dotnet/results.json) |
 | `docker buildx bake wrappers` | [JVM and F# frameworks and wrappers](tests/discovery/managed/expanded/wrappers.md) | [Wrapper measurements](tests/discovery/managed/wrappers/results.json) |
 | `docker buildx bake matrix` | Validate the combined local matrix without rendering the site | `coverage/matrix.json` |
 | `docker buildx bake lengths` | First-login password sizes | [Catalog](tests/length-results.json), [Go lib/pq](tests/pq_lengths/results.json) and [additional input tests](tests/input_lengths/) |
